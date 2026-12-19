@@ -324,3 +324,9 @@ body:has(#modal .card) :is(.cheer,.conf){display:none}
 /* 3D game icons */
 #app .item[data-a=game] .emo:has(.nz){background:none;font-size:0;width:auto;height:auto}
 #app .item[data-a=game] .emo .nz{width:60px;height:60px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(23,51,75,.18))}
+
+/* Visible story pagination */
+#app .bkd i{background:transparent;border:1.5px solid var(--n-mute)}
+#app .bkd i.on{background:var(--n-pri);border-color:var(--n-pri)}
+/* Keep important story objects visible */
+.scn img:is([src$="/s0_0.webp"],[src$="/s3_0.webp"]) + .sav{inset:12px auto auto 12px}

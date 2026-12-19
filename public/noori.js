@@ -110,3 +110,6 @@
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
+
+/* Tab icon: the Noori mascot */
+(function(){if(!document.querySelector('link[rel~="icon"]')){var l=document.createElement('link');l.rel='icon';l.href='img/n/mascot.webp';document.head.appendChild(l)}})();
