@@ -29,7 +29,8 @@
 #app .g2-voice {padding-inline:10px}
 .g2-progress {display:flex;align-items:center;gap:12px;border-radius:20px;background:#fff;padding:6px 14px;box-shadow:0 3px 0 #174c6f18}
 .g2-progress span {flex:1;border-radius:10px;background:#e1eef5;height:12px;overflow:hidden}
-.g2-progress i {display:block;height:100%;background:linear-gradient(#5bdfba,#009a89);border-radius:10px;animation:g2-fill .4s ease-out;transition:width .3s}
+.g2-progress i {display:block;height:100%;background:linear-gradient(#5bdfba,#009a89);border-radius:10px;transform-origin:left;transition:transform .3s}
+[dir=rtl] .g2-progress i{transform-origin:right}
 .g2-progress bdi {font-size:16px;font-weight:800;color:var(--n-pri)}
 .g2-board,.g2-result {background:#fff;border:5px solid #fff;border-radius:30px;padding:0 0 17px;box-shadow:var(--n-shadow);text-align:center;overflow:hidden}
 .g2-board img,.g2-result img {object-fit:contain;user-select:none;pointer-events:none}
@@ -148,7 +149,6 @@
 @keyframes g2-press {50%{scale:.92;filter:brightness(1.08)}}
 @keyframes g2-shot {from{transform:none}}
 @keyframes g2-rise {to{bottom:62%}}
-@keyframes g2-fill {from{transform:scaleX(.85)}}
 @keyframes g2-drop {from{opacity:.3;transform:translateY(-14px) scale(.84)}65%{transform:translateY(2px) scale(1.04)}}
 @keyframes g2-glow {from{opacity:.55;scale:.93}to{opacity:1;scale:1.16}}
 @keyframes g2-spin {to{transform:rotate(360deg)}}
@@ -302,4 +302,4 @@
 .gplay .gz{align-items:flex-start;padding:17px 2px;border-inline:1px dashed #fff6}
 .gplay .gbask .hoop,.gplay .hoop{display:block;margin:4px auto 97px}
 .gplay .bb{background:radial-gradient(circle at 30% 25%,#ffb643,#ee5d10 65%,#9a3d1a);text-shadow:0 2px 2px #893007}
-@media(prefers-reduced-motion:reduce){.g20fx{display:none!important}#app .gplay{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.g20fx,body[data-view=game] :is(.conf,.g20tst){display:none!important}#app .gplay{animation:none!important}}
