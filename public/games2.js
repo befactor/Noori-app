@@ -71,13 +71,13 @@
     if (g.id==='ice') {
       const options=flavors.slice(0,level+2);
       g.scoops=level+1;
-      g.order=['cone',...shuffle(options.slice()).slice(0,g.scoops),pick(sauces),pick(toppings)];
+      g.order=['cone',...shuffle(options.slice()).slice(0,g.scoops),pick(sauces),...toppings];
       g.options=options;
     } else {
       g.options=shuffle(fruits.slice()).slice(0,3+level);
       g.order=shuffle(g.options.slice()).slice(0,2+level).flatMap((f,i)=>Array(i===0?level+1:1).fill(f));
     }
-    g.total=g.order.length+(g.id==='ice'?1:2);
+    g.total=g.order.length+(g.id==='ice'?1:4);
   }
   function buildCone(g) {
     const added=g.order.slice(0,g.score);
@@ -87,37 +87,272 @@
       ${added.slice(1,g.scoops+1).map((f,i)=>`<span style="bottom:${68+i*39}px">${pic(f)}</span>`).join('')}
       ${added[g.scoops+1]?pic(added[g.scoops+1],'sauce'):''}
       ${added[g.scoops+2]?pic(added[g.scoops+2],added[g.scoops+2]):''}
+      ${added[g.scoops+3]?pic('cherry','cherry'):''}
     </div>`;
   }
-  function bowl(g) {
-    if(g.score>g.order.length) return pic('drink','g2-drink');
-    const places=[[0,65],[-46,74],[46,75],[-24,108],[26,107],[1,145]];
-    return `<div class="g2-bowl${g.blending?' mix':''}">${pic('bowl')}
-      ${g.order.slice(0,g.score).map((f,i)=>`<span style="margin-left:${places[i][0]}px;bottom:${places[i][1]}px">${pic(f)}</span>`).join('')}
-      ${pic('bowl','front')}</div>`;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const one=s=>$('app').querySelector(s);
+  const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
+  function animate(el,frames,duration=350) {
+    if(el && !reduced.matches) return el.animate(frames,{duration,easing:'ease-out'});
+  }
+  const bounce=el=>animate(el,{transform:['scale(1.15,.8)','scale(.9,1.15)','scale(1.05,.95)','scale(1)']});
+  const wobble=el=>animate(el,{transform:['rotate(-12deg)','rotate(10deg)','rotate(-6deg)','rotate(0)']});
+  function sound(kind) {
+    if(S.mute||timeUp) return;
+    try {
+      const c=ac||(ac=new (window.AudioContext||window.webkitAudioContext)());
+      if(c.state==='suspended') c.resume();
+      const now=c.currentTime;
+      function voice(from,to,duration,vol,type='sine',delay=0){
+        const t0=now+delay,amp=c.createGain();
+        let src;
+        if(type==='noise'){
+          src=c.createBufferSource();
+          const buf=c.createBuffer(1,Math.ceil(c.sampleRate*duration),c.sampleRate);
+          const data=buf.getChannelData(0);
+          for(let i=0;i<data.length;i++) data[i]=2*Math.random()-1;
+          src.buffer=buf;
+          const filter=c.createBiquadFilter();
+          filter.type='bandpass'; filter.frequency.setValueAtTime(from,t0);
+          filter.frequency.exponentialRampToValueAtTime(to,t0+duration);
+          src.connect(filter); filter.connect(amp);
+        } else {
+          src=c.createOscillator(); src.type=type;
+          src.frequency.setValueAtTime(from,t0);
+          src.frequency.exponentialRampToValueAtTime(to,t0+duration);
+          src.connect(amp);
+        }
+        amp.gain.setValueAtTime(.001,t0);
+        amp.gain.linearRampToValueAtTime(vol,t0+.016);
+        amp.gain.exponentialRampToValueAtTime(.001,t0+duration);
+        amp.connect(c.destination); src.start(t0); src.stop(t0+duration);
+        return src;
+      }
+      switch(kind){
+        case 'pop':voice(310,1080,.17,.23);break;
+        case 'splash':voice(4400,650,.48,.32,'noise');voice(340,850,.18,.16,'sine',.09);break;
+        case 'pour':
+          voice(800,2200,.77,.2,'noise');
+          for(let i=0;i<6;i++)voice(190+i*35,510,.13,.1,'sine',i*.09);
+          break;
+        case 'blend':return voice(74,190,1.65,.072,'sawtooth');
+        case 'sizzle':voice(8200,3800,.42,.19,'noise');break;
+        case 'whoosh':voice(360,2600,.33,.35,'noise');break;
+        case 'boing':voice(360,90,.33,.16,'triangle');voice(100,320,.25,.1,'sine',.13);break;
+      }
+    }catch(_){} // Devices without audio still get visual feedback.
+  }
+  function burst(x,y,water=false){
+    if(reduced.matches)return;
+    const palette=water?['#18bdfc','#7beaff','#fff']:['#ffb820','#ff5087','#1ae6c2','#ad76ff','#ffea4f'];
+    for(let i=0;i<13;i++){
+      const b=document.createElement('i'),a=i*2.4,r=32+rnd(60);
+      b.className='v3-bit'; b.style.cssText=`left:${x}px;top:${y}px;background:${pick(palette)}`;
+      if(water) b.style.borderRadius='50%';
+      document.body.append(b);
+      const dx=Math.round(Math.cos(a)*r),dy=Math.round(Math.sin(a)*r);
+      const motion=animate(b,{transform:['scale(.5)',`translate(${dx}px,${dy-22}px) rotate(120deg)`,`translate(${dx*1.2}px,${dy+48}px) rotate(275deg) scale(.5)`],opacity:[1,1,0]},480+rnd(240));
+      if(motion) motion.onfinish=()=>b.remove(); else b.remove();
+    }
+  }
+  function react(mood){
+    const pet=one('.v3-pet,.v3-guide,.g2-moon');
+    if(!pet)return;
+    pet.dataset.mood=mood;
+    if(mood==='oops')wobble(pet);else bounce(pet);
+    setTimeout(()=>{if(pet.dataset.mood===mood)delete pet.dataset.mood;},800);
+  }
+  const piece=(key,label,html,cls='')=>`<button type="button" data-piece="${key}" class="${cls}" aria-label="${esc(label)}">${html}</button>`;
+  function center(el){
+    const r=el.getBoundingClientRect();
+    return {x:r.left+r.width/2,y:r.top+r.height/2};
+  }
+  // One captured pointer owns the piece until release, cancellation or a view change.
+  let drag=null;
+  const blocked=g=>!isHere(g)||g.over||g.waiting||timeUp||!!document.querySelector('#modal .card');
+  function grab(e){
+    const source=e.target.closest('[data-piece]');
+    if(!source||drag||!e.isPrimary||e.button!==0||!G||blocked(G))return;
+    e.preventDefault();
+    source.setPointerCapture(e.pointerId);
+    const key=source.dataset.piece,x=e.clientX,y=e.clientY;
+    const d=drag={g:G,source,key,id:e.pointerId,x,y,x0:x,y0:y,start:performance.now(),turns:0,
+      zones:[...$('app').querySelectorAll('[data-zone]')].map(el=>({el,r:el.getBoundingClientRect(),id:el.dataset.zone}))};
+    react('wow');
+    if(key==='blend')return blend(d);
+    d.swipe=source.hasAttribute('data-swipe');
+    if(d.swipe)return;
+    const r=source.getBoundingClientRect(),ghost=document.createElement('div');
+    ghost.className='v3-lift';
+    ghost.setAttribute('aria-hidden','true');
+    ghost.style.width=r.width+'px';ghost.style.height=r.height+'px';
+    const copy=source.cloneNode(true);
+    copy.removeAttribute('data-piece');copy.removeAttribute('data-a');copy.tabIndex=-1;
+    ghost.append(copy);
+    d.ghost=ghost;d.home=center(source);
+    document.body.append(ghost);source.classList.add('v3-away');
+    sound('whoosh');move(e);
+  }
+  function place(d,x,y,angle=0,scale=1.09){
+    d.ghost.style.transform=`translate3d(${x}px,${y}px,0) translate(-50%,-50%) rotate(${angle}deg) scale(${scale})`;
+  }
+  function move(e){
+    const d=drag;
+    if(!d||e.pointerId!==d.id)return;
+    const x=e.clientX,y=e.clientY;
+    d.x=x;d.y=y;
+    if(!d.ghost)return;
+    const dist=({r})=>Math.hypot(x-clamp(x,r.left,r.right),y-clamp(y,r.top,r.bottom));
+    const z=d.zones.filter(z=>dist(z)<36).sort((a,b)=>dist(a)-dist(b))[0];
+    if(z!==d.zone){
+      d.zone?.el.classList.remove('v3-near');
+      z?.el.classList.add('v3-near');d.zone=z;d.pivot=x;d.dir=0;d.turns=0;
+    }
+    if(z&&d.key==='sprinkles'&&Math.abs(x-d.pivot)>12){
+      const dir=Math.sign(x-d.pivot);
+      if(d.dir&&d.dir!==dir){d.turns++;sound('sizzle');burst(x,y)}
+      d.pivot=x;d.dir=dir;
+    }
+    const tilt=z&&(sauces.includes(d.key)||['pour','sprinkles'].includes(d.key));
+    d.ghost.classList.toggle('v3-tip',!!tilt);
+    place(d,x,y-28,reduced.matches?0:tilt?(d.key==='pour'?62:130):clamp((x-d.x0)*.1,-12,12)-4);
+  }
+  function release(e,cancel=false){
+    const d=drag;
+    if(!d||e&&d.id!==e.pointerId)return;
+    drag=null;cancel=cancel||blocked(d.g)||!d.source.isConnected;
+    d.zone?.el.classList.remove('v3-near');
+    if(d.key==='blend'){
+      cancelAnimationFrame(d.frame);d.motor?.stop();d.source.classList.remove('v3-hold');
+      one('.v3-jar')?.classList.remove('v3-whirr');
+      return;
+    }
+    if(d.swipe)return;
+    const {ghost,source,home,key}=d;
+    const tapped=Math.hypot(d.x-d.x0,d.y-d.y0)<9;
+    // A short tap is also a motor-accessible alternative for single-target tasks.
+    if(tapped&&d.zones.length===1){
+      d.zone=d.zones[0];Object.assign(d,center(d.zone.el));
+      if(key==='sprinkles'&&performance.now()-d.start>400)d.turns=1;
+    }
+    const ok=!cancel&&d.zone&&accept(d);
+    const to=ok?{x:d.x,y:d.y}:home;
+    const from=ghost.style.transform;
+    place(d,to.x,to.y,0,ok?.5:1);
+    const fly=animate(ghost,{transform:[from,ghost.style.transform],opacity:[1,ok?0:1]},ok?160:280);
+    const clean=()=>{ghost.remove();source.classList.remove('v3-away');if(!cancel&&!ok)wobble(source)};
+    if(fly)fly.onfinish=clean;else clean();
+    if(cancel)return;
+    if(ok){
+      burst(to.x,to.y,d.g.id==='wudu');
+      react('happy');bounce(d.zone.el);
+    }else{
+      react('oops');sound('boing');
+      if(key==='sprinkles'&&d.zone){
+        const hint=one('.g2-hint');
+        if(hint)hint.textContent=t('حرّك العلبة يمينًا ويسارًا','Wiggle the jar side to side');
+      }
+    }
+  }
+  document.addEventListener('pointerdown',grab);
+  document.addEventListener('pointermove',move);
+  document.addEventListener('pointerup',e=>release(e));
+  document.addEventListener('pointercancel',e=>release(e,true));
+  document.addEventListener('lostpointercapture',e=>release(e,true));
+  window.addEventListener('blur',()=>release(null,true));
+  window.addEventListener('devicemotion',e=>{
+    const a=e.acceleration;
+    if(drag?.key==='sprinkles'&&drag.zone&&a&&Math.hypot(a.x,a.y,a.z)>9) drag.turns++;
+  });
+  function accept(d){
+    const g=d.g;
+    if(g.id==='ice'||g.id==='juice')return serveDrop(g,d);
+    return false;
+  }
+
+  const juices={strawberry:'#ff517e',orange:'#ff9821',grapes:'#a966cb',kiwi:'#83cb35',banana:'#ffda59',apple:'#ff6544'};
+  function ingredient(f){
+    if(flavors.includes(f))return `<span class="v3-tub" style="--fruit:${({pink:'#ff88aa',green:'#a2d863',yellow:'#ffdf73',cocoa:'#aa6843'})[f]}">${pic(f)}</span>`;
+    if(sauces.includes(f)||f==='sprinkles')return `<span class="v3-bottle" style="--fruit:${f==='berry'?'#f53664':f==='syrup'?'#873a1d':'#66e0de'}">${pic(f)}</span>`;
+    return pic(f);
+  }
+  function blender(g,pour){
+    const parts=g.order.slice(0,g.score).map((f,i)=>`<span style="left:${[6,48,25,1,49,25][i]}%;bottom:${[0,2,22,40,42,60][i]}%">${pic(f)}</span>`).join('');
+    const jug=`<div class="v3-jar" style="--fruit:${juices[g.order[0]]};--level:${g.fill||0}">
+        <div class="v3-glass">${parts}<i class="v3-liquid"></i></div></div>`;
+    const glass=`<div class="v3-cup" style="--fruit:${juices[g.order[0]]}">${g.score===g.total-1?'<i class="v3-straw"></i>':''}<div class="v3-glass">${g.score>g.order.length+1?'<i class="v3-liquid"></i>':''}</div></div>`;
+    if(g.score===g.total-1)return piece('serve',t('قدّم العصير','Serve juice'),glass,'v3-ready');
+    if(g.score>g.order.length+1)return `<div data-zone="glass" class="v3-ready">${glass}</div>`;
+    if(pour)return piece('pour',t('صبّ العصير','Pour juice'),jug,'v3-decant')+`<div data-zone="glass" class="v3-empty">${glass}</div>`;
+    return `<div data-zone="jar" class="v3-machine">${jug}<div class="v3-base"><i></i></div></div>`;
   }
   function kitchen(g) {
-    const ice=g.id==='ice', n=g.score, target=g.order[n];
-    const stage=!ice?g.options:n===0?['cone']:n<=g.scoops?g.options:n===g.scoops+1?sauces:toppings;
-    const blend=!ice && n===g.order.length;
-    const prompt=!target? t('الطلب جاهز!','Order ready!'):
-      !ice?t('أضف الفاكهة بالترتيب','Add the fruit in order'):
-      n===0?t('ابدأ بالبسكويت','Start with the cone'):
-      n<=g.scoops?t('اختر النكهة','Pick a flavor'):
-      n===g.scoops+1?t('أضف الصوص','Add the sauce'):t('زيّن المثلجات','Add a topping');
+    const ice=g.id==='ice', n=g.score, target=g.order[n],ready=n===g.total-1;
+    const blend=!ice&&n===g.order.length,pour=!ice&&n===g.order.length+1;
+    const stage=!target?[]:!ice?g.options:flavors.includes(target)?g.options:sauces.includes(target)?sauces:[target];
+    const prompt=ready?(ice?t('قدّم المثلجات للقطّة','Drag the cone to Kitty'):t('قدّم العصير للباندا','Drag the drink to Panda')):
+      blend?t('اضغط باستمرار للخلط','Hold the button to blend'):pour?t('اسحب الخلّاط إلى الكوب','Drag the jug to the glass'):
+      !ice?(target?t('اسحب الفاكهة إلى الخلّاط','Drag fruit into the blender'):t('أضف المصّاصة','Add the straw')):
+      n===0?t('اسحب البسكويت إلى الحامل','Drag the cone to the stand'):
+      n<=g.scoops?t('اسحب النكهة إلى البسكويت','Scoop onto the cone'):
+      target==='sprinkles'?t('هزّ العلبة فوق المثلجات','Shake the jar over the scoop'):
+      target==='cherry'?t('ضع الكرزة في الأعلى','Put the cherry on top'):t('اسحب الصوص فوق المثلجات','Drizzle sauce on top');
     return `<div class="g2-shop ${g.id}">
-      <div class="g2-request">${pic(ice?'cat':'panda','g2-friend')}
+      <div class="g2-request"><div class="v3-pet ${ice?'kitty':'panda'}" ${ready?'data-zone="pet"':''}>${pic(ice?'cat':'panda')}<i></i></div>
         <div class="g2-order" aria-label="${g.order.map(f=>t(...names[f])).join(', ')}">
           ${g.order.map((f,i)=>`<span class="${i<n?'done':i===n?'next':''}">${pic(f)}</span>`).join('')}
         </div>
       </div>
-      ${ice?buildCone(g):bowl(g)}
+      ${ice?`<div class="v3-stand"></div>${ready?piece('serve',t('قدّم الطلب','Serve'),buildCone(g),'v3-stack'):`<div data-zone="stand" class="v3-stack" style="height:${140+Math.min(n,g.scoops+1)*34}px">${buildCone(g)}</div>`}`:blender(g,pour)}
     </div>
-    ${message(g,g.blending?t('نخلط الفواكه…','Blending…'):blend?t('حان وقت الخلط','Time to blend'):prompt)}
+    ${message(g,prompt)}
     <div class="g2-tray">
-    ${target?stage.map(f=>button(f,t(...names[f]),pic(f),'g2-choice'+(g.msg&&target===f?' hint':''))).join(''):
-      blend?primary('blend',t('اخلط','Blend')):primary('serve',t('قدّم الطلب','Serve'))}
+    ${target?stage.map(f=>piece(f,t(...names[f]),ingredient(f),'g2-choice'+(g.msg&&target===f?' hint':''))).join(''):
+      blend?piece('blend',prompt,'<i></i><b>'+t('اخلط','Blend')+'</b>','btn v3-power'):
+      ready||pour?'<span class="v3-direction">↟</span>':piece('straw',prompt,'<i class="v3-straw"></i>','g2-choice')}
     </div>`;
+  }
+  function blend(d){
+    const g=d.g,jar=one('.v3-jar');
+    d.motor=sound('blend');d.source.classList.add('v3-hold');jar.classList.add('v3-whirr');
+    let prev=d.start;
+    function step(now){
+      if(drag!==d)return;
+      if(blocked(g)||!jar.isConnected)return release(null,true);
+      g.fill=clamp((g.fill||0)+(now-prev)/(1050+g.level*250),0,1);prev=now;
+      jar.style.setProperty('--level',g.fill);
+      d.source.firstChild.style.transform='scaleX('+g.fill+')';
+      if(g.fill<1)d.frame=requestAnimationFrame(step);
+      else { release(null);sound('pop');advance(g);react('happy'); }
+    }
+    d.frame=requestAnimationFrame(step);
+  }
+  function serveDrop(g,d){
+    const key=d.key,n=g.score;
+    if(key==='serve'){
+      g.waiting=true;d.source.style.visibility='hidden';
+      one('.v3-pet').classList.add('v3-yum');sound('pop');
+      later(g,()=>finish(g),920);return true;
+    }
+    if(g.order[n]&&key!==g.order[n]){
+      g.misses++;one('.g2-hint').textContent=t('ابحث عن الصورة المحدّدة','Find the outlined picture');
+      one(`[data-piece="${g.order[n]}"]`).classList.add('hint');return false;
+    }
+    if(key==='sprinkles'&&!d.turns)return false;
+    const drip=sauces.includes(key)||key==='pour';
+    sound(drip?'pour':key==='sprinkles'?'sizzle':fruits.includes(key)?'splash':'pop');
+    g.waiting=true;
+    if(drip){
+      const stream=document.createElement('i');stream.className='v3-stream';
+      stream.style.background=key==='pour'?juices[g.order[0]]:key==='berry'?'#f53664':'#873a1d';
+      d.zone.el.append(stream);
+    }
+    later(g,()=>{
+      g.msg='';g.waiting=false;advance(g);react('happy');
+      bounce(one('.v3-stack,.v3-jar,.v3-cup'));
+    },drip?480:140);
+    return true;
   }
 
   // Lantern color, embossed motif and glow. Store only bounded indices per child.
@@ -243,17 +478,6 @@
     render();
   }
   function advance(g) { g.score++; sfx('ok'); render(); }
-  function actKitchen(g,v) {
-    if (g.blending) return;
-    if (g.score<g.order.length) {
-      if (v!==g.order[g.score]) return retry(g,t('ابحث عن الصورة المحدّدة','Find the outlined picture'));
-      advance(g);
-    } else if (v==='blend'&&g.id==='juice'&&g.score===g.order.length) {
-      g.blending=true;
-      sfx('whoosh'); render();
-      later(g,()=>{g.blending=false; advance(g);},850);
-    } else if (v==='serve'&&g.score===g.total-1) finish(g);
-  }
   function actLantern(g,v) {
     if (/^set\d\d$/.test(v)) g.design[+v[3]]=+v[4];
     else if (v.startsWith('copy')) g.design=gallery()[+v[4]].slice();
@@ -320,7 +544,7 @@
     }
     g.msg='';
     if(v==='speak') return speak(g);
-    if(g.id==='ice'||g.id==='juice') actKitchen(g,v);
+
     if(g.id==='lantern') actLantern(g,v);
     if(g.id==='wudu') actWudu(g,v);
     if(g.id==='balloons') pop(g,v);
@@ -362,6 +586,7 @@
   }
   let frame;
   render=function(){
+    if(drag)release(null,true);
     cancelAnimationFrame(frame);
     originalRender();
     const app=$('app');
