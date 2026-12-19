@@ -229,3 +229,36 @@
 .v3-cup .v3-straw{position:absolute;right:8px;top:-54px;height:91px}
 .v3-direction{font:bold 48px/1 sans-serif;color:#089e91;animation:v3-bob 1s infinite}
 @media(prefers-reduced-motion:reduce){.v3-lift *{animation:none!important}#app *:before,#app *:after{animation:none!important}}
+
+/* Lantern studio */
+.g2-board.lantern .g2-night{height:325px}
+.g2-board .g2-night>.v3-lantern{height:307px;cursor:crosshair}
+.v3-pane,.v3-pane>img{position:absolute;inset:0;width:100%;height:100%}
+.v3-lantern span{width:29%;height:18%;translate:-50% -50%;pointer-events:none}
+.v3-lantern>*{pointer-events:none}
+.v3-candle{display:block;position:relative;width:19px;height:31px;border-radius:6px;background:linear-gradient(90deg,#ff8f25,#ffe670,#ff9735);box-shadow:0 2px 2px #83412555}
+.v3-lantern .v3-candle{position:absolute;bottom:18%;left:40%;width:20%;height:17%}
+.v3-candle:before{content:'';position:absolute;bottom:99%;height:22%;width:10%;left:45%;background:#873938}
+.on .v3-candle:after{content:'';position:absolute;bottom:104%;width:70%;left:15%;height:76%;border-radius:70% 25% 55% 40%;background:radial-gradient(ellipse at 50% 70%,#fff,#fff486 40%,#ff972e 79%);box-shadow:0 0 23px #fff58b;animation:v3-fire .26s infinite alternate;transform-origin:bottom}
+@keyframes v3-fire{from{transform:rotate(-9deg) scale(.9)}to{transform:rotate(7deg) scaleY(1.13)}}
+.v3-lift .g2-swatch>*{width:95%;height:95%}
+.v3-lift .g2-swatch .v3-candle{width:55%}
+.v3-source{display:flex;align-items:center;gap:25px;justify-content:center}
+.v3-source img,.v3-lift .v3-drop img{width:105px;height:102px}
+.g2-board button.v3-drop:not(.btn){padding:0;border-radius:100%;background:#fff9;box-shadow:0 5px 0 #81d7eb}
+.g2-board .g2-step{position:relative;overflow:hidden}
+.g2-board .g2-step img{height:85px}
+.v3-wash:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse,#3acaff 29%,transparent 35%) 0 0/22px 42px;animation:v3-drip .41s forwards}
+@keyframes v3-drip{from{transform:translateY(-90%)}to{transform:translateY(60%);opacity:0}}
+.v3-combo{position:absolute;top:10px;right:12px;color:#863f08;font:900 24px/1.3 var(--body);text-shadow:1px 1px 2px white;z-index:1;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+.g2-board .g2-sky button.g2-float:not(.btn){animation:v3-rise var(--speed) linear infinite;animation-delay:calc(var(--speed)*-.41);bottom:0}
+.g2-board .g2-sky button.g2-float:nth-of-type(2){animation-delay:calc(var(--speed)*-.63)}
+.g2-board .g2-sky button.g2-float:nth-of-type(3){animation-delay:calc(var(--speed)*-.24)}
+.g2-board .g2-sky button.g2-float:nth-of-type(4){animation-delay:calc(var(--speed)*-.49)}
+.g2-float:not(.pop) span{animation:v3-sway 3.4s ease-in-out infinite alternate}
+.g2-sky:before{content:'';position:absolute;inset:32% 0 auto;height:40px;border-top:4px solid #fff9;border-bottom:2px solid #fff9;border-radius:50%;animation:v3-gust var(--speed) linear infinite}
+@keyframes v3-rise{0%{transform:translate3d(0,105%,0)}40%{transform:translate3d(-7px,-14dvh,0)}48%{transform:translate3d(11px,-20dvh,0)}65%{transform:translate3d(0,-30dvh,0)}100%{transform:translate3d(-2px,-56dvh,0)}}
+@keyframes v3-sway{from{transform:rotate(-5deg) translateX(-4px)}to{transform:rotate(6deg) translateX(5px)}}
+@keyframes v3-gust{0%,39%{transform:translateX(-120%)}49%,100%{transform:translateX(120%)}}
+}

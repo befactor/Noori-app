@@ -268,6 +268,17 @@
   function accept(d){
     const g=d.g;
     if(g.id==='ice'||g.id==='juice')return serveDrop(g,d);
+    if(g.id==='lantern')return decorate(g,d);
+    if(g.id==='wudu'){
+      const key=d.zone.id;
+      if(washing[g.score][0]!==key){
+        g.misses++;speak(g);one('.g2-hint').textContent=washLine(g.score);
+        one('[data-zone="'+washing[g.score][0]+'"]').classList.add('hint');return false;
+      }
+      sound('splash');d.zone.el.classList.add('v3-wash');g.waiting=true;
+      later(g,()=>{g.waiting=false;gameAct(key);},410);
+      return true;
+    }
     return false;
   }
 
@@ -355,39 +366,101 @@
     return true;
   }
 
-  // Lantern color, embossed motif and glow. Store only bounded indices per child.
+  // Three glass panels, free-positioned decorations and a per-child gallery.
   const hues=[0,70,146,205,-67,-136];
   const colors=['#12c9bc','#439cf3','#ae62ed','#ff7492','#93ce31','#ffa72b'];
   const colorNames=[['فيروزي','Teal'],['أزرق','Blue'],['بنفسجي','Purple'],['وردي','Pink'],['أخضر','Green'],['برتقالي','Orange']];
   const motifs=['star','crescent','heart','flower'];
   const motifNames=[['نجمة','Star'],['هلال','Moon'],['قلب','Heart'],['زهرة','Flower']];
-  const glows=['#ffca44','#fffce2','#ffa2c8'];
-  const lightNames=[['ذهبي','Gold'],['أبيض','White'],['وردي','Rose']];
   function motif(i) {
     if (i<2) return art('badge-'+motifs[i]);
     if (i===2) return shp('heart','#ffbc39');
     return '<svg viewBox="0 0 60 60">'+[0,60,120,180,240,300].map(a=>`<ellipse cx="30" cy="14" rx="8" ry="13" fill="#ffe68e" transform="rotate(${a} 30 30)"/>`).join('')+'<circle cx="30" cy="30" r="10" fill="#ff9630"/></svg>';
   }
-  function lantern([c,m,l],lit) {
-    return `<div class="g2-lamp${lit?' on':''}" style="--hue:${hues[c]||0}deg;--light2:${glows[l]||glows[0]}">
-      ${pic('lamp')}${pic('lamp','glass')}${m>=0?`<span>${motif(m)}</span>`:''}</div>`;
+  const blankLamp=()=>({panels:[-1,-1,-1],stickers:[],candle:false});
+  const candle='<i class="v3-candle"></i>';
+  function lantern(d,lit,edit=false){
+    const cuts=[[18,40],[40,60],[60,82]];
+    const panes=d.panels.map((p,i)=>{
+      const [l,r]=cuts[i];
+      return `<div class="v3-pane" style="clip-path:inset(0 ${100-r}% 0 ${l}%);--hue:${hues[p]||0}deg">${pic('lamp','glass')}</div>`;
+    }).join('');
+    const decor=d.stickers.map(([j,x,y])=>`<span style="left:${x}%;top:${y}%">${motif(j)}</span>`).join('');
+    return `<div class="g2-lamp v3-lantern${lit?' on':''}" style="--light2:#ffcc4f" ${edit?'data-zone="lamp"':''}>
+      ${pic('lamp')}${panes}${decor}${d.candle?candle:''}</div>`;
   }
-  function gallery() {
-    const a=S.lanterns;
-    return Array.isArray(a)?a.filter(d=>Array.isArray(d)&&d.length===3&&
-      d.every((v,i)=>Number.isInteger(v)&&v>=0&&v<[6,4,3][i])).slice(0,5):[];
+  function gallery(){
+    if(!Array.isArray(S.lanterns))return [];
+    const inRange=(v,max)=>Number.isInteger(v)&&v>=0&&v<max;
+    // Bring forward the single-color designs saved by the original game.
+    return S.lanterns.slice(0,5).map(d=>Array.isArray(d)?
+      {panels:[d[0],d[0],d[0]],stickers:[[d[1],50,54]],candle:true}:d)
+      .filter(d=>Array.isArray(d?.panels)&&d.panels.length===3&&d.panels.every(p=>p===-1||inRange(p,6))
+        &&Array.isArray(d.stickers)&&d.stickers.length<=12&&d.stickers.every(s=>Array.isArray(s)&&
+        inRange(s[0],4)&&inRange(s[1],101)&&inRange(s[2],101)));
   }
-  function workshop(g) {
-    const titles=[t('اختر لون الزجاج','Choose the glass color'),t('اختر الزخرفة','Choose a pattern'),t('اختر نور الفانوس','Choose a light')];
-    const options=[colorNames.slice(0,4+g.level),motifNames.slice(0,2+g.level),lightNames.slice(0,2+Math.min(1,g.level))];
-    const rows=options.map((list,i)=>`<div class="g2-palette" role="group" aria-label="${titles[i]}">
-      ${list.map((name,j)=>button('set'+i+j,t(...name),i===1?motif(j):`<i style="--paint:${(i?glows:colors)[j]}"></i>`,
-        'g2-swatch'+(g.design[i]===j?' chosen':''))).join('')}</div>`).join('');
+  function lampHint(g){
+    if(!g.score)return t('اختر لونًا ومرّر إصبعك على الزجاج','Pick a color and paint the glass');
+    if(g.score===1)return t('اسحب الزينة إلى الفانوس','Drag decorations onto the lantern');
+    if(g.score===2)return t('اسحب الشمعة إلى الداخل','Drag the candle inside');
+    return t('المس الفانوس لإضاءته','Tap the lantern to light it');
+  }
+  function workshop(g){
     const last=gallery();
-    return `<div class="g2-night">${lantern(g.design,g.design[2]>=0)}
-        <div class="g2-gallery">${last.map((d,i)=>button('copy'+i,t('اختر فانوسًا محفوظًا','Use saved lantern')+' '+num(i+1),lantern(d,true))).join('')}</div></div>
-      ${message(g,titles[g.design.indexOf(-1)]||t('فانوسك جاهز!','Your lantern is ready!'))}
-      ${rows}${g.score===3?primary('light',t('أضئ واحفظ','Light & save')):''}`;
+    const palette=colorNames.slice(0,4+g.level).map((n,j)=>button('paint'+j,t(...n),`<i style="--paint:${colors[j]}"></i>`,
+      'g2-swatch'+(g.paint===j?' chosen':''))).join('');
+    const stamps=motifNames.map((n,j)=>piece('stamp'+j,t(...n),motif(j),'g2-swatch')).join('');
+    return `<div class="g2-night">${lantern(g.design,g.lit,true)}
+      <div class="g2-gallery">${last.map((d,i)=>button('copy'+i,t('اختر فانوسًا محفوظًا','Use saved lantern')+' '+num(i+1),lantern(d,true))).join('')}</div></div>
+      ${message(g,g.lit?t('فانوسك جاهز!','Your lantern is ready!'):lampHint(g))}
+      ${g.lit?primary('saveLamp',t('احفظ في المعرض','Save to gallery')):`<div class="g2-palette">${palette}</div>
+      <div class="g2-palette">${stamps}${g.score===2?piece('candle',t('شمعة','Candle'),candle,'g2-swatch'):''}</div>`}`;
+  }
+  function paintPane(g,el,x){
+    const r=el.getBoundingClientRect();
+    const i=clamp(Math.floor(((x-r.left)/r.width-.2)*5),0,2);
+    if(g.design.panels[i]===g.paint)return;
+    g.design.panels[i]=g.paint;
+    el.querySelectorAll('.v3-pane')[i].style.setProperty('--hue',hues[g.paint]+'deg');
+    sound('pop');
+    if(!g.score){g.score=1;progress(g,one('.g2-progress'));one('.g2-hint').textContent=lampHint(g);}
+  }
+  document.addEventListener('pointerdown',e=>{
+    const el=e.target.closest('[data-zone=lamp]');
+    if(!el||!e.isPrimary||drag||blocked(G)||G.lit)return;
+    if(G.design.candle){
+      G.lit=true;sound('sizzle');burst(e.clientX,e.clientY);render();return;
+    }
+    el.setPointerCapture(e.pointerId);paintPane(G,el,e.clientX);
+  });
+  document.addEventListener('pointermove',e=>{
+    const el=e.target.closest('[data-zone=lamp]');
+    if(el&&el.hasPointerCapture(e.pointerId)&&!blocked(G))paintPane(G,el,e.clientX);
+  });
+  function decorate(g,d){
+    if(!g.score||g.lit||g.design.candle)return false;
+    if(d.key==='candle'){
+      g.design.candle=true;g.score=3;
+    }else{
+      const r=d.zone.r;
+      const x=clamp(Math.round(100*(d.x-r.left)/r.width),14,86);
+      const y=clamp(Math.round(100*(d.y-r.top)/r.height),19,87);
+      g.design.stickers.push([+d.key[5],x,y]);
+      if(g.design.stickers.length>12)g.design.stickers.shift();
+      g.score=2;
+    }
+    sound('pop');render();return true;
+  }
+  function actLantern(g,v){
+    if(v==='saveLamp'&&g.lit){
+      S.lanterns=[g.design,...gallery()].slice(0,5);save();return finish(g);
+    }
+    if(v.startsWith('paint')){
+      g.paint=+v[5];g.design.candle=false;g.score=Math.min(2,g.score);
+    }else if(v.startsWith('copy')){
+      g.design=gallery()[+v[4]];g.design.candle=g.lit=false;g.score=2;
+    }
+    sfx('tap');render();
   }
 
 
@@ -407,10 +480,11 @@
     if(g.waiting) return `<div class="g2-water">${washPic('feet')}<strong>${washLine(7)}</strong><div class="g2-track">${steps}</div></div>`;
     const choices=g.choices.map(i=>{
       const [key,a,e]=washing[i];
-      return button(key,t(a,e),washPic(key)+t(a,e),'g2-step'+(g.msg&&i===g.score?' hint':''));
+      return `<button class="g2-step" data-zone="${key}" data-a="g" data-v="${key}">${washPic(key)}${t(a,e)}</button>`;
     }).join('');
-    return `<div class="g2-water">${washPic(g.score?washing[g.score-1][0]:'drop')}
-      <strong>${g.score?washLine(g.score-1):t('بسم الله','In the name of Allah')}</strong>
+    return `<div class="g2-water"><div class="v3-source">${g.score?washPic(washing[g.score-1][0]):''}
+        ${piece('water',t('قطرة ماء','Water drop'),pic('drop'),'v3-drop')}</div>
+      <strong>${t('اسحب قطرة الماء إلى الصورة','Drag the drop to the picture')}</strong>
       <div class="g2-track">${steps}</div></div>
       <div class="g2-question">${speakBtn()}${message(g,help?washLine(g.score):g.score?t('ما الخطوة التالية؟','What comes next?'):t('بماذا نبدأ؟','What comes first?'))}</div>
       <div class="g2-steps">${choices}</div>`;
@@ -426,8 +500,8 @@
   function balloons(g) {
     return `<div class="g2-question">${speakBtn()}
         ${message(g,t('فرقع بالون حرف','Pop the letter'))}<b>${letter(g.target)}</b></div>
-      <div class="g2-sky" style="--speed:${10-2*g.level}s">
-        ${g.letters.map((n,i)=>button(n,letterName(n),
+      <div class="g2-sky" style="--speed:${11-2*g.level}s">
+        <div class="v3-combo"></div>${g.letters.map((n,i)=>button(n,letterName(n),
           `<span style="--tone:${[0,145,224,67][(i+g.score)%4]}deg">${pic('balloon')}<b>${letter(n)}</b></span>`,
           'g2-float')).join('')}
       </div>`;
@@ -457,7 +531,7 @@
     const g=G={id,entry,level:lvl(),score:0,misses:0,busy:true,tick:0,msg:'',round:0};
     if (id==='ice'||id==='juice') recipe(g);
     if (id==='wudu') { g.total=washing.length; washChoices(g); }
-    if (id==='lantern') { g.total=4; g.design=[-1,-1,-1]; }
+    if (id==='lantern') { g.total=4; g.design=blankLamp();g.paint=1; }
     if (id==='balloons') { g.total=[4,6,8][g.level]; nextLetters(g); }
     later(g,()=>{ if(!g.score) speak(g); },300);
   };
@@ -478,18 +552,8 @@
     render();
   }
   function advance(g) { g.score++; sfx('ok'); render(); }
-  function actLantern(g,v) {
-    if (/^set\d\d$/.test(v)) g.design[+v[3]]=+v[4];
-    else if (v.startsWith('copy')) g.design=gallery()[+v[4]].slice();
-    else if (v==='light'&&g.score===3) {
-      S.lanterns=[g.design.slice(),...gallery()].slice(0,5);
-      save();
-      return finish(g);
-    }
-    g.score=g.design.filter(val=>val!==-1).length;
-    sfx('tap'); render();
-  }
   function actWudu(g,v) {
+    if(g.score>=washing.length)return;
     if (washing[g.score][0]!==v) {
       retry(g,washLine(g.score)); speak(g); return;
     }
@@ -505,24 +569,43 @@
     }
   }
   function pop(g,v) {
-    const b=$('app').querySelector(`.g2-float[data-v="${v}"]`);
-    if (!b) return;
-    if (+v!==g.target) {
-      g.misses++; sfx('no'); speak(g);
-      b.firstElementChild.animate([{translate:'-6px'},{translate:'6px'},{translate:'0px'}],220);
-      $('app').querySelector('.g2-hint').textContent=t('جرّب مرة أخرى','Try again');
-      return;
+    const b=one(`.g2-float[data-v="${v}"]`);
+    if(!b)return;
+    const combo=one('.v3-combo');
+    if(+v!==g.target){
+      g.streak=0;g.misses++;sfx('no');speak(g);wobble(b.firstElementChild);
+      combo.textContent='';one('.g2-hint').textContent=t('جرّب مرة أخرى','Try again');return;
     }
-    b.classList.add('pop'); sfx('ok'); g.waiting=true;
+    const {x,y}=center(b);
+    burst(x,y);sound('pop');b.classList.add('pop');g.waiting=true;
+    g.streak=(g.streak||0)+1;
+    if(g.streak>1){
+      combo.textContent='★ × '+num(g.streak);bounce(combo);sfx('ok');
+    }
     say(letterName(g.target));
     later(g,()=>{
       g.waiting=false;
-      if (++g.score===g.total) return finish(g);
-      nextLetters(g); render();
+      if(++g.score===g.total)return finish(g);
+      const old=g.target;
+      // Replace only the popped balloon. Other lanes keep their flight and letters.
+      const pool=(S.lang==='ar'?AR:EN).map((_,i)=>i).slice(0,[8,16,30][g.level]);
+      const index=g.letters.indexOf(old);
+      g.letters[index]=pick(pool.filter(n=>!g.letters.includes(n)));
+      g.target=pick(g.letters);
+      const lane=one(`.g2-float[data-v="${v}"]`);
+      if(!lane)return;
+      const n=g.letters[index];
+      lane.dataset.v=n;lane.querySelector('b').textContent=letter(n);lane.setAttribute('aria-label',letterName(n));
+      lane.classList.remove('pop');lane.style.animationDelay='0s';
+      lane.getAnimations().forEach(a=>{a.currentTime=0;});
+      progress(g,one('.g2-progress'));
+      one('.g2-question b').textContent=letter(g.target);
+      one('.g2-hint').textContent=t('فرقع بالون حرف','Pop the letter');
       const round=g.score;
-      later(g,()=>{if(round===g.score&&!g.waiting) speak(g);},400);
-    },520);
+      later(g,()=>{if(round===g.score&&!g.waiting)speak(g);},400);
+    },430);
   }
+
   gameAct=function(v) {
     const g=G;
     if (!g||g.over||timeUp||!isHere(g)||g.waiting) return;
