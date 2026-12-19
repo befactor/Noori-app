@@ -262,3 +262,44 @@
 @keyframes v3-sway{from{transform:rotate(-5deg) translateX(-4px)}to{transform:rotate(6deg) translateX(5px)}}
 @keyframes v3-gust{0%,39%{transform:translateX(-120%)}49%,100%{transform:translateX(120%)}}
 }
+
+/* Shape puzzles and sports */
+.v3-instruction{margin:5px auto 14px;text-align:center;font:800 18px/1.35 var(--disp)}
+.grun .v3-instruction{font-size:15px;margin:0 auto 8px}
+.gplay .gmsc:not(.hap,.sad){animation:v3-bob 2.9s ease-in-out infinite}
+#app .v3-pairs .gcard{perspective:540px;padding:0;animation:none;position:relative}
+#app .v3-pairs .gcard:after{display:none}
+.v3-flip,.v3-flip i{position:absolute;inset:0;display:grid;place-items:center;border-radius:inherit}
+.v3-flip{transform:rotateY(180deg);transform-style:preserve-3d}
+.back .v3-flip{transform:rotateY(0)}
+.v3-flip i{backface-visibility:hidden;color:#ffe670;font:900 34px sans-serif;background:linear-gradient(140deg,#786bed,#cb85ff)}
+.v3-flip i+i{transform:rotateY(180deg);background:white}
+.done .v3-flip i+i{background:#d9ffec}
+.v3-flip svg{width:72%;height:72%}
+.v3-odd .gcard{animation:v3-wig 3.2s infinite}
+.v3-odd .gcard:nth-child(even){animation-delay:-1.6s}
+@keyframes v3-wig{0%,12%,100%{transform:none}3%{transform:rotate(-6deg)}8%{transform:rotate(5deg)}}
+.v3-seq .pad{position:relative;overflow:hidden}
+.v3-seq .pad:before{content:'';position:absolute;inset:7% 14% 50%;border-radius:28px;background:linear-gradient(#fff9,transparent)}
+.v3-seq .pad.lit{animation:v3-pad .4s}
+@keyframes v3-pad{35%{transform:scale(1.12,.9)}70%{transform:scale(.98,1.13)}}
+#app .v3-count .shapes{display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:7px;margin:8px auto;max-width:295px}
+.v3-token{border:0;padding:4px;border-radius:15px;height:49px;width:49px;background:#fff;box-shadow:0 4px #9f9ac566;margin:auto}
+#app .v3-token svg,.v3-lift svg{width:100%;height:100%;max-width:74px}
+.v3-token.packed{visibility:hidden;pointer-events:none}
+.v3-basket{position:relative;width:137px;height:75px;margin:42px auto 15px;background:repeating-linear-gradient(40deg,#ffb45555 0 9px,#ffd56e66 9px 17px),repeating-linear-gradient(-45deg,#dd7115 0 9px,#ffb846 9px 17px);border-radius:9px 9px 40px 40px;box-shadow:inset 0 -6px 0 #bc481833,0 8px 7px #69234925;display:grid;place-items:center}
+.v3-basket:before{content:'';position:absolute;inset:-32px 20% auto;height:32px;border:8px solid #c86a30;border-bottom:0;border-radius:60px 60px 0 0}
+.v3-basket:after{content:'';position:absolute;inset:0 -4px auto;height:11px;background:linear-gradient(#ffdd71,#ff942d);border-radius:10px}
+.v3-basket b{display:grid;place-items:center;width:46px;height:46px;background:white;color:#763e1a;border-radius:100%;font:900 26px/1 var(--body)}
+.v3-count .btn:disabled{opacity:.42}
+#app .v3-next .shapes{gap:7px;margin:24px auto 32px;align-items:center;justify-content:center}
+#app .v3-next .shapes svg{width:49px;height:49px}
+.v3-next [data-zone]{display:grid;place-items:center;width:59px;height:59px;border:3px dashed #8d67e2;border-radius:17px;color:#7545b7!important;background:white}
+#app .gplay .mgobj,#app .gplay .bb{position:relative;transition:none;animation:none}
+.gplay .goal{margin-bottom:39px}
+.gplay .keeper{bottom:-18px;transition:none;height:67px}
+.gplay .keeper img{height:100%;width:100%;object-fit:contain}
+.gplay .gz{align-items:flex-start;padding:17px 2px;border-inline:1px dashed #fff6}
+.gplay .gbask .hoop,.gplay .hoop{display:block;margin:4px auto 97px}
+.gplay .bb{background:radial-gradient(circle at 30% 25%,#ffb643,#ee5d10 65%,#9a3d1a);text-shadow:0 2px 2px #893007}
+@media(prefers-reduced-motion:reduce){.g20fx{display:none!important}#app .gplay{animation:none!important}}
