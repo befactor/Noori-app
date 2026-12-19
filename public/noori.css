@@ -320,3 +320,7 @@ body:has(#modal .card) :is(.cheer,.conf){display:none}
   #app .five button{padding-inline:0}
   #app .iltb{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* 3D game icons */
+#app .item[data-a=game] .emo:has(.nz){background:none;font-size:0;width:auto;height:auto}
+#app .item[data-a=game] .emo .nz{width:60px;height:60px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(23,51,75,.18))}

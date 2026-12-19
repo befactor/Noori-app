@@ -2,6 +2,7 @@
    Preserve existing actions, profile storage and lesson sequencing. */
 (function(){
   var N='img/n/';
+  var GAMEI=['pairs','odd','seq','count','next','afoot','abask','arun'];
   var NAVI={home:'mascot',surahs:'ic-quran',games:'ic-games',print:'ic-print',habits:'ic-habits'};
   function pic(n,c){return '<img class="nz'+(c?' '+c:'')+'" src="'+N+n+'.webp" alt="" draggable="false">'}
   function st(){try{return (typeof V!=='undefined'&&V)?V:{}}catch(e){return {}}}
@@ -47,6 +48,11 @@
       draw.dataset.icon='draw';
       draw.innerHTML=pic('ic-draw');
     }
+    /* 3D icon for each game in the games list */
+    app.querySelectorAll('.item[data-a="game"][data-v]').forEach(function(b){
+      var e=b.querySelector('.emo');
+      if(e&&!e.querySelector('.nz')&&GAMEI.indexOf(b.dataset.v)>=0){e.dataset.icon='game';e.innerHTML=pic('ic-game-'+b.dataset.v);}
+    });
     var sound=app.querySelector('.bgmb');
     if(sound){
       sound.setAttribute('aria-label',ar?'صوت الخلفية':'Background audio');
