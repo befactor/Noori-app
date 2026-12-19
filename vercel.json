@@ -1,4 +1,7 @@
 {
+  "installCommand": "echo no install",
+  "buildCommand": "echo static site",
+  "outputDirectory": "public",
   "rewrites": [
     { "source": "/(.*)", "destination": "https://noori-my-light.vercel.app/$1" }
   ]
