@@ -1,0 +1,167 @@
+/* Games share the theme variables, buttons and top bar of Noori. */
+#app:has(.g2-list) .bnr {display:none}
+.g2-list h2 {font:800 23px var(--disp);margin:0 4px 10px}
+.g2-tiles {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 11px}
+.g2-tile,.g2-board button,.g2-result button,.gplay button {touch-action:manipulation;cursor:pointer}
+.g2-tile,.g2-board button:not(.btn) {border:0;color:var(--n-ink);font:inherit;background:white}
+.g2-tile {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:145px;border-radius:26px;border:3px solid white;
+  padding:9px 5px;box-shadow:var(--n-shadow);text-align:center;
+  background:linear-gradient(#fff0d8,#fff);transition:transform .16s;
+}
+.g2-tile .g {flex:none;display:grid;gap:3px}
+.g2-tile b {font:800 18px/1.25 var(--disp)}
+.g2-tile .mute {color:var(--n-mute);font-size:14px;line-height:1.3}
+.g2-tile img {width:78px;height:78px;filter:drop-shadow(0 5px 4px #543d5026);margin-bottom:5px}
+.g2-tile:first-child {grid-column:1/-1;flex-direction:row;min-height:120px;
+  gap:12px;background:linear-gradient(90deg,#ffe4df44,#ffe4dfe0 28% 72%,#ffe4df44),url(img/g/shop.webp) center 34%/100% 180%;text-align:start}
+.g2-tile:first-child img {height:104px;width:92px;transform:rotate(8deg);margin:0}
+.g2-tile:first-child b {font-size:24px;color:#88204e}
+.g2-tile:first-child .mute {color:#54212f;font-size:16px}
+.g2-tile:nth-child(3) {background:linear-gradient(#e6deff,#fff)}
+.g2-tile:nth-child(4) {background:linear-gradient(#cef6ff,#fff)}
+.g2-tile:nth-child(5) {background:linear-gradient(#ffe4ef,#fff)}
+.g2-tile:active,.g2-board button:not(.btn):active {transform:scale(.94)}
+#app:has(.g2-progress,.g2-result) {gap:12px!important;padding-bottom:28px!important}
+#app:has(.g2-board,.g2-result)>.row {gap:6px}
+#app:has(.g2-board,.g2-result)>.row b {text-align:center;line-height:1.2;font:800 18px/1.2 var(--disp)}
+#app .g2-voice {padding-inline:10px}
+.g2-progress {display:flex;align-items:center;gap:12px;border-radius:20px;background:#fff;padding:6px 14px;box-shadow:0 3px 0 #174c6f18}
+.g2-progress span {flex:1;border-radius:10px;background:#e1eef5;height:12px;overflow:hidden}
+.g2-progress i {display:block;height:100%;background:linear-gradient(#5bdfba,#009a89);border-radius:10px;animation:g2-fill .4s ease-out;transition:width .3s}
+.g2-progress bdi {font-size:16px;font-weight:800;color:var(--n-pri)}
+.g2-board,.g2-result {background:#fff;border:5px solid #fff;border-radius:30px;padding:0 0 17px;box-shadow:var(--n-shadow);text-align:center;overflow:hidden}
+.g2-board img,.g2-result img {object-fit:contain;user-select:none;pointer-events:none}
+.g2-board button:not(.btn) {min-width:44px;min-height:44px;transition:transform .15s}
+.g2-hint {display:grid;place-items:center;min-height:56px;padding:6px 9px;font:800 20px/1.3 var(--disp)}
+.g2-hint.retry {color:#93304f;animation:g2-nudge .35s}
+.g2-shop,.g2-night,.g2-sky,.g2-prize,.g2-water {position:relative;border-radius:25px;overflow:hidden}
+.g2-shop {height:385px;background:#ffe5df url(img/g/shop.webp) center/100% 100%}
+.g2-shop.juice {background-image:url(img/g/bar.webp)}
+.g2-request {position:absolute;inset:45px 8px auto;display:flex;justify-content:center;align-items:center;gap:6px}
+.g2-friend {width:23%;height:85px;filter:drop-shadow(0 4px 2px #5f243229)}
+.g2-order {display:flex;align-items:center;gap:2px;background:white;padding:9px 6px;border-radius:24px;
+  max-width:76%;box-shadow:0 5px 0 #90422022;position:relative}
+.g2-order:before {content:"";position:absolute;inset-inline-start:-7px;top:45%;background:#fff;width:20px;height:18px;transform:rotate(45deg)}
+.g2-order span {border-radius:14px;position:relative;padding:3px;display:grid;place-items:center;min-width:0}
+.g2-order img {width:100%;max-width:42px;min-width:0;height:42px}
+.g2-order .next,.g2-board .hint {outline:3px solid #ec8b12;background:#fff4ce!important}
+.g2-order .done:after {content:"✓";position:absolute;bottom:-6px;inset-inline-end:-2px;font:bold 14px/18px sans-serif;
+  background:#007f69;color:#fff;width:18px;border-radius:100%}
+.g2-bowl,.g2-cone {position:absolute;bottom:24px;left:50%;filter:drop-shadow(0 7px 5px #72381333)}
+.g2-bowl img,.g2-cone img {position:absolute;bottom:0;left:0;translate:-50%;max-width:none}
+.g2-cone>img:first-child {width:85px}
+.g2-cone .ghost {opacity:.48;filter:brightness(1.4)}
+.g2-cone span,.g2-bowl span {position:absolute;animation:g2-drop .38s ease-out}
+.g2-cone span img {width:94px}
+.g2-cone .sauce {bottom:calc(var(--cap) + 28px);width:84px}
+.g2-cone .cherry,.g2-cone .sprinkles {bottom:calc(var(--cap) + 69px);width:37px}
+.g2-cone .sprinkles {width:54px;bottom:calc(var(--cap) + 48px)}
+.g2-cone>img:not(.ghost),.g2-drink {animation:g2-drop .4s ease-out}
+.g2-bowl>img {width:185px}
+.g2-bowl .front {clip-path:polygon(0 22%,10% 32%,30% 41%,50% 43%,70% 41%,90% 32%,100% 22%,100% 100%,0 100%)}
+.g2-bowl span img {width:65px;height:66px}
+.g2-bowl.mix {animation:g2-nudge .14s infinite}
+.g2-bowl.mix span {animation:g2-spin .4s infinite;transform-origin:0 25px}
+.g2-drink {position:absolute;left:50%;bottom:22px;translate:-50%;height:220px;filter:drop-shadow(0 8px 4px #83462126)}
+.g2-tray,.g2-palette,.g2-question,.g2-steps {display:flex;justify-content:center;align-items:center;gap:8px;padding:0 10px}
+.g2-tray {min-height:80px}
+.g2-board .g2-choice,.g2-board .g2-step,.g2-board .g2-swatch,.g2-board .g2-speak {
+  display:grid;place-items:center;border-radius:20px;background:#fff9ee!important;
+  box-shadow:0 4px 0 #eed8bc,inset 0 0 0 2px #f9e8d0;
+}
+.g2-board .g2-choice {flex:0 1 86px;min-width:0;aspect-ratio:1;padding:5px}
+.g2-choice img {width:100%;max-height:72px;min-width:0}
+.g2-action {min-width:65%;margin:5px auto;animation:g2-drop .3s}
+
+
+/* A live lantern made of a frame, colored glass, motif and halo. */
+.g2-night {height:236px;background:#292366 url(img/g/night.webp) center/100% 100%;display:grid;place-items:center}
+.g2-lamp {position:relative;height:210px;aspect-ratio:349/567;isolation:isolate}
+.g2-lamp>img,.g2-lamp span {position:absolute;inset:0;width:100%;height:100%}
+.g2-lamp .glass {filter:hue-rotate(var(--hue));clip-path:polygon(50% 36%,75% 44%,82% 52%,78% 82%,22% 82%,18% 52%,25% 44%)}
+.g2-lamp span {right:auto;bottom:auto;width:43%;height:30%;top:46%;left:28.5%;filter:drop-shadow(0 3px 1px #62351975);animation:g2-drop .35s}
+.g2-lamp span>* {width:100%;height:100%}
+.g2-lamp.on:before,.g2-lamp.on:after {content:"";position:absolute;inset:14% -45% -15%;border-radius:50%;
+  background:radial-gradient(closest-side,var(--light2),transparent);z-index:-1;animation:g2-glow 2s ease-in-out infinite alternate}
+.g2-lamp.on:after {inset:40% 15% 18%;mix-blend-mode:screen;z-index:1;opacity:.52;animation:none}
+.g2-gallery {position:absolute;right:5px;top:4px;display:grid;gap:2px}
+.g2-board .g2-gallery button {border-radius:15px;background:#ffffff26;padding:2px;display:grid;place-items:center}
+.g2-gallery .g2-lamp {height:40px}
+.g2-palette {margin-bottom:10px}
+.g2-board .g2-swatch {width:48px;height:48px;border-radius:16px;min-width:0;padding:5px}
+.g2-swatch>* {width:100%;height:36px;min-width:0}
+.g2-swatch i {display:block;border-radius:50%;background:var(--paint);box-shadow:inset 2px -5px 5px #3e28452e,inset 0 3px #ffffff70,0 0 0 1px #3f19332e}
+.g2-board .chosen {outline:3px solid var(--n-pri);outline-offset:-1px}
+.g2-water {display:grid;justify-items:center;gap:8px;padding:16px 10px;background:linear-gradient(#daf6ff99,#c5f1ffed),url(img/g/sky.webp) center/cover}
+.g2-water>img {width:130px;height:117px;filter:drop-shadow(0 6px 6px #248bb431);animation:g2-drop .4s}
+.g2-water strong {font:800 19px/1.4 var(--disp)}
+.g2-track {display:flex;gap:3px;width:100%;justify-content:center}
+.g2-track span {display:grid;place-items:center;background:white;border-radius:12px;flex:0 1 37px;min-width:0;aspect-ratio:1;color:#395674}
+.g2-track img {width:90%;height:31px;min-width:0}
+.g2-track .now {box-shadow:inset 0 0 0 3px var(--n-pri);color:var(--n-pri);font-weight:bold}
+.g2-steps {flex-wrap:wrap;gap:11px}
+.g2-board .g2-step {width:45%;padding:8px 2px;gap:3px;font:800 17px/1.35 var(--disp)}
+.g2-step img {height:69px;max-width:92%}
+.g2-step:first-child:nth-last-child(3),.g2-step:first-child:nth-last-child(3)~button {width:30%}
+.g2-question {min-height:70px;padding:6px;gap:5px}
+.g2-board .g2-speak {color:var(--n-pri);border-radius:50%;padding:0}
+.g2-question b {font:800 36px/1.4 var(--body);color:#773798;min-width:48px}
+.g2-sky {height:clamp(310px,53dvh,460px);margin:0 3px -13px;background:#66d7fc url(img/g/sky.webp) center/cover;display:flex;justify-content:space-evenly;align-items:flex-end}
+.g2-board button.g2-float:not(.btn) {background:transparent;position:relative;flex:0 1 29%;padding:0 2px;bottom:10%;
+  animation:g2-rise var(--speed) linear infinite alternate;max-width:120px}
+.g2-float:nth-child(2) {animation-delay:calc(-.77 * var(--speed))}
+.g2-float:nth-child(3) {animation-delay:calc(-.32 * var(--speed))}
+.g2-float:nth-child(4) {animation-delay:calc(-1.08 * var(--speed))}
+.g2-float span {display:block;position:relative}
+.g2-float img {width:100%;filter:hue-rotate(var(--tone));display:block}
+.g2-float b {position:absolute;inset:0 0 14%;display:grid;place-items:center;font:800 clamp(27px,9vw,39px)/1 var(--body);color:#142a52;
+  text-shadow:0 1px 2px #ffffffa8;background:radial-gradient(closest-side,#fff9,transparent)}
+.g2-float span:after {content:"";position:absolute;left:48%;top:98%;height:48px;width:9px;border-inline-start:2px solid #5269a987;border-radius:50%}
+.g2-float.pop span {animation:g2-pop .42s forwards}
+.g2-result {padding-bottom:25px}
+.g2-prize {height:237px;background:#a5edff url(img/g/sky.webp) center/cover;display:flex;align-items:center;justify-content:center}
+.g2-prize.g2-night {background-image:url(img/g/night.webp)}
+.g2-moon {height:190px;width:50%;animation:g2-hover 2.5s infinite alternate}
+.g2-mini {width:30%;height:135px;transform:rotate(9deg)}
+.g2-stars {display:flex;justify-content:center;margin:-29px auto 0;position:relative;gap:4px}
+.g2-stars img {width:66px;height:66px;filter:drop-shadow(0 4px 3px #895b2136);animation:g2-drop .52s backwards}
+.g2-stars img:nth-child(2) {animation-delay:.16s;translate:0 -12px}
+.g2-stars img:nth-child(3) {animation-delay:.32s}
+.g2-stars .empty {filter:grayscale(1);opacity:.4}
+.g2-result h2 {font:800 27px/1.35 var(--disp);margin:10px 10px 0;overflow-wrap:anywhere}
+.g2-result p {margin:8px 0 20px;color:var(--n-mute)}
+.g2-result .btn {min-width:70%}
+
+/* Motion is scoped to game controls so existing matches and timers stay intact. */
+.gplay [data-a=g] {transition:filter .18s,scale .15s,box-shadow .2s}
+.gplay [data-a=g]:active {scale:.91;filter:brightness(1.15)}
+.gplay .g2-press {animation:g2-press .3s ease-out}
+.gplay .g2-nudge {animation:g2-nudge .32s ease-out}
+.gplay .gcard.done {box-shadow:0 0 0 3px #34bc9b}
+.gplay .pad.lit {outline:4px solid var(--n-ink);outline-offset:3px;scale:1.06}
+.gplay :is(.bb,.mgobj)[style*="translate"] {animation:g2-shot .45s ease-out backwards}
+.gplay .shapes svg {animation:g2-drop .3s}
+#app .gplay.grun #runc {width:auto;max-width:100%;height:auto;max-height:48dvh;margin:auto;display:block}
+@keyframes g2-press {50%{scale:.92;filter:brightness(1.08)}}
+@keyframes g2-shot {from{transform:none}}
+@keyframes g2-rise {to{bottom:62%}}
+@keyframes g2-fill {from{transform:scaleX(.85)}}
+@keyframes g2-drop {from{opacity:.3;transform:translateY(-14px) scale(.84)}65%{transform:translateY(2px) scale(1.04)}}
+@keyframes g2-glow {from{opacity:.55;scale:.93}to{opacity:1;scale:1.16}}
+@keyframes g2-spin {to{transform:rotate(360deg)}}
+@keyframes g2-nudge {25%,75%{translate:5px}50%{translate:-5px}}
+@keyframes g2-pop {40%{transform:scale(1.24)}to{opacity:0;transform:scale(.15)}}
+@keyframes g2-hover {to{transform:translateY(-7px) rotate(-5deg)}}
+@media(max-width:360px) {
+  .g2-tray,.g2-palette {gap:4px;padding-inline:5px}
+  .g2-board .g2-swatch {width:44px;height:44px}
+  .g2-tile b {font-size:16px}
+}
+@media(prefers-reduced-motion:reduce) {
+  #app :is(.g2-board,.g2-result,.gplay,.g2-progress) * {animation:none!important;transition:none!important}
+  .g2-board button.g2-float:not(.btn) {bottom:36%}
+  .g2-board button.g2-float:not(.btn):nth-child(even) {bottom:55%}
+  .g2-float.pop {opacity:0}
+}
