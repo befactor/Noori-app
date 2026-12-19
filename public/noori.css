@@ -1,1 +1,220 @@
-/* Noori new design — filled in next step */
+/* ==========================================================
+   نوري · Noori — new child-friendly design
+   Art direction and illustrations: ChatGPT (art/DESIGN.md).
+   Loaded after every original style; changes looks only.
+   ========================================================== */
+
+/* 1. Palette: bright and light for every world (theme) */
+html{
+  --n-ink:#17334B;--n-mute:#56708A;--n-lagoon:#006761;--n-turq:#20BDB5;
+  --n-gold:#FFCA48;--n-coral:#FF806B;--n-lilac:#E9DEFF;--n-ivory:#FFF8E9;
+  --n-card:#FFFFFF;--n-line:#E3EEF5;--n-bg1:#DDF7FA;--n-bg2:#FFF8E9;
+  --n-acc:var(--n-gold);--n-pri:var(--n-lagoon);
+  --n-shadow:0 5px 0 #D6E4EE,0 12px 22px rgba(23,51,75,.10);
+  --disp:"Baloo Bhaijaan 2","Readex Pro",system-ui,sans-serif;
+  --body:"Readex Pro","Segoe UI",Tahoma,sans-serif;
+}
+html[data-th=space]{--n-bg1:#E6E3FF;--n-bg2:#F7F3FF;--n-pri:#4C3FB8;--n-acc:#FFCA48;--n-line:#E4DEFA}
+html[data-th=football]{--n-bg1:#DDF5E2;--n-bg2:#F6FFF4;--n-pri:#17824A;--n-acc:#FFD23F;--n-line:#D9EEDC}
+html[data-th=garden]{--n-bg1:#FFE6F0;--n-bg2:#FFF8FB;--n-pri:#C2417A;--n-acc:#FF9CC2;--n-line:#F6DCE7}
+html[data-th=beads]{--n-bg1:#EFE6FF;--n-bg2:#FFF7EE;--n-pri:#6A45C2;--n-acc:#5FE0D0;--n-line:#E6DDF6}
+
+html[data-th],html{
+  --night:var(--n-bg2)!important;--sky:var(--n-card)!important;--sky2:var(--n-line)!important;
+  --ink:var(--n-ink)!important;--mute:var(--n-mute)!important;--light:var(--n-acc)!important;
+  --page:var(--n-ivory)!important;--pageink:var(--n-ink)!important;
+  color-scheme:light!important;
+}
+
+/* 2. Page and backgrounds */
+html body,html[data-th] body{
+  color:var(--n-ink);font-family:var(--body);
+  background:var(--n-bg2) url(img/n/bg-home.webp) top center/100% auto no-repeat fixed!important;
+}
+html body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,transparent 0,transparent 30vh,var(--n-bg2) 70vh)}
+html body[data-view=lesson]{background-image:url(img/n/bg-lesson.webp)!important;background-size:cover!important}
+html body[data-view=lesson]:before{display:none}
+#deco{display:none!important}
+h1,h2,h3{font-family:var(--disp);font-weight:800;color:var(--n-ink)}
+.mute,body .mute{color:var(--n-mute)}
+.nz-old{display:none!important}
+#app{gap:16px!important;padding:10px 14px calc(116px + env(safe-area-inset-bottom))!important}
+#app>*{min-width:0}
+
+/* 3. Cards, buttons and chips */
+[data-th] .card,.card{
+  background:var(--n-card)!important;color:var(--n-ink);
+  border:0!important;border-radius:26px!important;box-shadow:var(--n-shadow)!important;padding:16px 14px!important
+}
+.card h2{font-size:23px;color:var(--n-ink)}
+.card h3{font-size:19px;color:var(--n-ink)}
+.item,[data-th] .item{background:var(--n-card)!important;color:var(--n-ink);border:2px solid var(--n-line)!important;border-radius:22px!important;box-shadow:0 4px 0 var(--n-line)!important}
+.btn,[data-th] .btn{
+  font-family:var(--body);font-weight:700;font-size:18px;min-height:56px;padding:10px 20px;border:0!important;
+  border-radius:22px!important;color:#fff!important;background:var(--n-pri)!important;
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.25),0 5px 0 rgba(0,0,0,.22)!important;
+  transition:transform .12s ease,box-shadow .12s ease
+}
+.btn:active:not(:disabled){transform:translateY(4px);box-shadow:inset 0 3px 0 rgba(255,255,255,.25),0 1px 0 rgba(0,0,0,.22)!important}
+.btn.ghost,[data-th] .btn.ghost{background:#fff!important;color:var(--n-ink)!important;border:2px solid var(--n-line)!important;box-shadow:0 4px 0 var(--n-line)!important}
+.btn.sm{min-height:44px;font-size:15px;padding:6px 14px}
+.btn:disabled{opacity:.5;box-shadow:none!important}
+.chip,[data-th] .chip{border-radius:18px!important;min-height:48px;font-weight:700;background:#fff!important;color:var(--n-ink)!important;border:2px solid var(--n-line)!important;box-shadow:0 3px 0 var(--n-line)!important}
+.chip.on,[data-th] .chip.on{background:var(--n-acc)!important;color:var(--n-ink)!important;border-color:transparent!important;box-shadow:0 4px 0 rgba(0,0,0,.15)!important}
+.pill{background:var(--n-line);color:var(--n-ink);font-weight:700}
+.pill.ok{background:#C9F2E7;color:#0B5A45}
+.bar,.lvl .xb{background:var(--n-line)!important;border-radius:99px}
+.bar i,.lvl .xb i{background:linear-gradient(90deg,var(--n-turq),var(--n-acc))!important;border-radius:99px}
+.field input,.field select,.field textarea{background:#fff!important;color:var(--n-ink)!important;border:2px solid var(--n-line)!important;border-radius:16px!important}
+:focus-visible{outline:3px solid var(--n-pri)!important;outline-offset:3px}
+
+/* 4. Opening dua */
+#splash{background:var(--n-bg1) url(img/n/bg-home.webp) top center/cover no-repeat!important;justify-content:flex-start!important;padding:24px 18px 30px!important;gap:12px!important}
+#splash .lantern{width:min(190px,30vh)!important;height:min(190px,30vh)!important;margin-top:auto;background:url(img/n/mascot.webp) center/contain no-repeat!important;border-radius:0!important;filter:drop-shadow(0 10px 16px rgba(23,51,75,.18))}
+#splash h1{font-family:var(--disp)!important;font-size:46px!important;color:var(--n-ink)!important;text-shadow:0 3px 0 #fff;line-height:1.15}
+#splash h1 small{color:var(--n-pri)!important;font-weight:600;font-size:13px}
+#splash #dua{background:#fff!important;color:var(--n-ink)!important;border-radius:28px!important;border:4px solid var(--n-gold);box-shadow:0 8px 0 #F1DFA8,0 18px 30px rgba(23,51,75,.12)!important;font-size:22px!important;line-height:2.05!important;padding:16px 18px!important}
+#splash>:last-child{margin-bottom:auto}
+#duaSpeak{background:var(--n-gold)!important;color:var(--n-ink)!important}
+#duaSpeak:before{content:"🔊 "}
+#startBtn{background:var(--n-pri)!important;color:#fff!important}
+#startBtn:disabled{background:#fff!important;color:var(--n-mute)!important}
+#splash p{color:var(--n-ink)!important}
+
+/* 5. Top bar and bottom navigation */
+html #top,html[data-th] #top{background:rgba(255,255,255,.88)!important;backdrop-filter:blur(10px);border-radius:0 0 24px 24px;box-shadow:0 4px 16px rgba(23,51,75,.08);padding:8px 14px!important}
+#top .brand{font-family:var(--disp)!important;color:var(--n-ink)!important;font-size:28px!important;font-weight:800;display:flex;align-items:center;gap:6px}
+#top .brand:before{content:"";width:34px;height:34px;background:url(img/n/mascot.webp) center/contain no-repeat;display:inline-block}
+#top .btn{background:#fff!important;color:var(--n-ink)!important;border:2px solid var(--n-line)!important;box-shadow:0 3px 0 var(--n-line)!important;min-height:44px}
+#top #parentBtn:before{content:"";width:22px;height:22px;background:url(img/n/ic-parents.webp) center/contain no-repeat;display:inline-block;vertical-align:middle;margin-inline-end:4px}
+html #nav,html[data-th] #nav{background:#fff!important;border:0!important;border-radius:28px 28px 0 0;box-shadow:0 -6px 22px rgba(23,51,75,.10);padding:6px 6px calc(6px + env(safe-area-inset-bottom))!important}
+#nav button{color:var(--n-mute)!important;font-size:13px!important;font-weight:700;min-height:66px;border-radius:20px;gap:2px!important;padding:4px 0!important;position:relative}
+#nav button i{display:none!important}
+#nav .nvi{width:36px;height:36px;object-fit:contain;transition:transform .2s}
+#nav button.on{background:var(--n-bg1)!important;color:var(--n-ink)!important}
+#nav button.on .nvi{transform:scale(1.15) translateY(-2px)}
+#nav .lk{position:absolute;top:2px;inset-inline-start:8px;font-size:12px}
+
+/* 6. Teacher Sara and her speech bubble */
+.teach{display:flex!important;align-items:flex-end!important;gap:8px!important}
+.teach img.tch{width:76px;height:76px;flex:none;object-fit:contain;object-position:bottom;cursor:pointer;filter:drop-shadow(0 6px 8px rgba(23,51,75,.15))}
+.teach p{background:#fff!important;color:var(--n-ink)!important;border:0!important;border-radius:22px 22px 22px 6px!important;box-shadow:var(--n-shadow)!important;font-size:16px!important;line-height:1.55;padding:12px 14px!important;min-height:56px;margin-bottom:6px!important}
+[dir=ltr] .teach p{border-radius:22px 22px 6px 22px!important}
+.teach .btn{align-self:center;min-height:44px}
+
+/* 7. Home: hero banner with the child */
+#hero{
+  min-height:170px!important;border-radius:30px!important;border:4px solid #fff!important;
+  background:#BDEBF5 url(img/n/hero-boy-rtl.webp) left center/cover no-repeat!important;
+  box-shadow:var(--n-shadow)!important;color:var(--n-ink)!important;align-items:center!important;padding:14px 16px!important
+}
+body[data-g=girl] #hero{background-image:url(img/n/hero-girl-rtl.webp)!important}
+[dir=ltr] #hero{background-image:url(img/n/hero-boy.webp)!important;background-position:right center!important}
+[dir=ltr] body[data-g=girl] #hero,body[data-g=girl] [dir=ltr] #hero{background-image:url(img/n/hero-girl.webp)!important}
+#hero:before{background:linear-gradient(270deg,rgba(255,255,255,.92) 0,rgba(255,255,255,.75) 45%,rgba(255,255,255,0) 75%)!important}
+[dir=ltr] #hero:before{background:linear-gradient(90deg,rgba(255,255,255,.92) 0,rgba(255,255,255,.75) 45%,rgba(255,255,255,0) 75%)!important}
+#hero h2{color:var(--n-ink)!important;font-size:30px!important;text-shadow:none!important}
+#hero .hs{color:var(--n-mute)!important;font-weight:600;opacity:1!important}
+#hero .hav{width:86px!important;height:86px!important;border:4px solid var(--n-gold)!important;background:#fff!important;box-shadow:0 5px 0 rgba(0,0,0,.12)!important}
+#pf2 .pc{background:#fff!important;color:var(--n-ink)!important;border:2px solid var(--n-line)!important;border-radius:20px!important;box-shadow:0 4px 0 var(--n-line)!important;min-height:52px;font-weight:700}
+#pf2 .pc.on{border-color:var(--n-gold)!important;box-shadow:0 4px 0 #F1DFA8!important}
+#pf2 .pc.add{border-style:dashed!important}
+
+/* 8. Home: today's steps */
+#jcard2{background:linear-gradient(180deg,#FFFFFF,#FFFDF6)!important;border:4px solid var(--n-gold)!important;border-radius:30px!important}
+#jcard2 h2{text-align:center;font-size:25px}
+#jcard2 h2:before,#jcard2 h2:after{content:"★";color:var(--n-gold);margin-inline:8px}
+.jpath:before{background:var(--n-line)!important;height:8px!important;top:30px!important}
+.jst{color:var(--n-ink)!important;font-size:15px!important;font-weight:700!important}
+.jst .jb{width:62px!important;height:62px!important;background:#fff!important;border:4px solid var(--n-line)!important;filter:none!important;opacity:1!important;box-shadow:0 4px 0 var(--n-line)}
+.jst .jb img{object-fit:contain!important;padding:4px;border-radius:50%}
+.jst.cur .jb{border-color:var(--n-gold)!important;box-shadow:0 0 0 5px rgba(255,202,72,.35),0 4px 0 #E9B93A!important;animation:nzpulse 1.8s ease-in-out infinite}
+.jst.ok .jb{border-color:var(--n-turq)!important;background:#E6FAF7!important;color:var(--n-pri)!important}
+.jst .jb.lk img{filter:grayscale(.7);opacity:.55}
+#jcard2 .jgo{background:var(--n-pri)!important;color:#fff!important;font-size:22px!important;border-radius:24px!important;min-height:70px;flex-direction:column;display:flex;align-items:center;justify-content:center;gap:0}
+#jcard2 .jgo small{color:rgba(255,255,255,.88)!important;font-size:14px}
+@keyframes nzpulse{50%{transform:scale(1.07)}}
+
+/* 9. Home: activity tiles as illustrated cards */
+.tiles{gap:14px!important}
+.tiles .tile,.tiles .tile.kid,#app .tiles.tl2 .tile.kid{
+  background:#fff!important;color:var(--n-ink)!important;border:0!important;border-radius:28px!important;
+  box-shadow:0 6px 0 var(--c,#D6E4EE),0 14px 20px rgba(23,51,75,.10)!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center!important;
+  padding:12px 8px 14px!important;gap:4px!important;position:relative;min-height:0!important
+}
+.tiles .tile .tk,#app .tiles.tl2 .tile.kid .tk{width:100%!important;height:auto!important;display:flex!important;justify-content:center;grid-row:auto!important;
+  background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--c,#DDF7FA) 35%,#fff) 0,#fff 70%);border-radius:22px}
+.tiles .tile .tk img,#app .tiles.tl2 .tile.kid .tk img{width:min(118px,80%)!important;height:auto!important;aspect-ratio:1!important;object-fit:contain!important;border-radius:0!important;background:none!important;filter:drop-shadow(0 6px 6px rgba(23,51,75,.12))}
+.tiles .tile .tk svg,.tiles .tile .emo{display:none!important}
+.tiles .tile b,#app .tiles.tl2 .tile.kid b{font-family:var(--disp);font-size:21px!important;color:var(--n-ink)!important;white-space:normal!important}
+.tiles .tile .mute{color:var(--n-mute)!important;font-size:14px!important;white-space:normal!important}
+.tiles .tile .lk{position:absolute;top:10px;inset-inline-end:10px;width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 3px 8px rgba(23,51,75,.2);font-size:16px;filter:none!important}
+.tiles .tile:active{transform:translateY(4px)}
+
+/* 10. Section banners */
+.bnr{height:130px!important;border-radius:28px!important;border:4px solid #fff;box-shadow:var(--n-shadow)!important;
+  background:linear-gradient(135deg,var(--n-bg1),#fff 70%)}
+.bnr img{object-fit:contain!important;padding:8px;width:100%;height:100%}
+.bnr span{background:var(--n-pri)!important;color:#fff!important;font-family:var(--disp)!important;font-size:20px!important;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+
+/* 11. Surah map */
+.map{background:#CFEFD4 url(img/n/map-tile.webp) center top/100% auto repeat-y!important;border-radius:30px!important;border:4px solid #fff;box-shadow:var(--n-shadow)!important}
+.map .pth polyline{stroke:#fff!important;stroke-width:9!important;stroke-dasharray:1 0!important;filter:drop-shadow(0 3px 0 rgba(0,0,0,.12))}
+.nd .c{width:60px!important;height:60px!important;border:4px solid #fff!important;background:var(--n-pri)!important;color:#fff!important;font-family:var(--disp);font-weight:800;font-size:24px!important;box-shadow:0 5px 0 rgba(0,0,0,.2)!important}
+.nd.cur .c{background:var(--n-gold)!important;color:var(--n-ink)!important;box-shadow:0 0 0 6px rgba(255,255,255,.7),0 5px 0 #E9B93A!important}
+.nd.done .c{background:var(--n-turq)!important}
+.nd b{background:#fff!important;color:var(--n-ink)!important;font-weight:700;border-radius:12px!important;padding:1px 8px!important;box-shadow:0 3px 0 rgba(0,0,0,.1);white-space:normal}
+.nd .st3{background:#fff!important;color:#C9B37A!important;border-radius:12px;padding:0 5px}
+.nd .st3 i.on,.st3 i.on{color:#F5A700!important}
+
+/* 12. Memorization lesson: calm ivory page */
+#app .ayc,body .page{background:var(--n-ivory)!important;color:var(--n-ink)!important;border:3px solid #F0DFB0!important;border-radius:26px!important;box-shadow:inset 0 0 0 5px #fff,0 6px 0 #EADBB2!important;font-family:var(--quran)!important;line-height:2.25!important;word-break:normal!important;overflow-wrap:normal!important}
+#app .ayc.f{border-color:var(--n-gold)!important;box-shadow:inset 0 0 0 5px #fff,0 0 0 4px rgba(255,202,72,.35),0 6px 0 #EADBB2!important}
+.ayc .an{background:var(--n-pri)!important;color:#fff!important}
+.dots i{border-color:var(--n-line)!important}
+.dots i.f{background:var(--n-turq)!important;border-color:var(--n-turq)!important}
+#app .iltb .btn{min-height:76px;font-size:14px!important;flex-direction:column;gap:4px}
+#app .iltb .btn.ghost{background:#fff!important}
+.dwst .now{background:var(--n-gold)!important;color:var(--n-ink)!important}
+
+/* 13. Hadith, adhkar and habits */
+.hdi{border-radius:24px!important;box-shadow:var(--n-shadow)!important}
+.hbadge{background:var(--n-gold)!important;color:var(--n-ink)!important}
+.hq{background:var(--n-bg1)!important;border-radius:22px!important}
+.hq .ho button{background:#fff!important;color:var(--n-ink)!important;border:2px solid var(--n-line)!important;border-radius:18px!important;font-weight:700;min-height:54px}
+.hq .ho button.ok{background:#C9F2E7!important;border-color:var(--n-turq)!important}
+body .dhikr{background:var(--n-ivory)!important;color:var(--n-ink)!important;border-radius:20px!important}
+.five button,.wk button{background:#fff!important;color:var(--n-ink)!important;border:2px solid var(--n-line)!important;border-radius:18px!important;min-height:56px;font-weight:700}
+.five button.on,.wk button.on{background:#C9F2E7!important;border-color:var(--n-turq)!important;color:#0B5A45!important}
+.chk{border-color:var(--n-line)!important;background:#fff!important}
+.chk.on{background:var(--n-turq)!important;border-color:var(--n-turq)!important}
+body .bars i{background:linear-gradient(var(--n-acc),var(--n-coral))!important;border-radius:8px 8px 0 0}
+
+/* 14. Stories, games, drawing, stickers */
+.bkc{background:#fff!important;color:var(--n-ink)!important;border:0!important;border-radius:24px!important;box-shadow:var(--n-shadow)!important}
+.bkt{background:var(--n-ivory)!important;color:var(--n-ink)!important}
+#app .gtl .item{background:#fff!important;border:0!important;border-radius:26px!important;box-shadow:var(--n-shadow)!important}
+.gtl .item .emo{background:var(--n-bg1)!important}
+.gtl .item b{color:var(--n-ink)!important}
+.book{border-radius:26px!important;box-shadow:var(--n-shadow)!important}
+
+/* 15. Dialogs and parent PIN */
+#modal .modal{background:rgba(23,51,75,.45)!important;backdrop-filter:blur(4px)}
+#modal .card{border:4px solid var(--n-gold)!important;max-height:calc(100% - 16px);overflow:auto}
+.field input[type=password]{text-align:center;font-size:26px!important;direction:ltr}
+.thb{background:#fff!important;color:var(--n-ink)!important;border:3px solid var(--n-line)!important;border-radius:22px!important;box-shadow:0 4px 0 var(--n-line)!important}
+.thb.on{border-color:var(--n-gold)!important}
+
+/* 16. Certificates and rewards */
+.cert{position:relative;background:#fff!important;border:4px solid var(--n-gold)!important;border-radius:28px!important;box-shadow:var(--n-shadow)!important}
+.cert img.chr{display:block;width:150px;height:auto;margin:0 auto -6px}
+
+/* 17. Motion */
+@media (prefers-reduced-motion:no-preference){
+  #splash .lantern{animation:nzfloat 4s ease-in-out infinite!important}
+  .teach img.tch{animation:nzfloat 5s ease-in-out infinite}
+}
+@keyframes nzfloat{50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
