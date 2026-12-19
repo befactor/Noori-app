@@ -61,6 +61,7 @@
 .g2-cone>img:not(.ghost),.g2-drink {animation:g2-drop .4s ease-out}
 .g2-bowl>img {width:185px}
 .g2-bowl .front {clip-path:polygon(0 22%,10% 32%,30% 41%,50% 43%,70% 41%,90% 32%,100% 22%,100% 100%,0 100%)}
+.g2-bowl span {left:0}
 .g2-bowl span img {width:65px;height:66px}
 .g2-bowl.mix {animation:g2-nudge .14s infinite}
 .g2-bowl.mix span {animation:g2-spin .4s infinite;transform-origin:0 25px}
@@ -111,9 +112,9 @@
 .g2-sky {height:clamp(310px,53dvh,460px);margin:0 3px -13px;background:#66d7fc url(img/g/sky.webp) center/cover;display:flex;justify-content:space-evenly;align-items:flex-end}
 .g2-board button.g2-float:not(.btn) {background:transparent;position:relative;flex:0 1 29%;padding:0 2px;bottom:10%;
   animation:g2-rise var(--speed) linear infinite alternate;max-width:120px}
-.g2-float:nth-child(2) {animation-delay:calc(-.77 * var(--speed))}
-.g2-float:nth-child(3) {animation-delay:calc(-.32 * var(--speed))}
-.g2-float:nth-child(4) {animation-delay:calc(-1.08 * var(--speed))}
+.g2-board button.g2-float:nth-child(2) {animation-delay:calc(-.77 * var(--speed))}
+.g2-board button.g2-float:nth-child(3) {animation-delay:calc(-.32 * var(--speed))}
+.g2-board button.g2-float:nth-child(4) {animation-delay:calc(-1.08 * var(--speed))}
 .g2-float span {display:block;position:relative}
 .g2-float img {width:100%;filter:hue-rotate(var(--tone));display:block}
 .g2-float b {position:absolute;inset:0 0 14%;display:grid;place-items:center;font:800 clamp(27px,9vw,39px)/1 var(--body);color:#142a52;
