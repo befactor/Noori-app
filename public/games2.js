@@ -161,16 +161,20 @@
     g.choices=shuffle([g.score,...others.slice(0,1+g.level)]);
   }
   function washLine(i) { return t(washing[i][3],washing[i][4]); }
+  function washPic(key) {
+    const useHijab = S.child.gender === 'girl' && (key === 'face' || key === 'head');
+    return pic(useHijab ? key + '-girl' : key);
+  }
   function wudu(g) {
     const help=g.score<g.total&&(!g.level||g.msg);
     const steps=washing.map(([key,a,e],i)=>`<span class="${i===g.score?'now':''}">
-      ${i<g.score?pic(key):num(i+1)}</span>`).join('');
-    if(g.waiting) return `<div class="g2-water">${pic('feet')}<strong>${washLine(7)}</strong><div class="g2-track">${steps}</div></div>`;
+      ${i<g.score?washPic(key):num(i+1)}</span>`).join('');
+    if(g.waiting) return `<div class="g2-water">${washPic('feet')}<strong>${washLine(7)}</strong><div class="g2-track">${steps}</div></div>`;
     const choices=g.choices.map(i=>{
       const [key,a,e]=washing[i];
-      return button(key,t(a,e),pic(key)+t(a,e),'g2-step'+(g.msg&&i===g.score?' hint':''));
+      return button(key,t(a,e),washPic(key)+t(a,e),'g2-step'+(g.msg&&i===g.score?' hint':''));
     }).join('');
-    return `<div class="g2-water">${pic(g.score?washing[g.score-1][0]:'drop')}
+    return `<div class="g2-water">${washPic(g.score?washing[g.score-1][0]:'drop')}
       <strong>${g.score?washLine(g.score-1):t('بسم الله','In the name of Allah')}</strong>
       <div class="g2-track">${steps}</div></div>
       <div class="g2-question">${speakBtn()}${message(g,help?washLine(g.score):g.score?t('ما الخطوة التالية؟','What comes next?'):t('بماذا نبدأ؟','What comes first?'))}</div>
