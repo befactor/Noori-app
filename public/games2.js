@@ -519,7 +519,17 @@
   const originalNew=newGame, originalAction=gameAct, originalView=vGame;
   const originalRender=render, originalTip=tip;
   const games={ice:kitchen,juice:kitchen,lantern:workshop,wudu,balloons};
+  // Legacy streaks are appended to body by a private callback, sometimes
+  // after render. Keep the counter but localize the English banner.
+  const streaks=new MutationObserver(records=>{
+    for(const record of records)for(const el of record.addedNodes){
+      if(!el.classList?.contains('g20tst'))continue;
+      if(!G||G.over||V.v!=='game')el.remove();
+      else if(S.lang==='en')el.textContent=el.textContent.replace(/^.*?(?=[0-9])/, '★ ');
+    }
+  });
   newGame=function(id) {
+    document.querySelectorAll('.cheer,.conf,.g20tst,.g20fx').forEach(el=>el.remove());
     const entry=additions.find(a=>a[0]===id);
     if (!entry) {
       originalNew(id);
@@ -928,7 +938,7 @@
 
   function progress(g,bar) {
     const n=Math.min(g.total,g.score);
-    bar.querySelector('i').style.width=(100*n/g.total)+'%';
+    bar.querySelector('i').style.transform='scaleX('+(n/g.total)+')';
     bar.querySelector('bdi').textContent=num(n)+t(' من ',' / ')+num(g.total);
     bar.setAttribute('aria-valuenow',n);
   }
@@ -938,12 +948,17 @@
     if(drag)release(null,true);
     cancelAnimationFrame(frame);
     originalRender();
+    streaks.disconnect();
+    if(V.v==='game'&&G&&!G.entry)streaks.observe(document.body,{childList:true});
     const app=$('app');
     if(V.v==='games') catalogue(app);
     if(V.v!=='game'||!G) return;
     const g=G;
 
-    if(g.over){react('happy');return;}
+    if(g.over){
+      document.querySelector('.g20tst')?.remove();
+      react('happy');return;
+    }
     const board=app.querySelector('.g2-board,.gplay');
     if(!board) return;
     if(!g.entry)legacyBoard(g,board);
