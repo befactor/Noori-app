@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/(.*)", "destination": "https://noori-my-light.vercel.app/$1" }
+  ]
+}
