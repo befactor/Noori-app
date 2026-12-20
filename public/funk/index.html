@@ -1063,48 +1063,127 @@ function bossStep(dt){const o=boss;if(!o)return;if(!o.on){if(P.z>o.z0+13)return;
 const LEVELS=[
  {name:'Desert Canyon',th:'desert',gc:0xff9d3d,ge:0x80400a,hint:'Drag on the left side to move. Tap JUMP twice for a double jump. SPIN breaks crates and beats scorpions.',
   make:B=>B.g(18,s=>{s.ap(0,-2,3);s.row('bbb',-8);s.foe(-13,1.3)}).gap(3).g(14,s=>{s.lan(-1);s.ap(-1.8,-3,3);s.row('b.b',-8);s.foe(-11,1.6)}).up(1.2).g(12,s=>{s.ap(0,-2,3);s.cr('j',0,-7);s.col(0,-7,3,2.6)}).gap(3.5)
-   .g(18,s=>{s.row('btb',-6);s.foe(-11,1.9);s.ap(1.8,-9,4)},{arch:1}).up(1.2).g(10,s=>{s.lan(-1);s.ap(0,-3,4)}).gap(3.5).g(22,s=>{s.row('bqb',-5);s.foe(-10,2);s.foe(-15,1.7);s.ap(0,-12,3)}).gem()},
+   .g(18,s=>{s.row('btb',-6);s.foe(-11,1.9);s.ap(1.8,-9,4)},{arch:1}).up(1.2).g(10,s=>{s.lan(-1);s.ap(0,-3,4)}).gap(3.5).g(22,s=>{s.row('bqb',-5);s.foe(-10,2);s.foe(-15,1.7);s.ap(0,-12,3)})
+   .gap(3).g(18,s=>{s.cr('camp',-1.8,-2);s.ap(0,-5,4);s.cr('steel',0,-11);s.col(0,-11,2,3.2);s.foe(-15,1.4)})
+   .up(1.2).g(14,s=>{s.row('b.t.b',-4);s.cac(-2,-9);s.ap(1.5,-8,3);s.foe(-11,1.6)})
+   .gap(3.5).g(16,s=>{s.lan(-1);s.ap(-1.8,-3,3);s.ap(1.8,-3,3);s.row('bjb',-9);s.col(0,-9,3,2.6);s.foe(-13,1.8)},{arch:1})
+   .gap(6,s=>{s.mov(0,-3,2.6,2.6,'x',1.2,1);s.ap(0,-3,1,.6)})
+   .g(18,s=>{s.cac(-1.6,-4);s.cac(1.6,-8);s.ap(0,-6,4);s.roll(1.6,-17,-11,.7,3.2,0xb86a2a);s.foe(-14,1.7)})
+   .up(1.2).g(12,s=>{s.cr('camp',1.8,-2);s.row('qbq',-7);s.ap(0,-10,3)})
+   .gap(3.5).g(20,s=>{s.foe(-4,1.6);s.foe(-9,1.9);s.row('btb',-13);s.ap(-1.8,-15,4);s.ap(0,-18,2)})
+   .gap(3).g(16,s=>{s.lan(-1);s.cr('steel',-1.6,-6);s.cr('steel',1.6,-6);s.cr('j',0,-6);s.col(0,-6,4,2.6);s.foe(-12,1.5)})
+   .gap(3).g(16,s=>{s.cr('camp',-1.8,-2);s.row('bqb',-6);s.foe(-10,1.7);s.ap(0,-13,3)}).up(1.2).g(14,s=>{s.cac(-1.6,-5);s.ap(1.6,-3,4);s.cr('j',0,-9);s.col(0,-9,4,2.6)}).gap(3.5).g(16,s=>{s.foe(-4,1.8);s.row('b.b.b',-9);s.ap(0,-13,3)}).gem()},
  {name:'Oasis Palms',th:'oasis',gc:0x3ccfe0,ge:0x0a5a70,hint:'Jump on the big pink lilies to bounce high over the water!',
   make:B=>B.g(16,s=>{s.ap(0,-2,3);s.row('bb',-7);s.foe(-12,1.3)}).gap(6,s=>{s.pad(0,-3);s.col(0,-3,3,2.2)}).g(12,s=>{s.lan(-1);s.ap(1.8,-3,3);s.row('b.b',-8)},{fall:1})
    .gap(10,s=>{s.pad(-.9,-2.6);s.pad(.9,-7);s.ap(-.9,-2.6,1,2.4);s.ap(.9,-7,1,2.4)}).up(1.2).g(14,s=>{s.row('bjb',-4);s.col(0,-4,3,2.6);s.foe(-9,1.7);s.foe(-12,1.4)})
    .gap(3.5).g(10,s=>{s.lan(-1);s.ap(0,-3,3)}).gap(14,s=>{s.pad(0,-2.4);s.pad(-.9,-6.6);s.pad(.9,-10.8);s.ap(0,-2.4,1,2.6);s.ap(-.9,-6.6,1,2.6);s.ap(.9,-10.8,1,2.6)})
-   .g(18,s=>{s.row('btqb',-5);s.foe(-10,1.9);s.ap(0,-12,3)},{fall:1}).gem()},
+   .g(18,s=>{s.row('btqb',-5);s.foe(-10,1.9);s.ap(0,-12,3)},{fall:1})
+   .gap(3.5).g(14,s=>{s.cr('camp',-1.8,-2);s.ap(0,-4,4);s.row('b.b',-9);s.foe(-11,1.5)},{fall:1})
+   .gap(8,s=>{s.pad(-.9,-2.2);s.pad(.9,-5.8);s.ap(-.9,-2.2,1,2.4);s.ap(.9,-5.8,1,2.4)})
+   .g(12,s=>{s.cr('steel',0,-5);s.col(0,-5,2,3.2);s.foe(-9,1.7)})
+   .gap(7,s=>{s.mov(0,-3.5,2.6,2.6,'x',1.2,1);s.ap(0,-3.5,1,.6)})
+   .up(1.2).g(16,s=>{s.lan(-1);s.row('bjb',-6);s.col(0,-6,3,2.6);s.foe(-10,1.8);s.foe(-13,1.5);s.ap(1.8,-14,2)})
+   .gap(12,s=>{s.pad(0,-2.4);s.pad(-1,-6.4);s.pad(1,-10);s.ap(0,-2.4,1,2.6);s.ap(-1,-6.4,1,2.6);s.ap(1,-10,1,2.6)})
+   .g(14,s=>{s.cr('camp',1.8,-2);s.row('btb',-7);s.ap(0,-11,3)},{fall:1})
+   .gap(3.5).g(18,s=>{s.foe(-4,1.9);s.row('bqb',-8);s.foe(-12,2);s.ap(-1.8,-15,4)})
+   .gap(6,s=>{s.pad(0,-3);s.col(0,-3,3,2.2)}).g(14,s=>{s.cr('camp',-1.8,-2);s.row('bjb',-7);s.col(0,-7,3,2.6);s.foe(-11,1.6)}).gap(3).g(16,s=>{s.ap(1.8,-3,4);s.row('qbq',-9);s.foe(-13,1.8)},{fall:1}).gem()},
  {name:'Wadi Rum Night',th:'night',gc:0x7fe6ff,ge:0x1a6ab0,hint:'Ride the moving rocks across the glowing valley.',
   make:B=>B.g(14,s=>{s.ap(0,-2,3);s.row('bb',-8);s.foe(-11,1.3)}).gap(7,s=>{s.mov(0,-3.5,2.6,2.6,'z',1.6,1);s.ap(0,-3.5,1,.4)}).g(10,s=>{s.lan(-1);s.row('b.b',-6)})
    .gap(8,s=>{s.mov(0,-4,2.6,2.6,'x',1.3,1.1);s.ap(0,-4,1,.6)}).up(1.2).g(14,s=>{s.ap(0,-2,4);s.foe(-7,1.7);s.foe(-11,1.5);s.row('btb',-10)})
    .gap(10,s=>{s.mov(0,-2.8,2.4,2.4,'z',1.2,1.2);s.mov(0,-7.3,2.4,2.4,'z',1.2,1.2)}).g(10,s=>{s.lan(-1);s.ap(0,-3,3)}).gap(6,s=>{s.mov(0,-3,2.6,2.6,'y',1,1.1);s.col(0,-3,2,1.6)})
-   .up(1.6).g(20,s=>{s.row('bqb',-5);s.foe(-9,2);s.foe(-14,1.8);s.ap(0,-12,3)}).gem()},
+   .up(1.6).g(20,s=>{s.row('bqb',-5);s.foe(-9,2);s.foe(-14,1.8);s.ap(0,-12,3)})
+   .gap(3.5).g(14,s=>{s.cr('camp',-1.8,-2);s.ap(0,-4,4);s.row('bb',-9);s.foe(-12,1.6)})
+   .gap(8,s=>{s.mov(0,-4,2.6,2.6,'z',1.4,1.1);s.ap(0,-4,1,.5)})
+   .g(12,s=>{s.cr('steel',-1.6,-5);s.cr('j',1.6,-5);s.col(1.6,-5,3,2.6);s.foe(-9,1.7)})
+   .gap(8,s=>{s.mov(0,-4,2.6,2.6,'x',1.4,1.2);s.ap(0,-4,1,.6)})
+   .up(1.2).g(16,s=>{s.lan(-1);s.row('btb',-6);s.foe(-10,1.9);s.foe(-13,1.7);s.ap(0,-14,3)})
+   .gap(6,s=>{s.mov(0,-3,2.6,2.6,'y',1,1.1);s.col(0,-3,2,1.6)})
+   .up(1.4).g(14,s=>{s.cr('camp',1.8,-2);s.row('qbq',-7);s.ap(0,-11,3)})
+   .gap(9,s=>{s.mov(0,-2.5,2.4,2.4,'z',1,1.2);s.mov(0,-6.5,2.4,2.4,'z',1,1.2)})
+   .g(18,s=>{s.foe(-4,2);s.foe(-8,1.8);s.row('bjtb',-12);s.ap(0,-15,4)})
+   .gap(3.5).g(14,s=>{s.cr('camp',-1.8,-2);s.row('btb',-7);s.foe(-11,1.8)}).gap(8,s=>{s.mov(0,-4,2.6,2.6,'x',1.4,1.1);s.ap(0,-4,1,.6)}).g(16,s=>{s.ap(0,-3,4);s.row('bqb',-10);s.foe(-13,1.7)}).gem()},
  {name:'Coral Reef',th:'reef',gc:0xff7a9a,ge:0x80203a,hint:'Underwater! Tap JUMP again and again to swim up. Stay away from the jellyfish.',
   make:B=>B.g(26,s=>{s.ap(0,-3,4,1.2);s.blk(0,-10,6,2.4,1.2,0xff7a9a);s.col(0,-10,2,2.4);s.foe(-15,1.2);s.ap(-1.8,-18,3,2.5);s.row('bb',-22)})
    .g(30,s=>{s.lan(-1);s.foe(-6,1,{k:'jelly',ax:'y',amp:1.6,dy:1.5,x:-1.2});s.foe(-9,1,{k:'jelly',ax:'y',amp:1.6,dy:1.5,x:1.2});s.cur(-12,-20,4);s.ap(0,-15,4,2);s.blk(-1.5,-24,3,3.2,1.2,0xb07aff);s.blk(1.5,-26,3,1.4,1.2,0xff9d5c);s.row('bjb',-29)})
    .g(30,s=>{s.bub(-2,12);s.ap(0,-3,7,2.2);s.foe(-16,1.4);s.blk(0,-20,6,3,1.2,0x5cd6c9);s.col(0,-20,2,3.4);s.foe(-25,1,{k:'jelly',ax:'y',amp:2,dy:1.2})})
-   .g(28,s=>{s.lan(-1);s.cur(-4,-12,-4);s.ap(1.5,-6,4,1.5);s.row('btqb',-15);s.foe(-20,1.6);s.ap(0,-23,3,2)}).gem()},
+   .g(28,s=>{s.lan(-1);s.cur(-4,-12,-4);s.ap(1.5,-6,4,1.5);s.row('btqb',-15);s.foe(-20,1.6);s.ap(0,-23,3,2)})
+   .g(28,s=>{s.cr('camp',-1.8,-2);s.ap(0,-4,5,1.5);s.blk(-1.5,-12,3,2.6,1.2,0x5cd6c9);s.blk(1.5,-16,3,2.6,1.2,0xff9d5c);s.foe(-20,1,{k:'jelly',ax:'y',amp:1.8,dy:1.2,x:0});s.row('bjb',-25)})
+   .g(30,s=>{s.lan(-1);s.cur(-4,-14,-4);s.ap(-1.5,-8,4,1.8);s.foe(-16,1.3);s.blk(0,-21,6,2.8,1.2,0xb07aff);s.col(0,-21,3,3.4);s.foe(-26,1,{k:'jelly',ax:'y',amp:1.6,dy:1.5,x:-1.2})})
+   .g(30,s=>{s.bub(-2,14);s.ap(0,-3,8,2.2);s.cr('camp',1.8,-18);s.foe(-22,1.5);s.row('btqb',-27)})
+   .g(26,s=>{s.foe(-6,1,{k:'jelly',ax:'y',amp:1.8,dy:1.4,x:1.2});s.ap(-1.5,-8,4,1.6);s.blk(0,-16,6,2.8,1.2,0xff7a9a);s.col(0,-16,2,3.4);s.ap(0,-22,3,2)})
+   .g(26,s=>{s.lan(-1);s.ap(0,-4,5,1.8);s.foe(-10,1.4);s.blk(-1.5,-16,3,2.6,1.2,0x5cd6c9);s.row('bqb',-22)}).g(24,s=>{s.bub(-2,12);s.ap(0,-3,6,2.2);s.foe(-18,1,{k:'jelly',ax:'y',amp:1.6,dy:1.5,x:-1.2});s.col(1.5,-20,3,1.6)}).gem()},
  {name:'Camel Run',th:'camel',gc:0xffc23d,ge:0x806010,hint:'Funk rides a camel! Steer left and right, and JUMP over walls and gaps.',
   make:B=>B.g(44,s=>{s.lan(-1);s.ap(0,-6,5);s.blk(0,-18,6,.8,.7,0xd98a4a,1);s.ap(0,-18,1,1.8);s.cac(-1.6,-26);s.ap(1.6,-24,4);s.cac(1.6,-34);s.ap(-1.6,-32,4);s.blk(0,-41,6,.8,.7,0xd98a4a,1)})
    .gap(3.5).g(44,s=>{s.lan(-1);s.roll(1.6,-30,-1,.7,5,0xb86a2a);s.ap(-1.6,-6,5);s.foe(-16,1.4);s.cac(0,-24);s.ap(-1.8,-24,1);s.ap(1.8,-24,1);s.blk(0,-36,6,.8,.7,0xd98a4a,1);s.ap(0,-36,1,1.8)})
    .gap(4).g(44,s=>{s.lan(-1);s.roll(-1.6,-34,-1,.7,5.5,0xb86a2a);s.roll(1.6,-40,-8,.7,4.5,0xb86a2a);s.ap(0,-5,6);s.cac(-1.8,-20);s.cac(1.8,-20);s.ap(0,-20,1);s.foe(-28,1.8)})
-   .gap(4.5).g(36,s=>{s.lan(-1);s.ap(0,-4,4);s.blk(0,-14,6,.8,.7,0xd98a4a,1);s.cac(-1.6,-22);s.cac(1.6,-28);s.ap(0,-22,4)}).gem()},
+   .gap(4.5).g(36,s=>{s.lan(-1);s.ap(0,-4,4);s.blk(0,-14,6,.8,.7,0xd98a4a,1);s.cac(-1.6,-22);s.cac(1.6,-28);s.ap(0,-22,4)})
+   .gap(4).g(44,s=>{s.lan(-1);s.ap(0,-5,5);s.cac(-1.6,-14);s.cac(1.6,-14);s.ap(0,-14,1);s.blk(0,-24,6,.8,.7,0xd98a4a,1);s.ap(0,-24,1,1.8);s.roll(1.6,-40,-28,.7,5,0xb86a2a);s.ap(-1.6,-34,4);s.foe(-38,1.6)})
+   .gap(4.5).g(44,s=>{s.lan(-1);s.cac(-1.6,-8);s.ap(1.6,-8,3);s.cac(1.6,-16);s.ap(-1.6,-16,3);s.cac(0,-24);s.ap(-1.8,-24,1);s.ap(1.8,-24,1);s.blk(0,-32,6,.8,.7,0xd98a4a,1);s.ap(0,-32,1,1.8);s.foe(-38,1.8)})
+   .gap(5).g(40,s=>{s.lan(-1);s.roll(-1.6,-36,-4,.7,5.5,0xb86a2a);s.roll(1.6,-38,-10,.7,4.8,0xb86a2a);s.ap(0,-6,8);s.blk(0,-24,6,.8,.7,0xd98a4a,1);s.cac(-1.8,-31);s.cac(1.8,-31);s.ap(0,-31,1)})
+   .gap(4).g(40,s=>{s.lan(-1);s.ap(-1.6,-5,4);s.cac(0,-12);s.ap(1.8,-12,1);s.ap(-1.8,-12,1);s.blk(0,-20,6,.8,.7,0xd98a4a,1);s.ap(0,-20,1,1.8);s.cac(-1.6,-28);s.cac(1.6,-34);s.ap(0,-31,4);s.foe(-37,1.6)}).gem()},
  {name:'Snowy Peak',th:'snow',gc:0x9fe2ff,ge:0x205a80,hint:'The ice is slippery, so move gently. Jump over the rolling snowballs!',
   make:B=>B.g(16,s=>{s.ap(0,-2,3);s.row('bb',-7);s.foe(-12,1.2)}).gap(3).g(16,s=>{s.lan(-1);s.roll(0,-15,-1,.8,3.2);s.ap(-1.8,-4,4)})
    .up(1.2).g(14,s=>{s.row('b.j.b',-4);s.col(0,-4,3,2.6);s.foe(-9,1.5);s.foe(-12,1.3)},{arch:1}).gap(3.5).g(12,s=>{s.lan(-1);s.ap(0,-3,4)},{dry:1})
-   .up(-1.2).g(24,s=>{s.roll(-1.5,-22,-1,.9,4);s.roll(1.5,-22,-1,.9,3.4);s.ap(0,-5,8);s.row('btb',-18)}).gap(3).g(18,s=>{s.lan(-1);s.foe(-7,1.8);s.row('bqb',-11);s.ap(0,-14,3)}).gem()},
+   .up(-1.2).g(24,s=>{s.roll(-1.5,-22,-1,.9,4);s.roll(1.5,-22,-1,.9,3.4);s.ap(0,-5,8);s.row('btb',-18)}).gap(3).g(18,s=>{s.lan(-1);s.foe(-7,1.8);s.row('bqb',-11);s.ap(0,-14,3)})
+   .gap(3).g(16,s=>{s.cr('camp',-1.8,-2);s.ap(0,-4,4);s.roll(-1.5,-15,-6,.8,3);s.cr('b',1.6,-12)})
+   .up(1.2).g(14,s=>{s.cr('steel',0,-5);s.col(0,-5,2,3.2);s.foe(-9,1.5);s.foe(-12,1.3)},{arch:1})
+   .gap(3.5).g(12,s=>{s.lan(-1);s.ap(0,-3,4)},{dry:1})
+   .gap(7,s=>{s.mov(0,-3.5,2.6,2.6,'x',1.2,1);s.ap(0,-3.5,1,.6)})
+   .g(24,s=>{s.roll(-1.5,-22,-2,.9,3.8);s.roll(1.5,-20,-2,.9,3.2);s.ap(0,-5,8);s.foe(-14,1.6);s.row('bjb',-19)})
+   .up(1.2).g(14,s=>{s.cr('camp',1.8,-2);s.row('qbq',-7);s.foe(-11,1.8);s.ap(0,-12,3)},{dry:1})
+   .gap(3.5).g(18,s=>{s.foe(-4,1.8);s.roll(1.6,-16,-6,.9,3.6);s.cr('b',-1.6,-10);s.cr('b',-.5,-10);s.ap(-1.8,-14,3)})
+   .gap(3).g(16,s=>{s.cr('camp',-1.8,-2);s.row('bjb',-7);s.col(0,-7,3,2.6);s.foe(-11,1.6)}).up(1.2).g(14,s=>{s.ap(0,-2,4);s.roll(-1.6,-13,-4,.8,3.2);s.foe(-10,1.7)}).gap(3.5).g(14,s=>{s.row('bqb',-6);s.ap(0,-10,3)},{dry:1}).gem()},
  {name:'Jungle Ruins',th:'jungle',gc:0x5cbd4a,ge:0x1a5a1a,hint:'Jump onto a vine to grab it and swing. Tap JUMP to let go!',
   make:B=>B.g(16,s=>{s.ap(0,-2,3);s.row('bb',-7);s.foe(-12,1.4)}).gap(8,s=>{s.vine(-4,5.6);s.ap(0,-4,1,1.5)}).g(14,s=>{s.lan(-1);s.log(-7,2.3,1.2);s.ap(-1.8,-10,3)})
    .gap(8,s=>{s.vine(-4,5.6);s.ap(0,-4,1,1.5)}).up(1.2).g(14,s=>{s.row('bjb',-4);s.col(0,-4,3,2.6);s.foe(-9,1.7);s.foe(-12,1.4)}).gap(3.5)
-   .g(16,s=>{s.lan(-1);s.log(-6,2.3,1.4);s.log(-11,2.3,1.1);s.ap(0,-8,3)}).gap(9,s=>{s.vine(-4.5,5.8);s.ap(0,-4.5,1,1.5)}).g(18,s=>{s.row('btqb',-5);s.foe(-10,1.9);s.ap(0,-13,3)}).gem()},
+   .g(16,s=>{s.lan(-1);s.log(-6,2.3,1.4);s.log(-11,2.3,1.1);s.ap(0,-8,3)}).gap(9,s=>{s.vine(-4.5,5.8);s.ap(0,-4.5,1,1.5)}).g(18,s=>{s.row('btqb',-5);s.foe(-10,1.9);s.ap(0,-13,3)})
+   .gap(3.5).g(14,s=>{s.cr('camp',-1.8,-2);s.ap(0,-4,4);s.log(-8,2.3,1.3);s.foe(-12,1.5)})
+   .gap(8,s=>{s.vine(-4,5.6);s.ap(0,-4,1,1.5)})
+   .g(14,s=>{s.cr('steel',-1.6,-5);s.cr('j',1.6,-5);s.col(1.6,-5,3,2.6);s.foe(-10,1.7)})
+   .gap(8,s=>{s.vine(-4,5.6);s.ap(0,-4,1,1.5)})
+   .g(10,s=>{s.lan(-1);s.ap(0,-4,3)})
+   .gap(9,s=>{s.vine(-4.5,5.8);s.ap(0,-4.5,1,1.5)})
+   .up(1.2).g(16,s=>{s.log(-5,2.3,1.3);s.log(-10,2.3,1.1);s.row('bqb',-13);s.ap(0,-8,3)})
+   .gap(3.5).g(18,s=>{s.cr('camp',1.8,-2);s.foe(-6,1.8);s.foe(-10,1.6);s.row('btb',-14);s.ap(-1.8,-16,3)})
+   .gap(8,s=>{s.vine(-4,5.6);s.ap(0,-4,1,1.5)}).g(14,s=>{s.cr('camp',1.8,-2);s.row('btb',-7);s.foe(-11,1.7)}).gap(3.5).g(16,s=>{s.log(-6,2.3,1.2);s.ap(0,-3,3);s.row('bqb',-12)}).gem()},
  {name:'Volcano Bridge',th:'volcano',gc:0xff3d3d,ge:0x801010,hint:'Some wooden bridges fall after you land, so keep moving! Wait for the lava fountains to sink.',
   make:B=>B.g(16,s=>{s.ap(0,-2,3);s.row('bb',-7);s.foe(-12,1.3)}).gap(8,s=>{s.crm(0,-2,2.4,2.4);s.crm(0,-5.5,2.4,2.4);s.ap(0,-2,1);s.ap(0,-5.5,1)})
    .g(16,s=>{s.lan(-1);s.fount(0,-7,2.8);s.ap(-1.8,-6,3);s.lava(1.8,-12,2,3)}).gap(11,s=>{s.crm(-1.2,-2,2.2,2.2);s.crm(1.2,-5.4,2.2,2.2);s.crm(0,-8.8,2.2,2.2);s.ap(0,-8.8,1)})
    .up(1.2).g(14,s=>{s.row('btb',-4);s.foe(-9,1.7);s.fount(-1.6,-12,2.4);s.fount(1.6,-12,2.4,1.2)}).gap(3.5).g(10,s=>{s.lan(-1);s.ap(0,-3,4)})
-   .gap(9,s=>{s.mov(0,-4.5,2.6,2.6,'x',1.3,1.1);s.ap(0,-4.5,1,.6)}).g(18,s=>{s.row('bqb',-5);s.foe(-10,2);s.lava(-1.8,-13,2,3);s.ap(1.8,-12,3)}).gem()},
+   .gap(9,s=>{s.mov(0,-4.5,2.6,2.6,'x',1.3,1.1);s.ap(0,-4.5,1,.6)}).g(18,s=>{s.row('bqb',-5);s.foe(-10,2);s.lava(-1.8,-13,2,3);s.ap(1.8,-12,3)})
+   .gap(3.5).g(14,s=>{s.cr('camp',-1.8,-2);s.ap(0,-4,4);s.fount(-1.6,-9,2.6);s.ap(.4,-8,3);s.foe(-12,1.6)})
+   .gap(8,s=>{s.crm(0,-2,2.4,2.4);s.crm(0,-5.6,2.4,2.4);s.ap(0,-2,1);s.ap(0,-5.6,1)})
+   .g(14,s=>{s.lava(-1.8,-5,2,3);s.cr('steel',1.6,-6);s.col(1.6,-6,2,3.2);s.fount(-1.6,-11,2.4,.8)})
+   .gap(9,s=>{s.mov(0,-4.5,2.6,2.6,'x',1.3,1.1);s.ap(0,-4.5,1,.6)})
+   .up(1.2).g(12,s=>{s.lan(-1);s.ap(0,-4,4);s.foe(-9,1.8)})
+   .gap(11,s=>{s.crm(-1.2,-2,2.2,2.2);s.crm(1.2,-5.4,2.2,2.2);s.crm(0,-8.8,2.2,2.2);s.ap(0,-8.8,1)})
+   .g(16,s=>{s.cr('camp',1.8,-2);s.row('btb',-6);s.fount(-1.6,-11,2.4);s.fount(1.6,-11,2.4,1.2);s.foe(-14,1.9)})
+   .gap(3.5).g(18,s=>{s.lava(1.8,-4,2,3);s.row('bqb',-8);s.foe(-12,2);s.ap(-1.8,-14,4)})
+   .gap(8,s=>{s.mov(0,-4,2.6,2.6,'x',1.2,1);s.ap(0,-4,1,.6)}).g(14,s=>{s.cr('camp',-1.8,-2);s.fount(1.6,-7,2.6);s.ap(-.4,-6,3);s.row('b.b',-11)}).gap(3.5).g(14,s=>{s.lava(-1.8,-5,2,3);s.row('bjb',-9);s.col(0,-9,3,2.6);s.foe(-12,1.8)}).gem()},
  {name:'Sky Islands',th:'sky',gc:0xffffff,ge:0x606a80,hint:'Hold JUMP while falling to glide. The golden wind pushes you sideways!',
   make:B=>B.g(14,s=>{s.ap(0,-2,3);s.row('bb',-8);s.foe(-11,1.3)}).gap(6,s=>{s.ap(0,-1.2,4,1.6,-1.2)}).g(10,s=>{s.lan(-1);s.ap(0,-3,3)})
    .gap(12,s=>{s.pad(0,-3,1.3,-.6);s.pad(0,-8.6,1.3,-.6);s.col(0,-3,2,2.6);s.col(0,-8.6,2,2.6)}).g(16,s=>{s.wind(-2,-14,3);s.row('b.j.b',-8);s.col(0,-8,3,2.6);s.foe(-12,1.5)})
    .gap(9,s=>{s.mov(0,-4.5,2.6,2.6,'x',1.8,1.1)}).up(1.2).g(12,s=>{s.lan(-1);s.ap(0,-3,4)}).gap(13,s=>{s.wind(-1,-12,-3);s.ap(0,-3,6,1.5,-1.6)})
-   .g(18,s=>{s.row('btqb',-5);s.foe(-10,1.9);s.ap(0,-13,3)}).gem()},
+   .g(18,s=>{s.row('btqb',-5);s.foe(-10,1.9);s.ap(0,-13,3)})
+   .gap(6,s=>{s.ap(0,-1.2,4,1.6,-1.2)}).g(14,s=>{s.cr('camp',-1.8,-2);s.ap(0,-4,3);s.row('bjb',-8);s.col(0,-8,3,2.6);s.foe(-12,1.5)})
+   .gap(7,s=>{s.pad(0,-3.5,1.3,-.4);s.col(0,-3.5,3,2.6)})
+   .g(16,s=>{s.wind(-2,-14,2.5);s.cr('steel',-1.6,-7);s.ap(0,-4,4);s.foe(-12,1.6)})
+   .gap(9,s=>{s.mov(0,-4.5,2.6,2.6,'x',1.6,1.1)})
+   .up(1.2).g(12,s=>{s.lan(-1);s.ap(0,-3,4)})
+   .gap(13,s=>{s.wind(-1,-12,3);s.ap(0,-3,6,1.5,-1.6)})
+   .g(18,s=>{s.cr('camp',1.8,-2);s.row('btb',-6);s.foe(-10,1.9);s.foe(-14,1.7);s.ap(0,-15,3)})
+   .gap(7,s=>{s.pad(0,-3.5,1.3,-.4);s.col(0,-3.5,3,2.6)}).g(14,s=>{s.cr('camp',1.8,-2);s.row('bjb',-7);s.col(0,-7,3,2.6);s.foe(-11,1.6)}).gap(9,s=>{s.mov(0,-4.5,2.6,2.6,'x',1.4,1.1)}).g(14,s=>{s.ap(0,-3,4);s.row('qbq',-9)}).gem()},
  {name:'Gem Temple',th:'temple',gc:0xff7ad8,ge:0x801a60,boss:1,hint:'Last level! Jump over the golden waves, then SPIN the big scorpion while it is dizzy. Beat it 3 times!',
   make:B=>B.g(14,s=>{s.ap(0,-2,3);s.row('bjb',-8);s.col(0,-8,3,2.6)}).gap(6,s=>{s.pad(0,-3,1.2,-.4,0xffc23d)}).g(12,s=>{s.lan(-1);s.roll(0,-11,-4,.8,3.6,0xfff1d6);s.ap(-1.8,-4,4)})
    .gap(8,s=>{s.crm(0,-2,2.4,2.4);s.mov(0,-5.6,2.4,2.4,'x',1.1,1.1)}).up(1.2).g(12,s=>{s.lan(-1);s.row('btqb',-6);s.foe(-10,1.6)})
+   .g(14,s=>{s.ap(0,-4,4);s.roll(1.6,-13,-5,.8,3.6,0xfff1d6);s.foe(-9,1.7)})
+   .gap(8,s=>{s.crm(0,-2,2.4,2.4);s.crm(0,-5.6,2.4,2.4);s.ap(0,-2,1);s.ap(0,-5.6,1)})
+   .g(14,s=>{s.lan(-1);s.cr('steel',-1.6,-6);s.cr('j',1.6,-6);s.col(1.6,-6,3,2.6);s.foe(-11,1.8)})
+   .gap(6,s=>{s.pad(0,-3,1.2,-.4,0xffc23d)})
+   .g(16,s=>{s.cr('camp',1.8,-2);s.roll(-1.5,-15,-4,.8,3.8,0xfff1d6);s.roll(1.5,-13,-4,.8,3.2,0xfff1d6);s.ap(0,-8,4);s.row('bqb',-13)})
+   .gap(8,s=>{s.mov(0,-4,2.4,2.4,'x',1.2,1.1);s.ap(0,-4,1,.6)})
+   .g(12,s=>{s.lan(-1);s.foe(-5,2);s.ap(0,-8,3)})
+   .g(12,s=>{s.cr('camp',-1.8,-2);s.row('bjb',-7);s.col(0,-7,3,2.6)}).gap(8,s=>{s.crm(0,-2,2.4,2.4);s.crm(0,-5.6,2.4,2.4);s.ap(0,-2,1);s.ap(0,-5.6,1)}).g(12,s=>{s.foe(-4,1.8);s.ap(0,-8,3)})
    .g(28,s=>{s.lan(-2);s.ap(-3,-4,3);s.ap(3,-4,3)},{w:12}).boss().gem()}
 ];
 
@@ -1116,7 +1195,7 @@ function save(d){try{localStorage.setItem(SK,JSON.stringify(d))}catch(e){}}
 let SV=load();
 
 /* ---------- Collectibles and side trips ---------- */
-const goals=[48,55,62,65,38,54,60,60,57,80];
+const goals=[140,140,165,165,80,155,150,160,135,130];
 let timed=false,timeMap=false,trip;
 function clockLabel(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
 function addApples(n){
@@ -1470,7 +1549,7 @@ function step(dt){tm+=dt;lvT+=dt;
  for(const a of anims){if(a.k=='spray')a.o.position.y=a.y+.46-.9*((tm*1.42)%1);else if(a.k=='wind')a.o.position.x=((tm*Math.abs(a.f)*1.2+a.ph*1.7)%7-3.5)*Math.sign(a.f)}
  for(const l of lanterns)if(!trip.lift&&!l.on&&P.z<l.z+.5&&P.y>l.y-1){burst(l.l.getWorldPosition(new T.Vector3()));l.on=true;l.l.material=M(0xffe27a,0xffb000);if(l.z<cp.z){cp.set(0,l.y,l.z);if(l.z<-4)toast('Checkpoint!')}}
  bossStep(dt);
- if(gem&&gem.visible){gem.rotation.y+=dt*2;gem.position.y=gem.userData.y+Math.sin(tm*2)*.2;if(!won&&(Math.hypot(P.x-gem.position.x,P.y+.6-gem.position.y,P.z-gem.position.z)<(th.mode=='swim'?2.6:2)))win()}
+ if(gem&&gem.visible){gem.rotation.y+=dt*2;gem.position.y=gem.userData.y+Math.sin(tm*2)*.2;if(!won&&(Math.hypot(P.x-gem.position.x,P.y+.6-gem.position.y,P.z-gem.position.z)<(th.mode=='swim'?3.2:2)))win()}
  const mv=Math.hypot(V.x,V.z);if(mv>.5)face=Math.atan2(V.x,V.z);let df=face-F.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));F.rotation.y+=df*Math.min(1,14*dt);
  walk+=mv*dt*2.2;
  F.position.copy(P);F.visible=inv<=0||Math.floor(tm*14)%2==0;
