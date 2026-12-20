@@ -659,3 +659,19 @@
 @media(prefers-reduced-motion:no-preference){
 .al-basin:after{content:"";position:absolute;left:10%;width:80%;height:19%;top:51%;border:3px solid #fff;border-radius:50%;animation:al-ring .6s both}
 }
+
+#app .gplay.v3-odd{position:relative}
+.gm-swarm{position:absolute;inset:0;z-index:4;pointer-events:none}
+.gm-swarm i{position:absolute;top:12%;left:5%;width:30px;height:23px;border:2px solid #8c5629;border-radius:48%;background:linear-gradient(#fff7,transparent 48%,#f4801688),linear-gradient(90deg,#ffd341 15%,#663632 16% 29%,#ffc122 30% 44%,#663632 45% 57%,#ffdf4e 58%)}
+.gm-swarm i+i{left:auto;right:5%;top:18%;scale:-1 1}
+.gm-swarm b{position:absolute;right:3px;top:5px;width:5px;height:7px;background:#4b2831;border-radius:50%;box-shadow:-1px 6px 0 #ff9b57}
+.gm-swarm i:before{content:"";position:absolute;left:-4px;top:-12px;width:15px;height:11px;border:1px solid #68b9e3;background:#e6ffff;border-radius:100% 60%;transform-origin:bottom right;box-shadow:8px -3px #b8edff}
+@media(prefers-reduced-motion:no-preference){
+.v3-odd .gcard:not(.al-bloom) .al-petals{animation:gm-sway 2.3s var(--delay) ease-in-out infinite alternate}
+.gm-swarm i:before{animation:gm-buzz .12s infinite alternate}
+.gm-swarm i{animation:gm-hover 1.6s ease-in-out infinite alternate}
+.gm-swarm i+i{animation-delay:-1.3s}
+}
+@keyframes gm-buzz{to{transform:rotate(35deg) scaleY(.6)}}
+@keyframes gm-sway{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+@keyframes gm-hover{to{translate:0 -12px}}

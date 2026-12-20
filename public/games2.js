@@ -882,6 +882,11 @@
         const {x,y}=center(item);
         burst(x,y);sound('pop');g.waiting=true;
         item.classList.add('al-bloom');
+        one('.gm-swarm').querySelectorAll('i').forEach((bee,i)=>{
+          const p=center(bee),dx=(x-p.x)*(i?-1:1),dy=y-p.y;
+          animate(bee,{transform:['none',`translate(${dx*.52}px,${dy*.48-22}px) rotate(-25deg)`,
+            `translate(${dx+(i?21:-21)}px,${dy-12}px) rotate(12deg)`],opacity:[1,1,.87]},560);
+        });
         floatUp(item,'★');
         animate(item,{transform:['scale(1)','scale(1.24) rotate(9deg)','scale(.12)'],opacity:[1,1,0]},540);
         later(g,()=>{g.waiting=false;g.popping=true;gameAct(v);g.popping=false;},527);return;
@@ -971,7 +976,7 @@
     }
     if(g.id==='odd'){
       hint(t('المس الشكل المختلف','Tap the odd one out'));
-      board.insertAdjacentHTML('afterbegin','<i class="al-butter"></i><i class="al-cloud"></i>');
+      board.insertAdjacentHTML('afterbegin','<i class="al-butter"></i><i class="al-cloud"></i><div class="gm-swarm" aria-hidden="true"><i><b></b></i><i><b></b></i></div>');
       all('.gcard').forEach((card,i)=>{
         card.style.setProperty('--delay',(-i*.54)+'s');
         card.insertAdjacentHTML('afterbegin','<i class="al-petals"></i>');
