@@ -1331,7 +1331,7 @@ function tripArt(){
  m.visible=!!(t.charge||t.shine);
  if(m.visible){
   m.position.set(P.x+(P.x>1?-1:1)*.985,P.y+1.45+.149*Math.sin(tm*4),P.z+.026);
-  m.position.lerp(t.origin,Math.max(0,1-(tm-t.born)*2.75));
+  if(t.origin)m.position.lerp(t.origin,Math.max(0,1-(tm-t.born)*2.75));
   m.rotation.y=t.chase?PI:0;m.rotation.z=.118*Math.sin(tm*3.21)
  }
  t.aura.visible=t.shine>0;
@@ -1477,7 +1477,7 @@ function step(dt){tm+=dt;lvT+=dt;
  if(ride){CAM.position.copy(P);CAM.rotation.y=F.rotation.y;const g=ground?Math.sin(tm*12):0;CAM.legs.forEach((l,i)=>l.rotation.x=(i%2?g:-g)*.5);CAM.visible=F.visible}}
 let last=performance.now();
 function frame(n){if($('map').style.display==='block'){requestAnimationFrame(frame);return}
- const dt=Math.min(.033,(n-last)/1000);last=n;if(run)step(dt);
+ const dt=Math.max(0,Math.min(.033,(n-last)/1000));last=n;if(run)step(dt);
  const por=innerWidth<innerHeight,base=Math.max(P.y,minY-2),tx=P.x*.55,ty=base+(por?3.4:2.9)+(th.mode=='ride'?.8:0),tz=P.z+(por?6.8:6.2),k=Math.min(1,6*dt);
  if(trip.chase){
   C.position.set(tx,base+(por?2.95:2.51),P.z-(por?6.26:5.73));
