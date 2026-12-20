@@ -769,6 +769,26 @@
       washChoices(g); sfx('ok'); render();
     }
   }
+  function catchLetter(x,y,end){
+    if(reduced.matches)return;
+    const bird=document.createElement('div');
+    bird.className='gm-swift';
+    bird.setAttribute('aria-hidden','true');
+    bird.innerHTML=`<svg viewBox="0 0 70 58">
+      <path fill="#247cc3" d="M16 32L0 21L4 40L21 43"/>
+      <ellipse fill="#19bfdf" cx="33" cy="34" rx="24" ry="19"/>
+      <ellipse fill="#fff5d2" cx="38" cy="40" rx="16" ry="12"/>
+      <circle fill="#47dcf2" cx="45" cy="21" r="18"/>
+      <path fill="#ff982e" d="M58 22Q66 19 70 25L59 29Z"/>
+      <circle cx="50" cy="19" r="6" fill="#133057"/><circle cx="52" cy="17" r="2.3" fill="white"/>
+      <ellipse fill="#ff8886" cx="44" cy="27" rx="5" ry="3"/>
+      <path class="gm-wing" fill="#3489df" d="M35 30Q3 2 6 26T35 36Z"/></svg>`;
+    bird.style.left=x-77+'px';bird.style.top=y-41+'px';
+    document.body.append(bird);
+    const dx=end.x-x,dy=end.y-y;
+    const fly=animate(bird,{transform:['translate(-95px,75px) rotate(-25deg)','translate(0,-25px)',`translate(${dx}px,${dy}px) scale(.75)`,`translate(${dx+58}px,${dy-65}px) scale(.6)`],opacity:[0,1,1,0]},790);
+    fly.onfinish=()=>bird.remove();
+  }
   function pop(g,v) {
     const b=one(`.g2-float[data-v="${v}"]`);
     if(!b)return;
@@ -782,7 +802,8 @@
     const token=document.createElement('strong');token.className='al-letter';
     token.textContent=letter(g.target);token.style.left=x+'px';token.style.top=y+'px';
     document.body.append(token);
-    const flight=animate(token,{transform:['scale(1.35)','translateY(-27px) scale(1.5)',`translate(${end.x-x}px,${end.y-y}px) scale(.35)`]},515);
+    catchLetter(x,y,end);
+    const flight=animate(token,{transform:['scale(1.35)','translateY(-27px) scale(1.5)',`translate(${end.x-x}px,${end.y-y}px) scale(.35)`]},528);
     if(flight)flight.onfinish=()=>token.remove();else token.remove();
     later(g,()=>{slot.classList.add('al-lit');bounce(slot);bounce(one('.al-pilot'));sound('coin')},400);
     burst(x,y);sound('pop');b.classList.add('pop');g.waiting=true;

@@ -626,3 +626,8 @@
 .al-mixing.v3-whirr,.al-mixing .v3-glass *,.al-mixing .v3-glass:before{animation:none!important}
 .al-mixing .al-chop{display:none}
 }
+
+.gm-swift{position:fixed;z-index:48;pointer-events:none;width:60px;transform-origin:right center}
+.gm-wing{transform-origin:35px 33px;animation:gm-flap .14s ease-in-out infinite alternate}
+@keyframes gm-flap{to{transform:rotate(-65deg) scaleY(.7)}}
+@media(prefers-reduced-motion:reduce){.gm-swift{display:none}}
