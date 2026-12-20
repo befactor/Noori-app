@@ -77,10 +77,13 @@
       g.options=shuffle(fruits.slice()).slice(0,gk('juiO',3+level));
       g.order=shuffle(g.options.slice()).slice(0,gk('juiK',2+level)).flatMap((f,i)=>Array(i===0?gk('juiR',level+1):1).fill(f));
     }
-    g.total=g.order.length+(g.id==='ice'?1:4);
+    g.served??=0;g.base??=0;
+    g.customers=g.level===2?3:2;
+    g.steps=g.order.length+(g.id==='ice'?1:4);
+    g.total=g.steps*g.customers;
   }
   function buildCone(g) {
-    const added=g.order.slice(0,g.score);
+    const added=g.order.slice(0,g.score-g.base);
     const height=68+(g.scoops-1)*39;
     return `<div class="g2-cone" style="--cap:${height}px">
       ${pic('cone',added.length?'':'ghost')}
@@ -130,6 +133,7 @@
         return src;
       }
       switch(kind){
+        case 'coin':voice(920,1060,.14,.15);voice(1420,1600,.18,.09,'sine',.09);break;
         case 'pop':voice(310,1080,.17,.23);break;
         case 'splash':voice(4400,650,.48,.32,'noise');voice(340,850,.18,.16,'sine',.09);break;
         case 'pour':
@@ -244,6 +248,7 @@
     const clean=()=>{ghost.remove();source.classList.remove('v3-away');if(!cancel&&!ok)wobble(source)};
     if(fly)fly.onfinish=clean;else clean();
     if(cancel)return;
+    if(d.g.customers)chain(d.g,!!ok);
     if(ok){
       burst(to.x,to.y,d.g.id==='wudu');
       react('happy');bounce(d.zone.el);
@@ -289,41 +294,118 @@
     if(sauces.includes(f)||f==='sprinkles')return `<span class="v3-bottle" style="--fruit:${f==='berry'?'#f53664':f==='syrup'?'#873a1d':'#66e0de'}">${pic(f)}</span>`;
     return pic(f);
   }
+  // All shop rewards last for this play session only.
+  const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+  const coin='<i class="al-coin" aria-hidden="true"></i>';
+  function chain(g,good){
+    g.streak=good?(g.streak||0)+1:0;
+    const tag=one('.al-chain');
+    if(tag){
+      tag.textContent=g.streak>1?'×'+num(g.streak):'';
+      if(good)bounce(tag);
+    }
+  }
+  function floatUp(el,symbol='♥'){
+    if(!el||reduced.matches)return;
+    const f=document.createElement('b'),p=center(el);
+    f.className='al-float';f.textContent=symbol;
+    f.style.left=p.x+'px';f.style.top=p.y+'px';document.body.append(f);
+    const a=animate(f,{transform:['translate(-50%,-20%) scale(.4)','translate(-50%,-130%) scale(1.24)','translate(-50%,-250%)'],opacity:[1,1,0]},800);
+    a.onfinish=()=>f.remove();
+  }
+  function liquid(){
+    return `<i class="v3-liquid"><b></b>${repeat(7,i=>`<u style="left:${6+i*13}%;animation-delay:-${i*.4}s"></u>`)}</i>`;
+  }
   function blender(g,pour){
-    const parts=g.order.slice(0,g.score).map((f,i)=>`<span style="left:${[6,48,25,1,49,25][i]}%;bottom:${[0,2,22,40,42,60][i]}%">${pic(f)}</span>`).join('');
+    const n=g.score-g.base,filled=n>g.order.length+1;
+    const parts=g.order.slice(0,n).map((f,i)=>`<span style="left:${[4,48,25,1,49,15,47][i]}%;bottom:${[0,2,22,40,42,59,63][i]}%;--d:${i*.08}s">${pic(f)}</span>`).join('');
     const jug=`<div class="v3-jar" style="--fruit:${juices[g.order[0]]};--level:${g.fill||0}">
-        <div class="v3-glass">${parts}<i class="v3-liquid"></i></div></div>`;
-    const glass=`<div class="v3-cup" style="--fruit:${juices[g.order[0]]}">${g.score===g.total-1?'<i class="v3-straw"></i>':''}<div class="v3-glass">${g.score>g.order.length+1?'<i class="v3-liquid"></i>':''}</div></div>`;
-    if(g.score===g.total-1)return piece('serve',t('قدّم العصير','Serve juice'),glass,'v3-ready');
-    if(g.score>g.order.length+1)return `<div data-zone="glass" class="v3-ready">${glass}</div>`;
+        <div class="v3-glass">${pour?'':parts}${liquid()}<div class="al-chop">${repeat(14,i=>`<i style="--c:${juices[g.order[i%g.order.length]]};--d:-${i*.143}s;--x:${(i*37)%80-40}px"></i>`)}</div></div></div>`;
+    const glass=`<div class="v3-cup" style="--fruit:${juices[g.order[0]]};--level:${filled?1:0}">${n===g.steps-1?'<i class="v3-straw"></i>':''}<div class="v3-glass">${liquid()}</div></div>`;
+    if(n===g.steps-1)return piece('serve',t('قدّم العصير','Serve juice'),glass,'v3-ready');
+    if(filled)return `<div data-zone="glass" class="v3-ready">${glass}</div>`;
     if(pour)return piece('pour',t('صبّ العصير','Pour juice'),jug,'v3-decant')+`<div data-zone="glass" class="v3-empty">${glass}</div>`;
     return `<div data-zone="jar" class="v3-machine">${jug}<div class="v3-base"><i></i></div></div>`;
   }
   function kitchen(g) {
-    const ice=g.id==='ice', n=g.score, target=g.order[n],ready=n===g.total-1;
+    const cat=(g.id==='ice')!==(g.served===1);
+    return `<div class="g2-shop ${g.id}" dir="ltr">
+      <div class="al-gulls"><i></i><i></i></div>
+      <div class="al-sign">${art('ic-game-'+g.id)}<bdi>${num(g.served+1)}/${num(g.customers)}</bdi></div>
+      <div class="al-counter"></div>
+      <div class="g2-request">
+        <div class="al-walk"><div class="v3-pet ${cat?'kitty':'panda'}">${pic(cat?'cat':'panda')}<i></i></div></div>
+        <div class="g2-order" aria-label="${g.order.map(f=>t(...names[f])).join(', ')}">
+          ${g.order.map(f=>`<span>${pic(f)}</span>`).join('')}
+        </div>
+      </div>
+      <div class="al-desk"></div>
+      <div class="al-work"></div>
+    </div>${message(g,'')}<div class="g2-tray"></div>`;
+  }
+  // Keep the walking customer and counter mounted between ingredient drops.
+  function prepare(g,key){
+    const ice=g.id==='ice',n=g.score-g.base,target=g.order[n],ready=n===g.steps-1;
     const blend=!ice&&n===g.order.length,pour=!ice&&n===g.order.length+1;
     const stage=!target?[]:!ice?g.options:flavors.includes(target)?g.options:sauces.includes(target)?sauces:[target];
-    const prompt=ready?(ice?t('قدّم المثلجات للقطّة','Drag the cone to Kitty'):t('قدّم العصير للباندا','Drag the drink to Panda')):
+    const prompt=ready?t('قدّم الطلب للزبون','Serve your customer'):
       blend?t('اضغط باستمرار للخلط','Hold the button to blend'):pour?t('اسحب الخلّاط إلى الكوب','Drag the jug to the glass'):
       !ice?(target?t('اسحب الفاكهة إلى الخلّاط','Drag fruit into the blender'):t('أضف المصّاصة','Add the straw')):
       n===0?t('اسحب البسكويت إلى الحامل','Drag the cone to the stand'):
       n<=g.scoops?t('اسحب النكهة إلى البسكويت','Scoop onto the cone'):
       target==='sprinkles'?t('هزّ العلبة فوق المثلجات','Shake the jar over the scoop'):
       target==='cherry'?t('ضع الكرزة في الأعلى','Put the cherry on top'):t('اسحب الصوص فوق المثلجات','Drizzle sauce on top');
-    return `<div class="g2-shop ${g.id}">
-      <div class="g2-request"><div class="v3-pet ${ice?'kitty':'panda'}" ${ready?'data-zone="pet"':''}>${pic(ice?'cat':'panda')}<i></i></div>
-        <div class="g2-order" aria-label="${g.order.map(f=>t(...names[f])).join(', ')}">
-          ${g.order.map((f,i)=>`<span class="${i<n?'done':i===n?'next':''}">${pic(f)}</span>`).join('')}
-        </div>
-      </div>
-      ${ice?`<div class="v3-stand"></div>${ready?piece('serve',t('قدّم الطلب','Serve'),buildCone(g),'v3-stack'):`<div data-zone="stand" class="v3-stack" style="height:${140+Math.min(n,g.scoops+1)*34}px">${buildCone(g)}</div>`}`:blender(g,pour)}
-    </div>
-    ${message(g,prompt)}
-    <div class="g2-tray">
-    ${target?stage.map(f=>piece(f,t(...names[f]),ingredient(f),'g2-choice'+(g.msg&&target===f?' hint':''))).join(''):
+    const shop=one('.g2-shop');
+    shop.classList.toggle('al-pour',pour);
+    if(ready)one('.v3-pet').dataset.zone='pet';
+    one('.g2-order').querySelectorAll('span').forEach((s,i)=>s.className=i<n?'done':i===n?'next':'');
+    one('.al-work').innerHTML=ice?'<div class="v3-stand"></div>'+(ready?piece('serve',prompt,buildCone(g),'v3-stack'):`<div data-zone="stand" class="v3-stack" style="height:${140+Math.min(n,g.scoops+1)*34}px">${buildCone(g)}</div>`):blender(g,pour);
+    one('.g2-hint').textContent=prompt;
+    one('.g2-tray').innerHTML=target?stage.map(f=>piece(f,t(...names[f]),ingredient(f),'g2-choice')).join(''):
       blend?piece('blend',prompt,'<i></i><b>'+t('اخلط','Blend')+'</b>','btn v3-power'):
-      ready||pour?'<span class="v3-direction">↟</span>':piece('straw',prompt,'<i class="v3-straw"></i>','g2-choice')}
-    </div>`;
+      ready||pour?`<span class="al-guide">${pic(ready?(ice?'cherry':'drink'):'drink')}<b>${ready?'↖':'→'}</b>${ready?pic(one('.kitty')?'cat':'panda'):''}</span>`:piece('straw',prompt,'<i class="v3-straw"></i>','g2-choice');
+    if(!key)return;
+    const landed=flavors.includes(key)?one('.g2-cone span:last-child'):fruits.includes(key)?one('.v3-glass span:last-of-type'):one('.g2-cone>:last-child,.v3-cup .v3-straw');
+    if(key!=='sprinkles')animate(landed,{transform:['translateY(-60px) rotate(-18deg)','scale(1.23,.65)','translateY(-10px) scale(.86,1.14)','scale(1)']},470);
+    if(key==='sprinkles'){
+      // The next ingredient becomes available only after the last sprinkle lands.
+      g.waiting=true;
+      animate(landed,[{opacity:0},{opacity:0,offset:.36},{opacity:1}],820);
+      later(g,()=>{g.waiting=false;sound('pop')},reduced.matches?0:840);
+      const rain=document.createElement('div');rain.className='al-rain';
+      rain.innerHTML=repeat(22,i=>`<i style="left:${i*17%98}%;background:hsl(${i*67} 94% 56%);animation-delay:${i*.015}s"></i>`);
+      one('.g2-cone').append(rain);
+      setTimeout(()=>rain.remove(),950);
+    }
+  }
+  function sale(g,source){
+    g.waiting=true;
+    const pet=one('.v3-pet'),shop=one('.g2-shop'),tip=one('.g2-hint');
+    const a=center(source),b=center(pet),dest=center(one('.al-bank'));
+    const dx=b.x-a.x,dy=b.y-a.y;
+    source.classList.remove('v3-away');
+    source.style.pointerEvents='none';
+    animate(source,{transform:['scale(1)',`translate(${dx*.58}px,${dy*.7-36}px) rotate(-14deg) scale(.78)`,`translate(${dx}px,${dy+24}px) scale(.37)`],opacity:[1,1,.15]},510);
+    one('.g2-tray').innerHTML=coin+coin+coin;
+    tip.textContent=t('لذيذ! شكرًا لك','Yum! Thank you!');
+    shop.classList.add('al-sold');
+    later(g,()=>{
+      source.style.visibility='hidden';pet.classList.add('v3-yum');sound('pop');
+      floatUp(pet);burst(b.x,b.y);
+      const token=document.createElement('div');token.innerHTML=coin;token.className='al-pay';
+      shop.append(token);
+      const pos=center(token);
+      animate(token,{transform:['scale(.4)','translateY(-46px) scale(1.5)',`translate(${dest.x-pos.x}px,${dest.y-pos.y}px) scale(.85)`]},540);
+      later(g,()=>{
+        token.remove();g.served++;sound('coin');one('.al-bank b').textContent=num(g.served);
+        bounce(one('.al-bank'));one('.al-walk').classList.add('al-bye');
+        later(g,()=>{
+          g.waiting=false;
+          if(g.served===g.customers)return finish(g);
+          g.base=++g.score;g.fill=0;recipe(g);render();
+        },reduced.matches?80:480);
+      },reduced.matches?90:530);
+    },reduced.matches?80:490);
   }
   function blend(d){
     const g=d.g,jar=one('.v3-jar');
@@ -341,12 +423,8 @@
     d.frame=requestAnimationFrame(step);
   }
   function serveDrop(g,d){
-    const key=d.key,n=g.score;
-    if(key==='serve'){
-      g.waiting=true;d.source.style.visibility='hidden';
-      one('.v3-pet').classList.add('v3-yum');sound('pop');
-      later(g,()=>finish(g),920);return true;
-    }
+    const key=d.key,n=g.score-g.base;
+    if(key==='serve'){sale(g,d.source);return true}
     if(g.order[n]&&key!==g.order[n]){
       g.misses++;one('.g2-hint').textContent=t('ابحث عن الصورة المحدّدة','Find the outlined picture');
       one(`[data-piece="${g.order[n]}"]`).classList.add('hint');return false;
@@ -359,11 +437,19 @@
       const stream=document.createElement('i');stream.className='v3-stream';
       stream.style.background=key==='pour'?juices[g.order[0]]:key==='berry'?'#f53664':'#873a1d';
       d.zone.el.append(stream);
+      if(key==='pour'){
+        const pitcher=one('.v3-decant'),glass=one('.v3-empty');
+        const dx=glass.offsetLeft-pitcher.offsetLeft-85;
+        const tilt='translate('+dx+'px,-89px) rotate(66deg)';
+        animate(pitcher,[{transform:'none'},{transform:tilt,offset:.24},{transform:tilt,offset:.86},{transform:'none'}],1060);
+        animate(one('.v3-empty .v3-liquid'),{transform:['scaleY(0)','scaleY(0)','scaleY(.52)','scaleY(1)']},1020);
+        animate(one('.v3-decant .v3-liquid'),{transform:['scaleY(1)','scaleY(.92)','scaleY(.04)','scaleY(0)']},1060);
+      }
     }
     later(g,()=>{
-      g.msg='';g.waiting=false;advance(g);react('happy');
+      g.msg='';g.waiting=false;advance(g,key);react('happy');
       bounce(one('.v3-stack,.v3-jar,.v3-cup'));
-    },drip?480:140);
+    },key==='pour'?1050:drip?460:110);
     return true;
   }
 
@@ -562,7 +648,12 @@
     sfx('no');
     render();
   }
-  function advance(g) { g.score++; sfx('ok'); render(); }
+  function advance(g,key) {
+    g.score++;sfx('ok');
+    if(g.customers&&one('.al-work')){
+      prepare(g,key);progress(g,one('.g2-progress'));
+    }else render();
+  }
   function actWudu(g,v) {
     if(g.score>=washing.length)return;
     if (washing[g.score][0]!==v) {
@@ -921,6 +1012,7 @@
         ${g.id==='lantern'?lantern(g.design,true):g.entry?art('ic-game-'+g.id,'g2-mini'):''}
       </div>
       <div class="g2-stars" role="img" aria-label="${num(rating)} / ${num(3)}">${stars}</div>
+      ${g.customers?`<div class="al-bank">${coin} <b>${num(g.served)}</b></div>`:''}
       <h2>${headline}${lost?'':esc(nm())}!</h2>
       <p>${g.id==='lantern'?t('حفظنا فانوسك في المعرض','Lantern saved to your gallery'):
         t('النتيجة','Score')+' <bdi>'+num(g.score)+t(' من ',' / ')+num(g.total)+'</bdi>'}</p>
@@ -957,7 +1049,13 @@
 
     if(g.over){
       document.querySelector('.g20tst')?.remove();
-      react('happy');return;
+      react('happy');
+      if(!g.celebrated&&(!g.R||g.win)){
+        g.celebrated=true;
+        const p=center(one('.g2-stars'));
+        burst(p.x-65,p.y);burst(p.x+65,p.y);sound('coin');
+      }
+      return;
     }
     const board=app.querySelector('.g2-board,.gplay');
     if(!board) return;
@@ -968,6 +1066,11 @@
     bar.setAttribute('aria-label',t('التقدّم','Progress'));
     bar.setAttribute('aria-valuemax',g.total);
     bar.innerHTML='<span><i></i></span><bdi></bdi>';
+    bar.insertAdjacentHTML('beforeend',`<strong class="al-chain" dir="ltr">${g.streak>1?'×'+num(g.streak):''}</strong>`);
+    if(g.customers){
+      bar.insertAdjacentHTML('beforeend',`<div class="al-bank">${coin}<b>${num(g.served)}</b></div>`);
+      prepare(g);
+    }
     board.before(bar);
     progress(g,bar);
     if(g.id==='arun'){
