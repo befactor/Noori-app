@@ -69,13 +69,13 @@
   function recipe(g) {
     const level=g.level;
     if (g.id==='ice') {
-      const options=flavors.slice(0,level+2);
-      g.scoops=level+1;
+      g.scoops=gk('iceS',level+1);
+      const options=flavors.slice(0,Math.max(g.scoops,gk('iceO',level+2)));
       g.order=['cone',...shuffle(options.slice()).slice(0,g.scoops),pick(sauces),...toppings];
       g.options=options;
     } else {
-      g.options=shuffle(fruits.slice()).slice(0,3+level);
-      g.order=shuffle(g.options.slice()).slice(0,2+level).flatMap((f,i)=>Array(i===0?level+1:1).fill(f));
+      g.options=shuffle(fruits.slice()).slice(0,gk('juiO',3+level));
+      g.order=shuffle(g.options.slice()).slice(0,gk('juiK',2+level)).flatMap((f,i)=>Array(i===0?gk('juiR',level+1):1).fill(f));
     }
     g.total=g.order.length+(g.id==='ice'?1:4);
   }
@@ -408,7 +408,7 @@
   }
   function workshop(g){
     const last=gallery();
-    const palette=colorNames.slice(0,4+g.level).map((n,j)=>button('paint'+j,t(...n),`<i style="--paint:${colors[j]}"></i>`,
+    const palette=colorNames.slice(0,gk('paint',4+g.level)).map((n,j)=>button('paint'+j,t(...n),`<i style="--paint:${colors[j]}"></i>`,
       'g2-swatch'+(g.paint===j?' chosen':''))).join('');
     const stamps=motifNames.map((n,j)=>piece('stamp'+j,t(...n),motif(j),'g2-swatch')).join('');
     return `<div class="g2-night">${lantern(g.design,g.lit,true)}
@@ -467,7 +467,7 @@
 
   function washChoices(g) {
     const others=shuffle(washing.map((_,i)=>i).filter(i=>i!==g.score));
-    g.choices=shuffle([g.score,...others.slice(0,1+g.level)]);
+    g.choices=shuffle([g.score,...others.slice(0,gk('wudu',1+g.level))]);
   }
   function washLine(i) { return t(washing[i][3],washing[i][4]); }
   function washPic(key) {
@@ -492,16 +492,16 @@
   }
   function nextLetters(g) {
     const alphabet=S.lang==='ar'?AR:EN;
-    const pool=shuffle(alphabet.map((_,i)=>i).slice(0,[8,16,alphabet.length][g.level]));
+    const pool=shuffle(alphabet.map((_,i)=>i).slice(0,Math.min(alphabet.length,gk('pool',[8,16,99][g.level]))));
     g.target=pool.find(i=>i!==g.target);
-    g.letters=shuffle([g.target,...pool.filter(i=>i!==g.target).slice(0,g.level+1)]);
+    g.letters=shuffle([g.target,...pool.filter(i=>i!==g.target).slice(0,gk('balN',g.level+1))]);
   }
   const letterName = i => S.lang==='ar'?LN[i]:EN[i];
   const letter = i => S.lang==='ar'?AR[i]:EN[i];
   function balloons(g) {
     return `<div class="g2-question">${speakBtn()}
         ${message(g,t('فرقع بالون حرف','Pop the letter'))}<b>${letter(g.target)}</b></div>
-      <div class="g2-sky" style="--speed:${11-2*g.level}s">
+      <div class="g2-sky" style="--speed:${gk('sky',11-2*g.level)}s">
         <div class="v3-combo"></div>${g.letters.map((n,i)=>button(n,letterName(n),
           `<span style="--tone:${[0,145,224,67][(i+g.score)%4]}deg">${pic('balloon')}<b>${letter(n)}</b></span>`,
           'g2-float')).join('')}
@@ -535,7 +535,7 @@
       originalNew(id);
       G.misses=0;
       if(['seq','count','next'].includes(id)) G.busy=true;
-      G.total=id==='pairs'?G.cards.length/2:id==='seq'?[4,6,8][lvl()]:id==='arun'?10:8;
+      G.total=id==='pairs'?G.cards.length/2:id==='seq'?gk('seq',[4,6,8][lvl()]):id==='arun'?10:gk('rounds',8);
       return;
     }
     // Busy suppresses the six-second board redraw, which would restart moving targets.
@@ -543,7 +543,7 @@
     if (id==='ice'||id==='juice') recipe(g);
     if (id==='wudu') { g.total=washing.length; washChoices(g); }
     if (id==='lantern') { g.total=4; g.design=blankLamp();g.paint=1; }
-    if (id==='balloons') { g.total=[4,6,8][g.level]; nextLetters(g); }
+    if (id==='balloons') { g.total=gk('bal',[4,6,8][g.level]); nextLetters(g); }
     later(g,()=>{ if(!g.score) speak(g); },300);
   };
   tip=function(){
@@ -599,7 +599,7 @@
       if(++g.score===g.total)return finish(g);
       const old=g.target;
       // Replace only the popped balloon. Other lanes keep their flight and letters.
-      const pool=(S.lang==='ar'?AR:EN).map((_,i)=>i).slice(0,[8,16,30][g.level]);
+      const pool=(S.lang==='ar'?AR:EN).map((_,i)=>i).slice(0,gk('pool',[8,16,30][g.level]));
       const index=g.letters.indexOf(old);
       g.letters[index]=pick(pool.filter(n=>!g.letters.includes(n)));
       g.target=pick(g.letters);
@@ -863,7 +863,7 @@
     if(!cv||blocked(g)||document.hidden){
       R.last=0;requestAnimationFrame(runLoop);return;
     }
-    const dt=Math.min(.05,R.last?(ts-R.last)/1000:0),speed=150+lvl()*45;
+    const dt=Math.min(.05,R.last?(ts-R.last)/1000:0),speed=gk('run',150+lvl()*45);
     R.last=ts;R.dist=(R.dist||0)+dt*speed;R.sp-=dt;
     if(R.sp<=0){
       R.sp=1.15;

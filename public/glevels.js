@@ -4,6 +4,24 @@
 (function(){
   'use strict';
   const N=10;
+  // What changes from level to level (index 0 = level 1). Games read these with gk(name, default).
+  window.GLT={
+    pairs:[3,3,4,4,5,5,5,6,6,6],        // matching pairs on the board
+    seq:[3,4,4,5,5,6,6,7,7,8],          // longest sequence to repeat
+    rounds:[5,6,6,7,7,8,8,9,9,10],      // questions in odd, count, next, goal and hoop
+    run:[140,150,165,180,195,210,225,240,255,270], // learning-run speed
+    iceS:[1,1,2,2,2,3,3,3,3,3],         // scoops in the ice cream order
+    iceO:[2,3,3,3,4,4,4,4,4,4],         // flavours to choose from
+    juiO:[3,3,4,4,4,5,5,5,6,6],         // fruits on the counter
+    juiK:[2,2,2,3,3,3,4,4,4,5],         // different fruits in the order
+    juiR:[1,1,1,2,2,2,2,3,3,3],         // how many of the first fruit
+    paint:[4,4,4,5,5,5,6,6,6,6],        // lantern paint colours
+    wudu:[1,1,1,2,2,2,3,3,3,3],         // wrong choices beside each wudu step
+    bal:[4,4,5,5,6,6,7,7,8,8],          // balloons to pop
+    balN:[1,1,2,2,2,2,3,3,3,3],         // extra balloons in the sky
+    pool:[6,8,10,12,16,18,22,26,30,30], // letters that can appear
+    sky:[11,10.5,10,9.5,9,8,7.5,7,6.5,6] // seconds for a balloon to float up
+  };
   const tier=n=>n<3?0:n<7?1:2;
   const ok=()=>{try{return unlocked()&&!timeUp}catch(e){return false}};
   const T=(a,b)=>{try{return t(a,b)}catch(e){return a}};
@@ -49,7 +67,7 @@
 
   // After each render: level badges on tiles, the level in the game header, saving the result and the Next button.
   function after(){let v;try{v=V}catch(e){return}const app=document.getElementById('app');if(!app)return;
-    if(v.v==='games'){window.GLV=null;
+    if(v.v==='games'){window.GLV=null;window.GLN=null;
       app.querySelectorAll('[data-a="game"][data-v]').forEach(b=>{if(b.querySelector('.gl-tile'))return;const r=(S.glv||{})[b.dataset.v];const u=r?Math.min(N,r.u):1;
         if(getComputedStyle(b).position==='static')b.style.position='relative';b.insertAdjacentHTML('beforeend','<span class="gl-tile">'+T('مرحلة ','Lv ')+NUM(u)+'</span>')});return}
     if(v.v!=='game'||!G||window.GLID!==G.id||window.GLN==null)return;
