@@ -17,7 +17,6 @@ canvas{display:block}
 #ov{position:fixed;inset:0;background:rgba(60,25,5,.72);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:20px}
 #ov h1{font-size:64px;margin:0;letter-spacing:2px}#ov p{font-size:18px;margin:0;line-height:1.7;max-width:420px}
 #rot{position:fixed;inset:0;background:#3c1905;color:#fff;font-size:26px;font-weight:800;display:none;align-items:center;justify-content:center;z-index:9}
-@media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
 #ov button{font:inherit;font-size:22px;font-weight:800;padding:14px 46px;border-radius:40px;border:0;background:#e23d3d;color:#fff}
 </style>
 </head>
@@ -28,9 +27,8 @@ canvas{display:block}
 <div class="btn" id="bj">JUMP</div>
 <div id="ov"><h1>Funk</h1><p>Collect apples, smash crates, reach the gem.<br>Drag on the left side to move. Tap JUMP twice for a double jump. SPIN beats scorpions and breaks crates.<br>Watch out for the red crate.</p><button id="go">START</button></div>
 <div id="rot">Rotate your phone</div>
-<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
-import * as T from 'three';
+import * as T from './three.module.min.js';
 const $=id=>document.getElementById(id);
 const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(R.domElement);
 const S=new T.Scene();S.background=new T.Color(0xffd9a0);S.fog=new T.Fog(0xffd9a0,28,75);

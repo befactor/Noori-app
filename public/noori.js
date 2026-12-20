@@ -115,4 +115,4 @@
 (function(){if(!document.querySelector('link[rel~="icon"]')){var l=document.createElement('link');l.rel='icon';l.href='img/n/mascot.webp';document.head.appendChild(l)}})();
 
 /* Load Funk, the 3D platformer, into the games list */
-(function(){var s=document.createElement('script');s.src='funk.js';document.body.appendChild(s)})();
+(function(){var s=document.createElement('script');s.src='funk.js?v=2';document.body.appendChild(s)})();
