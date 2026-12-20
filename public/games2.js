@@ -3,7 +3,7 @@
   'use strict';
   const style = document.createElement('link');
   style.rel = 'stylesheet';
-  style.href = 'games2.css?v=20261220c';
+  style.href = 'games2.css?v=more1';
   document.head.append(style);
 
   const additions = [
@@ -387,10 +387,21 @@
       topping.style.background=key==='berry'?'#ed2864':'#792601';
     }
     cone.append(topping);
+    if(rain)wobble(cone);
     const finish=document.createElement('img');
     finish.src='img/g/'+key+'.webp';finish.alt='';finish.className=rain?'sprinkles':'sauce';
     cone.append(finish);
     animate(finish,[{opacity:0},{opacity:0,offset:.43},{opacity:1}],rain?1020:820);
+  }
+  // Keep a miniature of the child's actual order in reach of the customer's mouth.
+  function taste(g,source,pet){
+    const snack=document.createElement('div');
+    snack.className='gm-taste';snack.setAttribute('aria-hidden','true');
+    snack.append(source.querySelector('.g2-cone').cloneNode(true));
+    pet.append(snack);
+    pet.classList.add('gm-happy');
+    sound('pop');
+    later(g,()=>{snack.remove();pet.classList.remove('gm-happy')},800);
   }
   function sale(g,source){
     g.waiting=true;
@@ -403,6 +414,10 @@
     one('.g2-tray').innerHTML=art('badge-star','al-thanks');
     tip.textContent=t('لذيذ! شكرًا لك','Yum! Thank you!');
     shop.classList.add('al-sold');
+    const tasting=g.id==='ice'&&!reduced.matches;
+    if(tasting)later(g,()=>{
+      source.style.visibility='hidden';taste(g,source,pet);
+    },430);
     later(g,()=>{
       source.style.visibility='hidden';pet.classList.add('v3-yum');sound('pop');
       floatUp(pet);burst(b.x,b.y);
@@ -420,7 +435,7 @@
           g.base=++g.score;g.fill=0;recipe(g);render();
         },reduced.matches?80:480);
       },reduced.matches?90:530);
-    },reduced.matches?80:490);
+    },reduced.matches?80:tasting?1240:490);
   }
   function blend(d){
     const g=d.g,jar=one('.v3-jar');

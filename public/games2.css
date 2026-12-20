@@ -595,3 +595,18 @@
 .al-mixing .al-chop{animation:none!important;z-index:1}
 .al-mixing.v3-whirr .v3-glass{overflow:hidden}
 .al-mixing.v3-whirr{animation:v3-shake .07s infinite}
+
+/* Taste the finished order before paying. */
+.al-sold .al-walk{z-index:1}
+.gm-taste{position:absolute;top:64%;left:61%;pointer-events:none;transform-origin:top center;animation:gm-taste .8s both}
+#app .gm-taste .g2-cone{bottom:auto;top:calc(var(--cap) + 85px);transform:scale(.47);transform-origin:0 calc(-1 * var(--cap) - 85px)}
+#app .gm-taste .g2-cone *{animation:none}
+.gm-happy:before{content:"";position:absolute;left:49%;top:56%;width:11%;height:19%;border-radius:45%;background:linear-gradient(90deg,#fd6886,#ffa19f);transform-origin:top;z-index:3;animation:gm-lick .38s 2}
+.al-walk .gm-happy>img{animation:gm-munch .38s 2}
+.al-walk .v3-pet.gm-happy:after{content:"";position:absolute;top:51%;left:21%;font-size:23px;width:14%;height:8%;border-radius:50%;background:#ff8494bc;box-shadow:3.6em 0 #ff8494bc;pointer-events:none}
+.g2-shop .al-rain i{animation-name:gm-stick}
+@keyframes gm-stick{from{transform:translate(-3px,-78px);opacity:0}14%{opacity:1}58%{transform:translate(var(--land),16px) rotate(var(--angle))}78%{transform:translate(var(--land),1px) rotate(var(--angle))}to{transform:translate(var(--land),14px) rotate(var(--angle))}}
+@keyframes gm-munch{50%{transform:rotate(4deg) scale(1.035,.966)}}
+@keyframes gm-taste{from{transform:translate(50px,24px) rotate(22deg);opacity:.4}28%,76%{opacity:1;transform:translate(-4px,-3px) rotate(-14deg)}54%{transform:translate(6px,4px) rotate(-2deg)}to{transform:translateY(22px) scale(.45);opacity:0}}
+@keyframes gm-lick{0%,100%{transform:rotate(-16deg) scaleY(.15)}52%{transform:rotate(-15deg) scaleY(1.05)}}
+@media(prefers-reduced-motion:reduce){.g2-shop .al-rain{display:none}}
