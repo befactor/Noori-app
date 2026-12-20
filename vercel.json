@@ -2,7 +2,33 @@
   "installCommand": "echo no install",
   "buildCommand": "echo static site",
   "outputDirectory": "public",
-  "rewrites": [
-    { "source": "/(.*)", "destination": "https://noori-my-light.vercel.app/$1" }
+  "headers": [
+    {
+      "source": "/img/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/(st|hs|nm)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)\\.mp3",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    }
   ]
 }
