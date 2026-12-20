@@ -413,3 +413,23 @@
 .g2-board.lantern .g2-swatch[data-piece]>*{animation:al-wobble 1.6s ease-in-out infinite}
 @keyframes al-firefly{0%,100%{opacity:.28;transform:translate(-8px,8px) scale(.68)}50%{transform:translate(11px,-17px);opacity:1}}
 @keyframes al-sail{0%{transform:translate(-12px,96px);opacity:0}28%,75%{opacity:.95}100%{transform:translate(10px,-210px) rotate(10deg);opacity:0}}
+
+/* The water garden */
+.g2-board.wudu{background:linear-gradient(#def8ff,#e5fff5);padding-bottom:22px}
+.wudu .g2-water{background:linear-gradient(#caf6ff00,#c0f6ff 87%),url(img/g/sky.webp) center bottom/cover;isolation:isolate}
+.al-fountain{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 79% 48% at 50% 96%,#55cfed 0 88%,#efffff 90% 94%,transparent 96%)}
+.al-fountain i{position:absolute;inset:44% 12% auto;height:41px;border-radius:50%;border:3px solid #fff;animation:al-ring 1.62s linear infinite}
+.wudu .v3-source{position:relative;direction:ltr}
+.wudu .v3-source>img{background:#fff9;border-radius:48%}
+#app .wudu button.v3-drop{background:none;box-shadow:none}
+.wudu .v3-drop img{animation:al-droplet 1.9s ease-in-out infinite;filter:drop-shadow(1px 5px 3px #0275ad4d)}
+#app .wudu .g2-step{background:linear-gradient(#fff,#f0fff9)!important;box-shadow:0 5px #79d2d7,inset 0 0 0 2px #fff;border-radius:32px}
+#app .wudu .g2-step.al-rinse{background:#c5fffa!important}
+#app .wudu .g2-step.al-to-track{overflow:visible;z-index:3}
+.al-basin{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+.al-basin:before{content:"";position:absolute;inset:0;background:linear-gradient(#5bd5ff88,#68d8e8);border-top:5px solid white;border-radius:50% 45% 0 0;animation:al-wash .69s both}
+.al-basin i{position:absolute;width:10px;height:16px;top:5%;background:linear-gradient(100deg,#dbffff,#12bef8);border-radius:60%;animation:al-drip .45s both}
+@keyframes al-drip{0%{transform:translateY(-36px)}100%{transform:translateY(108px);opacity:0}}
+@keyframes al-wash{0%,100%{transform:translateY(100%)}41%{transform:translateY(35%) rotate(-11deg)}64%{transform:translateY(51%) rotate(15deg)}}
+@keyframes al-droplet{40%{transform:translateY(-9px) scale(.95,1.06)}75%{transform:translateY(4px) scale(1.1,.92)}}
+@keyframes al-ring{0%{transform:scale(.22);opacity:.9}100%{transform:scale(1.6);opacity:0}}

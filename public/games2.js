@@ -278,11 +278,10 @@
     if(g.id==='wudu'){
       const key=d.zone.id;
       if(washing[g.score][0]!==key){
-        g.misses++;speak(g);one('.g2-hint').textContent=washLine(g.score);
+        g.misses++;chain(g,false);speak(g);one('.g2-hint').textContent=washLine(g.score);
         one('[data-zone="'+washing[g.score][0]+'"]').classList.add('hint');return false;
       }
-      sound('splash');d.zone.el.classList.add('v3-wash');g.waiting=true;
-      later(g,()=>{g.waiting=false;gameAct(key);},410);
+      rinse(g,key,d.zone.el);
       return true;
     }
     return false;
@@ -574,6 +573,22 @@
     const useHijab = S.child.gender === 'girl' && (key === 'face' || key === 'head');
     return pic(useHijab ? key + '-girl' : key);
   }
+  function rinse(g,key,el){
+    if(g.waiting)return;
+    sound('splash');g.waiting=true;
+    const goal=one('.g2-track .now'),from=center(el),to=center(goal);
+    el.classList.add('al-rinse');
+    const wave=document.createElement('div');wave.className='al-basin';
+    wave.innerHTML=repeat(8,i=>`<i style="left:${i*12+4}%;animation-delay:${i*.04}s"></i>`);
+    el.append(wave);
+    const im=el.querySelector('img');
+    animate(im,{transform:['none','rotate(9deg) translateY(-4px)','rotate(-8deg)','none']},470);
+    later(g,()=>{
+      animate(im,{transform:['none',`translate(${to.x-from.x}px,${to.y-from.y+14}px) scale(.32)`]},315);
+      el.classList.add('al-to-track');bounce(goal);
+    },390);
+    later(g,()=>{g.waiting=false;actWudu(g,key)},reduced.matches?140:704);
+  }
   function wudu(g) {
     const help=g.score<g.total&&(!g.level||g.msg);
     const steps=washing.map(([key,a,e],i)=>`<span class="${i===g.score?'now':''}">
@@ -583,7 +598,9 @@
       const [key,a,e]=washing[i];
       return `<button class="g2-step" data-zone="${key}" data-a="g" data-v="${key}">${washPic(key)}${t(a,e)}</button>`;
     }).join('');
-    return `<div class="g2-water"><div class="v3-source">${g.score?washPic(washing[g.score-1][0]):''}
+    return `<div class="g2-water">
+      <div class="al-fountain" aria-hidden="true">${repeat(3,i=>`<i style="animation-delay:-${i*.54}s"></i>`)}</div>
+      <div class="v3-source">${g.score?washPic(washing[g.score-1][0]):''}
         ${piece('water',t('قطرة ماء','Water drop'),pic('drop'),'v3-drop')}</div>
       <strong>${t('اسحب قطرة الماء إلى الصورة','Drag the drop to the picture')}</strong>
       <div class="g2-track">${steps}</div></div>
@@ -673,7 +690,7 @@
     if (washing[g.score][0]!==v) {
       retry(g,washLine(g.score)); speak(g); return;
     }
-    say(washLine(g.score));
+    chain(g,true);say(washLine(g.score));
     g.score++;
     if (g.score===g.total) {
       g.waiting=true;
@@ -753,7 +770,10 @@
     if(v==='speak') return speak(g);
 
     if(g.id==='lantern') actLantern(g,v);
-    if(g.id==='wudu') actWudu(g,v);
+    if(g.id==='wudu'){
+      if(washing[g.score]?.[0]===v)rinse(g,v,one(`[data-zone="${v}"]`));
+      else {chain(g,false);actWudu(g,v)}
+    }
     if(g.id==='balloons') pop(g,v);
   };
 
