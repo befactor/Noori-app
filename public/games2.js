@@ -668,7 +668,7 @@
     later(g,()=>{ if(!g.score) speak(g); },300);
   };
   tip=function(){
-    if (V.v==='game' && G && (G.entry||G.over||['pairs','odd','seq'].includes(G.id))) return null;
+    if (V.v==='game' && G && (G.entry||G.over||['pairs','odd','seq','count'].includes(G.id))) return null;
     return originalTip();
   };
   function finish(g) {
@@ -868,14 +868,19 @@
       const label=t('اسحب الأشكال إلى السلّة','Drag the shapes into the basket');
       hint(label);
       area.innerHTML=Array.from({length:g.n},(_,i)=>piece(i,label,shp(g.k,g.c),'v3-token'+(g.packed.includes(i)?' packed':''))).join('');
-      area.insertAdjacentHTML('afterend',`<div data-zone="basket" class="v3-basket"><b>${num(g.packed.length)}</b></div>`);
+      area.insertAdjacentHTML('afterend',`<div data-zone="basket" class="v3-basket"><div class="al-stack"></div><b>${num(g.packed.length)}</b></div>`);
+      board.insertAdjacentHTML('afterbegin',`<div class="al-picnic">${pic(g.round%2?'panda':'cat')}</div><i class="al-cloud"></i>`);
+      g.packed.forEach((_,i)=>packItem(g,i));
       // A touch immediately after a drag may have no compatibility click.
       for(const b of all('[data-a=g]')){
+        // Suppress the delayed compatibility click on the next round or result.
+        b.addEventListener('touchend',e=>e.preventDefault(),{passive:false});
         b.addEventListener('pointerup',e=>{
           if(e.isPrimary&&e.pointerType==='touch'&&!b.disabled&&!blocked(g)){
             e.preventDefault();
             b.removeAttribute('data-a');
-            gameAct(b.dataset.v);
+            g.waiting=true;bounce(b);
+            later(g,()=>{g.waiting=false;gameAct(b.dataset.v)},180);
           }
         });
       }
@@ -909,6 +914,18 @@
       hint(t('المس للقفز • اسحب للجانب أو للأسفل','Tap to jump • Swipe sideways or down'));
     }
   }
+  function packItem(g,index,origin){
+    const bin=one('.al-stack'),tile=document.createElement('i');
+    tile.innerHTML=shp(g.k,g.c);
+    tile.style.left=(index%5)*29+'px';
+    tile.style.bottom=Math.floor(index/5)*15+'px';
+    bin.append(tile);
+    if(!origin)return;
+    const end=center(tile),dx=origin.x-end.x,dy=origin.y-end.y;
+    animate(tile,{transform:[`translate(${dx}px,${dy}px) scale(1.28)`,`translate(${dx*.42}px,${dy*.6-38}px) rotate(44deg)`,'translateY(6px) scale(1.2,.74)','none']},385);
+    bounce(one('.v3-basket b'));
+    if(g.n===index+1){floatUp(one('.al-picnic'));sound('coin')}
+  }
   function enableCount(g){
     const complete=g.packed.length===g.n;
     one('.v3-basket b').textContent=num(g.packed.length);
@@ -919,7 +936,9 @@
     const i=+d.key;
     if(g.id==='count'){
       if(g.packed.includes(i))return false;
+      const start=center(d.source);
       g.packed.push(i);d.source.classList.add('packed');enableCount(g);
+      packItem(g,g.packed.length-1,start);
       sound('pop');say(num(g.packed.length));
       return true;
     }

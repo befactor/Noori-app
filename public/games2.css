@@ -499,3 +499,18 @@
 .al-sequence .al-earned{background:#ffd940;box-shadow:0 0 8px orange;animation:al-talk .3s}
 .v3-seq .v3-instruction{margin-bottom:7px}
 .v3-seq:has(.al-repeat) .v3-instruction{background:#a2ffe7}
+
+/* Picnic delivery */
+#app .gplay.v3-count{background:linear-gradient(#87e6ff33,#ffffff40 54%,#a2dd77aa 62%,#71b45899),url(img/g/sky.webp) center/cover!important;position:relative;overflow:hidden;border:5px solid white}
+#app .v3-count .shapes{grid-template-columns:repeat(5,minmax(0,1fr));min-height:111px;position:relative;align-content:center;background:#fffeefdb;padding:10px;box-shadow:inset 0 0 0 4px white,0 6px #429cac66;border-radius:23px}
+#app .v3-count .v3-token{width:min(100%,49px);height:auto;aspect-ratio:1;border-radius:15px;background:linear-gradient(white,#ffe4bc);box-shadow:0 4px #dfa96d;display:grid;place-items:center}
+#app .v3-count .v3-token svg{animation:al-dance 3.1s ease-in-out infinite;filter:drop-shadow(0 2px 1px #7a3e3133)}
+#app .v3-count .v3-token:nth-child(even) svg{animation-delay:-1.55s}
+#app .v3-count .v3-basket{margin:56px auto 17px;width:156px;height:68px}
+.al-stack{pointer-events:none;position:absolute;inset:0 2px auto;height:12px}
+.al-stack i{position:absolute;width:35px;height:35px;filter:drop-shadow(0 2px 0 #79463055);background:white;border-radius:50%}
+.al-stack svg,.al-picnic img{display:block;width:100%}
+.al-picnic{width:20%;position:absolute;bottom:108px;left:3%;animation:al-breathe 2s ease-in-out infinite}
+.v3-count .row{background:repeating-conic-gradient(#ffcfc2 0 25%,#fff4df 0 50%) 0 0/32px 32px;padding:12px;border-radius:24px}
+.v3-count .row button:enabled{animation:al-hop .52s}
+.v3-count .al-cloud{top:8%}
