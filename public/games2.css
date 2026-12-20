@@ -449,3 +449,23 @@
 .balloons .v3-combo{color:#fff;text-shadow:0 2px #265d99}
 .balloons .g2-float span{transform-origin:50% 88%}
 .balloons .g2-float span:before{content:"";position:absolute;bottom:-26px;left:40%;width:20%;height:11px;background:#ff598e;clip-path:polygon(0 0,50% 28%,100% 0,100% 100%,50% 63%,0 100%);animation:al-swing 1.1s infinite}
+
+/* Pearl reef */
+#app .gplay.v3-pairs{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(#c0fff6,#33bfdd 32%,#3375c3 84%,#f9c373 85%,#ffdf97)!important;padding-bottom:56px;border:5px solid white}
+.gplay .v3-instruction{position:relative;width:fit-content;max-width:100%;padding:7px 14px;color:#303160;background:#fffffff5;border-radius:18px;box-shadow:0 3px #20407622}
+.al-reef{position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(120deg,#fffeee20,transparent 12%,#ffffff10 17%)}
+.al-reef:before,.al-reef:after{content:"";position:absolute;width:142px;height:57px;background:radial-gradient(ellipse at 28% 105%,#169b8d 0 21%,transparent 22%),radial-gradient(ellipse at 49% 100%,#38baba 0 36%,transparent 37%),radial-gradient(ellipse at 77% 109%,#fc879a 0 26%,transparent 27%);bottom:0;left:-24px}
+.al-reef:after{left:auto;right:-22px;transform:scaleX(-1)}
+.al-reef i{position:absolute;bottom:-26px;width:19px;height:19px;box-shadow:inset 1px 2px white,inset -2px -2px #fffd;border-radius:50%;animation:al-bubble 6s linear infinite}
+@keyframes al-bubble{0%{transform:scale(.4)}50%{transform:translate(22px,-287px)}100%{opacity:0;transform:translate(-8px,-550px) scale(1.4)}}
+#app .v3-pairs .grid{gap:13px 8px}
+#app .v3-pairs .gcard{box-shadow:0 5px #1967a5,0 9px 9px #03386755;border-radius:22px}
+#app .v3-pairs .gcard.back{background:radial-gradient(at 36% 10%,#fff1ff,#ad80ed 61%,#7352db);border:3px solid white}
+.al-shell{position:absolute;inset:3px;display:grid;place-items:center}
+.al-shell svg{filter:drop-shadow(0 3px 1px #66298138)}
+.back .al-shell svg{animation:al-breathe 3.6s ease-in-out infinite}
+.back:nth-child(2n) .al-shell svg{animation-delay:-1.9s}
+#app .v3-pairs .gcard.done{background:#cbfff1;box-shadow:0 4px #12a594}
+#app .v3-pairs .done svg{opacity:1}
+.v3-pairs .done:before{content:'✓';position:absolute;background:#098578;color:white;border:2px solid white;border-radius:50%;right:-3px;bottom:-3px;font:bold 15px/21px sans-serif;width:21px;z-index:1}
+.al-found svg{animation:al-hop .54s}

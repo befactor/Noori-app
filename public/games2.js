@@ -668,7 +668,7 @@
     later(g,()=>{ if(!g.score) speak(g); },300);
   };
   tip=function(){
-    if (V.v==='game' && G && (G.entry||G.over)) return null;
+    if (V.v==='game' && G && (G.entry||G.over||G.id==='pairs')) return null;
     return originalTip();
   };
   function finish(g) {
@@ -769,8 +769,11 @@
       if (g.arc) g.msg='';
       originalAction(v);
       if (!isHere(g)) return;
+      if(!g.over&&g.score>before){
+        chain(g,true);floatUp(one('.gmsc'),'★');
+      }
       const missed=g.id==='seq'?wrongSeq:g.id==='pairs'?g.busy:!!g.msg;
-      if (g.id!=='arun' && g.score===before && missed) g.misses++;
+      if (g.id!=='arun' && g.score===before && missed){g.misses++;chain(g,false)}
       if (g.id==='seq'&&(before!==g.score||wrongSeq)&&!g.over) g.busy=true;
       const target=$('app').querySelector(`.gplay [data-a=g][data-v="${v}"]`);
       if (target && !g.over && !g.arc && !['seq','pairs','odd'].includes(g.id)) {
@@ -789,6 +792,10 @@
     if(g.id==='balloons') pop(g,v);
   };
 
+  const shellArt=`<svg viewBox="0 0 80 80" aria-hidden="true">
+    <path fill="#f38384" d="M23 62Q-4 41 10 29Q10 17 22 18Q29 6 40 13Q54 6 59 18Q74 17 71 32Q84 44 55 62L57 70H22Z"/>
+    ${repeat(5,i=>`<ellipse fill="${i%2?'#ffb8a4':'#ffdcc0'}" cx="40" cy="37" rx="9" ry="25" transform="rotate(${i*21-42} 40 60)"/>`)}
+    <ellipse cx="40" cy="60" rx="18" ry="6" fill="#c44266"/><circle cx="40" cy="51" r="11" fill="#ffe6a1"/><circle cx="37" cy="48" r="6" fill="white"/></svg>`;
   function legacyBoard(g,board){
     const all=s=>[...board.querySelectorAll(s)];
     const hint=text=>board.insertAdjacentHTML('afterbegin',`<p class="v3-instruction">${text}</p>`);
@@ -798,18 +805,24 @@
     board.classList.add('v3-'+g.id);
     if(g.id==='pairs'){
       hint(t('اعثر على كلّ زوج','Find every matching pair'));
+      board.insertAdjacentHTML('afterbegin',`<div class="al-reef" aria-hidden="true">${repeat(14,i=>`<i style="left:${i*7}%;animation-delay:-${i*.59}s"></i>`)}</div>`);
       const open=[];
       all('.gcard').forEach((el,i)=>{
         const card=g.cards[i];
         const visible=card.done||g.open.includes(i);
         if(visible)open.push(i);
         el.setAttribute('aria-label',t('بطاقة ','Card ')+num(i+1));
-        el.innerHTML=`<span class="v3-flip"><i>★</i><i>${shp(card.k,card.c)}</i></span>`;
+        // Render one face at a time. Flattened 3D layers on WebKit can show both.
+        el.innerHTML=`<span class="al-shell">${visible?shp(card.k,card.c):shellArt}</span>`;
+        if(!g.shown)animate(el,{opacity:[0,1],transform:['translateY(36px) rotate(-12deg)','none']},220+i*32);
+        if(card.done&&g.shown&&!g.matched?.includes(i)){
+          const {x,y}=center(el);burst(x,y,true);el.classList.add('al-found');
+        }
         if(g.shown&&visible!==g.shown.includes(i)){
-          animate(el.firstChild,{transform:(visible?['rotateY(0)','rotateY(180deg)']:['rotateY(180deg)','rotateY(0)'])},320);
+          animate(el.firstChild,{transform:['rotateY(92deg) scale(.87)','rotateY(-14deg) scale(1.07)','rotateY(0)']},320);
         }
       });
-      g.shown=open;
+      g.shown=open;g.matched=open.filter(i=>g.cards[i].done);
     }
     if(g.id==='odd')hint(t('المس الشكل المختلف','Tap the odd one out'));
     if(g.id==='seq')hint(t('راقب الأضواء ثم كرّرها','Watch the lights, then repeat'));
