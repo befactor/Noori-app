@@ -19,7 +19,7 @@
     if(!ok()){try{lockMsg()}catch(e){}return}
     close();
     var f=document.createElement('div');f.id='fk';
-    f.innerHTML='<iframe src="funk/index.html?v=6&p='+encodeURIComponent(prof())+'" allow="fullscreen; autoplay" title="Funk"></iframe><button type="button">'+(ar()?'رجوع':'Back')+'</button>';
+    f.innerHTML='<iframe src="funk/index.html?v=7&p='+encodeURIComponent(prof())+'" allow="fullscreen; autoplay" title="Funk"></iframe><button type="button">'+(ar()?'رجوع':'Back')+'</button>';
     f.querySelector('button').onclick=close;
     document.body.appendChild(f);
     timer=setInterval(function(){if(!ok())close()},1000);
