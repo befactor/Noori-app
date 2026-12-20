@@ -574,3 +574,9 @@
 #app .gbask .bb.al-dribble:nth-child(3){animation-delay:-1.3s}
 @keyframes al-dribble{0%,36%,100%{transform:none}9%{transform:scale(1.04,.94)}21%{transform:translateY(-12px)}31%{transform:scale(1.04,.95)}}
 @keyframes al-town{to{opacity:.75}}
+
+/* Garden skyway */
+#app .card.gplay.grun{background:linear-gradient(#a2f4ff,#5ed2ff 78%,#2c7cd6)!important;border:5px solid white}
+#app .gplay.grun #runc{max-height:49svh;box-shadow:0 4px 0 #2676b4;border:3px solid #fff9}
+#app .gplay.grun .row{gap:14px;margin-top:15px}
+#app .gplay.grun button{background:linear-gradient(#fff9ac,#ffbf2b);color:#57334a;box-shadow:0 4px #ea8435}
