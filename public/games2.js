@@ -497,7 +497,9 @@
     const palette=colorNames.slice(0,gk('paint',4+g.level)).map((n,j)=>button('paint'+j,t(...n),`<i style="--paint:${colors[j]}"></i>`,
       'g2-swatch'+(g.paint===j?' chosen':''))).join('');
     const stamps=motifNames.map((n,j)=>piece('stamp'+j,t(...n),motif(j),'g2-swatch')).join('');
-    return `<div class="g2-night">${lantern(g.design,g.lit,true)}
+    return `<div class="g2-night ${g.lit?'al-festival':''}">
+      <div class="al-lights" aria-hidden="true">${repeat(13,i=>`<i style="left:${i*37%100}%;top:${i*19%94}%;animation-delay:-${i*.53}s"></i>`)}
+      ${repeat(3,i=>pic('lamp','al-far'))}</div>${lantern(g.design,g.lit,true)}
       <div class="g2-gallery">${last.map((d,i)=>button('copy'+i,t('اختر فانوسًا محفوظًا','Use saved lantern')+' '+num(i+1),lantern(d,true))).join('')}</div></div>
       ${message(g,g.lit?t('فانوسك جاهز!','Your lantern is ready!'):lampHint(g))}
       ${g.lit?primary('saveLamp',t('احفظ في المعرض','Save to gallery')):`<div class="g2-palette">${palette}</div>
@@ -509,6 +511,9 @@
     if(g.design.panels[i]===g.paint)return;
     g.design.panels[i]=g.paint;
     el.querySelectorAll('.v3-pane')[i].style.setProperty('--hue',hues[g.paint]+'deg');
+    const pane=el.querySelectorAll('.v3-pane')[i];
+    animate(pane.querySelector('img'),[{clipPath:'circle(0% at '+(28+22*i)+'% 60%)'},{clipPath:'circle(25% at '+(28+22*i)+'% 60%)'}],370);
+    burst(x,r.top+r.height*.57);chain(g,true);
     sound('pop');
     if(!g.score){g.score=1;progress(g,one('.g2-progress'));one('.g2-hint').textContent=lampHint(g);}
   }
@@ -536,11 +541,20 @@
       if(g.design.stickers.length>12)g.design.stickers.shift();
       g.score=2;
     }
-    sound('pop');render();return true;
+    sound('pop');render();
+    const item=one(d.key==='candle'?'.g2-night>[data-zone] .v3-candle':'.g2-night>[data-zone] span:last-child');
+    animate(item,{transform:['scale(.4) rotate(-80deg)','scale(1.27) rotate(12deg)','scale(1)']},450);
+    return true;
   }
   function actLantern(g,v){
     if(v==='saveLamp'&&g.lit){
-      S.lanterns=[g.design,...gallery()].slice(0,5);save();return finish(g);
+      g.waiting=true;
+      const lamp=one('[data-zone=lamp]');
+      const p=center(lamp);
+      burst(p.x,p.y);sound('whoosh');
+      animate(lamp,{transform:['none','translateY(20px) scale(.9)','translateY(-260px) scale(.28)'],opacity:[1,1,0]},810);
+      S.lanterns=[g.design,...gallery()].slice(0,5);save();
+      return later(g,()=>finish(g),reduced.matches?0:775);
     }
     if(v.startsWith('paint')){
       g.paint=+v[5];g.design.candle=false;g.score=Math.min(2,g.score);

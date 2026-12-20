@@ -396,3 +396,20 @@
 .al-work .v3-whirr+.v3-base i{background:#ffd544;box-shadow:0 0 15px #fff597}
 .al-work .v3-cup .v3-straw{z-index:1}
 .al-work .v3-ready .v3-cup .v3-glass{border-bottom-width:8px}
+
+/* Lantern festival */
+.g2-board.lantern{background:linear-gradient(#fff,#ffefd7)}
+.g2-board.lantern .g2-night{height:354px;background-size:cover}
+.al-lights{position:absolute;inset:0;pointer-events:none}
+.al-lights i{position:absolute;width:5px;height:5px;background:#fffbd4;border-radius:50%;box-shadow:0 0 6px 3px #ffd75388;animation:al-firefly 3.1s ease-in-out infinite}
+.al-far{position:absolute;left:5%;width:29px;top:61%;animation:al-sail 12s ease-in-out infinite;filter:drop-shadow(0 0 8px #fff85b)}
+.al-far+.al-far{left:76%;top:41%;width:15px;animation-delay:-5s}
+.al-far:last-child{left:17%;top:34%;width:18px;animation-delay:-9s}
+.al-festival .al-lights{background:radial-gradient(ellipse,#ffef8a8a,transparent 70%)}
+.al-festival .al-lights i{width:9px;height:9px;animation-duration:1.6s}
+.g2-night>[data-zone=lamp].on{animation:al-breathe 2s ease-in-out infinite}
+.g2-board.lantern .g2-swatch{background:#fff!important;box-shadow:0 4px #ebc393}
+.g2-board.lantern .g2-swatch.chosen{transform:translateY(-4px);box-shadow:0 5px #8755c4}
+.g2-board.lantern .g2-swatch[data-piece]>*{animation:al-wobble 1.6s ease-in-out infinite}
+@keyframes al-firefly{0%,100%{opacity:.28;transform:translate(-8px,8px) scale(.68)}50%{transform:translate(11px,-17px);opacity:1}}
+@keyframes al-sail{0%{transform:translate(-12px,96px);opacity:0}28%,75%{opacity:.95}100%{transform:translate(10px,-210px) rotate(10deg);opacity:0}}
