@@ -186,7 +186,7 @@
     react('wow');
     if(key==='blend')return blend(d);
     d.swipe=source.hasAttribute('data-swipe');
-    if(d.swipe)return;
+    if(d.swipe){if(key==='kick')aimStart(d);return;}
     const r=source.getBoundingClientRect(),ghost=document.createElement('div');
     ghost.className='v3-lift';
     ghost.setAttribute('aria-hidden','true');
@@ -206,6 +206,7 @@
     if(!d||e.pointerId!==d.id)return;
     const x=e.clientX,y=e.clientY;
     d.x=x;d.y=y;
+    if(d.aim)aimMove(d);
     if(!d.ghost)return;
     const dist=({r})=>Math.hypot(x-clamp(x,r.left,r.right),y-clamp(y,r.top,r.bottom));
     const z=d.zones.filter(z=>dist(z)<36).sort((a,b)=>dist(a)-dist(b))[0];
@@ -232,7 +233,11 @@
       one('.v3-jar')?.classList.remove('v3-whirr');
       return;
     }
-    if(d.swipe){if(!cancel)swipe(d);return;}
+    if(d.swipe){
+      d.aim?.remove();d.targets?.forEach(el=>el.classList.remove('al-aimed'));
+      d.source.classList.remove('al-gripped');
+      if(!cancel)swipe(d);return;
+    }
     const {ghost,source,home,key}=d;
     const tapped=Math.hypot(d.x-d.x0,d.y-d.y0)<9;
     // A short tap is also a motor-accessible alternative for single-target tasks.
@@ -668,7 +673,7 @@
     later(g,()=>{ if(!g.score) speak(g); },300);
   };
   tip=function(){
-    if (V.v==='game' && G && (G.entry||G.over||['pairs','odd','seq','count','next'].includes(G.id))) return null;
+    if (V.v==='game' && G && (G.entry||G.over||['pairs','odd','seq','count','next','afoot'].includes(G.id))) return null;
     return originalTip();
   };
   function finish(g) {
@@ -905,6 +910,7 @@
       hint(t('اسحب الكرة نحو الإجابة','Swipe the ball at the answer'));
       const ball=one('.mgobj'),keeper=one('.keeper');
       swipable(ball,'kick');
+      one('.goal').insertAdjacentHTML('beforebegin',`<div class="al-fans" aria-hidden="true">${repeat(8,i=>pic(i%2?'cat':'panda'))}</div>`);
       ball.style.transform='none';
       keeper.innerHTML=art(S.child.gender==='girl'?'girl':'boy');
       keeper.style.cssText='left:33.33%;display:flex';
@@ -960,6 +966,33 @@
     g.waiting=true;later(g,()=>{g.waiting=false;gameAct(d.key)},917);
     return true;
   }
+  function kickLane(d){
+    const dx=d.x-d.x0,dy=d.y0-d.y,r=d.goal;
+    const aim=d.x0+dx*clamp((d.y0-r.top-r.height/2)/Math.max(1,dy),1,3);
+    return clamp(Math.floor(3*(aim-r.left)/r.width),0,2);
+  }
+  // Measure once on touch down. The preview and the kick share the same lane math.
+  function aimStart(d){
+    if(d.g.lock)return;
+    d.source.classList.add('al-gripped');sound('pop');
+    d.goal=one('.goal').getBoundingClientRect();
+    d.targets=Array.from(one('.goal').querySelectorAll('.gz'));
+    d.points=d.targets.map(center);d.startPos=center(d.source);
+    d.aim=document.createElement('div');d.aim.className='al-aim';
+    d.aim.innerHTML='<i></i>'.repeat(9);
+    document.body.append(d.aim);
+  }
+  function aimMove(d){
+    const lane=kickLane(d);
+    if(d.lane===lane)return;
+    d.lane=lane;
+    d.targets.forEach((el,i)=>el.classList.toggle('al-aimed',lane===i));
+    const from=d.startPos,to=d.points[lane];
+    Array.from(d.aim.children).forEach((dot,i)=>{
+      const f=(i+1)/10;
+      dot.style.transform=`translate3d(${from.x+(to.x-from.x)*f}px,${from.y+(to.y+24-from.y)*f-184*f*(1-f)}px,0) scale(${1.2-.6*f})`;
+    });
+  }
   function shotArc(g,ball,index){
     const foot=g.id==='afoot',hit=index===g.q.a;
     const goal=foot?one(`.gz[data-v="${index}"]`):one('.hoop');
@@ -984,7 +1017,13 @@
     }
     later(g,()=>{
       if(!ball.isConnected)return;
-      if(hit){burst(end.x,end.y);bounce(goal);if(!foot)sfx('swish')}
+      if(hit){
+        burst(end.x,end.y);bounce(goal);
+        if(foot){
+          one('.al-fans')?.classList.add('al-roar');
+          animate(one('.goal'),{transform:['none','scale(1.06,.93)','none']},380);
+        }else sfx('swish')
+      }
       else sound('boing');
     },460);
     if(!hit){g.waiting=true;later(g,()=>{g.waiting=false;g.pick=-1},ms)}
@@ -1009,10 +1048,7 @@
       return;
     }
     if(dy>-16){wobble(d.source);return}
-    const r=one('.goal').getBoundingClientRect();
-    const aim=d.x0+dx*clamp((d.y0-r.top-r.height/2)/-dy,1,3);
-    const lane=clamp(Math.floor(3*(aim-r.left)/r.width),0,2);
-    gameAct(String(lane));
+    if(d.goal)gameAct(String(kickLane(d)));
   }
   // The old canvas touchend handler would otherwise move the runner a second time.
   document.addEventListener('touchstart',e=>{
