@@ -631,3 +631,15 @@
 .gm-wing{transform-origin:35px 33px;animation:gm-flap .14s ease-in-out infinite alternate}
 @keyframes gm-flap{to{transform:rotate(-65deg) scaleY(.7)}}
 @media(prefers-reduced-motion:reduce){.gm-swift{display:none}}
+
+.v3-pairs .gm-pearl{position:absolute;bottom:2%;right:5%;width:25%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 28%,white 11%,#fff4d1 20%,#ffc9cc 50%,#bc84df 71%,#eaffff);box-shadow:0 2px 3px #5f538c66;pointer-events:none}
+.gm-pearl:after{content:"";position:absolute;inset:-30% 25% 50% -6%;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 60%,50% 100%,40% 60%,0 50%,40% 38%);background:white}
+.v3-pairs .gm-lid{pointer-events:none;opacity:0}
+@media(prefers-reduced-motion:no-preference){
+.gm-lid,.gm-close{transform-origin:50% 86%;animation:gm-open .34s ease-in both}
+.gm-close{animation-direction:reverse}
+.gm-pearl:after{animation:gm-shine 1.7s ease-in-out infinite}
+.al-found .gm-pearl{animation:al-hop .6s}
+}
+@keyframes gm-open{from{transform:perspective(250px) rotateX(0);opacity:1}70%{opacity:1}to{transform:perspective(250px) rotateX(-105deg);opacity:0}}
+@keyframes gm-shine{0%,70%,100%{transform:scale(.42)}86%{transform:rotate(90deg) scale(1.35)}}

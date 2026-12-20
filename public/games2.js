@@ -918,12 +918,18 @@
         el.setAttribute('aria-label',t('بطاقة ','Card ')+num(i+1));
         // Render one face at a time. Flattened 3D layers on WebKit can show both.
         el.innerHTML=`<span class="al-shell">${visible?shp(card.k,card.c):shellArt}</span>`;
+        if(card.done)el.insertAdjacentHTML('beforeend','<i class="gm-pearl" aria-hidden="true"></i>');
         if(!g.shown)animate(el,{opacity:[0,1],transform:['translateY(36px) rotate(-12deg)','none']},220+i*32);
         if(card.done&&g.shown&&!g.matched?.includes(i)){
           const {x,y}=center(el);burst(x,y,true);el.classList.add('al-found');
         }
         if(g.shown&&visible!==g.shown.includes(i)){
-          animate(el.firstChild,{transform:['rotateY(92deg) scale(.87)','rotateY(-14deg) scale(1.07)','rotateY(0)']},320);
+          // Hinge the shell at its base. Keep the shape on a flat layer on iOS.
+          if(visible&&!reduced.matches){
+            el.insertAdjacentHTML('beforeend',`<span class="al-shell gm-lid">${shellArt}</span>`);
+            animate(el.firstChild,{transform:['scale(.25)','scale(1.1)','scale(1)'],opacity:[0,1,1]},365);
+            sound('pop');
+          }else if(!visible)el.firstChild.classList.add('gm-close');
         }
       });
       g.shown=open;g.matched=open.filter(i=>g.cards[i].done);
