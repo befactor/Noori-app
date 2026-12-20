@@ -675,3 +675,7 @@
 @keyframes gm-buzz{to{transform:rotate(35deg) scaleY(.6)}}
 @keyframes gm-sway{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
 @keyframes gm-hover{to{translate:0 -12px}}
+
+.v3-count .v3-basket{cursor:pointer}
+.gm-again{position:absolute;top:14px;right:8px;width:30px;height:30px;background:#fff4cf;color:#864519;border-radius:50%;font:bold 23px/30px sans-serif;box-shadow:0 2px #a84e19}
+.al-stack .gm-counting{z-index:3;outline:4px solid #ffdf40;box-shadow:0 0 0 7px white;translate:0 -15px}

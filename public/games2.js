@@ -1002,6 +1002,26 @@
       area.insertAdjacentHTML('afterend',`<div data-zone="basket" class="v3-basket"><div class="al-stack"></div><b>${num(g.packed.length)}</b></div>`);
       board.insertAdjacentHTML('afterbegin',`<div class="al-picnic">${pic(g.round%2?'panda':'cat')}</div><i class="al-cloud"></i>`);
       g.packed.forEach((_,i)=>packItem(g,i));
+      const basket=one('.v3-basket');
+      basket.setAttribute('role','button');basket.tabIndex=0;
+      basket.setAttribute('aria-label',t('عُدّ الأشكال مرة أخرى','Count again'));
+      basket.insertAdjacentHTML('beforeend','<i class="gm-again" aria-hidden="true">↻</i>');
+      const recount=()=>{
+        if(blocked(g)||!g.packed.length)return;
+        const tiles=[...basket.querySelectorAll('.al-stack i')];
+        const turn=++g.recount;
+        tiles.forEach((tile,i)=>later(g,()=>{
+          if(!tile.isConnected||blocked(g)||g.recount!==turn)return;
+          basket.querySelector('b').textContent=num(i+1);
+          tile.classList.add('gm-counting');
+          setTimeout(()=>tile.classList.remove('gm-counting'),540);
+          bounce(tile);say(num(i+1));
+        },i*760));
+      };
+      g.recount=0;
+      basket.addEventListener('click',recount);
+      basket.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();recount()}});
+
       // A touch immediately after a drag may have no compatibility click.
       for(const b of all('[data-a=g]')){
         // Suppress the delayed compatibility click on the next round or result.
@@ -1072,6 +1092,11 @@
     const end=center(tile),dx=origin.x-end.x,dy=origin.y-end.y;
     animate(tile,{transform:[`translate(${dx}px,${dy}px) scale(1.28)`,`translate(${dx*.42}px,${dy*.6-38}px) rotate(44deg)`,'translateY(6px) scale(1.2,.74)','none']},385);
     bounce(one('.v3-basket b'));
+    const buddy=one('.al-picnic img');
+    animate(buddy,{transform:['none','translateY(-15px) rotate(9deg)','scaleY(.92)','none']},510);
+    bin.querySelectorAll('i').forEach((other,i)=>{
+      if(i!==index)animate(other,[{transform:'none',offset:.5},{transform:'translateY(-10px) rotate(10deg)'},{transform:'none'}],460+i*18);
+    });
     if(g.n===index+1){floatUp(one('.al-picnic'));sound('coin')}
   }
   function enableCount(g){
@@ -1085,7 +1110,7 @@
     if(g.id==='count'){
       if(g.packed.includes(i))return false;
       const start=center(d.source);
-      g.packed.push(i);d.source.classList.add('packed');enableCount(g);
+      g.recount++;g.packed.push(i);d.source.classList.add('packed');enableCount(g);
       packItem(g,g.packed.length-1,start);
       sound('pop');say(num(g.packed.length));
       return true;
