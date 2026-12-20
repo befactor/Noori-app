@@ -17,7 +17,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}:focus-visible{outline:3px solid var(--light);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="noori.css?v=1"></head>
+<link rel="stylesheet" href="noori.css?v=20261220b"></head>
 <body>
 
 <style>
@@ -119,7 +119,7 @@ const anum=n=>Number(n).toLocaleString('ar-EG');
 const $=id=>document.getElementById(id);
 const todayLog=()=>S.log[day()]||(S.log[day()]={p:[0,0,0,0,0],c:{},fast:0,adh:{}});
 const sName=s=>t('سورة '+s.ar,'Surah '+s.en);
-const lvl=()=>S.child.age<=5?0:S.child.age<=7?1:2;
+const lvl=()=>window.GLV!=null?window.GLV:S.child.age<=5?0:S.child.age<=7?1:2; const gk=(k,d)=>{const n=window.GLN,T=window.GLT;return n!=null&&T&&T[k]&&T[k][n]!=null?T[k][n]:d};
 let V={v:'home'},caps={},G=null,ptab='set';
 
 /* ---------- capabilities ---------- */
@@ -254,7 +254,7 @@ const revSurah=()=>{const d=Q.filter(s=>S.surahs[s.id]&&S.surahs[s.id].stage==='
 function gameAu(){const s=revSurah();if(!s||gMute||!auOk)return;const l=s.v.map((_,i)=>[s.id,i]);playAy(l);auLoop=l}
 function reviewStrip(){const s=revSurah();if(!s)return '';const i=(auOn&&auCur&&auCur[0]===s.id)?auCur[1]:(G.tick||0)%s.v.length;return '<div class="page small" style="font-size:19px;padding:10px 14px"><span class="mute" style="font-family:var(--body);font-size:12px;color:#8a7a4a">'+t('مراجعة: ','Review: ')+esc(sName(s))+'</span><br>'+s.v[i]+' <span class="n">﴿'+anum(i+1)+'﴾</span>'+(auOk?'<br><button class="btn ghost sm" style="font-family:var(--body);color:#1B2247;border-color:#d9cfa8" data-a="gMute">'+(auOn?t('أوقف التلاوة','Stop recitation'):t('شغل تلاوة المراجعة','Play review recitation'))+'</button>':'')+'</div>'}
 function newGame(id){G={id,score:0,round:0,tick:0,msg:''};const L=lvl(),col=COL();
-  if(id==='pairs'){const n=[3,4,6][L];const set=[];for(let i=0;i<n;i++)set.push({k:SH[i%6],c:col[(i*5+1)%6]});G.cards=shuffle(set.concat(set).map(x=>Object.assign({},x)));G.open=[];G.busy=false}
+  if(id==='pairs'){const n=gk('pairs',[3,4,6][L]);const set=[];for(let i=0;i<n;i++)set.push({k:SH[i%6],c:col[(i*5+1)%6]});G.cards=shuffle(set.concat(set).map(x=>Object.assign({},x)));G.open=[];G.busy=false}
   else if(id==='seq'){G.seq=[rnd(4)];G.pos=0;G.lit=-1;setTimeout(playSeq,600)}
   else nextRound();
 }
@@ -276,8 +276,8 @@ function vGame(){const g=GAMES.find(x=>x[0]===G.id),col=COL();let b='';
 }
 function gameAct(v){if(!G||G.over)return;const again=t('حاول مرة أخرى','Try again');
   if(G.id==='pairs'){const i=+v,c=G.cards[i];if(G.busy||c.done||G.open.includes(i))return;G.open.push(i);if(G.open.length===2){const [a,b]=G.open.map(x=>G.cards[x]);if(a.k===b.k&&a.c===b.c){a.done=b.done=true;G.open=[];G.score++;if(G.cards.every(x=>x.done))G.over=true}else{G.busy=true;setTimeout(()=>{if(G&&G.id==='pairs'){G.open=[];G.busy=false;render()}},800)}}}
-  else if(G.id==='seq'){if(G.busy)return;const i=+v;G.lit=i;lightPad();setTimeout(()=>{if(G){G.lit=-1;lightPad()}},180);if(i===G.seq[G.pos]){G.pos++;if(G.pos===G.seq.length){G.score++;if(G.seq.length>=[4,6,8][lvl()]){G.over=true;render();return}G.seq.push(rnd(4));G.pos=0;setTimeout(()=>{render();setTimeout(playSeq,400)},400)}}else{G.pos=0;G.msg=again;render();setTimeout(playSeq,700)}return}
-  else{const ok=G.id==='odd'?+v===G.ans:G.id==='count'?+v===G.n:G.opts[+v]===G.ansItem;if(ok){G.score++;if(G.round>=8)G.over=true;else nextRound()}else G.msg=again}
+  else if(G.id==='seq'){if(G.busy)return;const i=+v;G.lit=i;lightPad();setTimeout(()=>{if(G){G.lit=-1;lightPad()}},180);if(i===G.seq[G.pos]){G.pos++;if(G.pos===G.seq.length){G.score++;if(G.seq.length>=gk('seq',[4,6,8][lvl()])){G.over=true;render();return}G.seq.push(rnd(4));G.pos=0;setTimeout(()=>{render();setTimeout(playSeq,400)},400)}}else{G.pos=0;G.msg=again;render();setTimeout(playSeq,700)}return}
+  else{const ok=G.id==='odd'?+v===G.ans:G.id==='count'?+v===G.n:G.opts[+v]===G.ansItem;if(ok){G.score++;if(G.round>=gk('rounds',8))G.over=true;else nextRound()}else G.msg=again}
   render();
 }
 
@@ -595,13 +595,13 @@ const optH=(tp,i)=>tp==='let'?AR[i]:tp==='num'?num(i):tp==='col'?'<svg viewBox="
 function arcNext(){G.round++;G.q=quiz();G.pick=-1;G.msg=''}
 const _ng=newGame;newGame=function(id){if(!ARC[id])return _ng(id);G={id,arc:true,score:0,round:0,tick:0,msg:'',busy:id==='arun'};if(id==='arun'){G.q=quiz();G.R={lane:1,items:[],sp:0,lives:3,got:0,last:0};requestAnimationFrame(runLoop)}else arcNext()};
 function arcAct(v){if(!G||G.over)return;if(G.id==='arun'){G.R.lane=Math.max(0,Math.min(2,G.R.lane+(v==='R'?1:-1)));return}if(G.lock)return;const i=+v;G.pick=i;
-  if(i===G.q.a){G.lock=true;G.score++;sfx('ok');render();setTimeout(()=>{if(!G||!G.arc)return;G.lock=false;if(G.round>=8){G.over=true;render();praise(true)}else{arcNext();render()}},900)}
+  if(i===G.q.a){G.lock=true;G.score++;sfx('ok');render();setTimeout(()=>{if(!G||!G.arc)return;G.lock=false;if(G.round>=gk('rounds',8)){G.over=true;render();praise(true)}else{arcNext();render()}},900)}
   else{sfx('no');G.msg=t('حاول مرة أخرى','Try again');render();say(t('حاول مرة أخرى'+nm()+'، أنت تستطيع','Try again'+nm()+', you can do it'))}}
 function runDraw(x,it,cx,cy,r){x.fillStyle='#fff';x.beginPath();x.roundRect?x.roundRect(cx-r,cy-r,2*r,2*r,14):x.rect(cx-r,cy-r,2*r,2*r);x.fill();x.fillStyle='#1B2247';x.textAlign='center';x.textBaseline='middle';
   if(it.tp==='let'||it.tp==='num'){x.font='700 '+Math.round(r*1.2)+'px "Readex Pro",Tahoma,sans-serif';x.fillText(it.tp==='let'?AR[it.i]:num(it.i),cx,cy+2)}
   else if(it.tp==='col'){x.fillStyle=CLR[it.i][2];x.beginPath();x.arc(cx,cy,r*.68,0,7);x.fill()}
   else{const q=r*.66;x.beginPath();if(it.i===0)x.arc(cx,cy,q,0,7);else if(it.i===1)x.rect(cx-q,cy-q,2*q,2*q);else if(it.i===2){x.moveTo(cx,cy-q);x.lineTo(cx+q,cy+q);x.lineTo(cx-q,cy+q)}else for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,d=k%2?q*.45:q;x.lineTo(cx+Math.cos(a)*d,cy+Math.sin(a)*d)}x.closePath();x.fill()}}
-function runLoop(ts){if(!G||G.id!=='arun'||G.over||V.v!=='game')return;const R=G.R,cv=$('runc');const dt=Math.min(.05,R.last?(ts-R.last)/1000:0);R.last=ts;const W=360,H=520,py=H-70,sp=(150+lvl()*45)*(window.ILFAST?6:1);
+function runLoop(ts){if(!G||G.id!=='arun'||G.over||V.v!=='game')return;const R=G.R,cv=$('runc');const dt=Math.min(.05,R.last?(ts-R.last)/1000:0);R.last=ts;const W=360,H=520,py=H-70,sp=(gk('run',150+lvl()*45))*(window.ILFAST?6:1);
   R.sp-=dt;if(R.sp<=0){R.sp=1.15/(window.ILFAST?6:1);R.items.push({lane:rnd(3),y:-40,tp:G.q.tp,i:Math.random()<.5?G.q.i:G.q.o[rnd(3)]})}
   for(const it of R.items){it.y+=sp*dt;if(!it.hit&&it.y>py-34&&it.y<py+34&&it.lane===R.lane){it.hit=true;if(it.i===G.q.i){R.got++;G.score++;sfx('ok');if(R.got%3===0&&R.got<10){G.q=quiz();say(t(G.q.s[0],G.q.s[1]))}}else{R.lives--;sfx('no')}}}
   R.items=R.items.filter(it=>!it.hit&&it.y<H+40);
@@ -1327,7 +1327,7 @@ const _lp=lightPad;lightPad=function(){_lp();if(G&&G.id==='seq'&&G.lit>=0&&G.lit
 /* ---- runner: brighter road, avatar runner, swipe, sparkles ---- */
 let AVI=null,AVK='';function avImg(){try{const s=avSvg(avOf(S));if(s!==AVK){AVK=s;AVI=new Image();AVI.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s.indexOf('xmlns')<0?s.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'):s)}}catch(e){}return AVI}
 const FX=[];
-runLoop=function(ts){if(!G||G.id!=='arun'||G.over||V.v!=='game')return;const R=G.R,cv=$('runc');const dt=Math.min(.05,R.last?(ts-R.last)/1000:0);R.last=ts;const W=360,H=520,py=H-78,sp=(150+lvl()*45)*(window.ILFAST?6:1);
+runLoop=function(ts){if(!G||G.id!=='arun'||G.over||V.v!=='game')return;const R=G.R,cv=$('runc');const dt=Math.min(.05,R.last?(ts-R.last)/1000:0);R.last=ts;const W=360,H=520,py=H-78,sp=(gk('run',150+lvl()*45))*(window.ILFAST?6:1);
   R.sp-=dt;if(R.sp<=0){R.sp=1.15/(window.ILFAST?6:1);R.items.push({lane:rnd(3),y:-40,tp:G.q.tp,i:Math.random()<.5?G.q.i:G.q.o[rnd(3)],w:Math.random()*6})}
   R.dist=(R.dist||0)+sp*dt;R.px=R.px==null?60+R.lane*120:R.px+(60+R.lane*120-R.px)*Math.min(1,dt*14);
   for(const it of R.items){it.y+=sp*dt;if(!it.hit&&it.y>py-34&&it.y<py+34&&it.lane===R.lane){it.hit=true;const cx=60+it.lane*120;if(it.i===G.q.i){R.got++;G.score++;combo++;sfx('coin');for(let k=0;k<14;k++)FX.push({x:cx,y:it.y,vx:Math.random()*240-120,vy:-Math.random()*260-60,l:.8,c:['#FFD15C','#FF8FB8','#5FD6B5','#fff'][k%4]});if(combo>=3)toast('🔥 '+num(combo)+' '+t('متتالية','in a row'));if(R.got%3===0&&R.got<10){G.q=quiz();say(t(G.q.s[0],G.q.s[1]))}}else{R.lives--;combo=0;sfx('no');R.hurt=.5}}}
@@ -1436,5 +1436,5 @@ if($('splash')&&$('splash').hidden)render();
 window.addEventListener('pagehide',save);
 render();
 </script>
-<script src="noori.js?v=1"></script><script src="games2.js"></script></body>
+<script src="noori.js?v=20261220b"></script><script src="games2.js?v=20261220c"></script><script src="joy.js?v=1"></script></body>
 </html>
