@@ -484,3 +484,18 @@
 @keyframes al-dance{0%,22%,100%{transform:none}6%{transform:rotate(-10deg) translateY(-4px)}15%{transform:rotate(9deg)}}
 @keyframes al-wing{to{transform:scaleX(.23)}}
 @keyframes al-loop{0%,100%{transform:translate(0,12px) rotate(-16deg)}50%{transform:translate(233px,-14px) rotate(17deg)}}
+
+/* The night observatory */
+#app .gplay.v3-seq{position:relative;overflow:hidden;background:linear-gradient(#16045255,#35199122),url(img/g/night.webp) center/cover!important;padding-bottom:38px;border:5px solid white}
+.v3-seq .mute{display:none}
+.v3-seq .pads{position:relative;gap:14px;max-width:270px}
+#app .v3-seq .pad{border-radius:50%;display:grid;place-items:center;opacity:1;border:5px solid #ffffffce;background:radial-gradient(at 46% 20%,#ffffff66,#120a5866 82%),var(--color)!important;box-shadow:inset 0 -10px #190c6b38,0 7px #12074266}
+#app .v3-seq .pad.lit{background:radial-gradient(white 5%,var(--color) 74%)!important;box-shadow:0 0 18px 8px var(--color),inset 0 0 14px white;outline:5px solid #ffec69}
+.v3-seq .pad>*{width:64%;height:64%;object-fit:contain;filter:drop-shadow(0 5px 1px #51115452);opacity:.78}
+.v3-seq .pad.lit>*{opacity:1}
+.al-repeat .pad>*{animation:al-wobble 2.2s infinite}
+.al-sequence{display:flex;gap:8px;justify-content:center;margin:13px auto 21px}
+.al-sequence i{width:17px;height:17px;border-radius:50%;border:2px solid white;background:#35145788}
+.al-sequence .al-earned{background:#ffd940;box-shadow:0 0 8px orange;animation:al-talk .3s}
+.v3-seq .v3-instruction{margin-bottom:7px}
+.v3-seq:has(.al-repeat) .v3-instruction{background:#a2ffe7}
