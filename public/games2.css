@@ -433,3 +433,19 @@
 @keyframes al-wash{0%,100%{transform:translateY(100%)}41%{transform:translateY(35%) rotate(-11deg)}64%{transform:translateY(51%) rotate(15deg)}}
 @keyframes al-droplet{40%{transform:translateY(-9px) scale(.95,1.06)}75%{transform:translateY(4px) scale(1.1,.92)}}
 @keyframes al-ring{0%{transform:scale(.22);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+
+/* Letter flight */
+.al-skyline{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.al-cloud{position:absolute;top:16%;left:-83px;width:72px;height:21px;border-radius:40px;background:white;box-shadow:0 6px #d6f4ff;opacity:.7;animation:al-fly 14s linear infinite}
+.al-cloud:after{content:"";position:absolute;width:37px;height:37px;left:13px;bottom:0;border-radius:50%;background:white;box-shadow:21px 4px 0 -6px white}
+.al-cloud+.al-cloud{top:58%;animation-delay:-8s}
+.al-rainbow{position:absolute;bottom:-86px;right:-48px;width:196px;height:196px;border:9px solid #baa5ff;box-shadow:0 0 0 9px #65e6ff,0 0 0 18px #86efad,0 0 0 27px #fff096,0 0 0 36px #ff90b2;border-radius:50%;opacity:.72}
+.al-pilot{position:absolute;right:9px;bottom:9px;width:80px;animation:al-breathe 2s ease-in-out infinite}
+.al-tally{position:absolute;bottom:11px;left:10px;display:flex;gap:4px;direction:ltr}
+.al-tally i{width:21px;height:21px;clip-path:polygon(50% 0,65% 31%,100% 38%,75% 62%,82% 98%,50% 80%,18% 98%,25% 62%,0 38%,35% 31%);background:#fff}
+.al-tally .al-lit{background:#ffbf1d}
+.al-letter{pointer-events:none;position:fixed;z-index:49;width:48px;height:48px;margin:-24px;color:#434079;border-radius:50%;font:800 28px/48px var(--disp);background:#ffdc54;text-align:center;box-shadow:0 0 0 3px white}
+.balloons .g2-question b{background:#f3eaff;border:2px solid #e0bbfc;border-radius:16px}
+.balloons .v3-combo{color:#fff;text-shadow:0 2px #265d99}
+.balloons .g2-float span{transform-origin:50% 88%}
+.balloons .g2-float span:before{content:"";position:absolute;bottom:-26px;left:40%;width:20%;height:11px;background:#ff598e;clip-path:polygon(0 0,50% 28%,100% 0,100% 100%,50% 63%,0 100%);animation:al-swing 1.1s infinite}

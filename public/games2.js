@@ -619,7 +619,11 @@
     return `<div class="g2-question">${speakBtn()}
         ${message(g,t('فرقع بالون حرف','Pop the letter'))}<b>${letter(g.target)}</b></div>
       <div class="g2-sky" style="--speed:${gk('sky',11-2*g.level)}s">
-        <div class="v3-combo"></div>${g.letters.map((n,i)=>button(n,letterName(n),
+        <div class="al-skyline" aria-hidden="true"><div class="al-gulls"><i></i><i></i></div>
+          <i class="al-cloud"></i><i class="al-cloud"></i>
+          <div class="al-rainbow"></div>${art('mascot','al-pilot')}
+          <div class="al-tally">${repeat(g.total,i=>`<i class="${i<g.score?'al-lit':''}"></i>`)}</div>
+        </div><div class="v3-combo"></div>${g.letters.map((n,i)=>button(n,letterName(n),
           `<span style="--tone:${[0,145,224,67][(i+g.score)%4]}deg">${pic('balloon')}<b>${letter(n)}</b></span>`,
           'g2-float')).join('')}
       </div>`;
@@ -710,6 +714,13 @@
       combo.textContent='';one('.g2-hint').textContent=t('جرّب مرة أخرى','Try again');return;
     }
     const {x,y}=center(b);
+    const slot=one('.al-tally').children[g.score],end=center(slot);
+    const token=document.createElement('strong');token.className='al-letter';
+    token.textContent=letter(g.target);token.style.left=x+'px';token.style.top=y+'px';
+    document.body.append(token);
+    const flight=animate(token,{transform:['scale(1.35)','translateY(-27px) scale(1.5)',`translate(${end.x-x}px,${end.y-y}px) scale(.35)`]},515);
+    if(flight)flight.onfinish=()=>token.remove();else token.remove();
+    later(g,()=>{slot.classList.add('al-lit');bounce(slot);bounce(one('.al-pilot'));sound('coin')},400);
     burst(x,y);sound('pop');b.classList.add('pop');g.waiting=true;
     g.streak=(g.streak||0)+1;
     if(g.streak>1){
@@ -725,6 +736,7 @@
       const index=g.letters.indexOf(old);
       g.letters[index]=pick(pool.filter(n=>!g.letters.includes(n)));
       g.target=pick(g.letters);
+      bounce(one('.g2-question b'));
       const lane=one(`.g2-float[data-v="${v}"]`);
       if(!lane)return;
       const n=g.letters[index];
@@ -736,7 +748,7 @@
       one('.g2-hint').textContent=t('فرقع بالون حرف','Pop the letter');
       const round=g.score;
       later(g,()=>{if(round===g.score&&!g.waiting)speak(g);},400);
-    },430);
+    },590);
   }
 
   gameAct=function(v) {
