@@ -3,6 +3,7 @@
    and screen time is left, and closes itself when time runs out. */
 (function(){
   function ok(){try{return unlocked()&&!timeUp}catch(e){return false}}
+  function prof(){try{return (S.child&&S.child.name)||'me'}catch(e){return 'me'}}
   function ar(){try{return S.lang!=='en'}catch(e){return true}}
   var ICON='<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="22" fill="#f6c98b"/><path d="M14 22 10 4l16 10zM50 22l4-18-16 10z" fill="#f6c98b"/><path d="M15 19 13 9l8 6zM49 19l2-10-8 6z" fill="#f29b8b"/><ellipse cx="32" cy="42" rx="11" ry="8" fill="#fff3dc"/><circle cx="24" cy="32" r="4" fill="#fff"/><circle cx="40" cy="32" r="4" fill="#fff"/><circle cx="25" cy="33" r="2.2" fill="#3a2412"/><circle cx="41" cy="33" r="2.2" fill="#3a2412"/><circle cx="32" cy="40" r="2.6" fill="#3a2412"/><path d="M14 52q18 8 36 0" stroke="#e23d3d" stroke-width="5" fill="none" stroke-linecap="round"/></svg>';
   var css=document.createElement('style');
@@ -18,7 +19,7 @@
     if(!ok()){try{lockMsg()}catch(e){}return}
     close();
     var f=document.createElement('div');f.id='fk';
-    f.innerHTML='<iframe src="funk/index.html?v=2" allow="fullscreen; autoplay" title="Funk"></iframe><button type="button">'+(ar()?'رجوع':'Back')+'</button>';
+    f.innerHTML='<iframe src="funk/index.html?v=3&p='+encodeURIComponent(prof())+'" allow="fullscreen; autoplay" title="Funk"></iframe><button type="button">'+(ar()?'رجوع':'Back')+'</button>';
     f.querySelector('button').onclick=close;
     document.body.appendChild(f);
     timer=setInterval(function(){if(!ok())close()},1000);
