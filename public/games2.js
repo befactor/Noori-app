@@ -186,7 +186,7 @@
     react('wow');
     if(key==='blend')return blend(d);
     d.swipe=source.hasAttribute('data-swipe');
-    if(d.swipe){if(key==='kick')aimStart(d);return;}
+    if(d.swipe){if(key==='kick'||key==='throw')aimStart(d);return;}
     const r=source.getBoundingClientRect(),ghost=document.createElement('div');
     ghost.className='v3-lift';
     ghost.setAttribute('aria-hidden','true');
@@ -673,7 +673,7 @@
     later(g,()=>{ if(!g.score) speak(g); },300);
   };
   tip=function(){
-    if (V.v==='game' && G && (G.entry||G.over||['pairs','odd','seq','count','next','afoot'].includes(G.id))) return null;
+    if (V.v==='game' && G && (G.entry||G.over||['pairs','odd','seq','count','next','afoot','abask'].includes(G.id))) return null;
     return originalTip();
   };
   function finish(g) {
@@ -918,8 +918,16 @@
     }
     if(g.id==='abask'){
       hint(t('ارمِ الكرة الصحيحة نحو السلّة','Flick the right ball into the hoop'));
+      const rim=one('.hoop');
+      rim.innerHTML=`<rect x="7" y="3" width="106" height="58" rx="10" fill="#e1f6ff" stroke="#ec4c53" stroke-width="5"/>
+        <rect x="39" y="22" width="42" height="35" fill="white" stroke="#388acf" stroke-width="3"/>
+        <g class="al-net" stroke="white" fill="none" stroke-width="2">
+        <path d="M31 58L42 87H78L89 58M35 69H85M38 78H82M35 59L61 87L85 58M48 59L73 87L87 67M33 67L48 87L72 59M60 59L82 80M60 59L38 80"/></g>
+        <ellipse cx="60" cy="58" rx="31" ry="7" fill="#7c372a88" stroke="#ff8927" stroke-width="6"/>`;
+      rim.insertAdjacentHTML('beforebegin',`<div class="al-city" aria-hidden="true">${repeat(10,i=>`<i style="height:${24+i*49%75}%"></i>`)}</div>`);
       all('.bb').forEach((el,i)=>{
         el.style.transform='none';swipable(el,'throw');
+        if(g.pick===-1)el.classList.add('al-dribble');
         if(i===g.pick)shotArc(g,el,i);
       });
     }
@@ -975,22 +983,23 @@
   function aimStart(d){
     if(d.g.lock)return;
     d.source.classList.add('al-gripped');sound('pop');
-    d.goal=one('.goal').getBoundingClientRect();
-    d.targets=Array.from(one('.goal').querySelectorAll('.gz'));
+    const foot=d.key==='kick';
+    d.goal=one(foot?'.goal':'.hoop').getBoundingClientRect();
+    d.targets=foot?Array.from(one('.goal').querySelectorAll('.gz')):[one('.hoop')];
     d.points=d.targets.map(center);d.startPos=center(d.source);
     d.aim=document.createElement('div');d.aim.className='al-aim';
     d.aim.innerHTML='<i></i>'.repeat(9);
     document.body.append(d.aim);
   }
   function aimMove(d){
-    const lane=kickLane(d);
+    const foot=d.key==='kick',lane=foot?kickLane(d):0;
     if(d.lane===lane)return;
     d.lane=lane;
     d.targets.forEach((el,i)=>el.classList.toggle('al-aimed',lane===i));
     const from=d.startPos,to=d.points[lane];
     Array.from(d.aim.children).forEach((dot,i)=>{
       const f=(i+1)/10;
-      dot.style.transform=`translate3d(${from.x+(to.x-from.x)*f}px,${from.y+(to.y+24-from.y)*f-184*f*(1-f)}px,0) scale(${1.2-.6*f})`;
+      dot.style.transform=`translate3d(${from.x+(to.x-from.x)*f}px,${from.y+(to.y+(foot?24:17)-from.y)*f-(foot?184:468)*f*(1-f)}px,0) scale(${1.2-.6*f})`;
     });
   }
   function shotArc(g,ball,index){
@@ -1022,7 +1031,10 @@
         if(foot){
           one('.al-fans')?.classList.add('al-roar');
           animate(one('.goal'),{transform:['none','scale(1.06,.93)','none']},380);
-        }else sfx('swish')
+        }else{
+          sfx('swish');floatUp(goal,'★');
+          animate(one('.al-net'),{transform:['none','scale(.71,1.48) rotate(5deg)','scale(1.2,.8)','none']},390);
+        }
       }
       else sound('boing');
     },460);
