@@ -140,7 +140,8 @@
           voice(800,2200,.77,.2,'noise');
           for(let i=0;i<6;i++)voice(190+i*35,510,.13,.1,'sine',i*.09);
           break;
-        case 'blend':return voice(74,190,1.65,.072,'sawtooth');
+        case 'clink':voice(1390,1385,.21,.07);voice(2110,2100,.27,.04,'sine',.055);break;
+        case 'blend':return voice(74,190,5.85,.06,'sawtooth');
         case 'sizzle':voice(8200,3800,.42,.19,'noise');break;
         case 'whoosh':voice(360,2600,.33,.35,'noise');break;
         case 'boing':voice(360,90,.33,.16,'triangle');voice(100,320,.25,.1,'sine',.13);break;
@@ -397,8 +398,13 @@
   function taste(g,source,pet){
     const snack=document.createElement('div');
     snack.className='gm-taste';snack.setAttribute('aria-hidden','true');
-    snack.append(source.querySelector('.g2-cone').cloneNode(true));
-    pet.append(snack);
+    const drink=g.id==='juice';
+    snack.append(source.querySelector(drink?'.v3-cup':'.g2-cone').cloneNode(true));
+    if(drink){
+      snack.classList.add('gm-sip');
+      pet.parentElement.append(snack);
+      sound('clink');
+    }else pet.append(snack);
     pet.classList.add('gm-happy');
     sound('pop');
     later(g,()=>{snack.remove();pet.classList.remove('gm-happy')},800);
@@ -414,7 +420,7 @@
     one('.g2-tray').innerHTML=art('badge-star','al-thanks');
     tip.textContent=t('لذيذ! شكرًا لك','Yum! Thank you!');
     shop.classList.add('al-sold');
-    const tasting=g.id==='ice'&&!reduced.matches;
+    const tasting=!reduced.matches;
     if(tasting)later(g,()=>{
       source.style.visibility='hidden';taste(g,source,pet);
     },430);
@@ -444,13 +450,13 @@
     const parts=[...jar.querySelectorAll('.v3-glass span')],chop=jar.querySelector('.al-chop');
     const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
     let prev=d.start;
-    function show(p,now){
+    function show(p){
       // fruit whirl in a circle, get smaller, then turn into juice
-      const n=parts.length||1,spin=now/1000*(2.2+p*7);
+      const n=parts.length||1,spin=reduced.matches?0:(2.2*p+3.5*p*p)*(2.6+g.level*.3);
       parts.forEach((el,i)=>{
-        const a=spin+i*6.283/n,r=34*(1-.45*p),sc=1-sm(.3,.85,p);
-        el.style.left=(26+r*Math.cos(a)*.62)+'%';el.style.bottom=(30+r*Math.sin(a)*.5+p*8)+'%';
-        el.style.transform='rotate('+(a*57.3*1.4)+'deg) scale('+sc.toFixed(3)+')';el.style.opacity=sc>.02?1:0;
+        const a=spin+i*6.283/n,r=34*(1-.45*p),sc=reduced.matches?1:1-sm(.3,.85,p);
+        if(!reduced.matches)el.style.transform=`translate(${r*Math.cos(a)*1.29}%,${-r*Math.sin(a)*1.33-p*19}%) rotate(${a*80}deg) scale(${sc})`;
+        el.style.opacity=reduced.matches?1-sm(.3,.85,p):Number(sc>.02);
       });
       if(chop)chop.style.opacity=(sm(.2,.4,p)*(1-sm(.8,1,p))).toFixed(3);
       g.level2=sm(.15,1,p);jar.style.setProperty('--level',(.04+.96*g.level2).toFixed(3));
@@ -458,8 +464,8 @@
     function step(now){
       if(drag!==d)return;
       if(blocked(g)||!jar.isConnected)return release(null,true);
-      g.fill=clamp((g.fill||0)+(now-prev)/(2600+g.level*300),0,1);prev=now;
-      show(g.fill,now);
+      g.fill=clamp((g.fill||0)+Math.max(0,now-prev)/(2600+g.level*300),0,1);prev=now;
+      show(g.fill);
       d.source.firstChild.style.transform='scaleX('+g.fill+')';
       if(g.fill<1)d.frame=requestAnimationFrame(step);
       else { jar.style.setProperty('--level',1);release(null);sound('pop');advance(g);react('happy'); }

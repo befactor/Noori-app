@@ -610,3 +610,19 @@
 @keyframes gm-taste{from{transform:translate(50px,24px) rotate(22deg);opacity:.4}28%,76%{opacity:1;transform:translate(-4px,-3px) rotate(-14deg)}54%{transform:translate(6px,4px) rotate(-2deg)}to{transform:translateY(22px) scale(.45);opacity:0}}
 @keyframes gm-lick{0%,100%{transform:rotate(-16deg) scaleY(.15)}52%{transform:rotate(-15deg) scaleY(1.05)}}
 @media(prefers-reduced-motion:reduce){.g2-shop .al-rain{display:none}}
+
+.juice .gm-happy:before,.juice .v3-yum:before{display:none}
+.gm-taste.gm-sip{top:57%;left:52%;animation:gm-sip .8s both}
+.gm-sip .v3-cup{position:absolute;left:-83px;top:52px;transform-origin:83px -52px;transform:scale(.52) rotate(-24deg)}
+.gm-sip .v3-liquid{animation:gm-drink .62s .1s both}
+.gm-sip .v3-liquid u{animation-duration:.5s}
+.gm-sip .v3-straw{z-index:1}
+@keyframes gm-drink{to{transform:scaleY(.17)}}
+@keyframes gm-sip{from{transform:translate(40px,28px);opacity:.2}24%,77%{transform:translate(0);opacity:1}to{transform:translate(12px,28px);opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+.al-work .al-mixing .v3-glass span{left:26%!important;bottom:30%!important;will-change:transform}
+}
+@media(prefers-reduced-motion:reduce){
+.al-mixing.v3-whirr,.al-mixing .v3-glass *,.al-mixing .v3-glass:before{animation:none!important}
+.al-mixing .al-chop{display:none}
+}
