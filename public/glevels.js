@@ -28,18 +28,45 @@
   const NUM=n=>{try{return num(n)}catch(e){return String(n)}};
   function rec(id){S.glv=S.glv||{};const r=S.glv[id]=S.glv[id]||{u:1,s:{}};return r}
   function name(id){try{const g=GAMES.find(a=>a[0]===id);if(g)return T(g[1],g[2]);if(ARC&&ARC[id])return T(ARC[id][0],ARC[id][1])}catch(e){}return id}
-  const THEMES=[['#FFE08A','#FFB866'],['#B8F2C8','#6FD3A0'],['#BFE3FF','#7FB8FF'],['#FFD1E8','#FF8FB8'],['#E2D4FF','#B49CFF'],['#FFF1B8','#FFC94D'],['#C8F7F0','#5CD6C9'],['#FFD8C2','#FF9D6C'],['#DDE8FF','#8EA6FF'],['#FFE6A8','#F2B33D']];
   const css=document.createElement('style');
-  css.textContent='#glm{position:fixed;inset:0;z-index:9000;background:linear-gradient(180deg,#8FD8FF,#FFF3D6 60%,#FFD59A);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(max(12px,env(safe-area-inset-top)) + 8px) 16px 40px;box-sizing:border-box;color:#2E2A5C;font-family:inherit}'+
-   '#glm .glh{display:flex;align-items:center;gap:10px;max-width:560px;margin:0 auto 6px}#glm .glh h2{flex:1;margin:0;font-size:24px;text-align:center}#glm .glh button{border:0;border-radius:18px;padding:8px 14px;font:inherit;font-weight:700;background:#fff;color:#2E2A5C;box-shadow:0 4px 0 rgba(0,0,0,.12)}'+
-   '#glm .glsub{text-align:center;font-weight:700;margin:0 0 10px}#glm .glp{position:relative;max-width:420px;margin:0 auto}'+
-   '#glm .gln{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:96px;height:96px;border-radius:50%;border:5px solid #fff;font:inherit;font-weight:800;font-size:30px;color:#2E2A5C;box-shadow:0 7px 0 rgba(0,0,0,.15);margin:0 0 18px}'+
-   '#glm .gln small{font-size:14px;letter-spacing:1px;color:#E89B00;line-height:1}#glm .gln small i{font-style:normal;opacity:.3}'+
-   '#glm .gln.lock{filter:grayscale(.9);opacity:.7}#glm .gln.lock:after{content:"🔒";position:absolute;top:-6px;right:-6px;font-size:22px}'+
-   '#glm .gln.cur{animation:glp 1.3s ease-in-out infinite;outline:5px solid #FFC23D}@keyframes glp{50%{transform:scale(1.08)}}'+
-   '#glm .gln.sp:before{content:"🎁";position:absolute;top:-10px;left:-8px;font-size:22px}'+
-   '#glm .glrow{display:flex}#glm .glrow:nth-child(odd){justify-content:flex-start}#glm .glrow:nth-child(even){justify-content:flex-end}'+
-   '#glm .glrow:nth-child(4n+2){justify-content:center}#glm .glrow:nth-child(4n){justify-content:center}'+
+  css.textContent=`
+   #glm{position:fixed;inset:0;z-index:9000;overflow-y:auto;overscroll-behavior:contain;color:#303362;background:#9bd951;font-family:inherit;font-weight:800;isolation:isolate;scroll-padding-top:130px}
+   #glm *{box-sizing:border-box}
+   #glm .glh{position:sticky;z-index:3;top:0;background:linear-gradient(#fff,#fff9db);padding:max(10px,env(safe-area-inset-top)) 10px 11px;border-bottom:4px solid #ffd160;border-radius:0 0 28px 28px;box-shadow:0 5px 0 #326b371f,0 10px 20px #26523526}
+   #glm .glbar{max-width:520px;margin:auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}
+   #glm .glbar h2{display:flex;align-items:center;text-align:center;gap:5px;font:inherit;font-size:clamp(17px,4.7vw,24px);margin:0;color:#293669;line-height:1.25;max-width:50vw}
+   #glm .glbar h2 img{height:43px;width:43px;object-fit:contain}
+   #glm button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+   #glm .glh button{justify-self:start;display:grid;place-items:center;border:3px solid white;border-radius:17px;background:linear-gradient(#65dbff,#3388ed);box-shadow:0 4px #2d65bc,0 6px 9px #344a6726;width:48px;height:44px}
+   #glm .glh button:after{content:"";width:13px;height:13px;border:solid white;border-width:0 0 5px 5px;border-radius:2px;transform:rotate(45deg);margin-left:5px}
+   #glm:dir(rtl) .glh button:after{transform:rotate(-135deg);margin-left:-5px}
+   #glm .gltotal{display:flex;justify-self:end;align-items:center;border-radius:30px;padding:1px 8px 1px 0;background:#ffe9a2;box-shadow:inset 0 2px 2px #db903377;color:#81462d;white-space:nowrap;font-size:15px;line-height:1}
+   #glm .gltotal img{width:30px;margin:-1px 3px -1px -3px}
+   #glm .glsub{display:flex;align-items:center;justify-content:center;gap:9px;color:#646294;font-size:15px;margin:9px 0 0;line-height:1.4}
+   #glm .glsub:after,#glm .glsub:before{content:"";width:40px;border-bottom:3px dotted #f9ba53}
+   #glm .glgarden{background:#acd836 url(img/n/map-tile.webp) center top / 100% auto repeat-y;max-width:610px;margin:auto}
+   #glm .glp{position:relative;max-width:470px;margin:auto}
+   #glm .glpath{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+   #glm .gln{position:absolute;transform:translate(-50%,-50%);width:80px;height:78px;border-radius:50%;border:4px solid #fffdf3;display:grid;place-content:center;justify-items:center;gap:1px;color:white;font-size:30px;line-height:1.05;text-shadow:0 2px 1px #07588885;background:radial-gradient(ellipse at 40% 0,#72fbe4,#11bab1 63%,#0891a8);box-shadow:inset 0 4px 1px #ffffff5e,0 6px var(--rim,#087d92),0 10px 0 #62452436,0 15px 13px #476d2f55}
+   #glm .gln small{display:flex;gap:2px;font-size:15px;color:#ffe66c;line-height:1}
+   #glm .gln small b{color:#26446a55;text-shadow:0 1px #ffffff4d}
+   #glm .gln small span{text-shadow:0 1px #c26b00}
+   #glm .gln small :nth-child(2){transform:translateY(-2px) scale(1.15)}
+   #glm .gln.lock{background:linear-gradient(#e7eaff,#adb8e1);--rim:#7d84b8;color:#545585;text-shadow:0 1px white}
+   #glm .lock i{position:absolute;top:-2px;right:-10px;background:#665f99;border-radius:12px;width:29px;height:29px;border:2px solid white}
+   #glm .lock i:before,#glm .lock i:after{content:"";position:absolute;left:50%;transform:translateX(-50%);border:2px solid white}
+   #glm .lock i:before{top:5px;width:11px;height:10px;box-sizing:border-box;border-radius:7px}
+   #glm .lock i:after{top:11px;width:14px;height:10px;box-sizing:border-box;border-radius:3px;background:white}
+   #glm .gln.cur{background:radial-gradient(ellipse at 40% 5%,#ffdd62,#ff902d 62%,#ff6234);--rim:#df5421;outline:5px solid #ffe750;text-shadow:0 2px #ca5229}
+   #glm .gln:active{scale:.96}
+   #glm .glpal{position:absolute;width:25%;pointer-events:none;transform:translate(-50%,-50%);filter:drop-shadow(0 5px 3px #77391c42)}
+   #glm .cur+.glpal{animation:glfloat 2s ease-in-out infinite}
+   @keyframes glfloat{50%{transform:translate(-50%,-54%) scale(1.05)}}
+   @media(prefers-reduced-motion:reduce){#glm .cur+.glpal{animation:none}}
+   @media(max-height:480px){#glm .glsub{display:none}#glm .glh{padding:4px 18px 8px}#glm .glp{max-width:375px}}
+   @media(max-width:360px){#glm .glbar h2 img{display:none}}
+   `+
+
    '.gl-badge{display:inline-block;background:#FFC23D;color:#2E2A5C;font-weight:800;border-radius:14px;padding:3px 10px;font-size:15px;margin-inline-start:6px;white-space:nowrap}'+
    '.gl-tile{position:absolute;top:6px;inset-inline-end:6px;background:#fff;color:#2E2A5C;border-radius:12px;padding:1px 7px;font-size:12px;font-weight:800;box-shadow:0 2px 0 rgba(0,0,0,.12);pointer-events:none}'+
    '.gl-next{margin-top:8px}';
@@ -52,9 +79,36 @@
   function close(){const m=document.getElementById('glm');if(m)m.remove()}
   function picker(id){close();const r=rec(id);const m=document.createElement('div');m.id='glm';m.setAttribute('role','dialog');
     let total=0;for(const k in r.s)total+=r.s[k]||0;
-    let rows='';for(let i=0;i<N;i++){const s=r.s[i]||0,lock=i+1>r.u,cur=i+1===r.u&&!s,th=THEMES[i];
-      rows+='<div class="glrow"><button type="button" class="gln'+(lock?' lock':'')+(cur?' cur':'')+(i===4||i===9?' sp':'')+'" data-gl="'+i+'" style="background:radial-gradient(circle at 35% 30%,'+th[0]+','+th[1]+')" aria-label="'+T('المرحلة ','Level ')+NUM(i+1)+'">'+NUM(i+1)+'<small>'+'★'.repeat(s)+'<i>'+'★'.repeat(3-s)+'</i></small></button></div>'}
-    m.innerHTML='<div class="glh"><button type="button" data-glx="1">'+T('رجوع','Back')+'</button><h2>'+name(id)+'</h2><span style="width:64px"></span></div><p class="glsub">'+T('اختر المرحلة','Pick a level')+' · ⭐ '+NUM(total)+' / '+NUM(N*3)+'</p><div class="glp">'+rows+'</div>';
+    const xs=[156,260,183,91,164,265,190,94,148,242],y=i=>76+i*105,h=y(N-1)+94;
+    let rows='',path='M'+xs[0]+' '+y(0),done='';
+    for(let i=0;i<N;i++){
+      const s=r.s[i]||0,lock=i+1>r.u,cur=i+1===r.u&&!s;
+      if(i){
+        const mid=y(i)-52.5;
+        path+=` C ${xs[i-1]} ${mid} ${xs[i]} ${mid} ${xs[i]} ${y(i)}`;
+        if(!lock)done=path;
+      }
+      const stars=Array.from({length:3},(_,j)=>j<s?'<span>★</span>':'<b>★</b>').join('');
+      rows+=`<button type="button" class="gln${lock?' lock':''}${cur?' cur':''}${i===4||i===9?' sp':''}" data-gl="${i}"
+        style="left:${xs[i]/3.6}%;top:${y(i)}px" aria-disabled="${lock}" aria-label="${T('المرحلة ','Level ')+NUM(i+1)}">
+        ${NUM(i+1)}<small aria-hidden="true">${stars}</small>${lock?'<i></i>':''}</button>`;
+      const art=cur?'mascot':i===9?'badge-trophy':i===4?'badge-medal':'';
+      if(art)rows+=`<img class="glpal" alt="" src="img/n/${art}.webp" style="top:${y(i)}px;left:${(xs[i]+(xs[i]<181?98:-98))/3.6}%">`;
+    }
+    m.setAttribute('aria-label',name(id));
+    m.innerHTML=`<div class="glh"><div class="glbar">
+      <button type="button" data-glx="1" aria-label="${T('رجوع','Back')}"></button>
+      <h2><img alt="" src="img/n/ic-game-${id}.webp">${name(id)}</h2>
+      <span class="gltotal" dir="ltr"><img alt="★" src="img/n/badge-star.webp">${NUM(total)} / ${NUM(N*3)}</span>
+    </div><p class="glsub">${T('اختر المرحلة','Pick a level')}</p></div>
+    <div class="glgarden"><div class="glp" dir="ltr" style="height:${h}px">
+      <svg class="glpath" viewBox="0 0 360 ${h}" preserveAspectRatio="none" fill="none" stroke-linecap="round" aria-hidden="true">
+        <path d="${path}" stroke="#a26529" opacity=".33" stroke-width="41" transform="translate(0 4)"/>
+        <path d="${path}" stroke="#fff8d7" stroke-width="39"/><path d="${path}" stroke="#ffc765" stroke-width="30"/>
+        ${done?`<path d="${done}" stroke="#31d3b9" stroke-width="30"/>`:''}
+        <path d="${path}" stroke="#fff" stroke-width="5" stroke-dasharray="6 11"/>
+      </svg>${rows}</div></div>`;
+
     m.addEventListener('click',e=>{const x=e.target.closest('[data-glx]');if(x){close();return}const b=e.target.closest('[data-gl]');if(!b)return;const n=+b.dataset.gl;
       if(n+1>rec(id).u){try{cheer(T('أنه المرحلة ','Finish level ')+NUM(n)+T(' أولا',' first'))}catch(err){}return}
       try{sfx('tap')}catch(err){}start(id,n)});
