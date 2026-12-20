@@ -514,3 +514,26 @@
 .v3-count .row{background:repeating-conic-gradient(#ffcfc2 0 25%,#fff4df 0 50%) 0 0/32px 32px;padding:12px;border-radius:24px}
 .v3-count .row button:enabled{animation:al-hop .52s}
 .v3-count .al-cloud{top:8%}
+
+/* Pattern railway */
+#app .v3-next.gplay{position:relative;overflow:hidden;background:linear-gradient(transparent 44%,#ffdf9acc 63%,#ffbd69),url(img/g/sky.webp) center/cover!important;border:5px solid white}
+.al-rail{position:relative;height:98px;border-bottom:6px solid #74495c;box-shadow:0 4px #fffde1;margin:0 -20px}
+.al-engine{position:absolute;direction:ltr;bottom:12px;left:34%;width:112px;height:40px;border-radius:9px 31px 6px 6px;background:linear-gradient(#ffec7c,#ff9a1e);border-bottom:8px solid #a22e50;animation:al-idle 1s infinite}
+.al-engine img{position:absolute;width:61px;height:61px;bottom:29px;left:0}
+.al-engine b{position:absolute;inset:-9px auto -1px -4px;width:65px;background:linear-gradient(115deg,#ff8a85,#e41b56);border-radius:10px 8px 4px 4px;border-top:6px solid #ffeb95}
+.al-engine b:after{content:"";position:absolute;left:79px;bottom:30px;width:15px;height:15px;border-top:7px solid #379bbe;background:#27558c}
+.al-engine i{position:absolute;bottom:-20px;left:9px;border-radius:100%;width:32px;height:32px;border:6px solid #304a7a;background:repeating-conic-gradient(#86ceff 0 15deg,#f4fdff 15deg 45deg);animation:v3-spin 2s linear infinite}
+.al-engine i+i{left:71px}
+.al-engine u{position:absolute;bottom:55px;left:78px;border-radius:100%;width:16px;height:16px;background:#fff;animation:al-steam 1.8s linear infinite}
+.al-engine u+u{animation-delay:-.6s}.al-engine u:last-child{animation-delay:-1.2s}
+#app .v3-next .shapes{gap:17px 6px;padding-block:4px;margin:20px auto;position:relative;min-height:112px}
+#app .v3-next .shapes>*{display:grid;place-items:center;position:relative;width:51px;height:50px;border-radius:10px}
+.v3-next .shapes i{background:#fff;border-bottom:8px solid #00858b;box-shadow:0 3px #0a4963;animation:al-talk .26s var(--wheel) backwards}
+.v3-next .shapes i:after{content:"";position:absolute;width:12px;height:12px;bottom:-16px;left:6px;background:#354364;border-radius:50%;box-shadow:27px 0 #354364}
+#app .v3-next .shapes svg{width:39px;height:39px}
+#app .v3-next .gcard{width:clamp(53px,16vw,70px)!important;animation:al-breathe 3s ease-in-out infinite}
+#app .v3-next .row{padding:13px 2px;border-radius:20px;background:#fff5cf;gap:7px}
+.al-go .al-engine,.al-go .shapes{animation:al-depart .71s .18s ease-in both}
+@keyframes al-idle{50%{transform:translateY(-3px)}}
+@keyframes al-depart{30%{transform:translateX(-10px)}100%{transform:translateX(450px)}}
+@keyframes al-steam{0%{transform:scale(.25)}100%{transform:translate(-31px,-39px) scale(1.52);opacity:0}}

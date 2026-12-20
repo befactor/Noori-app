@@ -668,7 +668,7 @@
     later(g,()=>{ if(!g.score) speak(g); },300);
   };
   tip=function(){
-    if (V.v==='game' && G && (G.entry||G.over||['pairs','odd','seq','count'].includes(G.id))) return null;
+    if (V.v==='game' && G && (G.entry||G.over||['pairs','odd','seq','count','next'].includes(G.id))) return null;
     return originalTip();
   };
   function finish(g) {
@@ -888,7 +888,15 @@
     }
     if(g.id==='next'){
       hint(t('اسحب الشكل الناقص إلى الفراغ','Drag the next shape into the gap'));
-      one('.gplay .shapes b').dataset.zone='gap';
+      const train=one('.gplay .shapes');
+      train.querySelector('b').dataset.zone='gap';
+      train.querySelectorAll('svg').forEach((shape,i)=>{
+        const wagon=document.createElement('i');
+        wagon.style.setProperty('--wheel',i*.075+'s');
+        shape.before(wagon);wagon.append(shape);
+      });
+      train.insertAdjacentHTML('beforebegin',`<div class="al-rail" aria-hidden="true">
+        <div class="al-engine">${pic('cat')}<b></b><i></i><i></i><u></u><u></u><u></u></div></div>`);
       for(const el of all('.gcard')){
         el.dataset.piece=el.dataset.v;el.removeAttribute('data-a');
       }
@@ -946,7 +954,10 @@
     if(!ok){g.misses++;wobble(d.zone.el);return false;}
     const o=g.opts[i];
     d.zone.el.innerHTML=shp(o.k,o.c);sound('pop');
-    g.waiting=true;later(g,()=>{g.waiting=false;gameAct(d.key)},470);
+    const train=one('.v3-next');
+    train.classList.add('al-go');
+    later(g,()=>sound('whoosh'),230);
+    g.waiting=true;later(g,()=>{g.waiting=false;gameAct(d.key)},917);
     return true;
   }
   function shotArc(g,ball,index){
