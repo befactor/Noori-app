@@ -643,3 +643,14 @@
 }
 @keyframes gm-open{from{transform:perspective(250px) rotateX(0);opacity:1}70%{opacity:1}to{transform:perspective(250px) rotateX(-105deg);opacity:0}}
 @keyframes gm-shine{0%,70%,100%{transform:scale(.42)}86%{transform:rotate(90deg) scale(1.35)}}
+
+.gm-flies{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.gm-flies i{position:absolute;width:10px;height:10px;left:50%;top:50%;background:#fffbd1;box-shadow:0 0 4px 2px #ffca38,0 0 15px 6px #ffbe32b0;border-radius:100%;transform:translate(var(--x),var(--y))}
+.gm-flies i:after{content:"";position:absolute;inset:-4px -3px 5px 6px;background:#ffffffe0;box-shadow:-10px 0 #ffffffe0;border-radius:90% 30%}
+@media(prefers-reduced-motion:no-preference){
+.g2-night.al-festival>[data-zone=lamp].on{transform-origin:50% 6%;animation:gm-swing 3.6s ease-in-out infinite}
+.gm-flies i{animation:gm-gather 1s var(--delay) backwards,gm-flutter 2.1s calc(1s + var(--delay)) ease-in-out infinite alternate}
+}
+@keyframes gm-gather{from{opacity:0;transform:translate(calc(var(--x)*2),190px)}60%{transform:translate(calc(var(--x)*.7),calc(var(--y)*.5))}}
+@keyframes gm-swing{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes gm-flutter{to{transform:translate(calc(var(--x)*.72),calc(var(--y)*.86 - 10px)) scale(.65);opacity:.68}}

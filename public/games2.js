@@ -563,6 +563,10 @@
     return `<div class="g2-night ${g.lit?'al-festival':''}">
       <div class="al-lights" aria-hidden="true">${repeat(13,i=>`<i style="left:${i*37%100}%;top:${i*19%94}%;animation-delay:-${i*.53}s"></i>`)}
       ${repeat(3,i=>pic('lamp','al-far'))}</div>${lantern(g.design,g.lit,true)}
+      ${g.lit?`<div class="gm-flies" aria-hidden="true">${repeat(12,i=>{
+        const a=i*2.4;
+        return `<i style="--x:${Math.cos(a)*110}px;--y:${Math.sin(a)*117}px;--delay:${i*.05}s"></i>`;
+      })}</div>`:''}
       <div class="g2-gallery">${last.map((d,i)=>button('copy'+i,t('اختر فانوسًا محفوظًا','Use saved lantern')+' '+num(i+1),lantern(d,true))).join('')}</div></div>
       ${message(g,g.lit?t('فانوسك جاهز!','Your lantern is ready!'):lampHint(g))}
       ${g.lit?primary('saveLamp',t('احفظ في المعرض','Save to gallery')):`<div class="g2-palette">${palette}</div>
@@ -582,7 +586,18 @@
   }
   document.addEventListener('pointerdown',e=>{
     const el=e.target.closest('[data-zone=lamp]');
-    if(!el||!e.isPrimary||drag||blocked(G)||G.lit)return;
+    if(!el||!e.isPrimary||drag||blocked(G))return;
+    if(G.lit){
+      // A tap on either side nudges the hanging lamp in that direction.
+      const d=e.clientX<center(el).x?-1:1;
+      animate(el,{transform:[0,10,-6,3,0].map(a=>`rotate(${d*a}deg)`)},1120);
+      sound('coin');
+      for(const firefly of one('.gm-flies').children){
+        const p=center(firefly);
+        animate(firefly,{translate:['0 0',`${e.clientX-p.x}px ${e.clientY-p.y}px`,'0 0']},900);
+      }
+      return;
+    }
     if(G.design.candle){
       G.lit=true;sound('sizzle');burst(e.clientX,e.clientY);render();return;
     }
