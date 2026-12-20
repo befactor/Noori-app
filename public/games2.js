@@ -146,6 +146,7 @@
           break;
         case 'clink':voice(1390,1385,.21,.07);voice(2110,2100,.27,.04,'sine',.055);break;
         case 'blend':return voice(74,190,5.85,.06,'sawtooth');
+        case 'toot':voice(471,569,.19,.12);voice(470,512,.32,.12,'sine',.2);break;
         case 'sizzle':voice(8200,3800,.42,.19,'noise');break;
         case 'whoosh':voice(360,2600,.33,.35,'noise');break;
         case 'boing':voice(360,90,.33,.16,'triangle');voice(100,320,.25,.1,'sine',.13);break;
@@ -1068,6 +1069,23 @@
       });
       train.insertAdjacentHTML('beforebegin',`<div class="al-rail" aria-hidden="true">
         <div class="al-engine">${pic('cat')}<b></b><i></i><i></i><u></u><u></u><u></u></div></div>`);
+      const engine=one('.al-engine');
+      engine.parentElement.removeAttribute('aria-hidden');
+      engine.setAttribute('role','button');engine.tabIndex=0;
+      engine.setAttribute('aria-label',t('كرّر النمط','Replay the pattern'));
+      const whistle=()=>{
+        if(blocked(g))return;
+        const turn=g.whistle=(g.whistle||0)+1;
+        sound('toot');bounce(engine.querySelector('img'));
+        all('.shapes i').forEach((wagon,i)=>later(g,()=>{
+          if(!wagon.isConnected||blocked(g)||g.whistle!==turn)return;
+          sound('pop');bounce(wagon);
+          wagon.classList.add('gm-point');
+          setTimeout(()=>wagon.classList.remove('gm-point'),355);
+        },i*370));
+      };
+      engine.addEventListener('click',whistle);
+      engine.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();whistle()}});
       for(const el of all('.gcard')){
         el.dataset.piece=el.dataset.v;el.removeAttribute('data-a');
       }
@@ -1141,6 +1159,9 @@
     d.zone.el.innerHTML=shp(o.k,o.c);sound('pop');
     const train=one('.v3-next');
     train.classList.add('al-go');
+    sound('toot');
+    train.querySelectorAll('.shapes i').forEach((wagon,i)=>animate(wagon,
+      [{transform:'none',offset:i*.085},{transform:'translateY(-12px) rotate(6deg)'},{transform:'none'}],465));
     later(g,()=>sound('whoosh'),230);
     g.waiting=true;later(g,()=>{g.waiting=false;gameAct(d.key)},917);
     return true;

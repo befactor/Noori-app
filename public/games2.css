@@ -682,3 +682,12 @@
 
 .al-sequence>i{position:relative}
 .al-sequence .gm-note-star{position:absolute;inset:-7px;width:27px;height:27px;background:linear-gradient(#fff8a2,#ffad12);border:0;clip-path:polygon(50% 0,65% 31%,100% 38%,75% 62%,82% 98%,50% 80%,18% 98%,25% 62%,0 38%,35% 31%);z-index:3;pointer-events:none}
+
+.al-engine{cursor:pointer;pointer-events:auto}
+.al-engine u:after{content:"";position:absolute;inset:3px -8px 3px 4px;border-radius:50%;background:#fffe}
+.v3-next .shapes i.gm-point{outline:4px solid #ffc633;background:#ffface}
+@media(prefers-reduced-motion:no-preference){
+.al-go .al-engine u{animation-duration:.46s}
+.al-go .al-engine i{animation:v3-spin .34s linear infinite}
+.al-go .al-engine img{animation:al-hop .38s 2}
+}
