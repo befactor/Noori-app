@@ -679,3 +679,6 @@
 .v3-count .v3-basket{cursor:pointer}
 .gm-again{position:absolute;top:14px;right:8px;width:30px;height:30px;background:#fff4cf;color:#864519;border-radius:50%;font:bold 23px/30px sans-serif;box-shadow:0 2px #a84e19}
 .al-stack .gm-counting{z-index:3;outline:4px solid #ffdf40;box-shadow:0 0 0 7px white;translate:0 -15px}
+
+.al-sequence>i{position:relative}
+.al-sequence .gm-note-star{position:absolute;inset:-7px;width:27px;height:27px;background:linear-gradient(#fff8a2,#ffad12);border:0;clip-path:polygon(50% 0,65% 31%,100% 38%,75% 62%,82% 98%,50% 80%,18% 98%,25% 62%,0 38%,35% 31%);z-index:3;pointer-events:none}

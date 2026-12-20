@@ -134,6 +134,10 @@
       }
       switch(kind){
         case 'coin':voice(920,1060,.14,.15);voice(1420,1600,.18,.09,'sine',.09);break;
+        case 'pad0':case 'pad1':case 'pad2':case 'pad3':{
+          const f=[392,494,587,784][+kind[3]];
+          voice(f*.99,f,.39,.13);voice(f*2,f*2,.23,.037);break;
+        }
         case 'pop':voice(310,1080,.17,.23);break;
         case 'splash':voice(4400,650,.48,.32,'noise');voice(340,850,.18,.16,'sine',.09);break;
         case 'pour':
@@ -931,14 +935,29 @@
     if(!pads||!label||g.over)return;
     pads.classList.toggle('al-repeat',!g.busy);
     label.textContent=g.busy?t('راقب الأضواء','Watch the lights'):t('دورك! كرّر الترتيب','Your turn! Repeat the pattern');
-    one('.al-sequence')?.querySelectorAll('i').forEach((el,i)=>el.classList.toggle('al-earned',i<g.pos));
+    one('.al-sequence')?.querySelectorAll(':scope > i').forEach((el,i)=>el.classList.toggle('al-earned',i<g.pos));
     const lit=pads.querySelector('.lit');
     if(lit){bounce(lit.firstElementChild);bounce(one('.gmsc'))}
   }
   const oldLight=lightPad;
   lightPad=function(){
     oldLight();
-    if(G?.id==='seq'&&isHere(G))lightShow(G);
+    if(G?.id!=='seq'||!isHere(G)||timeUp)return;
+    lightShow(G);
+    const pad=one('.pads .lit');
+    if(!pad||G.lit<0)return;
+    sound('pad'+G.lit);
+    if(reduced.matches)return;
+    const row=one('.al-sequence'),spots=row.children;
+    if(G.busy)G.demoStep=((G.demoStep??-1)+1)%spots.length;
+    else G.demoStep=-1;
+    const spot=spots[G.busy?G.demoStep:G.pos];
+    if(!spot)return;
+    const from=center(pad),to=center(spot),dx=from.x-to.x,dy=from.y-to.y;
+    const star=document.createElement('i');star.className='gm-note-star';
+    spot.append(star);
+    const flight=animate(star,{transform:[`translate(${dx}px,${dy}px) rotate(-90deg) scale(1.8)`,`translate(${dx*.44+26}px,${dy*.37}px) rotate(-25deg) scale(1.38)`,'none']},G.busy?430:235);
+    flight.onfinish=()=>star.remove();
   };
   function legacyBoard(g,board){
     const all=s=>[...board.querySelectorAll(s)];
@@ -984,6 +1003,7 @@
       });
     }
     if(g.id==='seq'){
+      g.demoStep=-1;
       hint(t('راقب الأضواء','Watch the lights'));
       board.insertAdjacentHTML('afterbegin',`<div class="al-lights">${repeat(12,i=>`<i style="left:${i*8}%;top:${i*43%100}%;animation-delay:-${i*.35}s"></i>`)}</div>`);
       one('.pads').insertAdjacentHTML('beforebegin',`<div class="al-sequence">${repeat(g.seq.length,()=>'<i></i>')}</div>`);
