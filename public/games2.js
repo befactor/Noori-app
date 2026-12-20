@@ -246,6 +246,7 @@
     if(d.swipe){
       d.aim?.remove();d.targets?.forEach(el=>el.classList.remove('al-aimed'));
       d.source.classList.remove('al-gripped');
+      if(d.key==='throw')one('.gm-stands')?.classList.remove('gm-watch');
       if(!cancel)swipe(d);return;
     }
     const {ghost,source,home,key}=d;
@@ -1109,6 +1110,9 @@
         <path d="M31 58L42 87H78L89 58M35 69H85M38 78H82M35 59L61 87L85 58M48 59L73 87L87 67M33 67L48 87L72 59M60 59L82 80M60 59L38 80"/></g>
         <ellipse cx="60" cy="58" rx="31" ry="7" fill="#7c372a88" stroke="#ff8927" stroke-width="6"/>`;
       rim.insertAdjacentHTML('beforebegin',`<div class="al-city" aria-hidden="true">${repeat(10,i=>`<i style="height:${24+i*49%75}%"></i>`)}</div>`);
+      rim.insertAdjacentHTML('beforebegin',`<div class="gm-stands" aria-hidden="true">
+        ${repeat(2,side=>`<div>${repeat(3,i=>pic((side+i)%2?'panda':'cat'))}<b>${repeat(5,()=>'<i></i>')}</b></div>`)}
+      </div>`);
       all('.bb').forEach((el,i)=>{
         el.style.transform='none';swipable(el,'throw');
         if(g.pick===-1)el.classList.add('al-dribble');
@@ -1193,6 +1197,7 @@
       animate(one('.keeper img'),{transform:['none',`translateX(${(lane-1)*22}%) rotate(${(lane-1)*12}deg)`,'none']},440);
     }
     d.targets.forEach((el,i)=>el.classList.toggle('al-aimed',lane===i));
+    if(!foot)one('.gm-stands').classList.add('gm-watch');
     const from=d.startPos,to=d.points[lane];
     Array.from(d.aim.children).forEach((dot,i)=>{
       const f=(i+1)/10;
@@ -1231,10 +1236,20 @@
           animate(one('.goal'),{transform:['none','scale(1.06,.93)','none']},380);
         }else{
           sfx('swish');floatUp(goal,'★');
+          one('.gm-stands').classList.add('gm-swish');
+          for(const bank of one('.gm-stands').children){
+            const fan=bank.children[1];
+            floatUp(fan);
+            bounce(fan);
+          }
           animate(one('.al-net'),{transform:['none','scale(.71,1.48) rotate(5deg)','scale(1.2,.8)','none']},390);
         }
       }
-      else {sound('boing');if(foot)bounce(one('.keeper img'))}
+      else {
+        sound('boing');
+        if(foot)bounce(one('.keeper img'));
+        else for(const bank of one('.gm-stands').children)wobble(bank);
+      }
     },460);
     if(!hit){g.waiting=true;later(g,()=>{g.waiting=false;g.pick=-1},ms)}
   }
