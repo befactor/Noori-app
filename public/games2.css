@@ -654,3 +654,8 @@
 @keyframes gm-gather{from{opacity:0;transform:translate(calc(var(--x)*2),190px)}60%{transform:translate(calc(var(--x)*.7),calc(var(--y)*.5))}}
 @keyframes gm-swing{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 @keyframes gm-flutter{to{transform:translate(calc(var(--x)*.72),calc(var(--y)*.86 - 10px)) scale(.65);opacity:.68}}
+
+.gm-dew{position:fixed;pointer-events:none;z-index:57;margin:-7px;width:15px;height:16px;border:1px solid #fff;border-radius:35% 68% 58% 65%;background:radial-gradient(circle at 30% 28%,white 14%,#acffff 18%,#30c8ff 57%,#249ce3);box-shadow:0 2px 3px #1791bc44}
+@media(prefers-reduced-motion:no-preference){
+.al-basin:after{content:"";position:absolute;left:10%;width:80%;height:19%;top:51%;border:3px solid #fff;border-radius:50%;animation:al-ring .6s both}
+}

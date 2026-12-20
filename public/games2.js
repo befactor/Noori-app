@@ -208,6 +208,10 @@
     const x=e.clientX,y=e.clientY;
     d.x=x;d.y=y;
     if(d.aim)aimMove(d);
+    if(d.key==='water'&&!reduced.matches&&e.timeStamp>(d.nextDrop||0)){
+      d.nextDrop=e.timeStamp+56;
+      bead(x,y-7,0,30);
+    }
     if(!d.ghost)return;
     const dist=({r})=>Math.hypot(x-clamp(x,r.left,r.right),y-clamp(y,r.top,r.bottom));
     const z=d.zones.filter(z=>dist(z)<36).sort((a,b)=>dist(a)-dist(b))[0];
@@ -652,11 +656,27 @@
     const useHijab = S.child.gender === 'girl' && (key === 'face' || key === 'head');
     return pic(useHijab ? key + '-girl' : key);
   }
+  function bead(x,y,dx,rise){
+    const dot=document.createElement('i');
+    dot.className='gm-dew';
+    dot.style.left=x+'px';dot.style.top=y+'px';
+    document.body.append(dot);
+    const splash=animate(dot,[
+      {transform:'scale(.42)'},
+      {transform:`translate(${dx*.67}px,${-rise}px) rotate(45deg)`,offset:.38},
+      {transform:`translate(${dx}px,58px) scale(.54,1.2)`,opacity:0}
+    ],dx?600:350);
+    if(splash)splash.onfinish=()=>dot.remove();else dot.remove();
+  }
   function rinse(g,key,el){
     if(g.waiting)return;
     sound('splash');g.waiting=true;
     const goal=one('.g2-track .now'),from=center(el),to=center(goal);
     el.classList.add('al-rinse');
+    if(!reduced.matches){
+      const spray=key==='head'||key==='ears'?24:64;
+      for(let i=-4;i<=4;i++)bead(from.x,from.y,i*spray*.25,spray*(1.35-Math.abs(i)*.17));
+    }
     const wave=document.createElement('div');wave.className='al-basin';
     wave.innerHTML=repeat(8,i=>`<i style="left:${i*12+4}%;animation-delay:${i*.04}s"></i>`);
     el.append(wave);
