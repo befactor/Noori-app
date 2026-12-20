@@ -249,14 +249,15 @@
     const to=ok?{x:d.x,y:d.y}:home;
     const from=ghost.style.transform;
     place(d,to.x,to.y,0,ok?.5:1);
-    const fly=animate(ghost,{transform:[from,ghost.style.transform],opacity:[1,ok?0:1]},ok?160:280);
+    const pouring=ok&&(sauces.includes(key)||key==='sprinkles'||key==='pour');
+    const fly=!pouring&&animate(ghost,{transform:[from,ghost.style.transform],opacity:[1,ok?0:1]},ok?160:280);
     const clean=()=>{ghost.remove();source.classList.remove('v3-away');if(!cancel&&!ok)wobble(source)};
     if(fly)fly.onfinish=clean;else clean();
     if(cancel)return;
     if(d.g.customers)chain(d.g,!!ok);
     if(ok){
       burst(to.x,to.y,d.g.id==='wudu');
-      react('happy');bounce(d.zone.el);
+      react('happy');if(key!=='pour')bounce(d.zone.el);
     }else{
       react('oops');sound('boing');
       if(key==='sprinkles'&&d.zone){
@@ -370,17 +371,26 @@
       ready||pour?`<span class="al-guide">${pic(ready?(ice?'cherry':'drink'):'drink')}<b>${ready?'↖':'→'}</b>${ready?pic(one('.kitty')?'cat':'panda'):''}</span>`:piece('straw',prompt,'<i class="v3-straw"></i>','g2-choice');
     if(!key)return;
     const landed=flavors.includes(key)?one('.g2-cone span:last-child'):fruits.includes(key)?one('.v3-glass span:last-of-type'):one('.g2-cone>:last-child,.v3-cup .v3-straw');
-    if(key!=='sprinkles')animate(landed,{transform:['translateY(-60px) rotate(-18deg)','scale(1.23,.65)','translateY(-10px) scale(.86,1.14)','scale(1)']},470);
-    if(key==='sprinkles'){
-      // The next ingredient becomes available only after the last sprinkle lands.
-      g.waiting=true;
-      animate(landed,[{opacity:0},{opacity:0,offset:.36},{opacity:1}],820);
-      later(g,()=>{g.waiting=false;sound('pop')},reduced.matches?0:840);
-      const rain=document.createElement('div');rain.className='al-rain';
-      rain.innerHTML=repeat(22,i=>`<i style="left:${i*17%98}%;background:hsl(${i*67} 94% 56%);animation-delay:${i*.015}s"></i>`);
-      one('.g2-cone').append(rain);
-      setTimeout(()=>rain.remove(),950);
+    if(!sauces.includes(key)&&key!=='sprinkles')
+      animate(landed,{transform:['translateY(-60px) rotate(-18deg)','scale(1.23,.65)','translateY(-10px) scale(.86,1.14)','scale(1)']},470);
+  }
+  // Let the children watch the topping settle before offering the next item.
+  function topCone(key){
+    const rain=key==='sprinkles',cone=one('.g2-cone');
+    const tip=document.createElement('div');tip.className='al-tip';
+    tip.innerHTML=ingredient(key);cone.append(tip);
+    const topping=document.createElement('div');
+    topping.className=rain?'al-rain':'al-ribbon';
+    if(rain){
+      topping.innerHTML=repeat(23,i=>`<i style="--land:${(i*29%67)-33}px;--angle:${i*83}deg;background:hsl(${i*67} 94% 56%);animation-delay:${i*.027}s"></i>`);
+    }else{
+      topping.style.background=key==='berry'?'#ed2864':'#792601';
     }
+    cone.append(topping);
+    const finish=document.createElement('img');
+    finish.src='img/g/'+key+'.webp';finish.alt='';finish.className=rain?'sprinkles':'sauce';
+    cone.append(finish);
+    animate(finish,[{opacity:0},{opacity:0,offset:.43},{opacity:1}],rain?1020:820);
   }
   function sale(g,source){
     g.waiting=true;
@@ -390,14 +400,15 @@
     source.classList.remove('v3-away');
     source.style.pointerEvents='none';
     animate(source,{transform:['scale(1)',`translate(${dx*.58}px,${dy*.7-36}px) rotate(-14deg) scale(.78)`,`translate(${dx}px,${dy+24}px) scale(.37)`],opacity:[1,1,.15]},510);
-    one('.g2-tray').innerHTML=coin+coin+coin;
+    one('.g2-tray').innerHTML=art('badge-star','al-thanks');
     tip.textContent=t('لذيذ! شكرًا لك','Yum! Thank you!');
     shop.classList.add('al-sold');
     later(g,()=>{
       source.style.visibility='hidden';pet.classList.add('v3-yum');sound('pop');
       floatUp(pet);burst(b.x,b.y);
       const token=document.createElement('div');token.innerHTML=coin;token.className='al-pay';
-      shop.append(token);
+      token.style.left=b.x+33+'px';token.style.top=b.y+'px';document.body.append(token);
+      setTimeout(()=>token.remove(),600);
       const pos=center(token);
       animate(token,{transform:['scale(.4)','translateY(-46px) scale(1.5)',`translate(${dest.x-pos.x}px,${dest.y-pos.y}px) scale(.85)`]},540);
       later(g,()=>{
@@ -413,6 +424,7 @@
   }
   function blend(d){
     const g=d.g,jar=one('.v3-jar');
+    jar.classList.add('al-mixing');
     d.motor=sound('blend');d.source.classList.add('v3-hold');jar.classList.add('v3-whirr');
     let prev=d.start;
     function step(now){
@@ -437,23 +449,36 @@
     const drip=sauces.includes(key)||key==='pour';
     sound(drip?'pour':key==='sprinkles'?'sizzle':fruits.includes(key)?'splash':'pop');
     g.waiting=true;
-    if(drip){
+    if(sauces.includes(key)||key==='sprinkles')topCone(key);
+    if(key==='pour'){
       const stream=document.createElement('i');stream.className='v3-stream';
-      stream.style.background=key==='pour'?juices[g.order[0]]:key==='berry'?'#f53664':'#873a1d';
+      stream.style.background=juices[g.order[0]];
       d.zone.el.append(stream);
-      if(key==='pour'){
-        const pitcher=one('.v3-decant'),glass=one('.v3-empty');
-        const dx=glass.offsetLeft-pitcher.offsetLeft-85;
-        const tilt='translate('+dx+'px,-89px) rotate(66deg)';
-        animate(pitcher,[{transform:'none'},{transform:tilt,offset:.24},{transform:tilt,offset:.86},{transform:'none'}],1060);
-        animate(one('.v3-empty .v3-liquid'),{transform:['scaleY(0)','scaleY(0)','scaleY(.52)','scaleY(1)']},1020);
-        animate(one('.v3-decant .v3-liquid'),{transform:['scaleY(1)','scaleY(.92)','scaleY(.04)','scaleY(0)']},1060);
+      const pitcher=one('.v3-decant'),glass=one('.v3-empty');
+      // Pin the lower lip above the stream. Counter-rotate the juice so its surface
+      // stays horizontal under gravity as the child empties the pitcher.
+      const dx=glass.offsetLeft-pitcher.offsetLeft;
+      const pourFrames=[[0,0,-57],[.21,60,5],[.51,78,31],[.82,104,76],[1,0,96]];
+      animate(pitcher,pourFrames.map(([offset,angle])=>{
+        if(!angle)return {offset,transform:'translate(0px,0px) rotate(0deg)'};
+        const r=angle*Math.PI/180;
+        const x=dx-57*Math.cos(r)-72*Math.sin(r);
+        const y=-66-57*Math.sin(r)+72*Math.cos(r);
+        return {offset,transform:`translate(${x}px,${y}px) rotate(${angle}deg)`};
+      }),1260);
+      animate(one('.v3-empty .v3-liquid'),[{transform:'scaleY(0)'},{transform:'scaleY(0)',offset:.28},{transform:'scaleY(1)'}],1130);
+      if(!reduced.matches){
+        const juice=one('.v3-decant .v3-liquid');
+        juice.classList.add('al-pouring');
+        animate(juice,pourFrames.map(([offset,angle,height])=>({
+          offset,transform:`rotate(${-angle}deg) translateY(${height}px)`
+        })),1260);
       }
     }
     later(g,()=>{
       g.msg='';g.waiting=false;advance(g,key);react('happy');
       bounce(one('.v3-stack,.v3-jar,.v3-cup'));
-    },key==='pour'?1050:drip?460:110);
+    },reduced.matches?100:key==='pour'?1240:key==='sprinkles'?1080:drip?810:125);
     return true;
   }
 
