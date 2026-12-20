@@ -691,3 +691,17 @@
 .al-go .al-engine i{animation:v3-spin .34s linear infinite}
 .al-go .al-engine img{animation:al-hop .38s 2}
 }
+
+.gfoot .al-fans{overflow:visible;pointer-events:none;direction:ltr}
+.al-fans span{width:12.5%;position:relative;transform-origin:center bottom;rotate:var(--lean,0deg)}
+.al-fans span img{display:block;width:100%}
+.al-fans span:nth-child(even) img{animation-delay:-.65s}
+.al-fans span i{position:absolute;bottom:3px;left:10%;width:80%;height:7px;border-radius:5px;background:repeating-linear-gradient(110deg,#ff4878 0 6px,white 6px 10px);rotate:-6deg;box-shadow:0 2px 2px #24246963}
+.al-fans span:nth-child(2n) i{background:repeating-linear-gradient(110deg,#1287f4 0 6px,#ffe345 6px 10px);rotate:6deg}
+@media(prefers-reduced-motion:no-preference){
+.al-fans span{transition:rotate .16s}
+.al-fans.al-roar span{animation:gm-cheer .24s var(--delay) both}
+.al-fans.al-roar span i{animation:gm-scarf .21s var(--delay) 2 alternate}
+}
+@keyframes gm-cheer{45%{transform:translateY(-15px) scale(1.15)}}
+@keyframes gm-scarf{to{transform:translateY(-5px) rotate(-12deg) scaleX(1.2)}}

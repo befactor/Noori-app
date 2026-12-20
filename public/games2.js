@@ -1094,7 +1094,7 @@
       hint(t('اسحب الكرة نحو الإجابة','Swipe the ball at the answer'));
       const ball=one('.mgobj'),keeper=one('.keeper');
       swipable(ball,'kick');
-      one('.goal').insertAdjacentHTML('beforebegin',`<div class="al-fans" aria-hidden="true">${repeat(8,i=>pic(i%2?'cat':'panda'))}</div>`);
+      one('.goal').insertAdjacentHTML('beforebegin',`<div class="al-fans" aria-hidden="true">${repeat(8,i=>`<span style="--delay:${i*28}ms">${pic(i%2?'cat':'panda')}<i></i></span>`)}</div>`);
       ball.style.transform='none';
       keeper.innerHTML=art(S.child.gender==='girl'?'girl':'boy');
       keeper.style.cssText='left:33.33%;display:flex';
@@ -1187,6 +1187,11 @@
     const foot=d.key==='kick',lane=foot?kickLane(d):0;
     if(d.lane===lane)return;
     d.lane=lane;
+    if(foot){
+      const stand=one('.al-fans');
+      stand.style.setProperty('--lean',(lane-1)*11+'deg');
+      animate(one('.keeper img'),{transform:['none',`translateX(${(lane-1)*22}%) rotate(${(lane-1)*12}deg)`,'none']},440);
+    }
     d.targets.forEach((el,i)=>el.classList.toggle('al-aimed',lane===i));
     const from=d.startPos,to=d.points[lane];
     Array.from(d.aim.children).forEach((dot,i)=>{
@@ -1222,13 +1227,14 @@
         burst(end.x,end.y);bounce(goal);
         if(foot){
           one('.al-fans')?.classList.add('al-roar');
+          floatUp(one('.keeper'),'★');
           animate(one('.goal'),{transform:['none','scale(1.06,.93)','none']},380);
         }else{
           sfx('swish');floatUp(goal,'★');
           animate(one('.al-net'),{transform:['none','scale(.71,1.48) rotate(5deg)','scale(1.2,.8)','none']},390);
         }
       }
-      else sound('boing');
+      else {sound('boing');if(foot)bounce(one('.keeper img'))}
     },460);
     if(!hit){g.waiting=true;later(g,()=>{g.waiting=false;g.pick=-1},ms)}
   }
