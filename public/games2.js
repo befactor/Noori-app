@@ -1326,6 +1326,27 @@
       oval(c,x,y,1.5,5,'#ffffffaa');oval(c,x,y,4,1.5,'#ffffffaa');
     }
   }
+  // Keep the cheering balconies in the gutters, clear of the three quiz lanes.
+  function balconies(c,R,ts){
+    if(!R.fans)R.fans=['cat','panda'].map(id=>{
+      const image=new Image();image.src='img/g/'+id+'.webp';return image;
+    });
+    const cheering=ts-R.flare<730;
+    const lift=reduced.matches?0:cheering?Math.abs(Math.sin((ts-R.flare)/108))*16:0;
+    R.fans.forEach((fan,i)=>{
+      const y=208+127*i;
+      c.save();c.translate(i?342:18,y);c.scale(i?-1:1,1);
+      c.save();c.translate(3,-30-lift);
+      c.rotate(reduced.matches?0:Math.sin(ts/(cheering?63:240))*.27);
+      c.fillStyle='#9b5183';c.fillRect(-1,-31,3,34);
+      c.fillStyle=cheering?'#ff4371':'#ffd741';c.beginPath();c.moveTo(0,-31);
+      c.lineTo(21,-23);c.lineTo(0,-15);c.fill();c.restore();
+      if(fan.naturalWidth)c.drawImage(fan,-19,-40-lift,40,40);
+      oval(c,0,3,24,9,'#94c4ff');
+      for(let j=-1;j<=1;j++)oval(c,j*13,j*j*3-3,11,7,'#fff');
+      c.restore();
+    });
+  }
   function runner(c,R,ts){
     const p=clamp((ts-(R.actionAt||-1000))/620,0,1);
     const phase=reduced.matches?0:Math.sin(p*Math.PI);
@@ -1335,7 +1356,8 @@
     oval(c,0,43,34-10*jump,8,'#243b5433');
     const bank=clamp((78+102*R.lane-R.px)/300,-.27,.27);
     c.translate(0,-jump*85+slide*12-glide*4);c.rotate(bank-slide*.28);
-    c.scale(1+.09*slide,1-.36*slide);
+    const cheer=!reduced.matches&&ts-R.flare<410?Math.sin((ts-R.flare)/410*Math.PI):0;
+    c.scale(1+.09*slide+.09*cheer,1-.36*slide+.09*cheer);
     if(!reduced.matches){
       for(let i=0;i<10;i++){
         const d=(R.dist*.62+i*19)%94;
@@ -1386,6 +1408,7 @@
     const goal=78+102*R.lane;
     R.px=R.px==null||reduced.matches?goal:R.px+(goal-R.px)*Math.min(1,dt*15);
     road(c,R);
+    balconies(c,R,ts);
     for(const item of R.items){
       item.y+=speed*dt;
       const x=78+102*item.lane;
@@ -1397,7 +1420,7 @@
           burst(rect.left+x*rect.width/360,rect.top+item.y*rect.height/520);
           if(R.got%3===0&&R.got<10){g.q=quiz();say(t(...g.q.s))}
         }else if(ts-R.actionAt<620){
-          sound('whoosh'); // Dodge a distractor by jumping or sliding.
+          R.flare=ts;sound('whoosh'); // Dodge a distractor by jumping or sliding.
         }else{
           R.lives--;chain(g,false);R.hurt=ts+480;sfx('no');
         }
