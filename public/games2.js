@@ -3,7 +3,7 @@
   'use strict';
   const style = document.createElement('link');
   style.rel = 'stylesheet';
-  style.href = 'games2.css';
+  style.href = 'games2.css?v=20261220c';
   document.head.append(style);
 
   const additions = [
@@ -426,15 +426,28 @@
     const g=d.g,jar=one('.v3-jar');
     jar.classList.add('al-mixing');
     d.motor=sound('blend');d.source.classList.add('v3-hold');jar.classList.add('v3-whirr');
+    const parts=[...jar.querySelectorAll('.v3-glass span')],chop=jar.querySelector('.al-chop');
+    const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
     let prev=d.start;
+    function show(p,now){
+      // fruit whirl in a circle, get smaller, then turn into juice
+      const n=parts.length||1,spin=now/1000*(2.2+p*7);
+      parts.forEach((el,i)=>{
+        const a=spin+i*6.283/n,r=34*(1-.45*p),sc=1-sm(.3,.85,p);
+        el.style.left=(26+r*Math.cos(a)*.62)+'%';el.style.bottom=(30+r*Math.sin(a)*.5+p*8)+'%';
+        el.style.transform='rotate('+(a*57.3*1.4)+'deg) scale('+sc.toFixed(3)+')';el.style.opacity=sc>.02?1:0;
+      });
+      if(chop)chop.style.opacity=(sm(.2,.4,p)*(1-sm(.8,1,p))).toFixed(3);
+      g.level2=sm(.15,1,p);jar.style.setProperty('--level',(.04+.96*g.level2).toFixed(3));
+    }
     function step(now){
       if(drag!==d)return;
       if(blocked(g)||!jar.isConnected)return release(null,true);
-      g.fill=clamp((g.fill||0)+(now-prev)/(1050+g.level*250),0,1);prev=now;
-      jar.style.setProperty('--level',g.fill);
+      g.fill=clamp((g.fill||0)+(now-prev)/(2600+g.level*300),0,1);prev=now;
+      show(g.fill,now);
       d.source.firstChild.style.transform='scaleX('+g.fill+')';
       if(g.fill<1)d.frame=requestAnimationFrame(step);
-      else { release(null);sound('pop');advance(g);react('happy'); }
+      else { jar.style.setProperty('--level',1);release(null);sound('pop');advance(g);react('happy'); }
     }
     d.frame=requestAnimationFrame(step);
   }

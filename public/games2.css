@@ -589,3 +589,9 @@
 #app .gplay.grun button{background:linear-gradient(#fff9ac,#ffbf2b);color:#57334a;box-shadow:0 4px #ea8435}
 
 .v3-decant .v3-liquid.al-pouring{inset:50% auto auto -65%;width:230%;height:153%;border-radius:0;transform-origin:center top;transform:translateY(96px)}
+
+/* blender: fruit whirls, chops into bits and turns into juice (driven from blend()) */
+.al-mixing .v3-glass span{animation:none!important;transition:none;z-index:2;will-change:transform,left,bottom}
+.al-mixing .al-chop{animation:none!important;z-index:1}
+.al-mixing.v3-whirr .v3-glass{overflow:hidden}
+.al-mixing.v3-whirr{animation:v3-shake .07s infinite}
