@@ -116,3 +116,5 @@
 
 /* Load Funk, the 3D platformer, into the games list */
 (function(){var s=document.createElement('script');s.src='funk.js?v=3';document.body.appendChild(s)})();
+/* Levels for every Noori game */
+(function(){var s=document.createElement('script');s.src='glevels.js?v=1';document.body.appendChild(s)})();

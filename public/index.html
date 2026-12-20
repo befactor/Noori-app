@@ -119,7 +119,7 @@ const anum=n=>Number(n).toLocaleString('ar-EG');
 const $=id=>document.getElementById(id);
 const todayLog=()=>S.log[day()]||(S.log[day()]={p:[0,0,0,0,0],c:{},fast:0,adh:{}});
 const sName=s=>t('سورة '+s.ar,'Surah '+s.en);
-const lvl=()=>S.child.age<=5?0:S.child.age<=7?1:2;
+const lvl=()=>window.GLV!=null?window.GLV:S.child.age<=5?0:S.child.age<=7?1:2;
 let V={v:'home'},caps={},G=null,ptab='set';
 
 /* ---------- capabilities ---------- */
