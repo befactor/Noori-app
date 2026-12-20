@@ -668,7 +668,7 @@
     later(g,()=>{ if(!g.score) speak(g); },300);
   };
   tip=function(){
-    if (V.v==='game' && G && (G.entry||G.over||G.id==='pairs')) return null;
+    if (V.v==='game' && G && (G.entry||G.over||['pairs','odd'].includes(G.id))) return null;
     return originalTip();
   };
   function finish(g) {
@@ -761,8 +761,10 @@
         const item=one(`.gplay .gcard[data-v="${v}"]`);
         const {x,y}=center(item);
         burst(x,y);sound('pop');g.waiting=true;
-        animate(item,{transform:['scale(1)','scale(1.18) rotate(9deg)','scale(.12)'],opacity:[1,1,0]},310);
-        later(g,()=>{g.waiting=false;g.popping=true;gameAct(v);g.popping=false;},300);return;
+        item.classList.add('al-bloom');
+        floatUp(item,'★');
+        animate(item,{transform:['scale(1)','scale(1.24) rotate(9deg)','scale(.12)'],opacity:[1,1,0]},540);
+        later(g,()=>{g.waiting=false;g.popping=true;gameAct(v);g.popping=false;},527);return;
       }
       const before=g.score;
       const wrongSeq=g.id==='seq'&&+v!==g.seq[g.pos];
@@ -772,6 +774,7 @@
       if(!g.over&&g.score>before){
         chain(g,true);floatUp(one('.gmsc'),'★');
       }
+      if(g.id==='odd'&&g.msg)wobble(one(`.gcard[data-v='${v}']`));
       const missed=g.id==='seq'?wrongSeq:g.id==='pairs'?g.busy:!!g.msg;
       if (g.id!=='arun' && g.score===before && missed){g.misses++;chain(g,false)}
       if (g.id==='seq'&&(before!==g.score||wrongSeq)&&!g.over) g.busy=true;
@@ -824,7 +827,15 @@
       });
       g.shown=open;g.matched=open.filter(i=>g.cards[i].done);
     }
-    if(g.id==='odd')hint(t('المس الشكل المختلف','Tap the odd one out'));
+    if(g.id==='odd'){
+      hint(t('المس الشكل المختلف','Tap the odd one out'));
+      board.insertAdjacentHTML('afterbegin','<i class="al-butter"></i><i class="al-cloud"></i>');
+      all('.gcard').forEach((card,i)=>{
+        card.style.setProperty('--delay',(-i*.54)+'s');
+        card.insertAdjacentHTML('afterbegin','<i class="al-petals"></i>');
+        if(!g.msg)animate(card,{transform:['translateY(26px) scale(.42)','scale(1.08)','none'],opacity:[0,1,1]},260+i*28);
+      });
+    }
     if(g.id==='seq')hint(t('راقب الأضواء ثم كرّرها','Watch the lights, then repeat'));
     if(g.id==='count'){
       if(g.binRound!==g.round){g.binRound=g.round;g.packed=[];}
