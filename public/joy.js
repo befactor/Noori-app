@@ -91,7 +91,9 @@
     if(reduced.matches)return;
     for(let i=0;i<k;i++)setTimeout(()=>{const x=innerWidth*(.15+Math.random()*.7),y=innerHeight*(.15+Math.random()*.35);ring(x,y,pick(pal),6);spark(x,y,14,110)},i*320);
   }
+  let lastG=null;
   function good(){
+    if(G!==lastG){lastG=G;streak=0}
     streak++;okCount++;
     const b=document.querySelector('.g2-board,.gplay');
     let x=px,y=py;if(b&&!down){const r=b.getBoundingClientRect();if(y<r.top||y>r.bottom){x=r.left+r.width/2;y=r.top+r.height/2}}
