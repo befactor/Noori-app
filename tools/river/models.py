@@ -188,7 +188,10 @@ def built():
         while y<12.5:
             h=1.5+.7*r.random()
             stone(5.2+(r.random()-.5)*.5,h,6+(r.random()-.5)*.5,(sx*(9.6+(r.random()-.5)*.25),y+h/2,0),rot(0,(r.random()-.5)*.05));y+=h
-        o.append(box(3.5,8.5,.5,'carved',.1,(.56,.56,.52),(sx*9.6,5.6,3.05)));o.append(box(6.6,1.1,7.2,'carved',.2,(.6,.6,.55),(sx*9.6,12.6,0)))
+        o.append(box(3.5,8.5,.5,'carved',.1,(.56,.56,.52),(sx*9.6,5.6,3.05)));o.append(box(5.6,.45,6.5,'none',.08,(.20,.58,.56),(sx*9.6,10.9,0)));o.append(box(5.7,.5,6.6,'none',.08,(.86,.60,.27),(sx*9.6,1.1,0)))
+        st=star8(1.25);V=[(x_+sx*9.6,y_+6.6,3.42) for x_,y_ in st]+[(x_*1.05+sx*9.6,y_*1.05+6.6,3.2) for x_,y_ in st]+[(sx*9.6,6.6,3.6)];F=[]
+        for i in range(16):F+=[[32,i,(i+1)%16],[i,i+16,(i+1)%16+16],[i,(i+1)%16+16,(i+1)%16]]
+        m=autosmooth(mk(V,F,'none'),20);tint(m,(.95,.72,.30));o.append(m);o.append(box(6.6,1.1,7.2,'carved',.2,(.6,.6,.55),(sx*9.6,12.6,0)))
     N=13
     for i in range(N):
         a=(i+.5)/N*P_;rr=8.9;x=math.cos(a)*rr;y=9.6+math.sin(a)*rr*.86;stone(2.75,3.4,5.6+(i%2)*.5,(x,y,0),rot(0,0,a-P_/2+(r.random()-.5)*.03),'carved' if i%2==0 else 'rock')
@@ -197,7 +200,7 @@ def built():
         n=int(wd/3)
         for i in range(n):stone(wd/n*.98,1.7,5-(k*.7),((i-(n-1)/2)*wd/n,y+k*1.65+(r.random()-.5)*.15,0),rot(0,(r.random()-.5)*.06))
     # star medallion
-    for z,rad,col,ly in((3.1,2.7,(.62,.62,.56),'carved'),(3.45,1.9,(.75,.62,.36),'none'),(3.6,1.25,(.18,.5,.5),'none')):
+    for z,rad,col,ly in((3.1,2.7,(.62,.62,.56),'carved'),(3.5,2.1,(.93,.68,.26),'none'),(3.72,1.35,(.98,.80,.42),'none')):
         st=star8(rad);V=[(x_,y_+16.2,z) for x_,y_ in st]+[(x_*1.04,y_*1.04+16.2,z-.6) for x_,y_ in st]+[(0,16.2,z+.1)];F=[]
         for i in range(16):F+=[[32,i,(i+1)%16],[i,i+16,(i+1)%16+16],[i,(i+1)%16+16,(i+1)%16]]
         m=autosmooth(mk(V,F,ly),30);tint(m,col);o.append(m)
@@ -207,6 +210,8 @@ def built():
         ca.append(card(hh*.75,hh,CARD['vinea'],(x,yy+1.6,2.95),rot(0,(r.random()-.5)*.6),(1,0),anchor='top',nrm=(0,.4,1)))
     for i in range(16):
         x=(r.random()-.5)*21;q=clump(r,(x,22.6-abs(x)*.28,(r.random()-.5)*3),1.2,5,2.6,i%2);ca+=q
+    for i in range(9):
+        x=(i-4)*2.3+(r.random()-.5);ca.append(card(2.4,2.1,CARD['bromo' if i%2 else 'bromr'],(x,22.2-abs(x)*.30,2.2),rot(-.1,(r.random()-.5)*.6),(0,.4),nrm=(0,1,.8)))
     for sx in(-1,1):
         for i in range(4):ca.append(card(2.6,2.2,CARD['fern'],(sx*(8+r.random()*4),13.2,2.5+r.random()),rot(.1,(r.random()-.5)),(0,.6),nrm=(0,1,.6)))
     K.add('gate',bake_ao(ga,3.2,32),join(ca))

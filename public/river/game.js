@@ -10,11 +10,11 @@ let L=null,F=null,cam=null,wake=null,birds=[],hoopG=[],acts=[],pool={},time=0,ca
 const P={},tmp={},A3=new T.Vector3();
 // ------------------------------------------------------------------ Funk
 function makeFunk(){
-  const g=new T.Group();const a=(n,x,y,z,p)=>{const o=actor(n,{},{uRim:{value:n==='f_board'?.12:n==='f_scarf'?.05:n==='glider'?.25:.55}});o.position.set(x,y,z);(p||g).add(o);return o};
+  const g=new T.Group();const a=(n,x,y,z,p)=>{const o=actor(n,{},{uRim:{value:n==='f_board'?.12:n==='f_scarf'?.05:n==='glider'?.25:.6},uEmit:{value:n.startsWith('f_')&&n!=='f_board'&&n!=='f_scarf'?new T.Vector3(.055,.032,.012):new T.Vector3()}});o.position.set(x,y,z);(p||g).add(o);return o};
   const body=new T.Group();g.add(body);const hips=new T.Group();hips.position.set(0,.56,.05);body.add(hips);
-  const f={g,body,hips,board:a('f_board',0,.03,0,body),torso:a('f_torso',0,0,0,hips)};f.head=a('f_head',0,.7,-.02,hips);
-  f.aL=a('f_armL',-.24,.56,0,hips);f.aR=a('f_armR',.24,.56,0,hips);f.lL=a('f_legL',-.13,.04,0,hips);f.lR=a('f_legR',.13,.04,0,hips);f.tail=a('f_tail',0,.08,.16,hips);
-  f.sc1=a('f_scarf',-.07,.68,.17,hips);f.sc2=a('f_scarf',.07,.66,.17,hips);f.gl=a('glider',0,1.18,0,hips);f.gl.visible=false;g.scale.setScalar(1.12);return f}
+  const f={g,body,hips,board:a('f_board',0,.03,0,body),torso:a('f_torso',0,0,0,hips)};f.head=a('f_head',0,.68,-.02,hips);
+  f.aL=a('f_armL',-.18,.53,0,hips);f.aR=a('f_armR',.18,.53,0,hips);f.lL=a('f_legL',-.13,.04,0,hips);f.lR=a('f_legR',.13,.04,0,hips);f.tail=a('f_tail',0,.08,.16,hips);
+  f.col=a('f_collar',0,.63,0,hips);f.sc1=a('f_scarf',-.03,.62,.20,hips);f.sc2=a('f_scarf',.03,.60,.20,hips);f.gl=a('glider',0,1.18,0,hips);f.gl.visible=false;g.scale.setScalar(1.16);return f}
 function poseFunk(dt){const f=F,t=time,k=S.gl,surf=S.mode!=='air'||0;const lean=clamp(S.uv*.075,-.75,.75);S.roll+=(lean-S.roll)*Math.min(1,dt*9);
   const crouch=S.mode==='air'?0:.5+.12*Math.sin(t*2.2)+Math.abs(S.roll)*.4;const air=S.mode==='air'?1:0;f.k=(f.k||0)+(k-(f.k||0))*Math.min(1,dt*9);const h=f.k;f.c=(f.c??.5)+(crouch-(f.c??.5))*Math.min(1,dt*8);const c=f.c;
   f.board.visible=h<.6;f.board.rotation.set(-.05-S.pit*.6,-.0,-S.roll*.9);f.board.position.y=.03;f.hips.position.set(-S.roll*-.10,lerp(.53-c*.15,.55,h),lerp(.02,.05,h));
@@ -23,7 +23,7 @@ function poseFunk(dt){const f=F,t=time,k=S.gl,surf=S.mode!=='air'||0;const lean=
   const w=Math.sin(t*3.1)*.12;f.aL.rotation.set(lerp(.2,-2.0,h),0,lerp(-1.25-w+S.roll*.5,-.35,h));f.aR.rotation.set(lerp(-.2,-2.0,h),0,lerp(1.2+w+S.roll*.5,.35,h));
   const kick=Math.sin(t*5)*.18*h;f.lL.rotation.set(lerp(.35*c+.1,.35+kick,h),0,lerp(-.52,-.06,h));f.lR.rotation.set(lerp(.35*c-.05,.35-kick,h),0,lerp(.52,.06,h));
   f.tail.rotation.set(lerp(.35,1.0,h)+Math.sin(t*4)*.08,Math.sin(t*3.3)*.28-S.roll*.7,0);f.sc1.rotation.set(-.25+Math.sin(t*9)*.16+air*.2,-.18+Math.sin(t*7)*.1,.3);f.sc2.rotation.set(-.12+Math.sin(t*8+1)*.18+air*.2,.2+Math.sin(t*6.4)*.12,-.3);
-  f.gl.visible=h>.03;f.gl.scale.set(Math.max(.02,h),Math.max(.02,Math.min(1,h*1.3)),Math.max(.02,h));f.gl.rotation.set(lerp(1.6,1.42,h),0,-S.roll*.45);f.gl.position.set(0,1.02,-.30);
+  f.gl.visible=h>.03;f.gl.scale.set(Math.max(.02,h),Math.max(.02,Math.min(1,h*1.3)),Math.max(.02,h));f.gl.rotation.set(lerp(1.6,1.42,h),0,-S.roll*.2);f.gl.position.set(0,1.0,-.30);
   f.body.rotation.y=S.spin;const blink=S.inv>0&&!S.done&&Math.sin(t*28)>.2;f.g.visible=!blink}
 // ------------------------------------------------------------------ wake
 function makeWake(scene){const n=90,m=9,g=new T.BufferGeometry();const p=new Float32Array(n*m*3),k=new Float32Array(n*m*3);g.setAttribute('position',new T.BufferAttribute(p,3).setUsage(T.DynamicDrawUsage));g.setAttribute('aK',new T.BufferAttribute(k,3).setUsage(T.DynamicDrawUsage));const ix=new Uint16Array((n-1)*(m-1)*6);g.setIndex(new T.BufferAttribute(ix,1).setUsage(T.DynamicDrawUsage));

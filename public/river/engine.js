@@ -82,7 +82,7 @@ export async function arrayTex(urls,N,fallback){
   const im=await Promise.all(urls.map(u=>u?loadImg(u):null));const d=new Uint8Array(N*N*4*urls.length);const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d',{willReadFrequently:true});
   im.forEach((i,k)=>{g.clearRect(0,0,N,N);if(i){g.save();g.translate(0,N);g.scale(1,-1);g.drawImage(i,0,0,N,N);g.restore()}else fallback(g,N,k);const p=g.getImageData(0,0,N,N).data;
     bleed(p,N);d.set(p,N*N*4*k)});
-  const t=new T.DataArrayTexture(d,N,N,urls.length);t.format=T.RGBAFormat;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.wrapS=t.wrapT=T.RepeatWrapping;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t}
+  const t=new T.DataArrayTexture(d,N,N,urls.length);t.format=T.RGBAFormat;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.wrapS=t.wrapT=urls.length>8?T.ClampToEdgeWrapping:T.RepeatWrapping;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t}
 function bleed(p,N){ // fill transparent texels with nearby colour so mipmaps never pick up a halo
   let any=false;for(let i=3;i<p.length;i+=64)if(p[i]<250){any=true;break}if(!any)return;let L=[];let w=N,src=new Float32Array(N*N*4);for(let i=0;i<N*N;i++){const a=p[i*4+3]/255,k=a>.5?1:a*a;src[i*4]=p[i*4]*k;src[i*4+1]=p[i*4+1]*k;src[i*4+2]=p[i*4+2]*k;src[i*4+3]=k}L.push([src,w]);
   while(w>1){const n=w/2,d=new Float32Array(n*n*4),s=L[L.length-1][0];for(let y=0;y<n;y++)for(let x=0;x<n;x++)for(let c=0;c<4;c++)d[(y*n+x)*4+c]=s[(2*y*w+2*x)*4+c]+s[(2*y*w+2*x+1)*4+c]+s[((2*y+1)*w+2*x)*4+c]+s[((2*y+1)*w+2*x+1)*4+c];L.push([d,n]);w=n}

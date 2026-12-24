@@ -1,0 +1,5 @@
+<canvas id=c></canvas><style>body{margin:0}</style><script type=module>
+import {T,G,initGL,setQ,resize,loadModels,actor,v3} from './engine.js';import {themeTex} from './world.js';import {LEVELS} from './levels.js';
+const Q=new URLSearchParams(location.search);initGL(document.getElementById('c'));setQ(0);await loadModels('./');await themeTex(LEVELS[0].theme);const U=G.U;U.uSunD.value.set(.35,.7,.6).normalize();U.uSunC.value.set(1.7,1.55,1.3);U.uSkyC.value.set(.5,.6,.65);U.uGndC.value.set(.25,.25,.22);U.uFogA.value.set(.45,.55,.6);U.uFogB.value.copy(U.uFogA.value);U.uFog.value.set(.0001,0,9,0);U.uGobo.value.y=0;
+const names=Q.get('m').split(','),yaw=+(Q.get('y')||0),d=+(Q.get('d')||5);names.forEach((n,i)=>{const a=actor(n);a.position.x=(i-(names.length-1)/2)*+(Q.get('g')||2);a.rotation.y=yaw;G.scene.add(a)});
+const c=G.cam;c.fov=35;c.position.set(0,+(Q.get('h')||1),d);c.lookAt(0,+(Q.get('t')||.3),0);c.updateProjectionMatrix();c.updateMatrixWorld();U.uCam.value.copy(c.position);G.R.setClearColor(0x88a0a8,1);G.R.setRenderTarget(null);G.R.clear();G.R.render(G.scene,c);window.READY=1;</script>
