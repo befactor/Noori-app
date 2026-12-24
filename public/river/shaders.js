@@ -154,7 +154,7 @@ void main(){vec3 r=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),u=ve
  float d=length(iA.xyz-uCam);vA=iB.y*(iC.w>1.5?1.:smoothstep(2.,14.,d));vU=vec2((position.x+.5+iB.z)*.25,position.y+.5);vW=p;vC=iC;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
 export const SPR_F=COMMON+`
 in vec2 vU;in float vA;in vec3 vW;in vec4 vC;out vec4 o;uniform sampler2D uSpr;
-void main(){float t=texture(uSpr,vU).r;float a=t*vA;if(vC.w<.2)a*=smoothstep(-.2,2.6,vW.y-uFog.w+.9);a*=smoothstep(3.,8.,length(vW-uCam));if(a<.004)discard;vec3 c=vC.w>2.5?vC.rgb:vC.rgb*(uSkyC*.8+uSunC*.6*mix(1.,gobo(vW),.5));c=vC.w>2.5?c:fog(c,vW);o=vec4(tone(c),a);}`;
+void main(){float t=texture(uSpr,vU).r;float a=t*vA;if(vC.w<.2)a*=smoothstep(-.2,2.6,vW.y-uFog.w+.9);a*=smoothstep(2.,6.,length(vW-uCam));if(a<.004)discard;vec3 c=vC.w>2.5?vC.rgb:vC.rgb*(uSkyC*.8+uSunC*.6*mix(1.,gobo(vW),.5));c=vC.w>2.5?c:fog(c,vW);o=vec4(tone(c),a);}`;
 // sky dome and distant scenery ring
 export const SKY_V=COMMON+`in vec3 position;out vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*viewMatrix*vec4(position*300.+uCam,1.);gl_Position=p.xyww;}`;
 export const SKY_F=COMMON+`in vec3 vD;out vec4 o;uniform sampler2D uSky;uniform vec4 uSkyP;/*repeat,offset,gain,top*/
@@ -163,6 +163,8 @@ void main(){vec3 d=normalize(vD);float az=atan(d.x,-d.z)/6.2831853;float el=asin
 export const FAR_V=COMMON+`in vec3 position;in vec2 uv;uniform vec4 uFR;/*radius,y0,height,rot*/out vec2 vU;out vec3 vD;void main(){vec3 p=vec3(position.x*uFR.x,uFR.y+uv.y*uFR.z,position.z*uFR.x);vU=uv;vD=p;vec4 q=projectionMatrix*viewMatrix*vec4(p+vec3(uCam.x,0.,uCam.z),1.);q.z=q.w*.99999;gl_Position=q;}`;
 export const FAR_F=COMMON+`in vec2 vU;in vec3 vD;out vec4 o;uniform sampler2D uFar;uniform vec3 uFT;uniform vec4 uFR2;/*repeat,offset,haze,blend*/
 void main(){vec4 t=texture(uFar,vec2(vU.x*uFR2.x+uFR2.y,vU.y));if(t.a<.01)discard;vec3 c=t.rgb*t.rgb*uFT;vec3 d=normalize(vD);c=mix(c,fogc(d),clamp(uFR2.z+(1.-uFR2.z)*smoothstep(.55,.0,vU.y),0.,1.));o=vec4(tone(c),t.a);}`;
+export const WIND_V=COMMON+`in vec3 position,color;out vec3 vC;void main(){vC=color;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`;
+export const WIND_F=`precision highp float;in vec3 vC;out vec4 o;void main(){o=vec4(vC,1.);}`;
 // post
 export const FS_V=`precision highp float;in vec3 position;out vec2 vU;void main(){vU=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}`;
 export const DOWN_F=`precision highp float;in vec2 vU;out vec4 o;uniform sampler2D uT;uniform vec2 uPx;uniform float uTh;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 q=vec2(i&1,i>>1)*2.-1.;vec3 t=texture(uT,vU+q*uPx).rgb;t*=t;float l=max(t.r,max(t.g,t.b));c+=uTh>0.?t*smoothstep(uTh,1.05,l):t;}o=vec4(sqrt(c*.25),1.);}`;

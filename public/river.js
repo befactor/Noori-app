@@ -20,7 +20,7 @@
     if(!ok()){try{lockMsg()}catch(e){}return}
     close();
     var f=document.createElement('div');f.id='rv';
-    f.innerHTML='<iframe src="river/index.html?v=2&l='+(ar()?'ar':'en')+'&p='+encodeURIComponent(prof())+'" allow="fullscreen; autoplay" title="Funk River"></iframe><button type="button">'+(ar()?'رجوع':'Back')+'</button>';
+    f.innerHTML='<iframe src="river/index.html?v=3&l='+(ar()?'ar':'en')+'&p='+encodeURIComponent(prof())+'" allow="fullscreen; autoplay" title="Funk River"></iframe><button type="button">'+(ar()?'رجوع':'Back')+'</button>';
     f.querySelector('button').onclick=close;
     document.body.appendChild(f);
     timer=setInterval(function(){if(!ok())close()},1000);
