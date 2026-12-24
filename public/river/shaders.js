@@ -136,7 +136,7 @@ void main(){float x=vF.x*vF.z,y=vF.y*vF.w,t=uTime;float acc=y*(.35+.4*vF.y);
 export const RAY_V=COMMON+`
 in vec3 position;in vec3 aR;out vec3 vW,vR;void main(){vW=position;vR=aR;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`;
 export const RAY_F=COMMON+`
-in vec3 vW,vR;out vec4 o;void main(){float d=length(vW-uCam);float a=smoothstep(0.,.35,vR.x)*smoothstep(1.,.65,vR.x)*smoothstep(0.,.3,vR.y)*smoothstep(1.,.55,vR.y);a*=.55+.45*sin(uTime*.5+vR.z*9.+vR.x*7.)*nz(vec2(vR.x*.4+vR.z,uTime*.01)).r;a*=smoothstep(8.,24.,d)*smoothstep(190.,90.,d);o=vec4(uSunC*.055*a,1.);}`;
+in vec3 vW,vR;out vec4 o;void main(){float d=length(vW-uCam);float a=smoothstep(0.,.35,vR.x)*smoothstep(1.,.65,vR.x)*smoothstep(0.,.3,vR.y)*smoothstep(1.,.55,vR.y);a*=.55+.45*sin(uTime*.5+vR.z*9.+vR.x*7.)*nz(vec2(vR.x*.4+vR.z,uTime*.01)).r;a*=smoothstep(8.,24.,d)*smoothstep(135.,60.,d);o=vec4(uSunC*.036*a,1.);}`;
 // surfboard wake ribbon: aK = across(-1..1), age(0..1), length
 export const WAKE_V=COMMON+`
 in vec3 position;in vec3 aK;out vec3 vW,vK;void main(){vW=position;vK=aK;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`;
