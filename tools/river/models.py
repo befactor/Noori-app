@@ -2,7 +2,7 @@ import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from rlib import *
 P_=math.pi
 K=Pack();only=set(a for a in sys.argv[1:] if not a.startswith('-'))
-CARD=dict(leafa=0,leafb=1,fern=2,broad=3,bromo=4,bromr=5,grass=6,palm=7,vinea=8,vineb=9,moss=10,lotus=11,canopy=12,lily=13)
+CARD=dict(leafa=0,leafb=1,fern=2,broad=3,bromo=4,bromr=5,grass=6,palm=7,vinea=8,vineb=9,moss=10,lotus=11,canopy=12,lily=13,special=11)
 
 # ---------- rock ----------
 def strata(seed,w,h,d,n,step=2.4,layer='rock',tris=1500,res=.2,crack=.35,round_=.35):
@@ -153,6 +153,85 @@ def rope(a,b,sag,n=12):return [(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-sag*4*t*(1
 def star8(r1,r2=None):
     # outline of the eight-point star made of two squares
     r2=r2 or r1*math.cos(P_/4)/math.cos(P_/8);return [(math.cos(i*P_/8)*(r1 if i%2==0 else r2),math.sin(i*P_/8)*(r1 if i%2==0 else r2)) for i in range(16)]
+def extras():
+    r=R(61)
+    # crystal cluster (glowing, layer 13 body tinted per vertex)
+    def prism(c,h,rd,rt,col,cap_=.28):
+        V=[];n=6
+        for k,(y,q) in enumerate(((0,.8),(h*(1-cap_),1.),(h,0.06))):
+            for i in range(n):a=i/n*2*P_;V.append((math.cos(a)*rd*q,y,math.sin(a)*rd*q))
+        F=[]
+        for k in range(2):
+            for i in range(n):a=k*n+i;b=k*n+(i+1)%n;F+=[[a,a+n,b+n],[a,b+n,b]]
+        F+=[[2*n,2*n+(i+1)%n,2*n+i] for i in range(1,n-1)]
+        m=flat(mk(V,F,16));tint(m,col);t=np.clip(m['V'][:,1]/h,0,1);m['C'][:,:3]*=(.45+.75*t)[:,None];return xf(m,c,rt)
+    for nm,cols in(('crysA',(0x9a5cff,0xc58bff,0x5fd0ff)),('crysB',(0x3fd8e8,0x8ff4ff,0x7f7bff))):
+        o=[prism((0,-.4,0),4.6,.72,rot(.05,0,.06),cols[0])]
+        for i in range(9):a=i/9*2*P_+r.random();h=1.5+2.2*r.random();o.append(prism((math.cos(a)*.7,-.4,math.sin(a)*.7),h,.28+.22*r.random(),rot(math.sin(a)*(.35+.4*r.random()),0,-math.cos(a)*(.35+.4*r.random())),cols[i%3]))
+        K.add(nm,bake_ao(join(o),1.6,16,.5))
+    # mushrooms, pine, cactus, blossom shrubs as crossed cards using the 'special' slot
+    def cross(w,h,n=3,lay='special',wd=(0,.35)):return join([card(w,h,CARD[lay],(0,-.05*h,0),rot(0,i/n*P_+.3),wd,nrm=(0,1,.4)) for i in range(n)])
+    K.add('special',None,cross(2.6,2.4));K.add('pine',None,cross(4.4,9.5,3))
+    # floating lantern (eight sided, lit)
+    o=[box(1.15,.16,1.15,'wood',.04,(.5,.3,.2),(0,.12,0))]
+    def ngon(rs,ys,n,lay,col):
+        V=[(math.cos(i/n*2*P_)*q,y,math.sin(i/n*2*P_)*q) for q,y in zip(rs,ys) for i in range(n)];F=[]
+        for k in range(len(rs)-1):
+            for i in range(n):a=k*n+i;b=k*n+(i+1)%n;F+=[[a,a+n,b+n],[a,b+n,b]]
+        m=autosmooth(mk(V,F,lay),25);tint(m,col);return m
+    o+=[ngon((.40,.50,.44),(.22,.75,1.25),8,13,0xffb648),ngon((.52,.5,.30,.05),(1.22,1.34,1.6,1.85),8,'none',0x19808a),ngon((.46,.46),(.18,.28),8,'none',0xe0a63a)]
+    for i in range(8):
+        a=(i)/8*2*P_;o.append(tube([(math.cos(a)*.42,.22,math.sin(a)*.42),(math.cos(a)*.53,.75,math.sin(a)*.53),(math.cos(a)*.46,1.25,math.sin(a)*.46)],.03,4,'none',0xe0a63a,capd=False))
+    K.add('lantern',join(o))
+    # hanging string of small lanterns, 24 m
+    o=[tube(rope((-12,0,0),(12,0,0),1.7,20),.035,4,'none',0x3a2a22,capd=False)]
+    for i in range(1,10):
+        t=i/10;x=-12+24*t;y=-1.7*4*t*(1-t);c=(0xffb648,0xff7a4a,0x6fe0d0)[i%3];o.append(xf(join([ngon((.14,.30,.30,.14),(-.75,-.6,-.25,-.1),8,13,c),ngon((.17,.05),(-.1,.02),8,'none',0x8a4a22)]),(x,y,0)))
+    K.add('string',join(o))
+    # little boat with awning
+    V=[];F=[];n=13
+    for i in range(n):
+        t=i/(n-1)*2-1;w_=.95*(1-abs(t)**2.4)**.7+.03;y0=-.35+.55*abs(t)**3;yt=.45+.75*abs(t)**2.6
+        for x,y in((-w_,yt),(-w_*.72,y0),(0,y0-.12),(w_*.72,y0),(w_,yt)):V.append((t*3.4,y,x))
+    for i in range(n-1):
+        for j in range(4):a=i*5+j;F+=[[a,a+1,a+6],[a,a+6,a+5]]
+    o=[autosmooth(mk(V,[f[::sg] for f in F],'wood',(.62,.40,.28)),50) for sg in(1,-1)]
+    for sd in(-1,1):o.append(tube([(V[i*5+(0 if sd<0 else 4)][0],V[i*5][1]+.02,V[i*5+(0 if sd<0 else 4)][2]) for i in range(n)],.07,5,'none',0x19a7b5))
+    for x in(-1.1,1.1):
+        for z in(-.75,.75):o.append(tube([(x,.3,z),(x,1.9,z)],.05,5,'wood',0x7a4228))
+    V=[];F=[]
+    for i in range(8):
+        a=i/7*P_
+        for x in(-1.45,1.45):V.append((x,1.75+math.sin(a)*.62,-math.cos(a)*.95))
+    for i in range(7):F+=[[2*i,2*i+1,2*i+3],[2*i,2*i+3,2*i+2]]
+    for sg in(1,-1):
+        m=mk(V,[f[::sg] for f in F],'none')
+        for i in range(8):m['C'][2*i:2*i+2,:3]=hexc((0xff7a3a,0xfff0d0)[i%2])
+        o.append(m)
+    o.append(box(1.1,.5,.9,'thatch',.1,(.5,.45,.4),(0,.35,0)));K.add('boat',bake_ao(join(o),.9,20))
+    # floating island (origin at grass level)
+    pr=[]
+    for i in range(9):
+        a=i*2.4;d=2.6*math.sqrt(i/9);pr.append((ell((math.cos(a)*d,-1.0-.5*r.random(),math.sin(a)*d),(1.9,1.1+.5*r.random(),1.8)),None,.7))
+    pr+=[(cap((0,-1.4,0),(.4,-6.6,.3),2.5,.25),None,.8),(cap((1.6,-1.4,.8),(1.9,-4.4,1.2),1.2,.2),None,.6),(cap((-1.7,-1.4,-.8),(-2.1,-4.0,-1.),1.1,.2),None,.6)]
+    m=sculpt(pr,((-5.4,-7.4,-5.4),(5.4,1.4,5.4)),.24,.5,1500,lambda P:fbm(P*np.array([.7,.35,.7]),3,64)*.7,layer='rock');K.add('isle',bake_ao(autosmooth(m,36),2.5,30))
+    # rose-rock facade: columns, frieze, star window (surf through the doorway)
+    o=[]
+    c1,c2=(.62,.52,.48),(.54,.44,.40)
+    for sx in(-1,1):
+        o.append(box(9,30,7,'rock',.5,c2,(sx*12.6,11,-1.5)))
+        for k in(0,1):
+            x=sx*(8.6+k*4.4);o.append(tube([(x,-2,2.6),(x,4,2.6),(x,11.5,2.6)],[1.0,.95,.82],12,'none',(.80,.46,.36)));o.append(box(2.7,.9,2.7,'none',.12,(.86,.53,.42),(x,.3,2.6)));o.append(box(2.6,.8,2.6,'none',.12,(.88,.56,.44),(x,11.8,2.6)));o.append(box(2.0,.5,2.0,'none',.1,(.80,.46,.36),(x,11.2,2.6)))
+        o.append(tube([(sx*10.8,15.2,2.2),(sx*10.8,20.2,2.2)],[.75,.65],10,'none',(.80,.46,.36)));o.append(box(6.8,1.0,2.4,'none',.12,(.88,.56,.44),(sx*10.8,20.8,2.0)))
+        st=star8(1.3);V=[(x_+sx*10.8,y_+17.5,1.95+.12) for x_,y_ in st]+[(sx*10.8,17.5,2.3)];m=mk(V,[[16,i,(i+1)%16] for i in range(16)],'none');tint(m,(.95,.72,.42));o.append(m)
+    o+=[box(26,1.5,4.6,'none',.15,(.86,.54,.43),(0,13.0,1.4)),box(27.5,.7,5.4,'none',.12,(.92,.62,.48),(0,14.1,1.5)),box(15.5,8,5,'rock',.3,c1,(0,18,-1.8)),box(17,1.0,5.6,'none',.12,(.88,.56,.44),(0,22.2,-1.4))]
+    V=[(-8.2,22.7,1),(8.2,22.7,1),(0,27,1),(-8.2,22.7,-4),(8.2,22.7,-4),(0,27,-4)];m=flat(mk(V,[[0,1,2],[3,5,4],[0,2,5],[0,5,3],[1,4,5],[1,5,2]],'rock'));tint(m,c1);o.append(m)
+    st=star8(2.4);V=[(x_,y_+18.2,.95) for x_,y_ in st]+[(x_*1.1,y_*1.1+18.2,.6) for x_,y_ in st]+[(0,18.2,1.3)];F=[]
+    for i in range(16):F+=[[32,i,(i+1)%16],[i,i+16,(i+1)%16+16],[i,(i+1)%16+16,(i+1)%16]]
+    m=autosmooth(mk(V,F,'none'),25);tint(m,(.97,.75,.42));o.append(m);K.add('facade',bake_ao(join(o),3.4,30))
+    # ice slab
+    m=sculpt([(rbox((0,-.05,0),(1.7,.42,1.4),.22,rot(0,.3)),None),(rbox((.9,.0,.5),(1.0,.45,1.1),.2,rot(0,.9)),None,.1),(rbox((-.3,.42,-.1),(.9,.30,.8),.2,rot(.1,.5)),None,.1)],((-2.6,-.8,-2.3),(2.6,1.1,2.3)),.12,.1,420,lambda P:fbm(P*.8,2,81)*.2,layer='rock');K.add('slab',bake_ao(autosmooth(m,30),.8,20))
+
 def built():
     K.add('hutA',hut(1,4.6,4.2,2.5,3.0));K.add('hutB',hut(2,3.6,3.6,2.3,3.4,plat=3.6,stilt=4.4));K.add('hutC',hut(3,5.8,4.4,2.4,3.1,plat=2.2))
     # rope bridge spanning 26 m on x
@@ -215,6 +294,7 @@ def built():
     for sx in(-1,1):
         for i in range(4):ca.append(card(2.6,2.2,CARD['fern'],(sx*(8+r.random()*4),13.2,2.5+r.random()),rot(.1,(r.random()-.5)),(0,.6),nrm=(0,1,.6)))
     K.add('gate',bake_ao(ga,3.2,32),join(ca))
+    extras()
     # ramp: curved deck, cream edges, seven chevrons (layer 14, W = order)
     wd,ln,ht=7.2,10.5,2.9;n=14;V=[];prof=[(ln/2-ln*t,-.35+(ht+.35)*(t**1.45)) for t in np.linspace(0,1,n)];o=[]
     def deck(x0,x1,dy,lay,c):

@@ -3,7 +3,7 @@ import * as SH from './shaders.js';
 import {W,Level,themeTex} from './world.js';
 import {LEVELS} from './levels.js';
 import {sfx,audioOn,audioWater,mute,muted} from './audio.js';
-import {UI} from './ui.js';
+import {UI} from './ui.js';import {register} from './actors.js';
 const PI=Math.PI,Q=new URLSearchParams(location.search);
 export const S={run:false,s:0,u:0,tu:0,uv:0,y:0,vy:0,v:0,mode:'surf',gl:0,hp:3,n:0,inv:0,t:0,lv:0,boost:0,combo:0,done:false,roll:0,yaw:0,pit:0,spin:0,shake:0};
 let L=null,F=null,cam=null,wake=null,birds=[],hoopG=[],acts=[],pool={},time=0,camY=3,camU=0,lookY=1,auto=0,slow=0,refY=0;
@@ -44,9 +44,9 @@ function spawn(a){const g=a.g=new T.Group();const p=L.p.at(a.s,a.u);a.y0=p.y;con
   if(EXTRA[a.t])EXTRA[a.t].spawn(a,g,add,ringMesh);
   G.scene.add(g);a.on=1}
 function kill(a){if(a.g){G.scene.remove(a.g);a.g=null}if(a.ring){G.scene.remove(a.ring);a.ring=null}if(a.bodyM){G.scene.remove(a.bodyM);a.bodyM=null}a.on=0}
-export const EXTRA={};
+export const EXTRA={};register(EXTRA,sfx,actor,T);
 const place=(a,s,u,y,yaw)=>{const p=L.p.at(s,u,tmp);a.g.position.set(p.x,y,p.z);a.g.rotation.y=-p.h+(yaw||0);if(a.ring)a.ring.set(p.x,a.y0,p.z,-p.h+(yaw||0));return p};
-function stepActs(dt){for(const a of L.act){const d=a.s-S.s;const far=a.t==='bird'?170:(QL[G.q].range*190);if(!a.on){if(!a.gone&&d<far&&d>-14)spawn(a);else continue}if(d<-20){kill(a);a.gone=d<-20;continue}
+function stepActs(dt){for(const a of L.act){const d=a.s-S.s;const far=a.t==='bird'||a.t==='whale'?190:(QL[G.q].range*190);if(!a.on){if(!a.gone&&d<far&&d>-14)spawn(a);else continue}if(d<(a.sky?-90:a.t==='penguin'?-110:-20)){kill(a);a.gone=1;continue}
     const t=time;if(a.t==='croc'){const u=a.a*Math.sin(t*a.f+a.ph),dv=Math.cos(t*a.f+a.ph)*Math.sign(a.a);a.cu=u;place(a,a.s,u,a.y0-.04+Math.sin(t*1.7+a.ph)*.05,dv>0?-1.15:1.15);a.g.rotation.z=Math.sin(t*2+a.ph)*.04;hitTest(a,a.s,u,1.5,1.0)}
     else if(a.t==='monkey'){const j=Math.max(0,Math.sin(t*3.2+a.s))*.32*(Math.abs(d)<60?1:0);place(a,a.s,a.u,a.y0+a.y+j,a.sd>0?-PI/2+.5:PI/2-.5);a.g.rotation.z=Math.sin(t*3.2+a.s)*.08;if(!a.thr&&d<34&&d>8){a.thr=1;const q=L.p.at(a.s,a.u*.45);tossApple(a.g.position,a.s+2,a.u*.35)}}
     else if(a.t==='crate'){place(a,a.s,a.u,a.y0+.22+Math.sin(t*2+a.s)*.08,.4+Math.sin(t*.6+a.s)*.3);a.g.rotation.z=Math.sin(t*1.6+a.u)*.08;if(near(a.s,a.u,1.25)&&S.y<a.y0+1.4)smash(a)}
@@ -71,9 +71,10 @@ export function splash(k=1){const p=F.g.position,y=L.p.Y(S.s);for(let i=0;i<26*k
 export async function load(n){S.run=false;UI.loading(true);if(L)L.dispose();acts=[];L=null;const d=LEVELS[n];S.lv=n;await themeTex(d.theme);L=new Level(d).build(G.scene);L.apply();F=makeFunk();G.scene.add(F.g);wake=makeWake(G.scene);P.L=L;
   // birds along the way
   const r=rng(d.seed+99);const bk=d.theme.birds||['parrot','parrotr','heron'];if(bk.length)for(let s=60;s<L.finish;s+=70+r()*60){const m=1+(r()*3|0),b=bk[r()*bk.length|0];const du=(r()-.5)*2.4;for(let i=0;i<m;i++)L.act.push({t:'bird',n:b,s:s+i*2.2+40,u:(r()-.5)*12-du*4+i*1.6,y:5+r()*5,v:8+r()*4,du,ph:r()*6,sz:1.2+r()*.5})}
+  if(d.theme.fish!==0)for(let s=70;s<L.finish;s+=45+r()*50)L.act.push({t:'fish',s,u:(r()-.5)*8,ph:r()*2,dir:r()<.5?-1:1});
   for(const q of L.rings){const h=actor('hoop',{},{uEmit:{value:new T.Vector3(.22,.12,.02)}});const p=L.p.at(q.s,q.u);h.position.set(p.x,p.y+q.h,p.z);h.rotation.y=-p.h;G.scene.add(h);q.g=h}
   reset(0);UI.loading(false);UI.hud(S,L)}
-export function reset(s){Object.assign(S,{s,u:0,tu:0,uv:0,vy:0,v:L.def.speed*.6,mode:'surf',gl:0,hp:3,inv:s?1.5:0,dead:0,combo:0,done:false,spin:0,spinT:0,boost:0,shake:0,l:0});S.y=L.p.Y(s);camY=S.y+4.5;camU=0;refY=S.y;if(!s){S.n=0;S.t=0;S.cp=0;for(const a of L.ap)a.got=a.it.dead=false;for(const a of L.act){a.gone=0;a.k=0;a.thr=0;if(a.on)kill(a)}for(const q of L.rings){q.got=0;q.g.visible=true}}wake.h.length=0;L.lastWin=-99;L.apK.last=-1;stepCam(1)}
+export function reset(s){Object.assign(S,{s,u:0,tu:0,uv:0,vy:0,v:L.def.speed*.6,mode:'surf',gl:0,hp:3,inv:s?1.5:0,dead:0,combo:0,done:false,spin:0,spinT:0,boost:0,shake:0,l:0});S.y=L.p.Y(s);camY=S.y+4.5;camU=0;refY=S.y;if(!s){S.n=0;S.t=0;S.cp=0;for(const a of L.ap)a.got=a.it.dead=false;for(const a of L.act){a.gone=0;a.k=0;a.thr=0;a.f=a.dn=a.go=a.sn=a.s2=a.sp=undefined;a.run=0;if(a.on)kill(a)}for(const q of L.rings){q.got=0;q.g.visible=true}}wake.h.length=0;L.lastWin=-99;L.apK.last=-1;stepCam(1)}
 export function play(){S.run=true;audioWater(1);last=performance.now()}
 function finish(){S.done=true;S.doneT=0;sfx.win();const r=S.n/L.apTotal;const st=1+(r>=.5?1:0)+(r>=.8?1:0);UI.save(S.lv,st,S.n,L.apTotal);S.stars=st}
 // ------------------------------------------------------------------ simulation
@@ -115,7 +116,7 @@ export function draw(dt){const p=L.p,U=G.U;stepCam(dt);const ry=p.Y(S.s+5);refY=
   // spinning apples
   const K=L.apK;if(K.a){let c=0;for(const i of K.items){if(i[0]<S.s-8)continue;if(i[0]>S.s+110||c>=K.cap)break;if(i.dead)continue;K.a.setXYZW(c,i[1],i[2]+Math.sin(time*2.6+i[0]*.4)*.13,i[3],time*2.4+i[0]*.3);c++}for(const m of K.ms){m.geometry.instanceCount=c;m.visible=c>0}K.a.needsUpdate=true}
   for(const q of L.rings)if(q.g.visible){q.g.rotation.z=time*.8;q.g.visible=!q.got&&q.s>S.s-8&&q.s<S.s+200||false;if(!q.got&&q.s<S.s+200)q.g.visible=q.s>S.s-8}else if(!q.got&&q.s>S.s-8&&q.s<S.s+200)q.g.visible=true;
-  const near_=L.mist.filter(m=>m.s>S.s-16&&m.s<S.s+230);const ex=near_.map(m=>({x:m.x+Math.sin(time*.12+m.ph)*3,y:m.y+(m.rise?Math.abs(((time*.25+m.ph)%1.6)-.8)*2.2:0),z:m.z,s:m.s_*(m.rise?1+.25*Math.sin(time*.8+m.ph):1),a:m.a,r:m.r+(m.rise?time*.12:0),f:0,w:m.w,c:L.th.mistC||[1.05,1.08,1.05],m:0}));
+  const near_=L.mist.filter(m=>m.s>S.s-16&&m.s<S.s+230);const ex=near_.map(m=>({x:m.x+Math.sin(time*.12+m.ph)*3,y:m.y+(m.rise?Math.abs(((time*.25+m.ph)%1.6)-.8)*2.2:0),z:m.z,s:m.s_*(m.rise?1+.25*Math.sin(time*.8+m.ph):1),a:m.a,r:m.r+(m.rise?time*.12:0),f:0,w:m.w,c:m.cl?(L.th.cloudC||[1.1,1.1,1.1]):L.th.mistC||[1.05,1.08,1.05],m:m.cl?.25:0}));
   L.mi.flush(G.cam,ex);L.fx.flush(G.cam);L.gl.flush(G.cam);renderFrame(refY,on=>{})}
 const darkAt=s=>{let d=0;for(const q of L.dark||[])d=Math.max(d,ss(q[0]-8,q[0]+10,s)*(1-ss(q[1]-12,q[1]+4,s)));return d};
 function loop(n){requestAnimationFrame(loop);if(!L||RV.manual)return;let dt=(n-last)/1000;last=n;if(dt<0||dt>1){dt=0.016}if(document.hidden)return;if(S.run){dt=Math.min(dt,.05);const k=Math.max(1,Math.ceil(dt/.0175));for(let i=0;i<k;i++)step(dt/k);draw(dt);
@@ -126,6 +127,6 @@ let pid=null,px=0,pu=0;const el=()=>document.getElementById('c');
 function input(){const c=el();c.addEventListener('pointerdown',e=>{pid=e.pointerId;px=e.clientX;pu=S.tu;audioOn();try{c.setPointerCapture(pid)}catch(_){ }UI.hint(false);e.preventDefault()});c.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const k=20/Math.min(innerWidth,520);const w=L?L.p.W(S.s)-1.1:8;S.tu=pu+(e.clientX-px)*k;if(S.tu>w){S.tu=w;pu=w-(e.clientX-px)*k}if(S.tu<-w){S.tu=-w;pu=-w-(e.clientX-px)*k}});const up=e=>{if(e.pointerId===pid)pid=null};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);c.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
   const K={};addEventListener('keydown',e=>{K[e.key]=1;audioOn()});addEventListener('keyup',e=>K[e.key]=0);setInterval(()=>{if(K.ArrowLeft)S.tu=S.u-3.4;if(K.ArrowRight)S.tu=S.u+3.4},33);addEventListener('resize',()=>resize());document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S.run)UI.pause();audioWater(0)}})}
 // ------------------------------------------------------------------ test driver: steers to the next apple, away from hazards
-export function bot(){const p=L.p;let tu=S.tu;let best=null;for(const a of L.ap)if(!a.got&&a.s>S.s+2.5&&a.s<S.s+15){best=a;break}if(best)tu=best.u;const hz=[];for(const o of L.ob)if(o.kind==='rock'&&o.s>S.s-1&&o.s<S.s+17)hz.push([o.u,o.r+1.2]);for(const a of L.act)if(a.on&&a.s>S.s-2&&a.s<S.s+16){if(a.t==='croc')hz.push([a.a*Math.sin((time+(a.s-S.s)/15)*a.f+a.ph),3]);if(a.t==='log')hz.push([a.u,5.2]);if(a.t==='snake'){const c=a.u*Math.sin((time*.8+a.ph)*.6);hz.push([c,3.6])};if(a.haz)hz.push([a.cu??a.u,a.haz])}const w=p.W(S.s+8)-1.2;for(const h of hz)if(Math.abs(tu-h[0])<h[1]){const r=h[0]+h[1],l=h[0]-h[1];tu=(r<=w&&(Math.abs(r-S.u)<Math.abs(l-S.u)||l<-w))?r:l}S.tu=clamp(tu,-w,w)}
+export function bot(){const p=L.p;let tu=S.tu;let best=null;for(const a of L.ap)if(!a.got&&a.s>S.s+2.5&&a.s<S.s+15){best=a;break}if(best)tu=best.u;const hz=[];for(const o of L.ob)if(o.kind==='rock'&&o.s>S.s-1&&o.s<S.s+17)hz.push([o.u,o.r+1.2]);for(const a of L.act)if(a.on&&a.s>S.s-2&&a.s<S.s+16){if(a.t==='croc')hz.push([a.a*Math.sin((time+(a.s-S.s)/15)*a.f+a.ph),3]);if(a.t==='log')hz.push([a.u,5.2]);if(a.t==='snake'){const c=a.u*Math.sin((time*.8+a.ph)*.6);hz.push([c,3.6])};if(a.haz&&a.g)hz.push([a.cu??a.u,a.haz])}const w=p.W(S.s+8)-1.2;for(const h of hz)if(Math.abs(tu-h[0])<h[1]){const r=h[0]+h[1],l=h[0]-h[1];tu=(r<=w&&(Math.abs(r-S.u)<Math.abs(l-S.u)||l<-w))?r:l}S.tu=clamp(tu,-w,w)}
 export const settle=(n=30)=>{for(let i=0;i<n;i++)stepCam(1/20)};export const RV={settle,S,G,LEVELS,step,draw,bot,load,reset,play,setQ,get L(){return L},manual:false,sim(t,b=true,dt=1/60){for(let i=0;i<t/dt;i++){if(b&&i%3==0)bot();step(dt)}},time:()=>time};window.RV=RV;
 export async function boot(){initGL(el());setQ(+(Q.get('q')||0));await loadModels('./');input();requestAnimationFrame(loop);const n=+Q.get('lv');if(n){await load(n-1);if(Q.get('go'))play();else RV.manual=true}}

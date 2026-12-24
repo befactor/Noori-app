@@ -41,7 +41,7 @@ void main(){vec3 p=aP.xyz*uS;vec3 n=normalize(aN.xyz);vLy=int(aP.w+.5);vWv=aN.w/
 export const SOLID_V=COMMON+VTX;
 export const SOLID_F=COMMON+`
 in vec3 vW,vN,vL,vLN;in vec4 vC;in vec2 vU;flat in int vLy;in float vWv,vB,vR;out vec4 o;
-uniform sampler2DArray uTiles;uniform vec3 uTint[8];uniform float uTS[8];uniform vec4 uMoss;/*amount,threshold,softness,side*/uniform float uSeq,uFade,uRim;uniform vec3 uEmit;
+uniform sampler2DArray uTiles;uniform vec3 uTint[8];uniform float uTS[8];uniform vec4 uMoss;/*amount,threshold,softness,side*/uniform float uSeq,uFade,uRim,uGlow;uniform vec3 uEmit;
 vec3 tri(int l,vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(5.));w/=w.x+w.y+w.z;float s=uTS[l];vec3 c=vec3(0.);
  if(w.x>.04)c+=texture(uTiles,vec3(p.zy*s,l)).rgb*w.x;if(w.y>.04)c+=texture(uTiles,vec3(p.xz*s,l)).rgb*w.y;if(w.z>.04)c+=texture(uTiles,vec3(p.xy*s,l)).rgb*w.z;return c*c*uTint[l];}
 void main(){
@@ -55,7 +55,7 @@ void main(){
    if(m>.01){vec3 mc=tri(1,vL,vLN);alb=mix(alb,mc*(.75+.5*nn),m);n=normalize(n+(vec3(nn)-.5)*.35*m);}}
   float wt=smoothstep(1.1,.0,vW.y-vB-.25*nz(vW.xz*.2).r)*step(-900.,vB);alb*=1.-.55*wt;gl=wt*.5;
  }else alb=vC.rgb*vC.rgb;
- if(vLy==13)em+=alb*2.2;
+ if(vLy==13)em+=alb*uGlow;if(vLy==16){float fc=pow(1.-abs(dot(n,v)),1.5);em+=alb*(.55+1.5*fc)*uGlow*.45;}
  if(vLy==14){float k=fract(uSeq-vWv*1.0);k=smoothstep(.72,.98,k);alb=mix(alb,vec3(.75,1.,.12),k);em+=vec3(.7,1.,.1)*k*1.6;}
  vec3 c=lit(alb,n,vW,ao,.25);
  float fr=pow(1.-max(dot(n,v),0.),3.);c+=mix(uSkyC,uSunC,.4)*fr*(uRim+gl)*ao*(.3+.7*max(n.y+.4,0.));
@@ -63,7 +63,7 @@ void main(){
  c+=em;o=vec4(tone(fog(c,vW)),1.);}`;
 export const CARD_F=COMMON+`
 in vec3 vW,vN,vL,vLN;in vec4 vC;in vec2 vU;flat in int vLy;in float vWv,vB,vR;out vec4 o;
-uniform sampler2DArray uCards;uniform vec3 uCT[14];uniform float uFade;uniform vec3 uEmit;
+uniform sampler2DArray uCards;uniform vec3 uCT[14],uCE;uniform float uFade;uniform vec3 uEmit;
 void main(){float cd=length(vW-uCam);if(cd<11.){float h=fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584))));if(h>(cd-3.5)/7.5)discard;}vec4 t=texture(uCards,vec3(vU,vLy));
  vec2 dx=dFdx(vU*512.),dy=dFdy(vU*512.);float ml=max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy))));float a=t.a*(1.+ml*.28);
  #ifdef A2C
@@ -74,7 +74,7 @@ void main(){float cd=length(vW-uCam);if(cd<11.){float h=fract(52.98*fract(dot(fl
  vec3 alb=t.rgb*t.rgb*uCT[vLy]*vC.rgb*vC.rgb*4.*(.8+.4*fract(vR*7.3));vec3 n=normalize(vN),v=normalize(uCam-vW);float ao=vC.a;
  vec3 c=lit(alb,n,vW,ao*ao*.6+ao*.4,.45);
  float bk=pow(max(dot(-v,uSunD),0.),2.5)*.9+.22;c+=alb*alb*uSunC*bk*2.4*gobo(vW)*ao;
- c+=uEmit*alb;o=vec4(tone(fog(c,vW)),a);}`;
+ c+=uEmit*alb+uCE*alb*step(10.5,float(vLy))*step(float(vLy),11.5);o=vec4(tone(fog(c,vW)),a);}`;
 // ---- water ----
 export const WATER_V=COMMON+`
 in vec3 position;in vec4 aW;/*s,u,halfwidth,edge*/uniform mat4 uRM;out vec3 vW;out vec4 vA;out vec4 vR;
@@ -94,7 +94,7 @@ void main(){vec3 d=uCam-vW;float dist=length(d);vec3 v=d/dist;vec2 fl=vec2(vA.y,
  if(uReflOn>.5&&abs(vW.y-uRefY)<.6){vec3 q=vec3(0.);float sp=mix(.010,.045,smoothstep(4.,60.,dist));for(int i=0;i<5;i++){float k=float(i)-1.6;q+=texture(uRef,clamp(abs(uv+off*(1.+k*.22)+vec2(k*.0012,k*sp*.5)),.002,.998)).rgb;}q*=.2;r=q*q*1.12;}else r=sk*sk*.0+tone(sk)*tone(sk);
  vec3 c=mix(under,r,clamp(fr,0.,.94));
  // sun glitter
- vec3 h=normalize(v+uSunD);float sp=pow(max(dot(normalize(vec3(rp.x*.5,1.,rp.y*.5)),h),0.),220.);c+=uSunC*sp*.35*g;
+ vec3 h=normalize(v+uSunD);float sp=pow(max(dot(normalize(vec3(rp.x*.5,1.,rp.y*.5)),h),0.),220.);c+=uSunC*sp*.35*g*smoothstep(8.,34.,dist);
  // current streaks and flecks
  float st=nz(vec2(fl.x*.16,fl.y*.022+t*.05)).r;float fk=smoothstep(.66,.70,nz(fl*vec2(.61,.19)+vec2(0.,t*.05)).g*.55+nz(vec2(fl.x*.37-fl.y*.09,fl.y*.113+fl.x*.05+t*.03)).b*.55)*smoothstep(.50,.64,nz(fl*.017).b);
  c+=uFoamC*(smoothstep(.62,.8,st)*.03+fk*.10*near*smoothstep(9.,26.,dist))*uWP.w;
@@ -124,7 +124,13 @@ void main(){float x=vF.x*vF.z,y=vF.y*vF.w,t=uTime;float acc=y*(.35+.4*vF.y);
  float a=nz(vec2(x*.10,acc*.045-t*.42)).r,b=nz(vec2(x*.27+.3,acc*.07-t*.68)).g,c2=nz(vec2(x*.045+.7,acc*.02-t*.22)).b;float f=a*.45+b*.35+c2*.35;
  float w=smoothstep(.50-.26*vF.y,.74-.16*vF.y,f+.03);float st=nz(vec2(x*.55,acc*.03-t*.55)).g;
  vec3 wat=mix(uDeep*1.2,uShal,.45+.5*st);float g=mix(.75,1.,gobo(vW));vec3 L=(uSkyC*.62+uSunC*.34*g);vec3 c=mix(wat*L*1.5,uFoamC*L*(.72+.40*st),clamp(w*.85+.12,0.,1.));
- c+=uFoamC*L*pow(vF.y,4.)*.25;c+=uFoamC*L*smoothstep(.06,.0,vF.y)*.4;float e=min(vF.x,1.-vF.x)*vF.z;float al=smoothstep(0.,.5,e+(b-.5)*1.6);al*=smoothstep(1.,.86,vF.y+(a-.5)*.2);
+ c+=uFoamC*L*pow(vF.y,4.)*.25;c+=uFoamC*L*smoothstep(.06,.0,vF.y)*.4;
+ #ifdef EDGE
+ float al=smoothstep(1.,.35,vF.y+(a-.5)*.5);
+ #else
+ float e=min(vF.x,1.-vF.x)*vF.z;float al=smoothstep(0.,.5,e+(b-.5)*1.6);al*=smoothstep(1.,.86,vF.y+(a-.5)*.2);
+ #endif
+ 
  if(al<.02)discard;o=vec4(tone(fog(c,vW)),al);}`;
 // slanted light shafts
 export const RAY_V=COMMON+`
@@ -148,7 +154,7 @@ void main(){vec3 r=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),u=ve
  float d=length(iA.xyz-uCam);vA=iB.y*(iC.w>1.5?1.:smoothstep(2.,14.,d));vU=vec2((position.x+.5+iB.z)*.25,position.y+.5);vW=p;vC=iC;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
 export const SPR_F=COMMON+`
 in vec2 vU;in float vA;in vec3 vW;in vec4 vC;out vec4 o;uniform sampler2D uSpr;
-void main(){float t=texture(uSpr,vU).r;float a=t*vA;if(vC.w<.5)a*=smoothstep(-.2,2.6,vW.y-uFog.w+.9);a*=smoothstep(3.,8.,length(vW-uCam));if(a<.004)discard;vec3 c=vC.w>2.5?vC.rgb:vC.rgb*(uSkyC*.8+uSunC*.6*mix(1.,gobo(vW),.5));c=vC.w>2.5?c:fog(c,vW);o=vec4(tone(c),a);}`;
+void main(){float t=texture(uSpr,vU).r;float a=t*vA;if(vC.w<.2)a*=smoothstep(-.2,2.6,vW.y-uFog.w+.9);a*=smoothstep(3.,8.,length(vW-uCam));if(a<.004)discard;vec3 c=vC.w>2.5?vC.rgb:vC.rgb*(uSkyC*.8+uSunC*.6*mix(1.,gobo(vW),.5));c=vC.w>2.5?c:fog(c,vW);o=vec4(tone(c),a);}`;
 // sky dome and distant scenery ring
 export const SKY_V=COMMON+`in vec3 position;out vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*viewMatrix*vec4(position*300.+uCam,1.);gl_Position=p.xyww;}`;
 export const SKY_F=COMMON+`in vec3 vD;out vec4 o;uniform sampler2D uSky;uniform vec4 uSkyP;/*repeat,offset,gain,top*/

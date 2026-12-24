@@ -36,5 +36,18 @@ export const B={
   islands(L,len=150,o={}){const s=B.seg(L,len,Object.assign({w:15,L:.05,R:.05},o)),r=L.r;for(let i=0;i<3;i++){const q=s+30+i*42,u=[-4,4.5,-1][i];L.ev.push(L=>{(L.clear=L.clear||[]).push([q,u,7,6]);for(let k=0;k<3;k++)L.put('rockC',q+(k-1)*2.8,u+(r()-.5),-.25,r()*6,1.35-.2*Math.abs(k-1),.7,1.35);L.put(L.th.decor.isl||'palmA',q,u,.6,r()*6,.9+r()*.3);L.put('ferns',q+1.5,u+.6,.7,r()*6,1);L.put('ferns',q-1.8,u-.5,.6,r()*6,.9)});B.ob(L,{s:q,u,r:2.7,top:2.2,kind:'rock'});B.apples(L,q-16,q+16,t=>u+(u>0?-1:1)*(4.8*Math.sin(t*PI)+(1-Math.sin(t*PI))*2),4.6)}return s},
   cave(L,len=130,o={}){const s=B.seg(L,len,Object.assign({w:8,L:1,R:1,cave:1},o));for(let q=s+6;q<s+len;q+=11)B.arch(L,q,{y:-2.2});L.dark=(L.dark||[]).concat([[s-4,s+len+4]]);B.slalom(L,s+8,s+len-6,3.4,1.5);for(let i=0;i<2;i++)B.rock(L,s+38+i*48,(i?-1:1)*1.6,.85);return s},
   hoops(L,s,n=3){},
+  // --- later worlds ------------------------------------------------------
+  facade(L,len=70,o={}){const s=B.seg(L,len,Object.assign({w:6.6,L:1,R:1},o));L.ev.push(L=>{L.put('facade',s+len*.5,0,0,PI,1.02);(L.clear=L.clear||[]).push([s+len*.5,0,8,30])});B.apples(L,s+8,s+len-4,()=>0,4.5);B.cp(L);return s},
+  boats(L,len=140,n=4,o={}){const lamp=o.lamp,s=B.seg(L,len,Object.assign({w:12,L:.15,R:.15},o)),r=L.r;for(let i=0;i<n;i++){const q=s+26+i*(len-34)/n,sd=i%2?1:-1;L.act.push({t:'boat',s:q,u:sd*4.6,mv:1.2,ph:r()*6,yaw:(r()-.5)*.3,lamp});B.apples(L,q-9,q+9,()=>-sd*4,4.5)}return s},
+  lanterns(L,len=140,o={}){const s=B.seg(L,len,Object.assign({w:11,L:.4,R:.4},o)),r=L.r;for(let i=0;i<9;i++){const t=i/8;L.act.push({t:'lantern',s:s+16+t*(len-26),u:Math.sin(t*PI*3)*4.6})}for(let i=0;i<14;i++)L.act.push({t:'lantern',s:s+10+r()*len,u:(r()<.5?-1:1)*(7.6+r()*2)});B.slalom(L,s+20,s+len-6,4.6,1.5);return s},
+  strings(L,s0,s1,y=8){L.ev.push(L=>{for(let s=s0;s<s1;s+=24)L.put('string',s,0,y,(L.r()-.5)*.3,1.15,1,1)})},
+  ice(L,len=140,n=5,o={}){const s=B.seg(L,len,Object.assign({w:11.5,L:.4,R:.4},o)),r=L.r;let side=1;for(let i=0;i<n;i++){const q=s+24+i*(len-32)/n;L.act.push({t:'slab',s:q,u:side*(2.4+r()*2),mv:1.1,ph:r()*6,pen:i%2,k_:.9+r()*.35});B.apples(L,q-8,q+8,()=>-side*3.8,4.5);side=-side}for(let i=0;i<4;i++)L.act.push({t:'slab',s:s+14+i*len/4,u:(i%2?1:-1)*(9.2),mv:.3,ph:r()*6,pen:1,k_:1});return s},
+  penguins(L,len=130,o={}){const s=B.seg(L,len,Object.assign({w:10.5},o));for(let i=0;i<5;i++)L.act.push({t:'penguin',s:s+18+i*7,u:[-5,5,-3,3.4,0][i],ph:i*1.7});B.slalom(L,s+10,s+len-8,4,1.5);return s},
+  whale(L,s,u=0,dir=1){L.act.push({t:'whale',s,u,dir,sz:1.3})},
+  skywhale(L,s,u,y,o={}){L.act.push(Object.assign({t:'whale',sky:1,s,u,y,sz:1.6},o))},
+  whirls(L,len=130,n=3,o={}){const s=B.seg(L,len,Object.assign({w:10},o));for(let i=0;i<n;i++){const u=(i%2?1:-1)*3;L.act.push({t:'whirl',s:s+30+i*(len-40)/n,u});B.apples(L,s+20+i*(len-40)/n,s+40+i*(len-40)/n,()=>-u,4.5)}return s},
+  falling(L,len=130,n=5,o={}){const s=B.seg(L,len,Object.assign({w:9.5},o)),r=L.r;let side=-1;for(let i=0;i<n;i++){const q=s+32+i*(len-40)/n;L.act.push({t:'fall',s:q,u:side*(1.5+r()*2.5),ph:r()*6,n:o.n});B.apples(L,q-8,q+8,()=>-side*3.4,4.5);side=-side}return s},
+  camels(L,s0,n=3){L.ev.push(L=>{for(let i=0;i<n;i++){const sd=i%2?1:-1,s=s0+i*17,w=L.p.W(s);L.act.push({t:'stand',n:'camel',s,u:sd*(w+3.2),y:.9,yaw:sd*PI/2+(L.r()-.5),sz:1.15});(L.clear=L.clear||[]).push([s,sd*(w+3),5,4])}})},
+  glideLong(L,d,len,o={}){return B.dropGlide(L,d,Object.assign({glide:len},o))},
   end(L){const s=B.seg(L,80,{w:12,L:.3,R:.3});B.apples(L,s+6,s+66,()=>0,4);return s}
 };
