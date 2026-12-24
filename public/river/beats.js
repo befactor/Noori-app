@@ -1,0 +1,40 @@
+// Level vocabulary: each beat adds a stretch of river with its own set piece. All positions are (s along river, u across).
+import {rng,lerp,clamp} from './engine.js';
+const PI=Math.PI;
+export const B={
+  seg(L,len,o){L.p.seg(len,o);return L.s-len},
+  apples(L,s0,s1,f,step=4.5,o={}){for(let s=s0;s<=s1;s+=step){const t=(s-s0)/Math.max(1,s1-s0);L.ap.push({s,u:f(t,s),h:o.h?o.h(t):undefined,abs:o.abs?o.abs(t,s):undefined})}},
+  slalom(L,s0,s1,amp,waves=1.5,ph=0){B.apples(L,s0,s1,t=>Math.sin(t*PI*2*waves+ph)*amp)},
+  ob(L,o){L.ob.push(Object.assign({r:1.4,top:1.6,hit:0},o))},
+  rock(L,s,u,k=1,n){const r=L.r;L.ev.push(L=>{(L.clear=L.clear||[]).push([s,u,3,3]);L.put(n||['rockA','rockB','rockC'][r()*3|0],s,u,-.12,r()*6,k,k*(.9+r()*.4),k)});B.ob(L,{s,u,r:1.55*k,top:1.3*k,kind:'rock'})},
+  gapU(L,u,r){},
+  ramp(L,s,u=0,o={}){L.ramps.push(Object.assign({s,u,vy:12,glide:1,l:10.5,w:7.2,h:2.9},o));(L.clear=L.clear||[]).push([s,u,9,6]);B.apples(L,s-24,s-9,()=>u,5)},
+  fall(L,d){L.p.falls.push({s:L.s,d})},
+  cp(L){L.cps.push(L.s)},
+  air(L,s0,s1,f,h0,h1,rings=0){B.apples(L,s0,s1,f,6,{h:t=>lerp(h0,h1,t)});},
+  // --- beats -------------------------------------------------------------
+  calm(L,len=90,o={}){const s=B.seg(L,len,Object.assign({w:9},o));B.slalom(L,s+12,s+len-8,o.amp??3.5,o.waves??1);return s},
+  rocks(L,len=120,n=4,o={}){const s=B.seg(L,len,Object.assign({w:9.5},o)),r=L.r;let side=r()<.5?-1:1;const pts=[[s,0]];for(let i=0;i<n;i++){const q=s+18+i*(len-28)/n,u=side*(1.2+r()*2.6);B.rock(L,q,u,.8+r()*.45);if(r()<.5)B.rock(L,q+3,side*(7.5+r()),.9);pts.push([q,-side*3.6]);side=-side}
+    pts.push([s+len,0]);for(let i=1;i<pts.length;i++)B.apples(L,pts[i-1][0]+3,pts[i][0]+1,t=>lerp(pts[i-1][1],pts[i][1],t*t*(3-2*t)),4.6);return s},
+  crocs(L,len=130,n=3,o={}){const s=B.seg(L,len,Object.assign({w:10.5,L:.25,R:.25},o)),r=L.r;for(let i=0;i<n;i++){const q=s+26+i*(len-34)/n;L.act.push({t:'croc',s:q,u:0,a:(3.2+r()*2)*(i%2?1:-1),f:.45+r()*.25,ph:r()*6})}B.slalom(L,s+8,s+len-6,4.6,n*.55);return s},
+  village(L,len=170,o={}){const s=B.seg(L,len,Object.assign({w:13,L:.05,R:.05},o)),r=L.r;L.ev.push(L=>{for(let q=s+16,i=0;q<s+len-10;q+=23,i++)for(const sd of[-1,1]){const n=['hutA','hutB','hutC'][(i+(sd>0?1:0))%3];const u=sd*(11.8+r()*2.2);(L.clear=L.clear||[]).push([q,u,8,9]);L.put(n,q+(sd>0?7:0),u,0,sd*PI/2+(r()-.5)*.5,1.05+r()*.2);if(r()<.7)L.put('jetty',q+(sd>0?7:0)+11,sd*(10.6+r()),0,PI/2+(r()-.5)*.1,.9);if(r()<.75)L.act.push({t:'monkey',s:q+(sd>0?7:0)+11,u:sd*(9.3),y:1.2,sd})}
+      for(let q=s+36;q<s+len-20;q+=52)L.put('bridge',q,0,8.6,0,1.12,1.05,1.05)});
+    B.slalom(L,s+10,s+len-10,4,2);for(let i=0;i<3;i++)B.crate(L,s+42+i*44,(i%2?3:-3));return s},
+  crate(L,s,u){L.act.push({t:'crate',s,u})},
+  crates(L,s,n=3){for(let i=0;i<n;i++)B.crate(L,s,(i-(n-1)/2)*2.4)},
+  gate(L,len=70,o={}){const s=B.seg(L,len,Object.assign({w:7.2,L:1,R:1},o));L.ev.push(L=>{L.put('gate',s+len*.5,0,0,PI,1.05);(L.clear=L.clear||[]).push([s+len*.5,0,7,20])});B.apples(L,s+8,s+len-4,()=>0,4.5);B.cp(L);return s},
+  arch(L,s,o={}){L.ev.push(L=>L.put('rockarch',s,0,o.y||0,(L.r()-.5)*.3,1.1,1.1,1.5))},
+  // ramp, waterfall down, long glide through apples
+  dropGlide(L,d=11,o={}){const s=B.seg(L,46,Object.assign({w:9},o));B.ramp(L,s+36,o.u||0,{glide:1});B.fall(L,-d);const a=L.s,len=o.glide||95;B.seg(L,len,Object.assign({w:12},o,{turn:o.turn2??0}));B.apples(L,a+4,a+len*.72,t=>Math.sin(t*PI*2)*(o.amp??3.6),5.5,{h:t=>lerp(d+4.4,1.2,Math.pow(t,1.05))});if(o.rings!==0)for(let i=0;i<3;i++)L.rings.push({s:a+14+i*17,u:Math.sin((14+i*17)/(len*.72)*PI*2)*(o.amp??3.6),h:lerp(d+4.4,1.2,(10+i*17)/(len*.72))});return s},
+  // launch up a waterfall
+  climb(L,d=8,o={}){const s=B.seg(L,64,Object.assign({w:11},o));B.ramp(L,s+38,0,{vy:15.5+d*.42,glide:1,boost:1});L.ob.push({s:s+56,u:0,r:99,kind:'spout',vy:16+d*.55});B.fall(L,d);const a=L.s;B.seg(L,60,Object.assign({w:11},o));B.apples(L,a-14,a+34,t=>0,6,{abs:null,h:null});for(const q of L.ap)if(q.s>=a-14.1&&q.s<=a+34&&q.u===0&&q.h===undefined){const t=(q.s-a+14)/48;q.up=[a,Math.sin(Math.min(1,t*1.25)*PI*.5)*(d+3.6)-Math.max(0,t-.45)*5]}return s},
+  geysers(L,len=130,n=3,o={}){const s=B.seg(L,len,Object.assign({w:12,L:.1,R:.1},o)),r=L.r;for(let i=0;i<n;i++){const q=s+28+i*(len-36)/n,u=(i%2?1:-1)*(2+r()*2);L.act.push({t:'geyser',s:q,u,ph:r()*3});B.apples(L,q-14,q-3,()=>u,4.5);B.apples(L,q+7,q+27,t=>u*(1-t),6.5,{h:t=>1+5*Math.sin((.35+t*.65)*PI)})}return s},
+  logs(L,len=110,n=3,o={}){const s=B.seg(L,len,Object.assign({w:9.5},o)),r=L.r;for(let i=0;i<n;i++){const q=s+22+i*(len-30)/n;const sd=i%2?1:-1;L.act.push({t:'log',s:q,u:sd*4.4,sd});B.apples(L,q-8,q+8,()=>-sd*4,4.5)}return s},
+  snake(L,len=140,o={}){const s=B.seg(L,len,Object.assign({w:11,L:.5,R:.5},o));for(let i=0;i<2;i++)L.act.push({t:'snake',s:s+38+i*58,u:i?3:-3,ph:i*2});B.slalom(L,s+8,s+len-8,5,1.5);return s},
+  chute(L,n=4,o={}){let s=L.s;for(let i=0;i<n;i++){const q=B.seg(L,44,Object.assign({w:5.6,L:1,R:1},o,{turn:(i%2?-1:1)*(o.bend||38)}));B.apples(L,q+4,q+40,t=>(i%2?-1:1)*2.4*Math.sin(t*PI),4.5)}L.boosts=(L.boosts||[]).concat([[s+4,0],[s+92,0]]);return s},
+  turtles(L,len=130,o={}){const s=B.seg(L,len,Object.assign({w:12.5,L:.1,R:.1},o));for(let i=0;i<3;i++){const u=[-3.5,3.2,0][i];L.act.push({t:'turtle',s:s+28+i*36,u});B.apples(L,s+20+i*36,s+44+i*36,()=>u,5,{h:t=>1+3.4*Math.sin(t*PI)})}return s},
+  islands(L,len=150,o={}){const s=B.seg(L,len,Object.assign({w:15,L:.05,R:.05},o)),r=L.r;for(let i=0;i<3;i++){const q=s+30+i*42,u=[-4,4.5,-1][i];L.ev.push(L=>{(L.clear=L.clear||[]).push([q,u,7,6]);for(let k=0;k<3;k++)L.put('rockC',q+(k-1)*2.8,u+(r()-.5),-.25,r()*6,1.35-.2*Math.abs(k-1),.7,1.35);L.put(L.th.decor.isl||'palmA',q,u,.6,r()*6,.9+r()*.3);L.put('ferns',q+1.5,u+.6,.7,r()*6,1);L.put('ferns',q-1.8,u-.5,.6,r()*6,.9)});B.ob(L,{s:q,u,r:2.7,top:2.2,kind:'rock'});B.apples(L,q-16,q+16,t=>u+(u>0?-1:1)*(4.8*Math.sin(t*PI)+(1-Math.sin(t*PI))*2),4.6)}return s},
+  cave(L,len=130,o={}){const s=B.seg(L,len,Object.assign({w:8,L:1,R:1,cave:1},o));for(let q=s+6;q<s+len;q+=11)B.arch(L,q,{y:-2.2});L.dark=(L.dark||[]).concat([[s-4,s+len+4]]);B.slalom(L,s+8,s+len-6,3.4,1.5);for(let i=0;i<2;i++)B.rock(L,s+38+i*48,(i?-1:1)*1.6,.85);return s},
+  hoops(L,s,n=3){},
+  end(L){const s=B.seg(L,80,{w:12,L:.3,R:.3});B.apples(L,s+6,s+66,()=>0,4);return s}
+};

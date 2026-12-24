@@ -1,7 +1,7 @@
 // Shared GLSL for the river world. Colours are handled in "gamma 2" space: sample*sample in, sqrt out.
 export const COMMON=`
 precision highp float;precision highp int;precision highp sampler2DArray;
-uniform float uTime;uniform vec3 uCam,uSunD,uSunC,uSkyC,uGndC,uFogA,uFogB;uniform vec4 uFog;/*density,mist,mistHeight,waterY*/
+uniform mat4 projectionMatrix,viewMatrix,modelMatrix;uniform float uTime;uniform vec3 uCam,uSunD,uSunC,uSkyC,uGndC,uFogA,uFogB;uniform vec4 uFog;/*density,mist,mistHeight,waterY*/
 uniform float uExp;uniform sampler2D uNoise;uniform vec4 uGobo;/*scale,strength,minimum,speed*/uniform vec4 uGlowP;uniform vec3 uGlowC;
 vec3 tone(vec3 c){c*=uExp;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);return sqrt(clamp(c,0.,1.));}
 vec4 nz(vec2 p){return texture(uNoise,p);}
@@ -84,7 +84,7 @@ in vec3 vW;in vec4 vA;in vec4 vR;out vec4 o;
 uniform sampler2D uRef,uWN;uniform vec3 uDeep,uShal,uFoamC;uniform vec4 uWP;/*reflect, ripple, speed, foam*/uniform float uReflOn,uRefY;uniform vec4 uPl;/*player xyz, shadow*/uniform vec3 uLip;
 void main(){vec3 d=uCam-vW;float dist=length(d);vec3 v=d/dist;vec2 fl=vec2(vA.y,vA.x);float t=uTime*uWP.z;
  vec2 a=texture(uWN,fl*vec2(.085,.050)+vec2(.01,.055)*t).xy*2.-1.,b=texture(uWN,fl*vec2(.21,.12)+vec2(-.02,.10)*t).xy*2.-1.,c2=texture(uWN,fl*vec2(.031,.017)+vec2(.004,.02)*t).xy*2.-1.;
- float near=1./(1.+dist*.02);vec2 rp=(a*.55+b*.45*near+c2*.7)*uWP.y;vec3 n=normalize(vec3(rp.x*.22,1.,rp.y*.22));
+ float near=1./(1.+dist*.02);vec2 rp=(a*.38+b*.30*near+c2*.45)*uWP.y;vec3 n=normalize(vec3(rp.x*.22,1.,rp.y*.22));
  float g=gobo(vW);float e=vA.z-abs(vA.y);/*metres to bank*/float ed=e+(nz(fl*.055).r-.5)*1.6;
  vec3 body=mix(uShal,uDeep,smoothstep(.0,5.5,ed));vec3 under=body*(mix(uGndC,uSkyC,.75)*.55+uSunC*uSunD.y*.62*g);
  under*=.86+.35*nz(fl*.018+vec2(0.,t*.006)).g;
@@ -94,10 +94,10 @@ void main(){vec3 d=uCam-vW;float dist=length(d);vec3 v=d/dist;vec2 fl=vec2(vA.y,
  if(uReflOn>.5&&abs(vW.y-uRefY)<.6){vec3 q=texture(uRef,clamp(uv+off,.002,.998)).rgb;vec3 q2=texture(uRef,clamp(uv+off*1.9+vec2(0.,.006),.002,.998)).rgb;q=q*.6+q2*.4;r=q*q*1.25;r=mix(r,r*r*1.5+r*.3,.25);}else r=sk*sk*.0+tone(sk)*tone(sk);
  vec3 c=mix(under,r,clamp(fr,0.,.94));
  // sun glitter
- vec3 h=normalize(v+uSunD);float sp=pow(max(dot(normalize(vec3(rp.x*.5,1.,rp.y*.5)),h),0.),220.);c+=uSunC*sp*1.6*g;
+ vec3 h=normalize(v+uSunD);float sp=pow(max(dot(normalize(vec3(rp.x*.5,1.,rp.y*.5)),h),0.),220.);c+=uSunC*sp*.35*g;
  // current streaks and flecks
  float st=nz(vec2(fl.x*.16,fl.y*.022+t*.05)).r;float fk=smoothstep(.70,.76,nz(fl*vec2(.23,.10)+vec2(0.,t*.05)).g)*smoothstep(.5,.62,nz(fl*.021).b);
- c+=uFoamC*(smoothstep(.62,.8,st)*.05+fk*.5*near)*uWP.w;
+ c+=uFoamC*(smoothstep(.62,.8,st)*.03+fk*.22*near)*uWP.w;
  // bank foam: one crisp line that breathes, one loose line outside
  float wob=(nz(fl*vec2(.13,.13)+vec2(t*.012,t*.02)).r-.5)*1.1+sin(uTime*1.1+vA.x*.35)*.07;float l1=ed-.55-wob*.55;float ln=smoothstep(.15,.03,abs(l1))+smoothstep(.02,-.35,l1)*.32;
  float l2=ed-1.6-wob;ln+=smoothstep(.10,.0,abs(l2))*smoothstep(.45,.62,nz(fl*.19+t*.01).g)*.6;c=mix(c,uFoamC*(uSkyC*.8+uSunC*.7*g),clamp(ln,0.,1.)*vA.w);
@@ -148,7 +148,7 @@ void main(){float t=texture(uSpr,vU).r;float a=t*vA;if(a<.004)discard;vec3 c=vC.
 export const SKY_V=COMMON+`in vec3 position;out vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*viewMatrix*vec4(position*300.+uCam,1.);gl_Position=p.xyww;}`;
 export const SKY_F=COMMON+`in vec3 vD;out vec4 o;uniform sampler2D uSky;uniform vec4 uSkyP;/*repeat,offset,gain,top*/
 void main(){vec3 d=normalize(vD);float az=atan(d.x,-d.z)/6.2831853;float el=asin(clamp(d.y,-1.,1.))/1.5708;float v=clamp(el/uSkyP.w,.004,.996);
- vec3 t=textureLod(uSky,vec2(az*uSkyP.x+uSkyP.y,v),0.).rgb;vec3 c=t*t*uSkyP.z;float s=max(dot(d,uSunD),0.);c+=uSunC*(pow(s,350.)*1.5+pow(s,14.)*.16);float k=exp(-max(d.y,0.)*7.)*.9;c=mix(c,fogc(d),k);o=vec4(tone(c),1.);}`;
+ vec3 t=textureLod(uSky,vec2(az*uSkyP.x+uSkyP.y,v),0.).rgb;vec3 c=t*t*uSkyP.z;float s=max(dot(d,uSunD),0.);c+=uSunC*(pow(s,350.)*.6+pow(s,14.)*.06);float k=exp(-max(d.y,0.)*7.)*.9;c=mix(c,fogc(d),k);o=vec4(tone(c),1.);}`;
 export const FAR_V=COMMON+`in vec3 position;in vec2 uv;uniform vec4 uFR;/*radius,y0,height,rot*/out vec2 vU;out vec3 vD;void main(){vec3 p=vec3(position.x*uFR.x,uFR.y+uv.y*uFR.z,position.z*uFR.x);vU=uv;vD=p;vec4 q=projectionMatrix*viewMatrix*vec4(p+vec3(uCam.x,0.,uCam.z),1.);q.z=q.w*.99999;gl_Position=q;}`;
 export const FAR_F=COMMON+`in vec2 vU;in vec3 vD;out vec4 o;uniform sampler2D uFar;uniform vec3 uFT;uniform vec4 uFR2;/*repeat,offset,haze,blend*/
 void main(){vec4 t=texture(uFar,vec2(vU.x*uFR2.x+uFR2.y,vU.y));if(t.a<.01)discard;vec3 c=t.rgb*t.rgb*uFT;vec3 d=normalize(vD);c=mix(c,fogc(d),clamp(uFR2.z+(1.-uFR2.z)*smoothstep(.55,.0,vU.y),0.,1.));o=vec4(tone(c),t.a);}`;

@@ -53,7 +53,7 @@ export function renderFrame(refY,hooks){
   if(G.water){G.water.uniforms.uRef.value=G.ref?G.ref.texture:null;G.water.uniforms.uReflOn.value=G.reflOn;G.water.uniforms.uRefY.value=refY}
   R.setRenderTarget(G.rt);R.clear();R.render(G.scene,c);
   const F=G.fin.uniforms;F.uT.value=G.rt.texture;
-  if(G.b1){const D=G.down.uniforms,B=G.blur.uniforms;D.uT.value=G.rt.texture;D.uPx.value.set(1/G.W,1/G.H);D.uTh.value=.62;pass(G.down,G.b1);
+  if(G.b1){const D=G.down.uniforms,B=G.blur.uniforms;D.uT.value=G.rt.texture;D.uPx.value.set(1/G.W,1/G.H);D.uTh.value=.78;pass(G.down,G.b1);
     B.uT.value=G.b1.texture;B.uPx.value.set(1/G.b1.width,0);pass(G.blur,G.b1b);B.uT.value=G.b1b.texture;B.uPx.value.set(0,1/G.b1.height);pass(G.blur,G.b1);
     D.uT.value=G.b1.texture;D.uPx.value.set(1/G.b1.width,1/G.b1.height);D.uTh.value=0;pass(G.down,G.b2);
     B.uT.value=G.b2.texture;B.uPx.value.set(1/G.b2.width,0);pass(G.blur,G.b2b);B.uT.value=G.b2b.texture;B.uPx.value.set(0,1/G.b2.height);pass(G.blur,G.b2);F.uB1.value=G.b1.texture;F.uB2.value=G.b2.texture;F.uG.value.x=G.bloom??.5}

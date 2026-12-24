@@ -94,6 +94,13 @@ def animals():
     p=[(ell((0,0,0),(.42,.3,.55)),0x7fbf3f),(ell((0,-.05,-.35),(.34,.2,.35)),0x9bd455,.1)]
     for s in(-1,1):p+=[(ell((s*.24,.23,-.2),(.13,.14,.13)),0x7fbf3f,.05),(ell((s*.265,.26,-.28),(.08,.09,.06)),0xffffff,.01),(ell((s*.27,.265,-.33),(.045,.06,.03)),INK,.008)]
     K.add('snakehead',bake_ao(sculpt(p,((-.6,-.4,-.9),(.6,.5,.7)),.035,.06,800),.4,20,.7))
+    # golden hoop with eight star gems
+    o=[tube([(math.cos(a)*2.1,math.sin(a)*2.1,0) for a in np.linspace(0,2*P_,49)],.13,8,'none',0xffc531,capd=False)]
+    for i in range(8):
+        a=i/8*2*P_;st=star8(.34);V=[(x_,y_,.12) for x_,y_ in st]+[(x_,y_,-.12) for x_,y_ in st]+[(0,0,.2),(0,0,-.2)];F=[]
+        for k in range(16):F+=[[32,k,(k+1)%16],[33,(k+1)%16+16,k+16],[k,k+16,(k+1)%16+16],[k,(k+1)%16+16,(k+1)%16]]
+        m=autosmooth(mk(V,F,'none'),30);tint(m,0x35d0d8 if i%2 else 0xfff1c0);o.append(xf(m,(math.cos(a)*2.1,math.sin(a)*2.1,0)))
+    K.add('hoop',join(o))
     # apple and pearl-shell reward
     p=[(ell((-.05,0,0),(.33,.36,.34)),0xffb81f),(ell((.05,0,0),(.33,.36,.34)),0xffb81f,.05),(cap((0,.28,0),(.05,.52,0),.035),0x7a4228,.02),(ell((.17,.47,0),(.17,.05,.09),rot(0,0,.4)),0x7fd04a,.02)]
     K.add('apple',sculpt(p+[(ell((0,.42,0),(.12,.1,.12)),None,.06,'sub')],((-.5,-.5,-.5),(.5,.65,.5)),.035,.05,420))

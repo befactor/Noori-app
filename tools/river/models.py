@@ -2,7 +2,7 @@ import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from rlib import *
 P_=math.pi
 K=Pack();only=set(a for a in sys.argv[1:] if not a.startswith('-'))
-CARD=dict(leafa=0,leafb=1,fern=2,broad=3,bromo=4,bromr=5,grass=6,palm=7,vinea=8,vineb=9,moss=10,lotus=11,x1=12,x2=13)
+CARD=dict(leafa=0,leafb=1,fern=2,broad=3,bromo=4,bromr=5,grass=6,palm=7,vinea=8,vineb=9,moss=10,lotus=11,canopy=12,lily=13)
 
 # ---------- rock ----------
 def strata(seed,w,h,d,n,step=2.4,layer='rock',tris=1500,res=.2,crack=.35,round_=.35):
@@ -41,7 +41,7 @@ def clump(r,c,rad,n,size,lay=0,up=.35,dark=.45,flat_=.8):
         yaw=math.atan2(d[0],d[2])+(r.random()-.5)*.9;pit=-math.asin(np.clip(d[1]/1.2,-1,1))*.75
         nn=d+np.array([0,up,0]);t=.5*(d[1]+1);sh=dark+(1-dark)*t
         s=size*(.8+.45*r.random())
-        m=card(s,s,lay if r.random()<.75 else 1,p,rot(pit,yaw,(r.random()-.5)*1.2),(.35,.75),(.5,.5,.5),'center',nrm=nn,flip=r.random()<.5);m['C'][:,3]=sh;m['C'][:,:3]*=.88+.24*r.random();out.append(m)
+        m=card(s,s,12 if r.random()<.8 else lay,p,rot(pit,yaw,(r.random()-.5)*1.2),(.35,.75),(.5,.5,.5),'center',nrm=nn,flip=r.random()<.5);m['C'][:,3]=sh;m['C'][:,:3]*=.88+.24*r.random();out.append(m)
     return out
 def tree(seed,h,limbs,spread,crown,size,lean=0.,n=11,lay=0,buttress=True,tr=.55,vines=0):
     r=R(seed);so=[];ca=[];top=np.array([lean,h*.72,0])
@@ -98,17 +98,10 @@ def foliage():
             m=mk(V,F,CARD['palm'],UV=UV);m['W']=np.array(W);m['N'][:]=(d*.45+np.array([0,1,0]))/1.1;m['C'][:,3]=.6+.4*(1-i/nf);o.append(m)
         return bake_ao(s,1,20),join(o)
     s,c=palm(3,7.5,1.8);K.add('palmA',s,c);s,c=palm(4,5.2,-1.4,11,3.2);K.add('palmB',s,c)
-    # lily pad with notch, slightly curled rim
-    V=[(0,.03,0)];n=22
-    for ring,(rd,y) in enumerate(((.6,.03),(.93,.05),(1.0,.13))):
-        for i in range(n):a=.16+i/(n-1)*(2*P_-.32);V.append((math.sin(a)*rd,y,math.cos(a)*rd))
-    F=[]
-    for i in range(n-1):
-        F.append([0,1+i,2+i])
-        for rr in range(2):a=1+rr*n+i;F+=[[a,a+n,a+n+1],[a,a+n+1,a+1]]
-    m=mk(V,F,'none');tint(m,0x86b53a);m['C'][1+2*n:,:3]=hexc(0xc4d873);m['C'][1+n:1+2*n,:3]=hexc(0x6b9f33);
-    for i in range(1,1+n,3):m['C'][i,:3]=hexc(0x9cc552)
-    K.add('lily',m);K.add('lotus',m and xf(tint(xf(m),0x6da23a),s=.55),join([card(1.15,1.15,CARD['lotus'],(0,.02,0),rot(-.25,a),(0,0),nrm=(0,1,0)) for a in(0,P_/2)]))
+    # lily pads lie flat on the water
+    def pad(sz,x,z,a,y=.05):m=card(2,2,CARD['lily'],(0,0,0),rot(-P_/2,0),(0,0),anchor='center',nrm=(0,1,0));m=xf(m,(x,y,z),rot(0,a),sz);m['N'][:]=(0,1,0);return m
+    K.add('lily',None,pad(1,0,0,0));K.add('lilies',None,join([pad(1,0,0,.4),pad(.7,1.8,.6,2.),pad(.55,-1.3,1.2,4.,.06),pad(.42,.9,-1.5,1.,.06)]))
+    K.add('lotus',None,join([pad(.62,0,0,1.)]+[card(1.15,1.0,CARD['lotus'],(0,.0,0),rot(-.25,a),(0,0),nrm=(0,1,0)) for a in(0,P_/2)]))
 
 # ---------- built things ----------
 def hut(seed,w,d,wallh,roofh,plat=2.6,stilt=3.4,balcony=True):
