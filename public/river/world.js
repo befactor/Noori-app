@@ -102,5 +102,5 @@ export class Level{
     for(let i=0;i<8;i++){const t=(th.tint&&th.tint[i])||[1,1,1];U.uTint.value[i].set(...t)}for(let i=0;i<14;i++){const t=(th.ct&&th.ct[i])||th.ctAll||[1,1,1];U.uCT.value[i].set(...t)}
     U.uTS.value=(th.ts||[.13,.24,.45,.32,.42,.19,.16,.2]);const g=th.grade||{};G.bloom=g.bloom??.5;G.fin.uniforms.uG.value.set(.5,g.vig??.28,g.sat??1.08,g.con??1.05);G.fin.uniforms.uLift.value.set(...(g.lift||[0,.004,.012]));G.fin.uniforms.uGain.value.set(...(g.gain||[1,1,1]));U.uGlowP.value.set(0,0,0,0);U.uGlowC.value.set(...(th.lampC||[1,.8,.5]));U.uGlow.value=th.glow??1.2;U.uCE.value.set(...(th.ce||[0,0,0]));this.lampA=th.lamp||0}
   update(s,dt,t,q){if(Math.abs(s-this.lastWin)>8){this.lastWin=s;for(const k in this.K)this.K[k].window(s,q);this.apK.window(s,1)}}
-  dispose(){for(const m of G.mats)m.dispose();G.mats.length=0;G.scene.clear()}
+  dispose(){G.scene.traverse(o=>{if(o.geometry)o.geometry.dispose()});for(const m of G.mats)m.dispose();G.mats.length=0;G.scene.clear()}
 }
