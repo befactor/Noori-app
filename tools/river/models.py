@@ -21,7 +21,8 @@ def rocks():
     K.add('cliffA',strata(1,8,15,7,3));K.add('cliffB',strata(2,9.5,20,8,3,3.),);K.add('cliffC',strata(3,7,10,7,3,2.))
     for i,nm in enumerate(('rockA','rockB','rockC')):
         r=R(20+i);pr=[(ell(((r.random()-.5)*1.6,.1+(j==0)*.25,(r.random()-.5)*1.6),(1.1+r.random()*.6,.8+r.random()*.6,1.+r.random()*.5),rot(r.random(),r.random()*3,r.random())),None,.25) for j in range(3)]
-        m=sculpt(pr,((-3,-1,-3),(3,2.4,3)),.11,.25,420,lambda P:fbm(P*.9,3,30+i)*.55+np.maximum(0,.1-np.abs(vnoise(P*.7,40+i)))*1.5)
+        m=sculpt(pr,((-3,-1,-3),(3,2.4,3)),.11,.25,420,lambda P:fbm(P*.9,3,30+i)*.55+np.maximum(0,.1-np.abs(vnoise(P*.7,40+i)))*1.5,layer='rock')
+        m['C'][:,:3]=.5+.12*(vnoise(m['V']*.6,50+i))[:,None]
         K.add(nm,bake_ao(autosmooth(m,38),1.6,36,ground=-.3))
     # overhang arch of rock across the river (span 30)
     pr=[]
@@ -30,7 +31,7 @@ def rocks():
         a=i/14*P_;x=math.cos(a)*17;y=math.sin(a)**.75*13.5-1
         pr.append((rbox((x,y,(r.random()-.5)*2),(2.7+r.random(),2.5+r.random()*1.2,3.4+r.random()*1.3),.5,rot(r.random()*.3,r.random()*.5,a+.2)),None,.5))
     for sx in(-1,1):pr.append((rbox((sx*18.5,3,0),(3.6,7,4.5),.6,rot(0,.2,.04*sx)),None,.5))
-    m=sculpt(pr,((-24,-2,-6.4),(24,19,6.4)),.34,.5,3400,lambda P:fbm(P*.45,3,71)*.9+np.maximum(0,.1-np.abs(vnoise(P*np.array([.4,.15,.4]),75)))*3)
+    m=sculpt(pr,((-24,-2,-6.4),(24,19,6.4)),.34,.5,3400,lambda P:fbm(P*.45,3,71)*.9+np.maximum(0,.1-np.abs(vnoise(P*np.array([.4,.15,.4]),75)))*3,layer='rock')
     m['C'][:,:3]=.5+.10*(vnoise(m['V']*.3,79))[:,None];K.add('rockarch',bake_ao(autosmooth(m,34),4.5,36))
 
 # ---------- foliage ----------
@@ -52,10 +53,12 @@ def tree(seed,h,limbs,spread,crown,size,lean=0.,n=11,lay=0,buttress=True,tr=.55,
             a=i/5*2*P_+r.random()*.6;so.append(tube([(math.cos(a)*tr*2.6,-.9,math.sin(a)*tr*2.6),(math.cos(a)*tr*1.5,.15,math.sin(a)*tr*1.5),(math.cos(a)*tr*.6,1.5,math.sin(a)*tr*.6)],[tr*.22,tr*.34,tr*.3],5,'bark'))
     for i in range(limbs):
         a=i/limbs*2*P_+r.random()*.7;t0=.62+.38*r.random();b=pts[-1]*t0+np.array([0,0,0]);b=np.array([lean*t0**1.8,h*.72*t0,0]);L_=spread*(.65+.5*r.random());e=b+np.array([math.cos(a)*L_,h*(.14+.2*r.random()),math.sin(a)*L_]);mid=(b+e)/2+np.array([0,-.25,0])
-        so.append(tube([b,mid,e],[tr*.5,tr*.34,tr*.16],5,'bark'));ca+=clump(r,e+np.array([0,.4,0]),crown*(.8+.35*r.random()),n,size,lay)
+        so.append(tube([b,mid,e],[tr*.5,tr*.34,tr*.16],5,'bark'));ca+=clump(r,e+np.array([0,.3,0]),crown*(.62+.3*r.random()),n-3,size*.78,lay,flat_=.55)
+        for q_ in range(2):
+            a2=a+(q_-.5)*1.5;ca+=clump(r,e+np.array([math.cos(a2)*crown*.85,-.4+r.random()*1.3,math.sin(a2)*crown*.85]),crown*.45,5,size*.6,lay,flat_=.55)
         for v in range(vines):
-            q=b+(e-b)*(.35+.6*r.random());hh=2.5+3.5*r.random();ca.append(card(hh*.5,hh,CARD['vineb'],q,rot(0,r.random()*6),(1,0),anchor='top',nrm=(0,.6,1)))
-    ca+=clump(r,top+np.array([0,h*.2,0]),crown*1.15,n+4,size*1.05,lay)
+            q=b+(e-b)*(.35+.6*r.random());hh=2.5+3.5*r.random();ca.append(card(hh*.28,hh,CARD['vineb'],q,rot(0,r.random()*6),(1,0),anchor='top',nrm=(0,.6,1)))
+    ca+=clump(r,top+np.array([0,h*.22,0]),crown*.95,n+1,size*.85,lay,flat_=.6)+clump(r,top+np.array([crown*.7,h*.29,crown*.3]),crown*.55,5,size*.62,lay)
     s=join(so);return bake_ao(s,1.5,24),join(ca)
 def cluster(items,seed,spread):
     r=R(seed);o=[]
@@ -83,7 +86,7 @@ def foliage():
     for i in range(5):
         hh=5.5+3*r.random();o.append(card(hh*.9,hh,CARD['vinea'],((i-2)*1.7,0,.25*r.random()+.12*(i%2)),rot(0,(r.random()-.5)*.5),(1,0),(.5*(.8+.4*r.random()),)*3,'top',nrm=(0,.35,1),flip=i%2==0))
     K.add('vines',None,join(o))
-    r=R(47);K.add('lianas',None,join([card(3.6,7.5,CARD['vineb'],((i-1)*1.3,0,0),rot(0,i*1.1),(1,0),(.5,)*3,'top',nrm=(0,.4,1)) for i in range(3)]))
+    r=R(47);K.add('lianas',None,join([card(1.9,7.5,CARD['vineb'],((i-1)*1.3,0,0),rot(0,i*1.1),(1,0),(.5,)*3,'top',nrm=(0,.4,1)) for i in range(3)]))
     # palm
     def palm(seed,h,lean,nf=13,fl=3.7):
         r=R(seed);pts=[(lean*t*t,h*t,0) for t in np.linspace(-.08,1,9)];s=tube(pts,[.34 if i==0 else .24-.1*i/8 for i in range(9)],7,'bark',jag=.16,seed=seed);o=[];top=np.array(pts[-1])
@@ -101,7 +104,7 @@ def foliage():
     # lily pads lie flat on the water
     def pad(sz,x,z,a,y=.05):m=card(2,2,CARD['lily'],(0,0,0),rot(-P_/2,0),(0,0),anchor='center',nrm=(0,1,0));m=xf(m,(x,y,z),rot(0,a),sz);m['N'][:]=(0,1,0);return m
     K.add('lily',None,pad(1,0,0,0));K.add('lilies',None,join([pad(1,0,0,.4),pad(.7,1.8,.6,2.),pad(.55,-1.3,1.2,4.,.06),pad(.42,.9,-1.5,1.,.06)]))
-    K.add('lotus',None,join([pad(.62,0,0,1.)]+[card(1.15,1.0,CARD['lotus'],(0,.0,0),rot(-.25,a),(0,0),nrm=(0,1,0)) for a in(0,P_/2)]))
+    K.add('lotus',None,join([pad(.75,0,0,1.)]+[card(.95,.8,CARD['lotus'],(0,.0,0),rot(-.25,a),(0,0),nrm=(0,1,0)) for a in(0,P_/2)]))
 
 # ---------- built things ----------
 def hut(seed,w,d,wallh,roofh,plat=2.6,stilt=3.4,balcony=True):
@@ -214,7 +217,7 @@ def built():
         for z,y in prof:V+=[(x0,y+dy,z),(x1,y+dy,z)]
         for i in range(n-1):F+=[[2*i,2*i+1,2*i+3],[2*i,2*i+3,2*i+2]]
         m=mk(V,F,lay);tint(m,c);return m
-    o.append(deck(-wd/2+.35,wd/2-.35,0,'none',0xff4f6d))
+    o.append(deck(-wd/2+.35,wd/2-.35,0,'none',0xff3558))
     for s in(-1,1):o.append(deck(s*wd/2-(0 if s<0 else .38),s*wd/2+(.38 if s<0 else 0),.09,'none',0xfff1d8))
     V=[];F=[]
     for s in(-1,1):

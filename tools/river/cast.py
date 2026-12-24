@@ -26,7 +26,7 @@ def cast():
     for i in range(9):
         for sx in(-1,1):V.append((sx*(.07+.055*i/8),-.02-.0*i,.10*i))
     for i in range(8):F+=[[2*i,2*i+1,2*i+3],[2*i,2*i+3,2*i+2]]
-    F+=[f[::-1] for f in F];m=mk(V,F,'none');m['N'][:]=(0,1,0);tint(m,RED);m['C'][-4:,:3]=hexc(0xffd24a);m['W']=np.array([v[2]/.8 for v in V]);K.add('f_scarf',m)
+    F+=[f[::-1] for f in F];m=mk(V,F,12);m['N'][:]=(0,1,0);tint(m,RED);m['C'][-4:,:3]=hexc(0xffd24a);m['W']=np.array([v[2]/.8 for v in V]);K.add('f_scarf',m)
     # surfboard, nose lifted
     def bd(P):
         q=P.copy();t=q[...,2];q[...,1]=q[...,1]-.16*np.clip((-t-.35)/.85,0,1)**2;w=.33*np.clip(1-np.abs((t-.08)/1.28)**2.6,0.0001,1)**.5

@@ -71,7 +71,7 @@ function waveTex(){const N=256,h=new Float32Array(N*N),r=rng(3),w=[];for(let i=0
   const t=new T.DataTexture(d,N,N,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t}
 function sprTex(){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,512,128);const r=rng(5);g.globalCompositeOperation='lighter';
   const blob=(x,y,q,a)=>{const k=g.createRadialGradient(x,y,0,x,y,q);k.addColorStop(0,`rgba(255,255,255,${a})`);k.addColorStop(.5,`rgba(255,255,255,${a*.45})`);k.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=k;g.fillRect(x-q,y-q,q*2,q*2)};
-  for(let i=0;i<46;i++){const a=r()*6.28,d=Math.sqrt(r())*26,q=14+r()*20;blob(64+Math.cos(a)*d,64+Math.sin(a)*d,q,.12)}
+  for(let i=0;i<46;i++){const a=r()*6.28,d=Math.sqrt(r())*26,q=14+r()*20;blob(64+Math.cos(a)*d,64+Math.sin(a)*d,q,.12)}g.globalCompositeOperation='multiply';{const k=g.createRadialGradient(64,64,22,64,64,62);k.addColorStop(0,'#fff');k.addColorStop(1,'#000');g.fillStyle=k;g.fillRect(0,0,128,128)}g.globalCompositeOperation='lighter';
   blob(192,64,30,1);blob(192,64,18,1);blob(320,64,60,.8);blob(320,64,16,1);
   g.fillStyle='#fff';g.beginPath();g.moveTo(448,16);g.quadraticCurveTo(486,64,448,112);g.quadraticCurveTo(410,64,448,16);g.fill();
   const t=new T.CanvasTexture(c);t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.flipY=false;return t}

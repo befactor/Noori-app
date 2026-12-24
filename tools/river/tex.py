@@ -15,11 +15,16 @@ for n in have:
     if n.startswith('far-'):save(op(n).convert('RGBA').resize((2048,768),Image.LANCZOS),n,82)
 # dense canopy cards: many small clumps, dark behind, bright in front
 def canopy(src,name,seed):
-    r=random.Random(seed);W=Image.new('RGBA',(1024,1024),(0,0,0,0));n=95
-    for i in range(n):
-        t=i/n;a=r.random()*6.283;d=math.sqrt(r.random())*(.40-.10*t);x=512+math.cos(a)*d*1024;y=512+math.sin(a)*d*930+(40-100*t);s=int(1024*(.15+.10*r.random()))
-        im=src[0 if r.random()<.72 else -1].resize((s,s),Image.LANCZOS).rotate(r.random()*70-35,Image.BICUBIC,expand=True)
-        k=(.36+.62*t)*(1.08-.5*(y/1024));rgb=ImageEnhance.Brightness(im.convert('RGB')).enhance(max(.18,k*1.15));im2=Image.merge('RGBA',(*rgb.split(),im.getchannel('A')));W.alpha_composite(im2,(max(0,int(x-im.width/2)),max(0,int(y-im.height/2)))) if x+im.width/2<1024 and y+im.height/2<1024 else None
+    r=random.Random(seed);W=Image.new('RGBA',(1024,1024),(0,0,0,0));sub=[(512+(r.random()-.5)*150,540,250)]+[(512+math.cos(a)*(250+60*r.random()),520+math.sin(a)*(215+70*r.random()),95+75*r.random()) for a in [i*.698+r.random()*.4 for i in range(9)]]
+    its=[]
+    for (cx,cy,cr) in sub:
+        for i in range(int(cr*cr/900)+7):
+            a=r.random()*6.283;d=math.sqrt(r.random())*cr;x=cx+math.cos(a)*d;y=cy+math.sin(a)*d*.85;up=(cy-y)/cr;its.append((up*.5+r.random()*.9,x,y,up))
+    its.sort()
+    for k,(o,x,y,up) in enumerate(its):
+        s=int(1024*(.10+.075*r.random()));im=src[0 if r.random()<.85 else -1].resize((s,s),Image.LANCZOS).rotate(r.random()*90-45,Image.BICUBIC,expand=True)
+        b=(.34+.58*k/len(its))*(1.+.28*up)*(1.18-.42*y/1024)*(.88+.24*r.random());rgb=ImageEnhance.Brightness(im.convert('RGB')).enhance(max(.16,b*1.25));im2=Image.merge('RGBA',(*rgb.split(),im.getchannel('A')));X=int(x-im.width/2);Y=int(y-im.height/2)
+        if X>=0 and Y>=0 and X+im.width<1024 and Y+im.height<1024:W.alpha_composite(im2,(X,Y))
     save(fit(W,512,3),name)
 if 'leaf-b' in have:canopy([fit(op('leaf-b')),fit(op('leaf-a'))],'c-canopy',4)
 if 'blossom' in have:canopy([fit(op('blossom'))],'c-canopy-p',5)
