@@ -35,8 +35,9 @@ export class Path{
 export class Level{
   constructor(def){this.def=def;this.th=def.theme;this.p=new Path();this.r=rng(def.seed||1);this.ev=[];this.ob=[];this.ap=[];this.ramps=[];this.cps=[0];this.act=[];this.mist=[];this.rings=[];this.keep=[];this.bugs=[]}
   get s(){return this.p.len}
+  more(k){return this.p.len>240?k*(this.hd>.25||this.p.len>900?1:0):0}
   build(scene){
-    this.scene=scene;this.def.script(this);this.finish=this.p.len;this.p.seg(170,{w:12,L:.5,R:.5});this.p.bake();const K=this.K={};
+    this.scene=scene;this.hd=(this.def.n||0)/9;this.def.script(this);this.finish=this.p.len;this.p.seg(170,{w:12,L:.5,R:.5});this.p.bake();const K=this.K={};
     this.k=(n,o)=>K[n]||(K[n]=new Kind(n,Object.assign({range:230},this.kO[n]||{},o||{})));
     this.kO={cliffA:{ring:1,range:260},cliffB:{ring:1,range:280},cliffC:{ring:1,range:240},rockA:{ring:1,range:170},rockB:{ring:1,range:170},rockC:{ring:1,range:170},ferns:{range:95,refl:false},grass:{range:85,refl:false},bromo:{range:120},bromr:{range:120},broad:{range:110,refl:false},bush:{range:150},vines:{range:170},lianas:{range:120,refl:false},lily:{range:130,refl:false},lilies:{range:130,refl:false},lotus:{range:110,refl:false},treeA:{range:230},treeB:{range:250},treeC:{range:210},treeL:{range:200},canopy:{range:300},hutA:{range:220},hutB:{range:220},hutC:{range:220},bridge:{range:240},jetty:{range:170,ring:0},gate:{range:330},ramp:{range:260},rockarch:{range:300},palmA:{range:200},palmB:{range:200},crysA:{ring:1,range:200},crysB:{ring:1,range:200},special:{range:130},pine:{range:220},isle:{range:320},facade:{range:330},string:{range:200},slab:{ring:1}};
     this.water();for(const e of this.ev)e(this);for(const r of this.ramps)this.put('ramp',r.s,r.u);this.banks();this.decor();this.sky();for(const f of this.p.falls)this.fall(f);if(this.th.sideFalls!==0)this.sideFalls();if(this.th.rays)this.rays();if(this.th.noBanks)this.skyEdges();
