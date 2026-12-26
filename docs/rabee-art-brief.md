@@ -115,3 +115,47 @@ Branch `rabee` now has your `rabee-look.css` in the app. Pictures of the 11 fini
 - 04: the prayer card has a large empty area above the verse.
 
 Keep every rule from group 10 (touch sizes, contrast, five themes, Arabic and English, 320 to 430 px). Do not touch the Quran font (`font/rabee-quran.woff2`) or any verse text. Write the result in `docs/screens/review2.md`.
+
+---
+
+# Evening groups (Dec 26, second set of notes). Order: 13, 16, 14, 15, 17. Push after each group.
+
+Branch `rabee-art`: first merge `main` into it. Save in `public/img/r/`. Same soft 3D children's style as `ch-g1.webp`, `hb-*.webp` and the story pages. All the picture rules at the top still hold (modest clothes, no text, no music, never a boy and a girl together). Keep files small: 1000 px layers under 60 KB, icons under 15 KB.
+
+## 13. The girls' game: "My room" (the most important group)
+A dress-up game for girls of 4 to 10. The girl stands in her room, starts in pyjamas, and the player dresses her for the time of day.
+
+**Canvas for the girl and for EVERY garment: exactly 800x1200, transparent, same position and scale**, so the app only stacks the pictures. Paint the girl once, then paint each garment onto that same picture and cut out only the garment. A garment must cover the pyjamas completely where it lies (no pyjama colour showing at sleeves, neck or hem). Stack at least 8 different combinations yourself, fix gaps and edges, and put the contact sheet in `docs/screens/room-check.jpg`.
+
+- `gr-girl`: a lovely, warm, big-eyed girl of about 7, facing the viewer, feet together, arms relaxed and slightly away from the body, open hands, long-sleeved lilac pyjamas with little stars and long trousers, slippers, dark hair kept short and close to the head (so that every hijab and hairstyle covers it).
+- `gr-girl-wave` (same, one hand waving), `gr-girl-joy` (same, eyes closed with joy). The clothes must still fit: change only the face for joy; for the wave you may skip it if clothes no longer fit.
+- Dresses, ankle length, long sleeves, loose: `gr-d1` coral with a white collar, `gr-d2` sky blue with small flowers, `gr-d3` mint with pockets, `gr-d4` festive cream and gold (Eid), `gr-d5` lavender with ruffles, `gr-d6` sunflower yellow.
+- Blouses, long sleeves, hip length: `gr-b1` white with a bow, `gr-b2` pink stripes, `gr-b3` teal with a heart, `gr-b4` purple knitted jumper.
+- Skirts, ankle length: `gr-k1` navy pleated, `gr-k2` pink tulle, `gr-k3` denim, `gr-k4` patterned with flowers. Each skirt must sit well under each blouse.
+- Special: `gr-u1` school uniform (grey long pinafore dress, white long-sleeved shirt), `gr-p1` prayer dress (one-piece isdal that covers head, body and arms, hands and face visible), `gr-w1` full modest swimsuit (burkini with head cover), `gr-a1` kitchen apron (over anything).
+- Hijabs, covering all hair, ears and neck: `gr-h1` white, `gr-h2` pink with dots, `gr-h3` turquoise, `gr-h4` lilac, `gr-h5` cream with gold edge, `gr-h6` navy.
+- Children's hairstyles for home: `gr-r1` ponytail, `gr-r2` two braids, `gr-r3` two buns, `gr-r4` bob with a hairband, `gr-r5` long curls with a clip.
+- Jewellery: necklaces `gr-n1` pearls, `gr-n2` crescent, `gr-n3` flower; bracelets `gr-c1` gold, `gr-c2` beads, `gr-c3` ribbon; earrings `gr-e1` stars, `gr-e2` pearls, `gr-e3` flowers (they are only shown with hairstyles).
+- Shoes: `gr-s1` white trainers, `gr-s2` pink ballerinas, `gr-s3` black school shoes, `gr-s4` gold sandals. Bags: `gr-g1` school backpack straps with the bag at her side, `gr-g2` small handbag.
+- For the wardrobe buttons: the app crops the layers itself, no extra files needed.
+- Rooms, opaque 900x1200, nobody in them, a calm open floor in the middle for the girl: `gr-room-am` (morning light, bed not made, wardrobe on the right, mirror, window on the left), `gr-room-pm` (same room, afternoon, bed made), `gr-room-nt` (same room, night lamp, stars in the window). Also `gr-closet` (900x900): the open empty wardrobe from the front, a rail for hanging on the left, three shelves on the right and two drawers below.
+
+## 16. Prayer steps (right after 13)
+Transparent 700x700, whole figure, seen from the side (a three-quarter view for the first and the last two), on a small prayer mat that lies the same way in every picture. Two sets with exactly the same poses: `ps-<n>-b` (the boy ch-b1, white cap, thobe) and `ps-<n>-g` (the girl ch-g1 in a one-piece prayer dress, only face and hands visible). The poses must be correct:
+- 1 opening takbir: standing, both hands raised to the shoulders, palms forward
+- 2 standing: right hand over the left on the chest, eyes looking at the place of prostration
+- 3 bowing (ruku): back flat and level, hands on the knees, head in line with the back
+- 4 rising from bowing: standing upright, arms at the sides
+- 5 prostration (sujud): forehead and nose, both palms, both knees and the toes on the mat, elbows off the floor
+- 6 sitting between the two prostrations: hands on the thighs
+- 7 tashahhud: sitting, right index finger pointing, other hand flat on the left thigh
+- 8 salam: sitting, head turned to the right, gentle smile
+
+## 14. Picture cards for "Build your day" and Ramadan (objects only, transparent 256x256, same as `hb-*`)
+rt-wake (sun rising behind an alarm clock without numbers), rt-wudu (tap with drops and two hands), rt-pray (prayer mat), rt-adhkar (tasbih beads and a small star), rt-lunch, rt-dinner, rt-snack (fruit), rt-school (school building), rt-play (bucket, spade and ball), rt-draw (paper and crayons), rt-family (a teapot and cups on a tray), rt-nap (cushion), rt-kind (two hands giving a heart), rt-charity (coin box), rt-walk (shoes on a path), rt-screen (tablet with a small clock), rt-room (broom and basket), rt-gym (skipping rope), rt-swim (goggles and towel), rt-cook (bowl and whisk), rt-sew (thread and needle), rt-garden (flower pot), rm-suhoor (suhoor tray and a crescent), rm-dates (dates and water), rm-iftar (setting the table), rm-taraweeh (mosque at night with mats), rm-dua (raised hands and light), rm-night (a night full of stars above a mosque), ed-takbir (crescent and light rays), ed-clothes (new clothes on a hanger), ed-gift, ed-visit (house door with a wreath of flowers).
+
+## 15. Hobbies in the girls' game (after 14)
+Opaque scenes 900x900 with a calm empty middle, no people: hb-sew-bg (table with fabric and a button box), hb-cook-bg (children's kitchen counter), hb-garden-bg (garden bed with soil), hb-pool-bg (pool from above, three lanes, seen from the start), hb-read-bg (reading corner). Transparent 300x300 objects: needle, heart cushion, flour bag, egg, milk jug, butter dish, mixing bowl, whisk, cake plain, cake decorated, strawberry, sprinkles, seed packet, spade, watering can, sprout, bud, flower, float ring, starfish toy, four closed storybooks. Names `ho-<name>.webp`.
+
+## 17. Companions' stories (after 15)
+960x640 opaque story pages, same painting as `s*_*.webp`. **Never show the Prophet, his Companions or any figure standing for them, not even from behind or as a shadow.** Only places and objects of 7th-century Arabia. The exact list of pages is in `docs/companions-art.md`.
