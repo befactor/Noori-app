@@ -163,7 +163,7 @@ body #splash{background:var(--n-bg2) url(img/r/bg-noor.webp) center top/cover no
 .dr-tools svg{width:38px;height:38px}
 .dr-stk{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:10px 0}
 .dr-stk button{border:3px solid transparent;border-radius:16px;background:var(--n-bg1);padding:4px;cursor:pointer}.dr-stk button.on{border-color:var(--n-ink);background:var(--n-acc)}
-.dr-stk svg{width:100%;height:36px;display:block}
+.dr-stk img{object-fit:contain;width:100%;height:36px;display:block}
 .dr-act{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#app .dr-act .btn{margin:0;padding:10px 4px;font-size:14px;min-width:0}#app .dr-act [data-a=dDone]{grid-column:1/-1;font-size:18px}
 #app .dr-act .wait{opacity:.55}
 .dr-hand{position:absolute;z-index:3;width:54px;left:calc(50% - 20px);bottom:240px;pointer-events:none;filter:drop-shadow(0 5px 4px #0003);animation:drhd 3.6s ease-in-out infinite}
@@ -193,3 +193,4 @@ body #splash{background:var(--n-bg2) url(img/r/bg-noor.webp) center top/cover no
 @media (prefers-reduced-motion:reduce){.aq-ear{animation:none}}
 #app #dcard.gplay{padding:12px!important;background:#fff;border:0}#app .g2-board.lantern .gmsc,#app .g2-board.lantern .v3-pet{display:none}
 .ln-h i{text-align:center;font-style:normal}
+#app .scn:has(img[src*="/sh-"]) .sav{display:none}

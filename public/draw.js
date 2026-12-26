@@ -3,19 +3,12 @@
    A page is drawn from img/r/<picture>.webp; lines are walls for the bucket. */
 const DR_ART=1000,DR_STK=['star','moon','heart','flower','sun','butterfly'],DR_IMG={};
 const DR_STN={star:['نجمة','Star'],moon:['هلال','Crescent'],heart:['قلب','Heart'],flower:['زهرة','Flower'],sun:['شمس','Sun'],butterfly:['فراشة','Butterfly']};
-const DR_SVG={
- star:'<path d="M50 6l13 28 31 4-23 21 6 31-27-15-27 15 6-31L6 38l31-4z" fill="#FFC928" stroke="#E08A00" stroke-width="4" stroke-linejoin="round"/><path d="M50 18l8 19 12 2" fill="none" stroke="#fff6" stroke-width="5" stroke-linecap="round"/>',
- moon:'<path d="M66 8A44 44 0 1 0 92 66 36 36 0 0 1 66 8z" fill="#FFD75A" stroke="#D99100" stroke-width="4" stroke-linejoin="round"/>',
- heart:'<path d="M50 90C12 62 6 44 6 30A22 22 0 0 1 50 24 22 22 0 0 1 94 30c0 14-6 32-44 60z" fill="#FF5D8F" stroke="#C9285E" stroke-width="4"/><path d="M20 32q2-10 12-11" fill="none" stroke="#ffffffb0" stroke-width="6" stroke-linecap="round"/>',
- flower:'<g fill="#FF9BC8" stroke="#D65A94" stroke-width="3"><circle cx="50" cy="22" r="17"/><circle cx="77" cy="41" r="17"/><circle cx="67" cy="73" r="17"/><circle cx="33" cy="73" r="17"/><circle cx="23" cy="41" r="17"/></g><circle cx="50" cy="51" r="15" fill="#FFD34D" stroke="#D99100" stroke-width="3"/>',
- sun:'<g stroke="#FF9F1C" stroke-width="7" stroke-linecap="round"><path d="M50 4v12M50 84v12M4 50h12M84 50h12M17 17l9 9M74 74l9 9M83 17l-9 9M26 74l-9 9"/></g><circle cx="50" cy="50" r="26" fill="#FFD23F" stroke="#FF9F1C" stroke-width="4"/>',
- butterfly:'<g stroke="#5A3FA8" stroke-width="3"><path d="M48 46C34 10 4 12 8 36c3 18 24 20 40 14zM52 46C66 10 96 12 92 36c-3 18-24 20-40 14z" fill="#8E7BEF"/><path d="M48 52C28 50 14 66 24 82c10 12 24-6 24-24zM52 52c20-2 34 14 24 30-10 12-24-6-24-24z" fill="#4FC3F7"/></g><path d="M50 34v44M50 34l-8-14M50 34l8-14" stroke="#33276B" stroke-width="5" stroke-linecap="round" fill="none"/>'};
-const drSvg=k=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200">'+DR_SVG[k]+'</svg>';
+const drStk=k=>'img/r/sk-'+k+'.webp';
 function drImg(src,ok,no){const c=DR_IMG[src];if(c&&c.naturalWidth)return ok(c);const i=new Image();i.onload=()=>{DR_IMG[src]=i;ok(i)};i.onerror=()=>no&&no();i.src=src}
 function drInit(){if(DR.stage)return;const st=document.createElement('div');st.id='dstage';
   const mk=w=>{const c=document.createElement('canvas');c.width=c.height=w;st.appendChild(c);return c};
   DR.stage=st;DR.pc=mk(DW);DR.lc=mk(DR_ART);DR.sc=mk(DW);DR.px=DR.pc.getContext('2d',{willReadFrequently:true});DR.lx=DR.lc.getContext('2d');DR.sx=DR.sc.getContext('2d',{willReadFrequently:true});DR.lc.style.pointerEvents=DR.sc.style.pointerEvents='none';
-  DR_STK.forEach(k=>drImg('data:image/svg+xml,'+encodeURIComponent(drSvg(k)),i=>{DR_IMG[k]=i}));
+  DR_STK.forEach(k=>drImg(drStk(k),i=>{DR_IMG[k]=i}));
   drPage(DR.page);
   const c=DR.pc,pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*DW/r.width,(e.clientY-r.top)*DW/r.height]};let last=null,pid=null;
   const line=(x,a,b)=>{x.globalCompositeOperation=DR.tool==='erase'?'destination-out':'source-over';x.strokeStyle=DR.col;x.lineCap=x.lineJoin='round';x.lineWidth=DR.sz;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();x.globalCompositeOperation='source-over'};
@@ -58,9 +51,9 @@ function drBar(){const game=V.v==='game',T=[['brush',t('فرشاة','Brush')],['
   '<div id="dwrap"></div>'+
   '<div class="dpal">'+DCOL.map(c=>'<button class="sw '+(DR.col===c&&!er?'on':'')+'" style="background:'+c+'" data-a="dCol" data-v="'+c+'" aria-label="'+c+'"></button>').join('')+'</div>'+
   '<div class="dr-tools">'+T.map(x=>'<button class="dtool '+(DR.tool===x[0]?'on':'')+'" data-a="dTool" data-v="'+x[0]+'" aria-label="'+x[1]+'" title="'+x[1]+'"><svg viewBox="0 0 64 64">'+drI[x[0]].replaceAll('"V"','"'+DR.col+'"')+'</svg></button>').join('')+'<s></s>'+[8,18,34].map(z=>'<button class="dsz '+(DR.sz===z?'on':'')+'" data-a="dSz" data-v="'+z+'" aria-label="'+t('حجم ','Size ')+z+'"><i style="width:'+(z*.7+4)+'px;height:'+(z*.7+4)+'px"></i></button>').join('')+'</div>'+
-  '<div class="dr-stk">'+DR_STK.map((k,i)=>'<button class="'+(DR.tool==='st'&&(DR.stk||0)===i?'on':'')+'" data-a="dStk" data-v="'+i+'" aria-label="'+t(DR_STN[k][0],DR_STN[k][1])+'">'+drSvg(k)+'</button>').join('')+'</div>'+
+  '<div class="dr-stk">'+DR_STK.map((k,i)=>'<button class="'+(DR.tool==='st'&&(DR.stk||0)===i?'on':'')+'" data-a="dStk" data-v="'+i+'" aria-label="'+t(DR_STN[k][0],DR_STN[k][1])+'"><img src="'+drStk(k)+'" alt="" draggable="false"></button>').join('')+'</div>'+
   '<div class="dr-act"><button class="btn ghost sm" data-a="dUndo">↩ '+t('تراجع','Undo')+'</button><button class="btn ghost sm" data-a="dClr">'+t('امسح الكل','Clear')+'</button><button class="btn ghost sm" data-a="dSave">'+t('احفظ الصورة','Save picture')+'</button><button class="btn sm'+(game&&!DR.touched?' wait':'')+'" data-a="dDone">'+t('انتهيت','Done')+'</button></div>'}
 function drShow(){const card=$('dcard');if(!card)return;drInit();const pg=card.querySelector('.dr-pages'),sl=pg?pg.scrollLeft:null;card.innerHTML=drBar();$('dwrap').appendChild(DR.stage);if(sl!=null)card.querySelector('.dr-pages').scrollLeft=sl;if(!DR.touched)drHint()}
 /* a hand that shows the way: pick a colour, then touch the picture. It leaves with the first touch. */
 function drHint(again){const w=$('dcard');if(!w||(DR.page==='free'))return;const o=w.querySelector('.dr-hand');if(o){if(!again)return;o.remove()}
-  w.insertAdjacentHTML('beforeend','<svg class="dr-hand" viewBox="0 0 64 80" aria-hidden="true"><path d="M24 6c5 0 8 3 8 8v20l18 4c7 2 10 6 9 13l-3 16c-1 6-5 9-11 9H30c-5 0-8-2-11-6L6 52c-3-4-2-7 1-9s6-1 9 2V14c0-5 3-8 8-8z" fill="#FFE0C2" stroke="#8A4B2A" stroke-width="3.5" stroke-linejoin="round"/></svg>')}
+  w.insertAdjacentHTML('beforeend','<img class="dr-hand" src="img/r/hand.webp" alt="">')}
