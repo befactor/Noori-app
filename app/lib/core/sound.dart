@@ -88,10 +88,18 @@ class DeviceSound implements Sound {
     });
   }
 
-  Future<bool> _playToEnd(int my) async {
+  /// [length] is the length of a part of a longer recording: it also ends when that time is reached,
+  /// because not every device reports the end of a part.
+  Future<bool> _playToEnd(int my, [Duration? length]) async {
     // play() completes at the end, or when the player is paused; a pause must not count as the end.
     unawaited(_voice.play());
-    await _voice.processingStateStream.firstWhere((s) => s == ProcessingState.completed || my != _turn);
+    await Future.any([
+      _voice.processingStateStream.firstWhere((s) => s == ProcessingState.completed || my != _turn),
+      if (length != null) _voice.positionStream.firstWhere((p) => p >= length - const Duration(milliseconds: 30) || my != _turn, orElse: () => Duration.zero),
+    ]);
+    if (my != _turn) return false;
+    // the player must not start the next recording by itself while it is being prepared
+    await _voice.pause();
     return my == _turn;
   }
 
@@ -99,15 +107,12 @@ class DeviceSound implements Sound {
   Future<bool> voice(String asset, {double? from, double? to}) async {
     final my = ++_turn;
     try {
-      await _voice.setAsset(asset);
+      Duration at(double s) => Duration(milliseconds: (s * 1000).round());
+      final whole = AudioSource.asset(asset), part = from != null && to != null;
+      if (_voice.playing) await _voice.pause();
+      await _voice.setAudioSource(part ? ClippingAudioSource(child: whole, start: at(from), end: at(to)) : whole);
       if (my != _turn) return false;
-      if (from != null || to != null) {
-        await _voice.setClip(
-          start: Duration(milliseconds: ((from ?? 0) * 1000).round()),
-          end: to == null ? null : Duration(milliseconds: (to * 1000).round()),
-        );
-      }
-      return await _playToEnd(my);
+      return await _playToEnd(my, part ? at(to - from) : null);
     } catch (_) {
       return false;
     }
@@ -121,6 +126,7 @@ class DeviceSound implements Sound {
     _progress.value = 0;
     final f = await _files.get(r, surah, ayah);
     if (my != _turn) return Duration.zero;
+    if (_voice.playing) await _voice.pause();
     final d = await _voice.setFilePath(f.path) ?? const Duration(seconds: 3);
     if (my != _turn) return Duration.zero;
     await _playToEnd(my);
