@@ -14,15 +14,15 @@ const G=[['d','👗',['فستان مرجاني','Coral dress'],['فستان سم
 ['s','👟',['حذاء رياضي','Trainers'],['حذاء وردي','Pink shoes'],['حذاء المدرسة','School shoes'],['صندل ذهبي','Gold sandals']],['g','🎒',['حقيبة المدرسة','School bag'],['حقيبة صغيرة','Small bag']],
 ['u','🏫',['زي المدرسة','School uniform']],['p','🕌',['ثوب الصلاة','Prayer dress']],['w','🏊',['ثوب السباحة','Swimsuit']],['a','🍳',['مريول المطبخ','Apron']]];
 const OF=k=>G.find(x=>x[0]===k),nm2=id=>{const x=OF(id[0])[+id[1]+1];return t(x[0],x[1])};
-const TAB=[['d','فساتين','Dresses',['d','u','p','w']],['b','بلايز','Tops',['b','a']],['k','تنانير','Skirts',['k']],['h','حجاب','Hijabs',['h']],['r','تسريحات','Hair',['r']],['j','زينة','Jewellery',['n','c','e']],['s','أحذية وحقائب','Shoes and bags',['s','g']]];
-const Z='s k b d u w p a n c r h e g'.split(' '),FULL='duwp';
+const TAB=[['d','فساتين','Dresses',['d','u','p','w']],['b','بلايز','Tops',['b','a']],['k','تنانير','Skirts',['k']],['h','حجاب','Hijabs',['h']],['r','تسريحات','Hair',['r']],['j','زينة','Jewellery',['n','c','e']],['s','أحذية','Shoes',['s','g']]];
+const Z='k b d u w p a n c r h e g'.split(' '),FULL='duwp'; /* shoes go under the girl: her trousers, and any skirt, come over them */
 const BB=window.ROOM_BB||{}; /* where each garment lies on the canvas: x, y, width, height in parts of a hundred */
 const st=()=>S.room||(S.room={on:{},stars:{},garden:[]});
 const can=ks=>[...ks].some(k=>OF(k).slice(2).some((_,i)=>have(k+(i+1))))||!HAVE.has('gr-girl'),nd=(o,ks)=>!can(ks)||[...ks].some(k=>o[k]);
 const im=(k,e)=>HAVE.has(k)||/^(hb|pr|tm)-/.test(k)?'<img src="'+R+k+'.webp" alt="" draggable="false">':'<span class="pc-e">'+(e||'')+'</span>';
 const ho=(k,e)=>im('ho-'+k,e);
-let TM=0,TB='d',MG=null,JOY=0;
-const file=id=>'gr-'+id,have=id=>HAVE.has(file(id));
+let TM=0,TB='d',MG=null,JOY=0,NM='';const TBI={d:'d1',b:'b2',k:'k4',h:'h3',r:'r2',j:'n1',s:'s3'};
+const GV='.webp?v=2';/* raise when a garment is redrawn, so phones drop the old one */const file=id=>'gr-'+id,have=id=>HAVE.has(file(id));
 const TMS=[['am','الصباح','Morning','pr-0','صباح الخير! البسي للمدرسة: زي أو بلوزة وتنورة، وحذاء وحقيبة.','Good morning! Dress for school: a uniform or a top and skirt, shoes and a bag.',o=>dressed(o)&&nd(o,'hr')&&nd(o,'s')&&nd(o,'g')],
 ['pm','الظهر','Noon','rt-pray','حان وقت صلاة الظهر. البسي ثوب الصلاة أو فستانا طويلا وحجابا.','It is time for Dhuhr. Wear the prayer dress, or a long dress and a hijab.',o=>o.p||(dressed(o)&&nd(o,'h'))],
 ['pm','العصر','Afternoon','rt-sew','وقت الهواية. البسي ما يناسب هواية اليوم ثم ابدئي.','Hobby time. Dress for today\'s hobby, then start.',null],
@@ -32,25 +32,30 @@ const HOB=[['sew','الخياطة','Sewing','rt-sew'],['read','القراءة','
 const today=()=>[0,1,2,3,4,2,3][new Date().getDay()],WEAR={sew:o=>dressed(o),read:o=>dressed(o),cook:o=>nd(o,'a')&&dressed(o),plant:o=>dressed(o),swim:o=>nd(o,'w')};
 const dressed=o=>!!(o.d||o.u||(o.b&&o.k));
 const SAY={cook:['البسي مريول المطبخ أولا.','Put on the apron first.'],swim:['البسي ثوب السباحة أولا.','Put on the swimsuit first.']};
-const pic=(id,c)=>{if(!have(id))return '<span class="pc-e">'+(OF(id[0])||['','👗'])[1]+'</span>';const b=BB[id]||[0,0,100,100],w=b[2],h=b[3]*1.5,s=Math.max(w,h);/* square window around the garment */
-  return '<span class="gr-th"><img src="'+R+file(id)+'.webp" alt="" draggable="false" loading="lazy" style="width:'+(9200/s)+'%;left:'+(50-(b[0]+w/2)*92/s)+'%;top:'+(50-(b[1]*1.5+h/2)*92/s)+'%"></span>'};
-const layers=o=>Z.filter(k=>o[k]!=null&&o[k]!==''&&o[k]).map(k=>have(k+o[k])?'<img class="gl" data-k="'+k+'" src="'+R+file(k+o[k])+'.webp" alt="">':'').join('');
-const girl=()=>{const o=st().on,j=JOY&&HAVE.has('gr-girl-joy');return '<div class="gr-g'+(JOY?' joy':'')+'" id="grG"><img src="'+R+(j?'gr-girl-joy':HAVE.has('gr-girl')?'gr-girl':'ch-g1')+'.webp" alt="'+t('البنت','The girl')+'">'+layers(o)+'</div>'};
+const pic=(id,c)=>{if(!have(id))return '<span class="pc-e">'+(OF(id[0])||['','👗'])[1]+'</span>';const b=BB[id]||[0,0,100,100],w=id==='g1'?b[2]*.62:b[2],h=b[3]*1.5,s=Math.max(w,h);/* square window around the garment */
+  return '<span class="gr-th"><img src="'+R+file(id)+GV+'" alt="" draggable="false" style="aspect-ratio:2/3;width:'+(9200/s)+'%;left:'+(50-(b[0]+w/2)*92/s)+'%;top:'+(50-(b[1]*1.5+h/2)*92/s)+'%"></span>'};
+const lay=(id,k)=>'<img class="gl" data-k="'+(k||id[0])+'" src="'+R+file(id)+GV+'" alt="" draggable="false">';
+/* what she wears when nothing is chosen: pyjama top b0, trousers k0, slippers s0, and her own hair r0, which hides under a hood */
+const layers=o=>{const any=k=>[...k].some(x=>o[x]),w=[];if(!any('kduwp'))w.push('k0');if(!any('bduwp'))w.push('b0');if(!any('hpw'))w.push('r0');
+  return {under:lay(o.s?'s'+o.s:'s0','s'),over:w.filter(x=>x!=='b0').map(x=>lay(x)).join('')+Z.map(k=>(o[k]&&have(k+o[k])?lay(k+o[k]):'')+(k==='b'&&w.includes('b0')?lay('b0'):'')).join('')}};
+const dress=(o,base)=>{const l=layers(o);return l.under+'<img src="'+R+(base||'gr-girl')+GV+'" alt="'+t('البنت','The girl')+'">'+l.over};
+const girl=()=>'<div class="gr-g'+(JOY?' joy':'')+'" id="grG">'+dress(st().on,JOY&&HAVE.has('gr-girl-joy')?'gr-girl-joy':'')+'</div>';
 function wear(id,on){const o=st().on,k=id[0],n=id.slice(1),is=o[k]===n;if(is&&!on){delete o[k];save();return false}
   o[k]=n;if(FULL.includes(k)){[...FULL,'b','k'].forEach(x=>{if(x!==k)delete o[x]});delete o.a;if(k==='p'||k==='w'){delete o.h;delete o.r;delete o.e;delete o.n;if(k==='w'){delete o.s;delete o.g;delete o.c}}}
   if('bk'.includes(k))[...FULL].forEach(x=>delete o[x]);if(k==='h'){delete o.r;delete o.e}if(k==='r')delete o.h;if(k==='e'&&!o.r){delete o.h;o.r='1'}if('hrne'.includes(k)&&(o.p||o.w)){delete o.p;delete o.w}
   save();return true}
 const done=()=>{const f=TMS[TM][6];return f&&f(st().on)};
 function page(){const T=TMS[TM],o=st().on,h=HOB[today()],ok=done();
-  const hd='<div class="row"><button class="btn ghost sm" data-a="grOut">'+t('رجوع','Back')+'</button><b style="flex:1">'+t('غرفتي','My room')+'</b></div>';
-  const tm='<div class="gr-tm" role="tablist">'+TMS.map((x,i)=>'<button class="'+(i===TM?'on':'')+(st().stars[day()+i]?' ok':'')+'" data-a="grT" data-v="'+i+'">'+im(x[3])+t(x[1],x[2])+'</button>').join('')+'</div>';
-  const sc='<div class="gr-s '+T[0]+'" style="'+(HAVE.has('gr-room-'+T[0])?'background-image:url('+R+'gr-room-'+T[0]+'.webp)':'')+'" id="grS">'+girl()+'<div class="gr-say">'+(ok?t('ما شاء الله، أنت جاهزة!','Masha Allah, you are ready!'):t(T[4],T[5]))+'</div></div>';
-  const bt=TM===2?'<div class="gr-hb">'+HOB.map((x,i)=>'<button class="'+(i===today()?'td':'')+'" data-a="grH" data-v="'+x[0]+'">'+im(x[3])+'<b>'+t(x[1],x[2])+'</b>'+(i===today()?'<small>'+t('هواية اليوم','Today')+'</small>':'')+'</button>').join('')+'</div>':TM===4?'<button class="btn" data-a="grC">'+t('أعيد الثياب إلى الخزانة','Put the clothes away')+'</button>':ok?'<button class="btn" data-a="grT" data-v="'+(TM+1)+'">'+t('أنا جاهزة','I am ready')+'</button>':'';
-  const tb=TAB.find(x=>x[0]===TB),ids=tb[3].flatMap(k=>OF(k).slice(2).map((_,i)=>k+(i+1))).filter(id=>have(id)||!HAVE.has('gr-girl'));
-  return hd+tm+sc+bt+(TM===4?'':'<div class="card gr-w"><div class="gr-tb">'+TAB.filter(x=>can(x[3])).map(x=>'<button class="chip '+(TB===x[0]?'on':'')+'" data-a="grB" data-v="'+x[0]+'">'+t(x[1],x[2])+'</button>').join('')+'</div><div class="gr-it">'+ids.map(id=>'<button class="gr-i '+(o[id[0]]===id.slice(1)?'on':'')+'" data-a="grW" data-v="'+id+'" aria-pressed="'+(o[id[0]]===id.slice(1))+'">'+pic(id)+'<b>'+nm2(id)+'</b></button>').join('')+'</div></div>')}
+  /* everything on one phone screen: the times of the day, the girl, the drawers and the clothes */
+  const tm='<div class="gr-tm" role="tablist"><button class="gr-x" data-a="grOut" aria-label="'+t('رجوع','Back')+'"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><span>'+t('رجوع','Back')+'</span></button>'+TMS.map((x,i)=>'<button class="'+(i===TM?'on':'')+(st().stars[day()+i]?' ok':'')+'" data-a="grT" data-v="'+i+'">'+im(x[3])+t(x[1],x[2])+'</button>').join('')+'</div>';
+  const go=TM===4?['grC','',t('أعيد الثياب إلى الخزانة','Put the clothes away')]:TM!==2&&ok?['grT',TM+1,t('أنا جاهزة','I am ready')]:0;
+  const sc='<div class="gr-s '+T[0]+'" style="'+(HAVE.has('gr-room-'+T[0])?'background-image:url('+R+'gr-room-'+T[0]+'.webp)':'')+'" id="grS">'+girl()+'<div class="gr-say">'+(ok?t('ما شاء الله، أنت جاهزة!','Masha Allah, you are ready!'):t(T[4],T[5]))+'</div>'+
+   (TM===2?'<div class="gr-hb">'+HOB.map((x,i)=>'<button class="'+(i===today()?'td':'')+'" data-a="grH" data-v="'+x[0]+'">'+im(x[3])+'<b>'+t(x[1],x[2])+'</b></button>').join('')+'</div>':'')+(go?'<button class="gr-go'+(TM===4?' nt':'')+'" data-a="'+go[0]+'" data-v="'+go[1]+'">'+go[2]+'</button>':'')+(NM?'<div class="gr-nm">'+NM+'</div>':'')+'</div>';
+  const tb=TAB.find(x=>x[0]===TB),ids=tb[3].flatMap(k=>OF(k).slice(2).map((_,i)=>k+(i+1))).filter(id=>have(id)||!HAVE.has('gr-girl'));NM='';
+  return tm+sc+(TM===4?'':'<div class="gr-w"><div class="gr-tb">'+TAB.filter(x=>can(x[3])).map(x=>'<button class="'+(TB===x[0]?'on':'')+'" data-a="grB" data-v="'+x[0]+'">'+pic(TBI[x[0]])+'<b>'+t(x[1],x[2])+'</b></button>').join('')+'</div><div class="gr-it'+(ids.length===6?' six':ids.length>5?' two':'')+'">'+ids.map(id=>'<button class="gr-i '+(o[id[0]]===id.slice(1)?'on':'')+'" data-a="grW" data-v="'+id+'" aria-label="'+nm2(id)+'" aria-pressed="'+(o[id[0]]===id.slice(1))+'">'+pic(id)+'<b>'+nm2(id)+'</b></button>').join('')+'</div></div>')}
 const spark=(x,y)=>{const s=$('grS')||document.querySelector('.mg');if(!s)return;const r=s.getBoundingClientRect();for(let i=0;i<9;i++){const e=document.createElement('i');e.className='gr-sp';e.textContent=['✨','⭐','💛'][i%3];e.style.cssText='left:'+(x==null?50:(x-r.left)/r.width*100)+'%;top:'+(y==null?45:(y-r.top)/r.height*100)+'%;--x:'+(Math.cos(i*.7)*(50+i*7)).toFixed(0)+'px;--y:'+(Math.sin(i*.7)*(50+i*7)).toFixed(0)+'px';s.appendChild(e);setTimeout(()=>e.remove(),900)}};
 let was=false;
-function put(id,on){const w=wear(id,on);sfx(w?'ok':'tap');const y=scrollY,it=(document.querySelector('.gr-it')||{}).scrollLeft||0,ok=done();JOY=ok&&!was?1:0;render();scrollTo(0,y);const e=document.querySelector('.gr-it');if(e)e.scrollLeft=it;if(w)spark();
+function put(id,on){const w=wear(id,on);NM=w?nm2(id)+(id[0]==='n'&&(st().on.h||st().on.p||st().on.w)?' '+t('تحت الحجاب','under the hijab'):''):'';sfx(w?'ok':'tap');const ok=done();JOY=ok&&!was?1:0;render();if(w)spark();
   if(ok&&!was){sfx('win');star(TM);setTimeout(()=>{JOY=0;const g=$('grG');if(g&&V.sub==='room'&&!MG)g.outerHTML=girl()},1800)}was=ok}
 const star=i=>{const s=st().stars,k=day()+i;if(!s[k]){Object.keys(s).forEach(x=>{if(!x.startsWith(day()))delete s[x]});s[k]=1;save()}};
 act('grT',v=>{TM=+v;MG=null;was=done();if(TM===0&&!Object.keys(st().on).length)was=false;sfx('tap');render();scrollTo(0,0)});
@@ -108,9 +113,9 @@ function game(){const m=MG,hd=ti=>'<div class="row"><button class="btn ghost sm"
   return hd(t(H[1],H[2]))+'<div class="card mg k-cook"><p class="mg-q">'+(m.end?t('كعكتي','My cake'):t(step[m.s],stE[m.s]))+'</p>'+b+'</div>'+(m.end?end():'')}
 const _vg=vGames;vGames=function(){return V.sub==='room'?(unlocked()?(MG?game():page()):_vg()):_vg()};
 const _tip=tip;tip=function(){return V.v==='games'&&V.sub==='room'?null:_tip()};
-const tile=()=>'<button class="gr-tile" data-a="grGo"><span class="gr-pv">'+(HAVE.has('gr-girl')?'<span class="gr-g mini"><img src="'+R+'gr-girl.webp" alt="">'+['s2','d2','h2','n2'].filter(have).map(x=>'<img src="'+R+file(x)+'.webp" alt="">').join('')+'</span>':'<img src="'+R+'ch-g2.webp" alt="">')+'</span><span class="g"><b>'+t('غرفتي','My room')+'</b><small>'+t('ألبس وأتزين وأرتب خزانتي، وهواية جديدة كل يوم','Dress up, tidy my wardrobe, and a new hobby every day')+'</small></span></button>';
+const tile=()=>'<button class="gr-tile" data-a="grGo"><span class="gr-pv">'+(HAVE.has('gr-girl')?'<span class="gr-g mini">'+dress({s:'2',d:'2',h:'2'})+'</span>':'<img src="'+R+'ch-g2.webp" alt="">')+'</span><span class="g"><b>'+t('غرفتي','My room')+'</b><small>'+t('ألبس وأتزين وأرتب خزانتي، وهواية جديدة كل يوم','Dress up, tidy my wardrobe, and a new hobby every day')+'</small></span></button>';
 act('grGo',()=>{if(!unlocked()){lockMsg();return}if(!st().on)st().on={};MG=null;TM=0;TB='d';was=false;V={v:'games',sub:'room'};render();scrollTo(0,0)});
-const _r=render;render=function(){_r();const a=A();if(!a)return;if(V.v==='games'&&V.sub==='room'){$('nav').hidden=true;a.classList.add('in-room');if(MG&&!MG.end){if(MG.k==='sew')sew()}return}a.classList.remove('in-room');
+const _r=render;render=function(){_r();const a=A();if(!a)return;if(V.v==='games'&&V.sub==='room'){$('nav').hidden=true;a.classList.add('in-room');document.body.classList.toggle('gr-one',!MG);if(MG&&!MG.end){if(MG.k==='sew')sew()}return}a.classList.remove('in-room');document.body.classList.remove('gr-one');
   if(V.v==='games'&&!V.sub&&avOf(S).g==='girl'&&unlocked()&&!(typeof DR!=='undefined'&&DR.on)&&!a.querySelector('.gr-tile')){const r=a.querySelector('.row');if(r)r.insertAdjacentHTML('afterend',tile())}};
 window.ROOM={wear,st,layers,G};
 if($('splash').hidden)render();
