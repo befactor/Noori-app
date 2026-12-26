@@ -7,6 +7,8 @@
   function pic(n,c){return '<img class="nz'+(c?' '+c:'')+'" src="'+N+n+'.webp" alt="" draggable="false">'}
   function st(){try{return (typeof V!=='undefined'&&V)?V:{}}catch(e){return {}}}
   function child(){try{return (typeof S!=='undefined'&&S&&S.child)?S.child:{}}catch(e){return {}}}
+  /* the teacher listens, points or waves, depending on the screen */
+  function tch(v){var n=v.v==='surahs'||v.v==='lesson'||v.v==='print'?'point':v.v==='habits'||v.sub?'listen':'wave';return '<img class="nz tch" src="img/r/tch-'+n+'.webp" alt="" draggable="false">'}
   function isEmoji(el){return el&&!el.querySelector('img,svg')&&/[\u2600-\u27BF\uD83C-\uDBFF]/.test(el.textContent||'')}
 
   // index.html uses style 2 for the hijab. Normalize the display copy,
@@ -53,33 +55,12 @@
       var e=b.querySelector('.emo');
       if(e&&!e.querySelector('.nz')&&GAMEI.indexOf(b.dataset.v)>=0){e.dataset.icon='game';e.innerHTML=pic('ic-game-'+b.dataset.v);}
     });
-    var sound=app.querySelector('.bgmb');
-    if(sound){
-      sound.setAttribute('aria-label',ar?'صوت الخلفية':'Background audio');
-      sound.setAttribute('aria-pressed',String(!sound.classList.contains('off')));
-    }
-    var firstDhikr=app.querySelector('.item.dh');
-    var adhkar=firstDhikr && firstDhikr.closest('.card');
-    var heading=adhkar && adhkar.querySelector('h2');
-    var banner=app.querySelector('.bnr');
-    if(heading&&banner&&!app.querySelector('.nz-jump')){
-      var jump=document.createElement('button');
-      jump.className='btn sm nz-jump';
-      jump.textContent=heading.textContent;
-      jump.addEventListener('click',function(){
-        adhkar.tabIndex=-1;
-        adhkar.focus({preventScroll:true});
-        adhkar.scrollIntoView({block:'start'});
-      });
-      banner.after(jump);
-    }
-
     /* During recitation the lesson uses the child’s avatar for their turn. */
     app.querySelectorAll('.teach').forEach(function(t){
       if(t.querySelector('img.tch'))return;
       var f=t.querySelector(':scope>svg,:scope>img');
       var myTurn=v.v==='lesson' && typeof IL!=='undefined' && IL && IL.turn==='c';
-      t.insertAdjacentHTML('afterbegin',myTurn ? pic(g,'tch nz-pupil') : pic('teacher','tch'));
+      t.insertAdjacentHTML('afterbegin',myTurn ? '<img class="nz tch nz-pupil" src="'+(window.chHead?chHead():N+g+'.webp')+'" alt="" draggable="false">' : tch(v));
       var im=t.querySelector('img.tch');
       if(f){f.classList.add('nz-old');im.addEventListener('click',function(){f.dispatchEvent(new MouseEvent('click',{bubbles:true}))})}
     });
@@ -94,7 +75,7 @@
 
     /* Rewards: clapping teacher on certificates */
     app.querySelectorAll('.cert').forEach(function(el){
-      if(el.querySelector('img.chr'))return;el.insertAdjacentHTML('afterbegin',pic('teacher-cheer','chr'));
+      if(el.querySelector('img.chr'))return;el.insertAdjacentHTML('afterbegin','<img class="nz chr" src="img/r/tch-cheer.webp" alt="" draggable="false">');
     });
   }
 
@@ -103,9 +84,6 @@
     deco();
     var mo=new MutationObserver(later);
     ['app','nav'].forEach(function(id){var e=document.getElementById(id);if(e)mo.observe(e,{childList:true,subtree:true})});
-    document.addEventListener('click',function(e){
-      if(e.target.closest('.bgmb'))later();
-    });
     window.addEventListener('pageshow',later);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
@@ -115,6 +93,6 @@
 (function(){if(!document.querySelector('link[rel~="icon"]')){var l=document.createElement('link');l.rel='icon';l.href='img/n/mascot.webp';document.head.appendChild(l)}})();
 
 /* Load Funk, the 3D platformer, into the games list */
-(function(){var s=document.createElement('script');s.src='funk.js?v=20261220b';document.body.appendChild(s);var r=document.createElement('script');r.src='river.js?v=3';document.body.appendChild(r)})();
+(function(){var s=document.createElement('script');s.src='funk.js?v=20261226f';document.body.appendChild(s);var r=document.createElement('script');r.src='river.js?v=20261226f';document.body.appendChild(r)})();
 /* Levels for every Noori game */
 (function(){var s=document.createElement('script');s.src='glevels.js?v=20261220b';document.body.appendChild(s)})();

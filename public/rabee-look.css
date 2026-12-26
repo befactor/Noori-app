@@ -1,0 +1,345 @@
+/* Rabee • screen layer. Load after rabee.css.
+   Keep the world's primary ink and accent separate. Pastels carry dark text. */
+@media screen {
+  html[data-th] {
+    --n-ink: #142e48;
+    --n-mute: #354e68;
+    --n-shadow: 0 3px 0 var(--n-line), 0 7px 16px #183d6410;
+    --wash: color-mix(in srgb, var(--n-bg1) 66%, white);
+    --edge: color-mix(in srgb, var(--n-pri) 22%, white);
+    --lift: 0 3px 0 var(--edge), 0 6px 12px #183d640d;
+    --gutter: clamp(6px, 3vw, 14px);
+  }
+  /* Phone chrome, reading rhythm and focus */
+  html[data-th] body #top {
+    background: #fffffffa !important;
+    border-radius: 0 0 20px 20px;
+    padding: 6px var(--gutter) !important;
+    gap: 6px;
+  }
+  #top .brand {font-size: 24px !important; gap: 3px}
+  #top .btn {padding: 5px 10px; font-size: 14px; white-space: normal}
+  html[data-th] body #app {padding-inline: var(--gutter) !important; gap: 14px !important}
+  html[data-th] body:has(#nav[hidden]) #app {padding-bottom: calc(36px + env(safe-area-inset-bottom)) !important}
+  #top button, #nav button, #app:not(:has(.gplay)) :is(button,select,input,textarea) {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+  #app :is(button,select,input,textarea):focus-visible, #top button:focus-visible, #nav button:focus-visible {
+    outline: 3px solid var(--n-ink);
+    outline-offset: 2px;
+  }
+  #app > .card:not(.gplay) {border-radius: 22px !important; padding: 14px 12px !important}
+  #app > .row:first-child, #app > .teach + .row {gap: 8px; align-items: center}
+  #app > .row > b {font: 800 clamp(17px,4.9vw,21px)/1.45 var(--disp); color: var(--n-ink)}
+  #app > .row > button.btn.ghost {padding-inline: 12px}
+  #app .teach {align-items: center !important; gap: 6px !important}
+  #app .teach p {font-size: 16px !important; padding: 11px 12px !important; line-height: 1.55 !important}
+  #app .teach img.tch {width: clamp(64px,20vw,84px); height: auto; align-self: flex-end}
+  #app .teach .btn {padding: 4px 8px; max-width: 25%; font-size: 14px}
+  #app .bnr {
+    min-height: 0 !important;
+    padding: 7px 14px !important;
+    gap: 12px;
+    border-radius: 20px !important;
+    background: linear-gradient(105deg, white, var(--wash)) !important;
+  }
+  #app .bnr img {width: 56px; height: 56px}
+  #app .bnr span {color: var(--n-ink)}
+  #app > .card h2, #app .g2-list h2 {font-size: 21px; line-height: 1.45; color: var(--n-ink)}
+  #app > .card .mute, #app > .mute, #app .g2-list .mute, #app > .gtl .item .mute {
+    color: var(--n-mute) !important;
+    line-height: 1.55;
+    opacity: 1;
+  }
+  #app .pill, #app .pill.go {color: var(--n-ink) !important; background: var(--n-acc) !important}
+  #app .btn:disabled, #app .dr-act .wait {opacity: 1; color: var(--n-mute) !important; background: #edf2f6 !important}
+  #app .chip.on, #app .dr-pages button.on, #app .thb.on {
+    border-color: var(--n-pri) !important;
+    box-shadow: 0 3px 0 var(--n-pri) !important;
+  }
+
+  /* 01 • Put the next step within the first screen. */
+  html[data-th] body #hero {
+    margin-top: 5px;
+    min-height: 156px !important;
+    padding: 11px 14px !important;
+    border-radius: 25px !important;
+    background: radial-gradient(ellipse 50% 23% at 50% 116%, #fff9 97%, transparent),
+                linear-gradient(130deg, var(--wash), white 56%, var(--n-bg1)) !important;
+  }
+  html body #hero .rb-ch {height: 166px; left: auto; right: auto; inset-inline-end: 4%}
+  body #hero .hg {flex-basis: 59%}
+  body #hero h2 {margin: 0; line-height: 1.22}
+  body #hero .chips span {background: var(--wash); color: var(--n-ink)}
+  #app #hero .lvl b {color: var(--n-ink); background: var(--n-acc)}
+  #app #pf2 {gap: 9px}
+  #app #pf2 .pc {min-height: 46px; padding-block: 2px; border-radius: 16px !important}
+  #app #jcard2 {
+    background: linear-gradient(white 48%, var(--wash)) !important;
+    border: 3px solid var(--n-acc) !important;
+    padding: 10px !important;
+    gap: 10px;
+  }
+  #app #jcard2 h2 {margin: 0; font-size: 22px}
+  #app #jcard2 h2::before, #app #jcard2 h2::after {color: var(--n-pri)}
+  #app .jpath {grid-template-columns: repeat(4,minmax(0,1fr)); gap: 3px}
+  #app .jpath::before {top: 24px !important; height: 6px !important; background: var(--edge) !important}
+  #app .jst {font-size: 14px !important; line-height: 1.4; overflow-wrap: anywhere}
+  #app .jst .jb {width: 52px !important; height: 52px !important; border-width: 3px !important}
+  #app .jst.cur .jb {border-color: var(--n-pri) !important; box-shadow: 0 0 0 4px var(--n-acc) !important}
+  #app #jcard2 .jgo {min-height: 60px; padding: 7px 10px; line-height: 1.4; font-size: 20px !important; border-radius: 18px !important}
+  #app #jcard2 .jgo small {color: white !important}
+  #app .tiles.tl2 {gap: 14px 11px !important; grid-template-columns: repeat(2,minmax(0,1fr))}
+  html #app .tiles.tl2 .tile.kid {
+    padding: 10px 6px !important;
+    background: linear-gradient(color-mix(in srgb,var(--c) 18%,white), white 78%) !important;
+    border: 2px solid white !important;
+    border-radius: 22px !important;
+    box-shadow: 0 4px 0 var(--c), 0 7px 12px #17334b12 !important;
+    gap: 2px !important;
+  }
+  html #app .tiles.tl2 .tile.kid .tk {background: none}
+  html #app .tiles.tl2 .tile.kid .tk img {width: clamp(70px,21vw,92px) !important}
+  html #app .tiles.tl2 .tile.kid b {font-size: 19px !important; line-height: 1.4}
+  html #app .tiles.tl2 .tile.kid .mute {line-height: 1.5; opacity: 1}
+  #app .tiles.tl2 .tile:last-child:nth-child(odd) {grid-column: 1/-1}
+  #nav button {font-size: clamp(12px,3.5vw,15px) !important; line-height: 1.4; overflow-wrap: anywhere}
+  #nav button.on {box-shadow: inset 0 -4px var(--n-pri)}
+
+  /* 02–03 • Consistent picture, name, prompt and level. */
+  #app .g2-tiles, #app .gtl, #app .ln-g {grid-template-columns: repeat(2,minmax(0,1fr)); gap: 13px 10px}
+  #app .rv-tile {
+    display: grid;
+    grid-template-columns: 38% 1fr;
+    grid-template-rows: auto auto;
+    gap: 1px 10px;
+    padding: 8px;
+    text-align: start;
+    background: #ccf4e9;
+    color: #103f42;
+    box-shadow: 0 4px 0 #77c9ba;
+  }
+  #app .rv-tile .rv-pic {grid-row: 1/3; height: 100%; min-height: 100px; border-radius: 17px}
+  #app .rv-tile b {align-self: end}
+  #app .rv-tile span:not(.rv-pic) {opacity: 1; line-height: 1.45; align-self: start}
+  html #app .g2-tile, #app .fk-tile, html #app .gtl .item {
+    position: relative;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    border-radius: 21px !important;
+    padding: 12px 7px;
+    gap: 4px;
+    box-shadow: var(--lift) !important;
+    color: var(--n-ink);
+  }
+  #app .g2-tile {background: linear-gradient(var(--wash),white 75%)}
+  #app .g2-tile:nth-child(even) {background: linear-gradient(#ffedda,white 75%)}
+  #app .fk-tile {background: linear-gradient(#ffdb9f, #ffefdc)}
+  #app .fk-tile span {opacity: 1; line-height: 1.45}
+  #app .fk-tile svg {display: none}
+  #app .fk-tile::before {content: ""; background: url(img/r/ui-funk.webp) center/contain no-repeat; width: 76px; height: 76px}
+  #app .g2-tile img, #app .gtl .item .emo, #app .gtl .item .nz {width: 66px; height: 66px; margin: 0; object-fit: contain}
+  #app :is(.g2-tile,.gtl .item):has(.gl-tile) {padding-top: 33px}
+  #app .gl-tile {
+    inset-inline: auto 7px;
+    top: 6px;
+    background: var(--n-pri);
+    color: white;
+    padding: 2px 9px;
+    font: 700 13px/1.4 var(--body);
+    box-shadow: none;
+  }
+  #app .g2-tile b, #app .gtl .item b, #app .fk-tile b {font: 800 17px/1.45 var(--disp); color: var(--n-ink)}
+  #app :is(.gtl .item,.g2-tile) .g {min-width: 0; gap: 2px}
+  #app :is(.gtl .item,.g2-tile) .mute {font-size: 14px; white-space: normal; line-height: 1.45}
+  html #app .gtl .item:last-child:nth-child(odd) {flex-direction: row; align-items: center; justify-content: center; gap: 12px}
+  #app .ln-t {padding: 10px 5px; border-radius: 20px; color: var(--n-ink)}
+  #app .ln-t span {gap: 4px}
+  #app .ln-t :is(i,svg,u) {width: clamp(29px,9vw,42px); flex-shrink: 1}
+  #app .ln-t u {height: auto; aspect-ratio: 1}
+  #app .ln-t b {margin-top: 2px}
+  #app .ln-h {margin: 0; gap: 12px; border: 2px solid white}
+  #app .ln-h + .card .gtl {grid-template-columns: minmax(0,1fr)}
+  html #app .ln-h + .card .item {
+    flex-direction: row;
+    justify-content: start;
+    align-items: center;
+    text-align: start !important;
+    gap: 10px;
+    padding: 10px;
+    background: linear-gradient(120deg,var(--wash),white) !important;
+  }
+  #app .ln-h + .card .item .emo {flex: none}
+  #app .ln-h + .card .item .g {flex: 1; align-items: flex-start}
+  #app .ln-h + .card .gl-tile {position: static; flex: none}
+
+  /* 04 • A label and points above seven aligned touch targets.
+     A 320px screen leaves exactly 12px for the two outer gutters. */
+  #app .rb-five {gap: clamp(6px,2.5vw,12px)}
+  #app #rbAdh .dh {background: var(--wash) !important; padding: 12px !important}
+  #app #rbAdh .dhikr {line-height: 2; color: var(--n-ink)}
+  #app #rbAdh .dh .btn {flex: 1; padding-inline: 6px; line-height: 1.45}
+  #app #rbAdh .rb-nav .btn {min-width: 35%}
+  #app #rbWeek, #app > .card:has(> .wk) {
+    padding-inline: clamp(2px,calc(10vw - 32px),12px) !important;
+    margin-inline: min(0px,calc(50vw - 156px - var(--gutter)));
+    overflow: visible;
+  }
+  #app #rbWeek :is(h2,.wk-nav,.wg,.wf), #app .card:has(> .wk) h2 {margin-inline: 4px}
+  #app .wk-nav .btn {min-width: 44px}
+  #app .wtb {gap: 9px}
+  #app .wtb .wr, #app .wk {
+    grid-template-columns: repeat(7,minmax(44px,1fr));
+    gap: 4px clamp(0px,calc(7vw - 23.5px),4px);
+  }
+  #app .wr .wn {grid-area: 1/1/2/7; gap: 7px; padding-inline: 4px}
+  #app .wr .wn b {font: 700 16px/1.4 var(--body)}
+  #app .wr .wp {grid-area: 1/7; font-size: 14px}
+  #app .wtb .wh {position: sticky; top: 56px; z-index: 2; background: white; padding-block: 4px; box-shadow: 0 5px 6px #17334b0d}
+  #app .wr .wd {font-size: 12px; color: var(--n-ink); background: color-mix(in srgb,var(--k) 55%,white)}
+  #app .wr .wd i, #app .wk button b {font-size: 17px}
+  #app .wr .wd.td {background: var(--n-ink); color: white; outline-offset: -3px}
+  #app .wr .wc {min-height: 44px; border: 1px solid white; border-radius: 13px}
+  #app .wr .wc.on {background: var(--k)}
+  #app .wc svg {width: 26px; height: 26px}
+  #app .wf > div {padding: 7px}
+
+  /* 05 • Keep the existing route and station centres. */
+  #app .map .nd {width: 122px; margin-left: -61px; gap: 3px}
+  #app .map .nd b {min-width: 0; font-size: 15px; padding: 2px 7px !important}
+  #app .map .nd.cur .c {
+    background: var(--n-gold) !important;
+    box-shadow: 0 0 0 4px var(--n-pri), 0 0 0 9px #fffc !important;
+  }
+  #app .map .nd.done .c {background: #c1f7e4 !important; color: #084835 !important; border-color: #12684d !important}
+  #app .map .nd .st3 {padding-inline: 8px; line-height: 1.25; font-size: 15px}
+  #app > .mute, #app > p:has(.pill) {background: #ffffffed; padding: 6px 12px; border-radius: 18px; margin: 0 !important}
+  #app > .row:has([data-a=mapT]) {margin-block: -4px}
+
+  /* 06–07 • A book shelf and a quiet reading page. */
+  #app .bkg {grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px 10px}
+  #app .bkc {
+    padding: 4px 4px 10px;
+    border-radius: 18px !important;
+    background: linear-gradient(white 55%,var(--wash)) !important;
+    box-shadow: var(--lift) !important;
+    align-items: center;
+  }
+  #app .bkc b {font: 800 17px/1.5 var(--disp); color: var(--n-ink); padding-inline: 2px}
+  #app .bkc span:not(.jn) {
+    margin-top: auto;
+    padding: 1px 9px;
+    color: var(--n-pri);
+    background: white;
+    border-radius: 16px;
+    font: 700 14px/1.5 var(--body);
+  }
+  #app .scn .sav {
+    width: clamp(44px,13vw,56px);
+    height: auto;
+    aspect-ratio: 1;
+    bottom: -13px;
+    right: 9px;
+    border: 3px solid white;
+    box-shadow: 0 0 0 3px var(--n-acc),0 3px 9px #1233;
+  }
+  #app .bkt {
+    margin-top: 12px;
+    padding: 10px 12px;
+    line-height: 1.85 !important;
+    text-align: start;
+    border: 0;
+    border-inline-start: 5px solid var(--n-acc);
+  }
+  #app .nar {margin: 4px auto 6px}
+  #app .nar .wv i {background: var(--n-pri)}
+  #app .row:has(.bkd) {gap: 6px}
+  #app .row:has(.bkd) .btn {padding-inline: 10px; line-height: 1.4}
+  #app .bkd {gap: 4px}
+  #app .bkd i {width: 9px; flex-shrink: 0}
+  #app .bkd i.on {width: 18px; border-radius: 9px; transform: none}
+
+  /* 08 • Drawing tools. The canvas keeps its original coordinate system. */
+  html #app #dcard {padding-inline: 8px !important; min-width: 0}
+  #app .dr-pages {scroll-snap-type: x proximity; gap: 8px}
+  #app .dr-pages button {scroll-snap-align: start; flex-basis: 80px; font-size: 14px}
+  #app .dr-pages button.on {background: var(--wash)}
+  #app #dcard .dpal, #app .dr-stk {
+    grid-template-columns: repeat(6,minmax(44px,1fr));
+    gap: 6px clamp(2px,calc(10vw - 29px),9px);
+  }
+  #app #dcard .dpal {justify-items: center}
+  #app #dcard .sw {width: 44px; height: 44px}
+  #app #dcard .sw.on {outline: 3px solid var(--n-ink); outline-offset: -3px; box-shadow: inset 0 0 0 5px white}
+  #app .dr-tools {
+    grid-template-columns: repeat(3,minmax(44px,1fr)) 2px repeat(3,minmax(44px,1fr));
+    gap: clamp(2px,calc(10vw - 30px),8px);
+  }
+  #app .dr-tools button, #app .dr-stk button {padding: 1px; min-width: 44px; min-height: 48px}
+  #app .dr-tools svg, #app .dr-stk img {width: 34px; height: 34px; object-fit: contain; margin: auto}
+  #app .dr-act {gap: 10px 6px}
+  #app .dr-act .btn {line-height: 1.5}
+  #app .dr-act .btn[data-a=dDone] {min-height: 52px}
+
+  /* 09 • Ramadan */
+  #app .card.rm-c {
+    background: radial-gradient(ellipse at top,#564499,#282660) !important;
+    padding: 18px 12px !important;
+    gap: 8px;
+  }
+  #app .rm-e {font-size: 16px; color: white; background: #272653; padding: 6px 13px}
+  #app .rm-days i:not(.p,.n) {color: white; background: #3a326d}
+  #app .card.rm-g {
+    background: linear-gradient(115deg,#fff1c6,#fffdf6) !important;
+    border: 2px solid white !important;
+    box-shadow: 0 4px 0 #ecc377 !important;
+    color: var(--n-ink);
+  }
+  #app .rm-g .rm-i {width: 76px; height: 76px}
+  #app .rm-g small {font-size: 15px}
+  #app .wk button {min-height: 62px; font-size: 12px; padding: 6px 0; border-radius: 14px !important; justify-content: center}
+  #app .wk button.on {border-color: #176444 !important}
+  #app .rm-m {background: white; color: var(--n-mute); padding: 10px; border-radius: 15px}
+
+  /* 10 • Parents */
+  #app .chips:has([data-a=ptab]) {justify-content: center; gap: 9px 6px}
+  #app .chip[data-a=ptab] {flex: 1 0 auto; padding: 5px 10px; font-size: 15px}
+  #app #rbLock {border-inline-start: 6px solid var(--n-pri) !important}
+  #app #rbLock .btn {width: 100%}
+  #app .card:has(#cPin,#cName,#cLim) :is(input,select,textarea) {
+    font-size: 16px;
+    min-width: 0;
+    min-height: 48px;
+    max-width: 100%;
+    background-color: var(--wash);
+    color: var(--n-ink);
+    border: 2px solid var(--edge);
+    border-radius: 14px;
+  }
+  #app .card:has(#cPin,#cName,#cLim) label {color: var(--n-ink); line-height: 1.6}
+  #app #rbSc .sc-r {padding: 12px 10px; min-height: 60px}
+  #app #rbSc .sc-r:has(.sc-s.on) {background: var(--wash) !important}
+  #app #rbSc .sc-r small {font-size: 14px; color: var(--n-mute)}
+  #app #rbSc .sc-s.on {background: var(--n-pri)}
+
+  /* 11 • Worksheets. Preview styling stays out of print. */
+  #app .chips:has([data-a=ptype]) {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px}
+  #app .chip[data-a=ptype] {padding-inline: 5px; font-size: 15px; white-space: normal}
+  #app .chips:has([data-a=pitem]) {display: grid; grid-template-columns: repeat(auto-fit,minmax(44px,1fr)); gap: 8px 5px}
+  #app .chip[data-a=pitem] {padding: 2px; font-size: 19px; border-radius: 15px !important}
+  #app #trace {display: block; max-width: 100%; margin-inline: auto; outline: 3px solid var(--edge); border-radius: 18px}
+  #app #sheet {background: white; box-shadow: var(--lift); border-radius: 8px}
+  #app [data-a=printNow] {width: 100%; font-size: 19px; min-height: 52px}
+
+  @media (prefers-reduced-motion: reduce) {
+    #app #dcard .dr-hand {width: 38px; left: auto; right: 6%; transform: translateY(-190px)}
+    #app :is(.sav, .scn img.sp, .teach img.tch, .jst.cur .jb, .nar .btn, .nar .wv i) {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
