@@ -93,6 +93,6 @@
 (function(){if(!document.querySelector('link[rel~="icon"]')){var l=document.createElement('link');l.rel='icon';l.href='img/n/mascot.webp';document.head.appendChild(l)}})();
 
 /* Load Funk, the 3D platformer, into the games list */
-(function(){var s=document.createElement('script');s.src='funk.js?v=20261226d';document.body.appendChild(s);var r=document.createElement('script');r.src='river.js?v=20261226d';document.body.appendChild(r)})();
+(function(){var s=document.createElement('script');s.src='funk.js?v=20261226f';document.body.appendChild(s);var r=document.createElement('script');r.src='river.js?v=20261226f';document.body.appendChild(r)})();
 /* Levels for every Noori game */
 (function(){var s=document.createElement('script');s.src='glevels.js?v=20261220b';document.body.appendChild(s)})();

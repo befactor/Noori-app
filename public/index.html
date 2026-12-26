@@ -8,7 +8,8 @@
 <meta name="application-name" content="ربيع">
 <meta name="claude:search" content="ربيع: تعلم والعب (Rabee: Learn and Play) is a prototype kids' Quran memorization app in Arabic and English. A child reads a surah, repeats each ayah five times and links ayahs together, plays five focus games, and tracks prayers, adhkar and fasting; parents get a PIN area with a daily timer, rewards, usage trends, printable tracing and cut-out sheets, and personalized stories. Night-sky look with a lantern-gold accent and cream mushaf pages.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Lemonada:wght@500;700&family=Readex+Pro:wght@300;400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lemonada:wght@500;700&family=Readex+Pro:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="preload" href="font/rabee-quran.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Layout idea: one phone-width column under a night sky; lantern gold marks progress; Quran text sits on cream "pages". Single theme by choice. */
 :root{color-scheme:dark;--night:#131A3A;--sky:#1D2752;--sky2:#2A3670;--ink:#F4F1E6;--mute:#A9B0D6;--light:#FFD15C;--coral:#FF8A73;--mint:#5FD6B5;--page:#FBF6E6;--pageink:#1B2247;--disp:"Lemonada","Readex Pro",system-ui,sans-serif;--body:"Readex Pro","Segoe UI",Tahoma,sans-serif;--quran:"Amiri Quran","Amiri","Traditional Arabic",serif}
@@ -19,7 +20,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}:focus-visible{outline:3px solid var(--light);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="noori.css?v=20261226e"><link rel="stylesheet" href="rabee.css?v=20261226e"></head>
+<link rel="stylesheet" href="noori.css?v=20261226f"><link rel="stylesheet" href="rabee.css?v=20261226f"><link rel="stylesheet" href="rabee-look.css?v=20261226f"></head>
 <body>
 
 <style>
@@ -1442,5 +1443,5 @@ if($('splash')&&$('splash').hidden)render();
 window.addEventListener('pagehide',save);
 render();
 </script>
-<script src="draw.js?v=20261226e"></script><script src="noori.js?v=20261226e"></script><script src="games2.js?v=20261226e"></script><script src="joy.js?v=3"></script><script src="rabee.js?v=20261226e"></script><script src="sara.js?v=20261226e"></script></body>
+<script src="draw.js?v=20261226f"></script><script src="noori.js?v=20261226f"></script><script src="games2.js?v=20261226f"></script><script src="joy.js?v=3"></script><script src="rabee.js?v=20261226f"></script><script src="sara.js?v=20261226f"></script></body>
 </html>

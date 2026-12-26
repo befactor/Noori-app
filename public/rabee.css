@@ -1,3 +1,5 @@
+/* Quran text: Amiri Quran 1.003 (SIL OFL, font/OFL.txt) with the open tanween signs that the web copy lacks. */
+@font-face{font-family:"Amiri Quran";src:url(font/rabee-quran.woff2) format("woff2");font-display:swap;unicode-range:U+20,U+600-6FF,U+8D0-8FF,U+200C-200F,U+25CC,U+FD3E-FD3F,U+FDFA-FDFB}
 /* Rabee update: adhkar, weekly chart, reciter, listening race, Ramadan, cleaner themes */
 /* backgrounds: each world has its own, with nothing behind the speech bubble */
 html body,html[data-th] body{background:linear-gradient(180deg,var(--n-bg1) 0,var(--n-bg2) 60vh) fixed!important}
