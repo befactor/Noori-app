@@ -21,8 +21,6 @@ class MemoryKv implements Kv {
   Future<void> remove(String key) async => data.remove(key);
 }
 
-typedef Json = Map<String, dynamic>;
-
 /// Everything the app remembers. Each child is one record with the same field names as the web
 /// app's saved profile, so progress can be carried over later; unknown fields are kept as they are.
 class AppStore extends ChangeNotifier {
@@ -203,6 +201,143 @@ class AppStore extends ChangeNotifier {
     }
     _save();
     return reached;
+  }
+
+  void _step(String k) => _map(log(), 'g')[k] = 1;
+
+  // ---- hadith, adhkar, stories ----
+  int get hour => _now().hour;
+  bool get evening => hour >= 16;
+
+  bool hadithKnown(int i) => _map(_c, 'naw')['$i'] == 1;
+
+  /// Today's hadith: the first that is not learned yet, then they come back in turn.
+  int hadithNow(int count) {
+    for (var i = 0; i < count; i++) {
+      if (!hadithKnown(i)) return i;
+    }
+    return DateTime.utc(_now().year, _now().month, _now().day).millisecondsSinceEpoch ~/ 86400000 % count;
+  }
+
+  void hadithLearned(int i) {
+    _map(_c, 'naw')['$i'] = 1;
+    _map(_c, 'nq')['$i'] = 1;
+    log()['hd'] = 1;
+    _step('h');
+    _save();
+  }
+
+  static const adhkarADay = 5;
+  int dhikrSaid(String id) => (_map(log(), 'adh')[id] as int?) ?? 0;
+  bool dhikrDone(Dhikr d) => dhikrSaid(d.id) >= d.need;
+  int adhkarDone(Content c) => [...c.morning, ...c.evening, ...c.tasbih].where(dhikrDone).length;
+
+  /// Counts one saying. True when it completes the five of the day for the first time.
+  bool sayDhikr(Dhikr d, Content c) {
+    _map(log(), 'adh')[d.id] = dhikrSaid(d.id) + 1;
+    final reached = !stepDone('a') && adhkarDone(c) >= adhkarADay;
+    if (reached) _step('a');
+    _save();
+    return reached;
+  }
+
+  bool storyRead(int i) => _map(_c, 'st')['$i'] == 1;
+  bool companionRead(int i) => _map(_c, 'cs')['$i'] == 1;
+  void readStory(int i) {
+    _map(_c, 'st')['$i'] = 1;
+    _save();
+  }
+
+  void readCompanion(int i) {
+    _map(_c, 'cs')['$i'] = 1;
+    _save();
+  }
+
+  // ---- my day: six lists of pictures, one for each time of the day ----
+  /// Today's plan. A child who planned an earlier day goes on with that plan.
+  List<List<String>>? get plan {
+    final rt = _map(_c, 'rt');
+    List<List<String>>? read(String? d) {
+      final p = (rt[d] as List?)?.map((s) => (s as List).cast<String>()).toList();
+      return p != null && p.length == 6 && p.any((s) => s.isNotEmpty) ? p : null;
+    }
+
+    final own = read(today);
+    if (own != null) return own;
+    final days = rt.keys.where((d) => d.compareTo(today) < 0 && read(d) != null).toList()..sort();
+    return days.isEmpty ? null : read(days.last);
+  }
+
+  set plan(List<List<String>>? p) {
+    final rt = _map(_c, 'rt');
+    rt[today] = [
+      for (final s in p ?? List.filled(6, const <String>[])) [...s],
+    ];
+    for (final d in (rt.keys.toList()..sort()).reversed.skip(62)) {
+      rt.remove(d);
+    }
+    _save();
+  }
+
+  /// Habits that the web app has always kept under these numbers.
+  static const _habitIds = {'quran': 'd0', 'help': 'd1', 'bed': 'd2', 'teeth': 'd3', 'story': 'd4', 'sdua': 'k_dua'};
+  static const _habits = {'breakfast', 'clothes', 'bag', 'homework', 'ball', 'plant', 'water', 'toys', 'bath', 'sleep'};
+  static String? habitId(String key) => _habitIds[key] ?? (_habits.contains(key) ? 'k_$key' : null);
+
+  bool habitOn(String id, [String? day]) {
+    final v = _map(log(day), 'c')[id];
+    return v == true || v == 1;
+  }
+
+  void setHabit(String id, bool on, [String? day]) {
+    _map(log(day), 'c')[id] = on;
+    _save();
+  }
+
+  bool prayed(int i, [String? day]) => ((log(day)['p'] as List?)?.elementAtOrNull(i)) == 1;
+  void setPrayed(int i, bool on, [String? day]) {
+    final p = [for (var k = 0; k < 5; k++) prayed(k, day) ? 1 : 0];
+    p[i] = on ? 1 : 0;
+    log(day)['p'] = p;
+    _save();
+  }
+
+  bool _twice(String key) => (plan ?? const []).where((s) => s.contains(key)).length > 1;
+
+  /// A tick is kept where the app always kept it: with the prayers, with the habits, or in the day's own list.
+  bool ticked(int slot, String key) {
+    if (key == 'pray' && slot > 0) return prayed(slot - 1);
+    if (key == 'adh' && stepDone('a')) return true;
+    if (key.startsWith('@')) return habitOn(key.substring(1));
+    final h = habitId(key);
+    if (h != null && !_twice(key)) return habitOn(h);
+    return _map(log(), 'rt')['$slot$key'] == 1;
+  }
+
+  void tick(int slot, String key, bool on) {
+    if (key == 'pray' && slot > 0) return setPrayed(slot - 1, on);
+    if (key.startsWith('@')) return setHabit(key.substring(1), on);
+    final h = habitId(key);
+    if (h != null && !_twice(key)) return setHabit(h, on);
+    final rt = _map(log(), 'rt');
+    rt['$slot$key'] = on ? 1 : 0;
+    if (h != null) _map(log(), 'c')[h] = [for (var i = 0; i < 6; i++) rt['$i$key'] == 1].any((x) => x);
+    _save();
+  }
+
+  /// Everything planned for today was done.
+  void dayFinished() {
+    log()['rtw'] = 1;
+    _save();
+  }
+
+  /// Things the child or a parent added in the web app: id -> name.
+  String? ownName(String id) => ((_c['custom'] as List?) ?? const []).cast<Json>().where((h) => h['id'] == id).firstOrNull?['name'] as String?;
+
+  /// The days of this week, from Sunday.
+  List<String> get week {
+    final n = _now(), from = n.weekday % 7;
+    return [for (var i = 0; i < 7; i++) dayKey(DateTime(n.year, n.month, n.day - from + i))];
   }
 
   int get stickers => (_c['stickers'] as int?) ?? 0;

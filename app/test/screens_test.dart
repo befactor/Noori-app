@@ -10,6 +10,9 @@ import 'package:rabee/core/race.dart';
 import 'package:rabee/core/sound.dart';
 import 'package:rabee/core/store.dart';
 import 'package:rabee/main.dart';
+import 'package:rabee/screens/adhkar.dart';
+import 'package:rabee/screens/day.dart';
+import 'package:rabee/screens/hadith.dart';
 import 'package:rabee/screens/home.dart';
 import 'package:rabee/screens/lesson.dart';
 import 'package:rabee/screens/map.dart';
@@ -17,6 +20,7 @@ import 'package:rabee/screens/parents.dart';
 import 'package:rabee/screens/race.dart';
 import 'package:rabee/screens/setup.dart';
 import 'package:rabee/screens/start.dart';
+import 'package:rabee/screens/stories.dart';
 import 'package:rabee/widgets/pin.dart';
 
 import 'helpers.dart';
@@ -26,8 +30,18 @@ import 'helpers.dart';
 const shots = String.fromEnvironment('SHOTS');
 const sizes = {'small': Size(320, 568), 'phone': Size(390, 844), 'tablet': Size(834, 1112)};
 
+/// The rule of this app: a screen shows everything at once, nothing is reached by scrolling.
+void fits(WidgetTester t) {
+  for (final s in t.stateList<ScrollableState>(find.byWidgetPredicate((w) => w is Scrollable))) {
+    if (s.context.findAncestorWidgetOfExactType<PageView>() != null && s.context.findAncestorWidgetOfExactType<SingleChildScrollView>() == null) continue;
+    if (s.context.findAncestorWidgetOfExactType<TextField>() != null) continue;
+    expect(s.position.maxScrollExtent, lessThan(1), reason: 'something on this screen has to be scrolled');
+  }
+}
+
 void main() {
   final content = readContent();
+  final longest = content.hadiths.reduce((a, b) => a.text.length + a.meaning.length > b.text.length + b.meaning.length ? a : b).i;
 
   setUpAll(() async {
     for (final (family, files) in [
@@ -107,6 +121,7 @@ void main() {
         testWidgets('start', (t) async {
           await open(t, size, newStore(lang: lang), StartScreen(onDone: () {}));
           await t.pump(const Duration(milliseconds: 600));
+          fits(t);
           await picture(t, n('01-start'));
           await close(t);
         });
@@ -114,14 +129,17 @@ void main() {
           for (var i = 0; i < 4; i++) {
             await open(t, size, newStore(lang: lang, girl: i == 2, name: i == 2 ? 'مريم' : 'سالم'), SetupScreen(key: ValueKey(i), step: i, onDone: () {}));
             await t.pump(const Duration(seconds: 1));
+            fits(t);
             await picture(t, n('02-setup$i'));
           }
           await close(t);
         });
         testWidgets('home', (t) async {
           await open(t, size, newStore(lang: lang), HomeScreen(onNewChild: () {}));
+          fits(t);
           await picture(t, n('03-home-new'));
           await open(t, size, busy(lang: lang, girl: true), HomeScreen(key: UniqueKey(), onNewChild: () {}));
+          fits(t);
           await picture(t, n('03-home'));
           await close(t);
         });
@@ -133,6 +151,7 @@ void main() {
         testWidgets('lesson', (t) async {
           await open(t, size, newStore(lang: lang), LessonScreen(surah: content.surah(112)));
           await t.pump(const Duration(milliseconds: 700));
+          fits(t);
           await picture(t, n('05-listen'));
           await t.pump(const Duration(seconds: 9));
           for (var i = 0; i < 2; i++) {
@@ -144,6 +163,7 @@ void main() {
             await t.pump(const Duration(milliseconds: 200));
           }
           await t.pump(const Duration(milliseconds: 400));
+          fits(t);
           await picture(t, n('06-turn'));
           await close(t);
         });
@@ -152,6 +172,7 @@ void main() {
           final s = newStore(lang: lang)..keepPlace(98, heard: true, ayah: 7);
           await open(t, size, s, LessonScreen(surah: long));
           await t.pump(const Duration(seconds: 1));
+          fits(t);
           await picture(t, n('07-long'));
           final s2 = newStore(lang: lang)
             ..setChild(look: 3)
@@ -162,6 +183,7 @@ void main() {
           }
           expect(s2.memorized(108), true);
           await t.pump(const Duration(milliseconds: 1300));
+          fits(t);
           await picture(t, n('08-done'));
           await close(t);
         });
@@ -173,18 +195,119 @@ void main() {
             await t.pump(const Duration(milliseconds: 100));
           }
           await t.pump(const Duration(seconds: 1));
+          fits(t);
           await picture(t, n('09-race'));
           while (!r.over) {
             await t.tap(find.byKey(ValueKey('${r.at}-${r.words[r.at].$1}')));
             await t.pump(const Duration(milliseconds: 100));
           }
           await t.pump(const Duration(milliseconds: 1300));
+          fits(t);
           await picture(t, n('10-race-end'));
           await close(t);
         });
+        testWidgets('hadith', (t) async {
+          final s = busy(lang: lang);
+          await open(t, size, s, HadithScreen(index: lang == 'ar' ? 0 : longest));
+          fits(t);
+          await picture(t, n('20-hadith'));
+          await t.pump(const Duration(seconds: 5));
+          await t.tap(find.text(lang == 'ar' ? 'فهمت' : 'I got it'));
+          await t.pump();
+          await t.pump(const Duration(seconds: 1));
+          fits(t);
+          await picture(t, n('21-hadith-ask'));
+          final h = content.hadiths[lang == 'ar' ? 0 : longest];
+          await t.tap(find.text(h.meaning));
+          await t.pump();
+          await t.pump(const Duration(seconds: 2));
+          expect((s.hadithKnown(h.i), s.stepDone('h')), (true, true));
+          await picture(t, n('22-hadith-win'));
+          await open(t, size, s, const HadithsScreen());
+          fits(t);
+          await picture(t, n('23-hadiths'));
+          await close(t);
+        });
+        testWidgets('adhkar', (t) async {
+          final s = busy(lang: lang);
+          await open(t, size, s, const AdhkarScreen());
+          fits(t);
+          await picture(t, n('24-adhkar'));
+          var said = 0;
+          while (!s.stepDone('a') && said++ < 40) {
+            await t.tap(find.text(lang == 'ar' ? 'قلتها' : 'I said it'));
+            await t.pump(const Duration(milliseconds: 100));
+            if (said == 4) await picture(t, n('25-adhkar-3'));
+            await t.pump(const Duration(milliseconds: 1200));
+            await t.pump(const Duration(milliseconds: 400));
+            fits(t);
+          }
+          expect(s.adhkarDone(content), 5);
+          await t.pump(const Duration(seconds: 1));
+          await picture(t, n('26-adhkar-win'));
+          await close(t);
+        });
+        testWidgets('stories', (t) async {
+          final s = busy(lang: lang, girl: true)..readStory(0);
+          await open(t, size, s, const StoriesScreen());
+          fits(t);
+          await picture(t, n('27-stories'));
+          await open(t, size, s, StoriesScreen(key: UniqueKey(), companions: true));
+          fits(t);
+          await picture(t, n('28-companions'));
+          for (final b in [const BookScreen.story(10), const BookScreen.companion(1)]) {
+            await open(t, size, s, KeyedSubtree(key: UniqueKey(), child: b));
+            fits(t);
+            await picture(t, n('29-book-${b.companion ? 'c' : 's'}'));
+            while (find.bySemanticsLabel(lang == 'ar' ? 'التالي' : 'Next').evaluate().isNotEmpty) {
+              await t.tap(find.bySemanticsLabel(lang == 'ar' ? 'التالي' : 'Next'));
+              await t.pump();
+              await t.pump(const Duration(milliseconds: 500));
+              fits(t);
+            }
+            if (b.companion) await picture(t, n('29-book-last'));
+            await t.tap(find.bySemanticsLabel(lang == 'ar' ? 'انتهيت' : 'Finished'));
+            await t.pump();
+            await t.pump(const Duration(seconds: 1));
+          }
+          expect((s.storyRead(10), s.companionRead(1)), (true, true));
+          await picture(t, n('30-book-win'));
+          await close(t);
+        });
+        testWidgets('day', (t) async {
+          final s = busy(lang: lang);
+          await open(t, size, s, const DayScreen());
+          await picture(t, n('31-day-new'));
+          await t.tap(find.text(lang == 'ar' ? 'يوم جاهز' : 'A ready day'));
+          await t.pump(const Duration(seconds: 1));
+          await t.tap(find.text(lang == 'ar' ? 'أتوضأ' : 'Make wudu'));
+          await t.pump(const Duration(seconds: 1));
+          fits(t);
+          await picture(t, n('32-day'));
+          expect(s.ticked(0, 'wudu'), true);
+          await open(t, size, s, DayScreen(key: UniqueKey(), edit: true, slot: 5));
+          fits(t);
+          await picture(t, n('33-day-edit'));
+          s
+            ..setPrayed(0, true)
+            ..setPrayed(1, true, s.week[0])
+            ..setHabit('d0', true, s.week[1]);
+          await open(t, size, s, DayScreen(key: UniqueKey(), slot: 5));
+          fits(t);
+          await picture(t, n('34-day-night'));
+          await t.tap(find.bySemanticsLabel(lang == 'ar' ? 'أسبوعي' : 'My week'));
+          await t.pump();
+          await t.pump(const Duration(seconds: 1));
+          fits(t);
+          await picture(t, n('35-week'));
+          await close(t);
+        });
         testWidgets('parents', (t) async {
-          await open(t, size, busy(lang: lang), const ParentsScreen());
-          await picture(t, n('11-parents'));
+          for (var i = 0; i < 5; i++) {
+            await open(t, size, busy(lang: lang), ParentsScreen(key: ValueKey(i), tab: i));
+            fits(t);
+            await picture(t, n('11-parents$i'));
+          }
           await close(t);
         });
       });

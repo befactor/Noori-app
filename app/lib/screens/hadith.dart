@@ -1,0 +1,296 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../core/app.dart';
+import '../core/content.dart';
+import '../core/sound.dart';
+import '../core/theme.dart';
+import '../widgets/fit.dart';
+import '../widgets/kid.dart';
+import 'adhkar.dart';
+
+/// One hadith: the picture, the teacher reads it and tells its meaning, then one question.
+class HadithScreen extends StatefulWidget {
+  const HadithScreen({super.key, this.index});
+
+  /// Today's hadith when nothing is chosen.
+  final int? index;
+  @override
+  State<HadithScreen> createState() => _HadithScreenState();
+}
+
+enum _Stage { read, ask, done }
+
+class _HadithScreenState extends State<HadithScreen> {
+  late final App _app = App.read(context);
+  late final Hadith _h = _app.content.hadiths[widget.index ?? _app.store.hadithNow(_app.content.hadiths.length)];
+  _Stage _stage = _Stage.read;
+
+  /// 1 while the hadith is read, 2 while its meaning is told, 0 in silence.
+  int _part = 0, _turn = 0;
+  bool _heard = false;
+  int _wrong = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _read());
+  }
+
+  @override
+  void dispose() {
+    _turn++;
+    _app.sound.stop();
+    super.dispose();
+  }
+
+  Future<void> _read({bool whole = true}) async {
+    final my = ++_turn;
+    if (_h.voice != null) {
+      setState(() => _part = 1);
+      final ok = await _app.sound.voice(_h.voice!);
+      if (!mounted || my != _turn) return;
+      if (!ok) return setState(() => _part = 0);
+    }
+    if (whole) {
+      setState(() => _part = 2);
+      await _app.sound.voice(_h.meaningVoice);
+      if (!mounted || my != _turn) return;
+    }
+    setState(() {
+      _part = 0;
+      _heard = true;
+    });
+  }
+
+  void _quiet() {
+    _turn++;
+    _app.sound.stop();
+    setState(() => _part = 0);
+  }
+
+  void _ask() {
+    _quiet();
+    setState(() => _stage = _Stage.ask);
+  }
+
+  void _answer(Hadith x) {
+    if (x.i != _h.i) {
+      _quiet();
+      _app.sound.fx(Fx.no);
+      _app.teacher.tryAgain();
+      setState(() => _wrong++);
+      return;
+    }
+    _quiet();
+    _app.sound.fx(Fx.ok);
+    _app.store.hadithLearned(_h.i);
+    setState(() => _stage = _Stage.done);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final app = App.of(context), t = app.t;
+    return Scaffold(
+      body: Sky(
+        child: SafeArea(
+          child: Column560(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 320),
+              child: KeyedSubtree(
+                key: ValueKey(_stage),
+                child: switch (_stage) {
+                  _Stage.read => _reading(app),
+                  _Stage.ask => _question(app),
+                  _Stage.done => WinView(
+                    title: t('أحسنت يا ${app.store.name}', 'Well done ${app.store.name}'),
+                    sub: _h.meaning,
+                    picture: 'n/badge-medal',
+                    lines: const ['ما شاء الله', 'أحسنت'],
+                    button: app.store.stepDone('a') ? t('تم', 'Done') : t('الآن الأذكار', 'Now the adhkar'),
+                    buttonPicture: app.store.stepDone('a') ? 'r/ui-check' : 'n/ic-adhkar',
+                    onTap: () => app.store.stepDone('a') ? Navigator.pop(context) : Navigator.pushReplacement(context, rise<void>(const AdhkarScreen())),
+                  ),
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _reading(App app) {
+    final t = app.t, short = isShort(context);
+    Widget words(String x, int part, double max, {bool strong = false}) => AnimatedContainer(
+      duration: const Duration(milliseconds: 260),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: strong ? mushaf : Colors.white,
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(
+          color: _part == part
+              ? app.world.acc
+              : strong
+              ? mushafEdge
+              : Colors.white,
+          width: 4,
+        ),
+        boxShadow: [BoxShadow(color: ink.withValues(alpha: .09), blurRadius: 14, offset: const Offset(0, 5))],
+      ),
+      child: FitText(x, dir: TextDirection.rtl, max: max, style: (s) => strong ? disp(s, h: 1.6) : txt(s, h: 1.5)),
+    );
+    return Column(
+      children: [
+        TopBar(
+          title: _h.title,
+          end: RoundPic(
+            picture: 'n/ic-hadith',
+            size: short ? 48 : 56,
+            label: t('كل الأحاديث', 'All hadiths'),
+            onTap: () => Navigator.pushReplacement(context, rise<void>(const HadithsScreen())),
+          ),
+        ),
+        Expanded(
+          flex: 10,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Center(child: Framed(_h.picture, ratio: 800 / 520)),
+          ),
+        ),
+        Expanded(
+          flex: 7,
+          child: Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 0), child: words(_h.text, 1, 34, strong: true)),
+        ),
+        Expanded(
+          flex: 5,
+          child: Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 0), child: words(_h.meaning, 2, 24)),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(12, 12, 12, short ? 8 : 16),
+          child: Row(
+            children: [
+              RoundPic(
+                picture: _part == 0 ? 'r/ui-ear' : 'r/ui-pause',
+                size: short ? 60 : 74,
+                label: _part == 0 ? t('أسمعه مرة أخرى', 'Hear it again') : t('توقف', 'Pause'),
+                onTap: _part == 0 ? _read : _quiet,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Pulse(
+                  on: _heard,
+                  child: BigButton(text: t('فهمت', 'I got it'), picture: 'r/ui-check', height: short ? 62 : 78, onTap: _ask),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _question(App app) {
+    final t = app.t, all = app.content.hadiths, j = (_h.i * 7 + 3) % all.length;
+    final other = all[j == _h.i ? (_h.i + 1) % all.length : j], options = _h.i.isOdd ? [_h, other] : [other, _h];
+    return Column(
+      children: [
+        TopBar(
+          title: t('ماذا نتعلم من هذا الحديث؟', 'What do we learn from it?'),
+          onBack: () => setState(() => _stage = _Stage.read),
+          end: _h.voice == null
+              ? null
+              : RoundPic(picture: 'r/ui-ear', size: isShort(context) ? 48 : 56, label: t('أسمع الحديث', 'Hear the hadith'), onTap: () => _read(whole: false)),
+        ),
+        for (final x in options)
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              child: Shake(
+                times: x == other ? _wrong : 0,
+                child: Press(
+                  label: x.meaning,
+                  onTap: () => _answer(x),
+                  child: Panel(
+                    padding: const EdgeInsets.all(10),
+                    radius: 32,
+                    edge: x == other && _wrong > 0 ? const Color(0xFFFFC9BE) : app.world.line,
+                    child: Column(
+                      children: [
+                        Expanded(flex: 3, child: Framed(x.picture, ratio: 800 / 520)),
+                        const SizedBox(height: 6),
+                        Expanded(
+                          flex: isShort(context) ? 2 : 1,
+                          child: Row(
+                            children: [
+                              RoundPic(
+                                picture: 'r/ui-ear',
+                                size: 48,
+                                label: t('اسمع', 'Listen'),
+                                onTap: () {
+                                  _turn++;
+                                  app.sound.voice(x.meaningVoice);
+                                },
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: FitText(
+                                  x.meaning,
+                                  dir: TextDirection.rtl,
+                                  max: 24,
+                                  min: 13,
+                                  style: (s) => disp(s, w: FontWeight.w600, h: 1.4),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// All forty-two hadiths as pictures, in pages.
+class HadithsScreen extends StatelessWidget {
+  const HadithsScreen({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final app = App.of(context), all = app.content.hadiths, s = app.store;
+    return Scaffold(
+      body: Sky(
+        child: SafeArea(
+          child: Column560(
+            max: 900,
+            child: Column(
+              children: [
+                TopBar(title: app.t('أحاديثي', 'My hadiths')),
+                Expanded(
+                  child: Pages(
+                    count: all.length,
+                    first: s.hadithNow(all.length),
+                    tile: isShort(context) ? const Size(130, 120) : const Size(160, 160),
+                    maxCols: 4,
+                    item: (_, i) => Cover(
+                      picture: all[i].picture,
+                      title: all[i].title,
+                      done: s.hadithKnown(i),
+                      number: s.num(i + 1),
+                      onTap: () => Navigator.pushReplacement(context, rise<void>(HadithScreen(index: i))),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

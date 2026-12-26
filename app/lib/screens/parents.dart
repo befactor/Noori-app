@@ -4,87 +4,140 @@ import '../core/app.dart';
 import '../core/content.dart';
 import '../core/sound.dart';
 import '../core/theme.dart';
+import '../widgets/fit.dart';
 import '../widgets/kid.dart';
 
 /// Settings behind the parents' code.
-class ParentsScreen extends StatelessWidget {
-  const ParentsScreen({super.key});
+class ParentsScreen extends StatefulWidget {
+  const ParentsScreen({super.key, this.tab = 0});
+  final int tab;
+  @override
+  State<ParentsScreen> createState() => _ParentsScreenState();
+}
+
+class _ParentsScreenState extends State<ParentsScreen> {
+  late int _tab = widget.tab;
 
   @override
   Widget build(BuildContext context) {
     final app = App.of(context), t = app.t, s = app.store;
+    final tabs = [
+      ('n/ic-quran', t('الورد', 'Portion')),
+      ('r/ui-headphones', t('القارئ', 'Reciter')),
+      ('n/ic-games', t('الألعاب', 'Games')),
+      ('r/ui-spark', t('العالم', 'World')),
+      ('r/ui-ear', t('الصوت', 'Sound')),
+    ];
+    // one subject at a time, so nothing needs scrolling
+    final boxes = [
+      _box(t('ورد ${s.name} اليوم', '${s.name}\'s daily portion'), 'n/ic-quran', [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _round(Icons.remove, t('أقل', 'Less'), s.goal > 1 ? () => s.goal-- : null),
+            SizedBox(
+              width: 150,
+              child: Text('${s.num(s.goal)} ${t('آيات', 'ayahs')}', textAlign: TextAlign.center, style: disp(26)),
+            ),
+            _round(Icons.add, t('أكثر', 'More'), s.goal < 30 ? () => s.goal++ : null),
+          ],
+        ),
+      ]),
+      _box(t('القارئ', 'Reciter'), 'r/ui-headphones', [
+        for (final r in app.content.reciters)
+          _row(
+            context,
+            on: r.key == app.reciter.key,
+            text: t(r.ar, r.en),
+            onTap: () {
+              s.reciter = r.key;
+              _hear(app, r);
+            },
+          ),
+      ]),
+      _box(t('الألعاب اليوم', 'Games today'), 'n/ic-games', [
+        Text(s.playOpen ? t('مفتوحة الآن', 'Open now') : t('تفتح بعد خطوات اليوم الثلاث', 'They open after today\'s three steps'), style: txt(16, color: mute)),
+        const SizedBox(height: 8),
+        BigButton(
+          text: s.playOpen ? t('أغلقها اليوم', 'Lock them today') : t('افتحها اليوم', 'Open them today'),
+          height: 60,
+          picture: s.playOpen ? 'r/ui-lock' : 'r/ui-unlock',
+          onTap: () => s.openToday(!s.playOpen),
+        ),
+      ]),
+      _box(t('عالم الطفل', 'The child\'s world'), 'r/ui-spark', [
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final w in World.all)
+              ChoiceChip(
+                label: Text(t(w.ar, w.en), style: disp(17, w: FontWeight.w600)),
+                selected: app.world.key == w.key,
+                selectedColor: app.world.acc,
+                backgroundColor: app.world.bg1,
+                side: BorderSide.none,
+                onSelected: (_) => s.world = w.key,
+              ),
+          ],
+        ),
+      ]),
+      _box(t('الصوت واللغة', 'Sound and language'), 'r/ui-ear', [
+        _row(context, on: !s.muted, text: t('صوت المعلمة', 'Teacher\'s voice'), onTap: () => s.muted = !s.muted),
+        _row(context, on: s.isAr, text: 'العربية', onTap: () => s.lang = 'ar'),
+        _row(context, on: !s.isAr, text: 'English', onTap: () => s.lang = 'en'),
+      ]),
+    ];
     return Scaffold(
       body: Sky(
         child: SafeArea(
           child: Column560(
-            child: ListView(
-              padding: const EdgeInsets.all(14),
+            child: Column(
               children: [
-                Row(
-                  children: [
-                    RoundPic(picture: 'r/ui-back', flip: s.isAr, label: t('رجوع', 'Back'), onTap: () => Navigator.pop(context)),
-                    const SizedBox(width: 12),
-                    Expanded(child: Text(t('للوالدين', 'For parents'), style: disp(28))),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                _box(t('ورد ${s.name} اليوم', '${s.name}\'s daily portion'), 'n/ic-quran', [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                TopBar(title: t('للوالدين', 'For parents'), onBack: () => Navigator.pop(context)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  child: Row(
                     children: [
-                      _round(Icons.remove, t('أقل', 'Less'), s.goal > 1 ? () => s.goal-- : null),
-                      SizedBox(
-                        width: 150,
-                        child: Text('${s.num(s.goal)} ${t('آيات', 'ayahs')}', textAlign: TextAlign.center, style: disp(26)),
-                      ),
-                      _round(Icons.add, t('أكثر', 'More'), s.goal < 30 ? () => s.goal++ : null),
-                    ],
-                  ),
-                ]),
-                _box(t('القارئ', 'Reciter'), 'r/ui-headphones', [
-                  for (final r in app.content.reciters)
-                    _row(
-                      context,
-                      on: r.key == app.reciter.key,
-                      text: t(r.ar, r.en),
-                      onTap: () {
-                        s.reciter = r.key;
-                        _hear(app, r);
-                      },
-                    ),
-                ]),
-                _box(t('الألعاب اليوم', 'Games today'), 'n/ic-games', [
-                  Text(s.playOpen ? t('مفتوحة الآن', 'Open now') : t('تفتح بعد خطوات اليوم الثلاث', 'They open after today\'s three steps'), style: txt(16, color: mute)),
-                  const SizedBox(height: 8),
-                  BigButton(
-                    text: s.playOpen ? t('أغلقها اليوم', 'Lock them today') : t('افتحها اليوم', 'Open them today'),
-                    height: 60,
-                    picture: s.playOpen ? 'r/ui-lock' : 'r/ui-unlock',
-                    onTap: () => s.openToday(!s.playOpen),
-                  ),
-                ]),
-                _box(t('عالم الطفل', 'The child\'s world'), 'r/ui-spark', [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final w in World.all)
-                        ChoiceChip(
-                          label: Text(t(w.ar, w.en), style: disp(17, w: FontWeight.w600)),
-                          selected: app.world.key == w.key,
-                          selectedColor: app.world.acc,
-                          backgroundColor: app.world.bg1,
-                          side: BorderSide.none,
-                          onSelected: (_) => s.world = w.key,
+                      for (final (i, x) in tabs.indexed)
+                        Expanded(
+                          child: Press(
+                            label: x.$2,
+                            onTap: () => setState(() => _tab = i),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              margin: const EdgeInsets.symmetric(horizontal: 4),
+                              padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
+                              decoration: BoxDecoration(
+                                color: i == _tab ? app.world.acc : Colors.white,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: Colors.white, width: 3),
+                              ),
+                              child: Column(
+                                children: [
+                                  Image.asset(img(x.$1), width: 40, height: 40),
+                                  SizedBox(
+                                    height: 24,
+                                    child: FitText(x.$2, lines: 1, max: 16, min: 9, style: (z) => disp(z, w: FontWeight.w600, h: 1.3)),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
                         ),
                     ],
                   ),
-                ]),
-                _box(t('الصوت واللغة', 'Sound and language'), 'r/ui-ear', [
-                  _row(context, on: !s.muted, text: t('صوت المعلمة', 'Teacher\'s voice'), onTap: () => s.muted = !s.muted),
-                  _row(context, on: s.isAr, text: 'العربية', onTap: () => s.lang = 'ar'),
-                  _row(context, on: !s.isAr, text: 'English', onTap: () => s.lang = 'en'),
-                ]),
+                ),
+                Expanded(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 240),
+                    child: Align(
+                      key: ValueKey(_tab),
+                      alignment: Alignment.topCenter,
+                      child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 14), child: boxes[_tab]),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),

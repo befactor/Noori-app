@@ -179,7 +179,7 @@ class _LessonScreenState extends State<LessonScreen> {
     final from = whole ? 0 : l.cur, to = whole ? (l.phase == Phase.listen ? n - 1 : l.ay) : l.cur;
     final letters = [for (var i = from; i <= to; i++) bare(widget.surah.verses[i]).length].fold(0, (a, b) => a + b);
     final fit = (MediaQuery.sizeOf(context).width / 390).clamp(.8, 1.35);
-    final size =
+    final base =
         fit *
         (letters < 16
             ? 56
@@ -212,17 +212,22 @@ class _LessonScreenState extends State<LessonScreen> {
           alignment: Alignment.center,
           children: [
             Center(
-              child: _Follow(
-                progress: l.turn == Turn.reciter ? app.sound.progress : null,
-                child: ValueListenableBuilder<double>(
-                  valueListenable: app.sound.progress,
-                  builder: (_, v, _) => Wrap(
-                    textDirection: TextDirection.rtl,
-                    alignment: WrapAlignment.center,
-                    spacing: size * .1,
-                    children: [for (var i = from; i <= to; i++) ..._ayahWords(app, l, i, size, v, whole)],
-                  ),
-                ),
+              child: LayoutBuilder(
+                builder: (_, box) {
+                  final size = _fitSize([for (var i = from; i <= to; i++) widget.surah.verses[i]], whole, base, box);
+                  return _Follow(
+                    progress: l.turn == Turn.reciter ? app.sound.progress : null,
+                    child: ValueListenableBuilder<double>(
+                      valueListenable: app.sound.progress,
+                      builder: (_, v, _) => Wrap(
+                        textDirection: TextDirection.rtl,
+                        alignment: WrapAlignment.center,
+                        spacing: size * .1,
+                        children: [for (var i = from; i <= to; i++) ..._ayahWords(app, l, i, size, v, whole)],
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
             Positioned(
@@ -243,6 +248,36 @@ class _LessonScreenState extends State<LessonScreen> {
         ),
       ),
     );
+  }
+
+  /// The largest letters that show the whole text on the card. Only very long texts, that would
+  /// become too small to read, follow the reciter instead.
+  static double _fitSize(List<String> verses, bool marks, double base, BoxConstraints box) {
+    final widths = <double>[], p = TextPainter(textDirection: TextDirection.rtl);
+    double wide(String x) {
+      p.text = TextSpan(text: x, style: ayah(20));
+      p.layout();
+      return p.width / 20;
+    }
+
+    for (final (i, v) in verses.indexed) {
+      widths.addAll(wordsOf(v).map((w) => wide(w) + .24));
+      if (marks) widths.add(wide('﴿${arabicDigits('${i + 1}')}﴾') * .8);
+    }
+    p.dispose();
+    final w = box.maxWidth - 28, h = box.maxHeight - 40;
+    for (var s = base; s >= 16; s -= 1) {
+      var lines = 1, x = 0.0;
+      for (final k in widths) {
+        if (x > 0 && x + k * s > w) {
+          lines++;
+          x = 0;
+        }
+        x += (k + .1) * s;
+      }
+      if (lines * s * 2.1 <= h) return s;
+    }
+    return base < 21 ? base : 21;
   }
 
   /// Words light up with the reciter (by their length), and some hide on the child's turn.
@@ -374,7 +409,7 @@ class _LessonScreenState extends State<LessonScreen> {
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(24),
-                    child: Image.asset(img('r/tf-${s.id}'), height: 190, errorBuilder: (_, _, _) => const SizedBox()),
+                    child: Image.asset(img('r/tf-${s.id}'), height: MediaQuery.sizeOf(c).height * .24, errorBuilder: (_, _, _) => const SizedBox()),
                   ),
                   const SizedBox(height: 10),
                   Text(app.t(s.sumAr ?? '', s.sumEn ?? ''), textAlign: TextAlign.center, style: txt(18, h: 1.7)),

@@ -32,6 +32,9 @@ flutter:
     # copied by tool/sync_assets.py
     - assets/web/
     - assets/web/sara/
+    - assets/web/hs/
+    - assets/web/nm/
+    - assets/web/st/
     - assets/web/img/
     - assets/web/img/n/
     - assets/web/img/r/

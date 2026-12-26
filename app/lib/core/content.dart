@@ -18,9 +18,89 @@ class Reciter {
   final String key, folder, ar, en;
 }
 
+class Hadith {
+  const Hadith(this.i, this.title, this.text, this.meaning);
+  final int i;
+  final String title, text, meaning;
+
+  /// Two hadiths have no recording of their text, only of their meaning.
+  String? get voice => i == 7 || i == 13 ? null : 'assets/web/hs/${i + 1}.mp3';
+  String get meaningVoice => 'assets/web/nm/${i + 1}.mp3';
+  String get picture => 'h$i';
+}
+
+class Dhikr {
+  const Dhikr(this.id, this.text, this.times, this.audio);
+  final String id, text;
+  final int times;
+  final String? audio;
+
+  /// What a child is asked for: long counts are said once.
+  int get need => times > 7 ? 1 : times;
+  String? get voice => audio == null ? null : 'assets/web/af_$audio.mp3';
+}
+
+/// A story in pages. The child reads it as the hero, so texts and pictures have a boy's and a girl's version.
+class Story {
+  Story(this.i, this.title, this.value, this._pages, this._lesson, this.boy, this.forGirl, this._nar);
+  final int i;
+  final String title, value, _lesson, boy, forGirl;
+  final List<String> _pages;
+  final Json _nar;
+
+  int get length => _pages.length;
+  String _fill(String x, bool girl) => x.replaceAllMapped(RegExp(r'\[([^|\]]*)\|([^\]]*)\]'), (m) => girl ? m[2]! : m[1]!).replaceAll('{N}', girl ? forGirl : boy);
+  String page(int p, bool girl) => _fill(_pages[p], girl);
+  String lesson(bool girl) => _fill(_lesson, girl);
+
+  /// Pages that were drawn with the child as the hero.
+  static final _own = '0_0 1_1 2_1 3_0 3_2 4_1 5_2 5_4 6_1 6_2 6_4 7_2 7_6 8_2 8_4 9_3 9_4 10_0 10_2 10_3 11_1 11_2 11_3 12_2 12_3 13_0 13_3 14_0 14_1 14_2 15_1 16_2 16_3 17_1 17_2 18_0 18_2 19_0 19_2 19_3'
+      .split(' ')
+      .toSet();
+  String picture(int p, bool girl) => _own.contains('${i}_$p') ? 'r/sh-${i}_$p-${girl ? 'g' : 'b'}' : 's${i}_$p';
+
+  /// The recording of a page: (file, from, to).
+  (String, double, double)? voice(int p, bool girl) {
+    if (girl) {
+      final at = (_nar['gi'] as List?)?.indexOf(p) ?? -1;
+      if (at >= 0) return _part('g', at);
+    }
+    return _part('b', p);
+  }
+
+  (String, double, double)? _part(String who, int k) {
+    final l = _nar[who] as List?;
+    if (l == null || k >= l.length) return null;
+    return ('assets/web/st/${i}_$who.mp3', (l[k][0] as num).toDouble(), (l[k][1] as num).toDouble());
+  }
+}
+
+/// A true story of a Companion, with its source. Its pictures show places and things only.
+class Companion {
+  Companion(this.i, this.title, this.en, this.value, this.pages, this.lesson, this.source);
+  final int i;
+  final String title, en, value, lesson, source;
+  final List<String> pages;
+  String picture(int p) => 'r/cs-${i}_${p > 1 ? 1 : 0}';
+}
+
+typedef Json = Map<String, dynamic>;
+
 /// All texts of the app, read once at start from assets/data/content.json.
 class Content {
-  Content._(this.dua, this.surahs, this.reciters, this.teacher, this.sara);
+  Content._(
+    this.dua,
+    this.surahs,
+    this.reciters,
+    this.teacher,
+    this.sara, {
+    required this.hadiths,
+    required this.morning,
+    required this.evening,
+    required this.tasbih,
+    required this.stories,
+    required this.companions,
+  });
   final String dua;
   final List<Surah> surahs;
   final List<Reciter> reciters;
@@ -30,11 +110,17 @@ class Content {
 
   /// Teacher lines in single files: text -> number of the file in sara/.
   final Map<String, int> sara;
+  final List<Hadith> hadiths;
+  final List<Dhikr> morning, evening, tasbih;
+  final List<Story> stories;
+  final List<Companion> companions;
 
   static Future<Content> load(AssetBundle b) async => parse(await b.loadString('assets/data/content.json'));
 
   static Content parse(String source) {
-    final j = jsonDecode(source) as Map<String, dynamic>;
+    final j = jsonDecode(source) as Json;
+    List<T> list<T>(String k, T Function(int, Json) f) => [for (final (i, x) in (j[k] as List).indexed) f(i, x as Json)];
+    Dhikr dhikr(int i, Json x) => Dhikr(x['id'] as String, x['text'] as String, x['n'] as int, x['audio'] as String?);
     return Content._(
       j['dua'] as String,
       [
@@ -46,6 +132,35 @@ class Content {
       [for (final r in j['reciters'] as List) Reciter(r['key'] as String, r['folder'] as String, r['ar'] as String, r['en'] as String)],
       {for (final k in j['teacher'] as List) k[0] as String: ((k[1] as num).toDouble(), (k[2] as num).toDouble())},
       {for (final (i, l) in (j['sara'] as List).indexed) l as String: i},
+      hadiths: list('hadiths', (i, x) => Hadith(i, x['title'] as String, x['text'] as String, x['meaning'] as String)),
+      morning: list('morning', dhikr),
+      evening: list('evening', dhikr),
+      tasbih: list('tasbih', dhikr),
+      stories: list(
+        'stories',
+        (i, x) => Story(
+          i,
+          x['title'] as String,
+          x['value'] as String,
+          (x['text'] as String).split('\n'),
+          x['lesson'] as String,
+          x['hero'][0] as String,
+          x['hero'][1] as String,
+          x['nar'] as Json,
+        ),
+      ),
+      companions: list(
+        'companions',
+        (i, x) => Companion(
+          i,
+          x['title'] as String,
+          x['en'] as String,
+          x['value'] as String,
+          (x['pages'] as List).cast<String>(),
+          x['lesson'] as String,
+          x['source'] as String,
+        ),
+      ),
     );
   }
 

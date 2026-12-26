@@ -6,6 +6,7 @@ import '../core/race.dart';
 import '../core/sound.dart';
 import '../core/store.dart' show arabicDigits;
 import '../core/theme.dart';
+import '../widgets/fit.dart';
 import '../widgets/kid.dart';
 import '../widgets/pin.dart';
 
@@ -105,35 +106,33 @@ class _RaceScreenState extends State<RaceScreen> {
                               borderRadius: BorderRadius.circular(30),
                               border: Border.all(color: mushafEdge, width: 4),
                             ),
-                            child: SingleChildScrollView(
-                              reverse: true,
-                              padding: const EdgeInsets.all(16),
-                              child: Text.rich(
-                                TextSpan(
-                                  children: [
-                                    for (final (i, w) in r.words.indexed)
-                                      if (i < r.at) ...[
-                                        TextSpan(
-                                          text: '${w.$1} ',
-                                          style: TextStyle(color: i == r.at - 1 ? const Color(0xFF0B7A5E) : ink),
-                                        ),
-                                        if (i + 1 == r.words.length || r.words[i + 1].$2 != w.$2)
-                                          TextSpan(
-                                            text: '﴿${arabicDigits('${w.$2 + 1}')}﴾ ',
-                                            style: const TextStyle(color: gold),
-                                          ),
-                                      ],
-                                    if (!r.over)
-                                      const TextSpan(
-                                        text: '؟',
-                                        style: TextStyle(color: gold),
+                            padding: const EdgeInsets.all(12),
+                            child: FitText(
+                              '',
+                              spans: [
+                                for (final (i, w) in r.words.indexed)
+                                  if (i < r.at) ...[
+                                    TextSpan(
+                                      text: '${w.$1} ',
+                                      style: TextStyle(color: i == r.at - 1 ? const Color(0xFF0B7A5E) : ink),
+                                    ),
+                                    if (i + 1 == r.words.length || r.words[i + 1].$2 != w.$2)
+                                      TextSpan(
+                                        text: '﴿${arabicDigits('${w.$2 + 1}')}﴾ ',
+                                        style: const TextStyle(color: gold),
                                       ),
                                   ],
-                                ),
-                                textDirection: TextDirection.rtl,
-                                textAlign: TextAlign.center,
-                                style: ayah(r.at > 14 ? 28 : 36),
-                              ),
+                                if (!r.over)
+                                  const TextSpan(
+                                    text: '؟',
+                                    style: TextStyle(color: gold),
+                                  ),
+                              ],
+                              dir: TextDirection.rtl,
+                              reverse: true,
+                              max: 38,
+                              min: 17,
+                              style: ayah,
                             ),
                           ),
                         ),

@@ -3,12 +3,18 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app.dart';
+import '../core/content.dart';
 import '../core/theme.dart';
+import '../widgets/fit.dart';
 import '../widgets/kid.dart';
 import '../widgets/pin.dart';
+import 'adhkar.dart';
+import 'day.dart';
+import 'hadith.dart';
 import 'lesson.dart';
 import 'map.dart';
 import 'parents.dart';
+import 'stories.dart';
 
 /// The child's own place: the character, one big button for the next step, and picture doors.
 class HomeScreen extends StatefulWidget {
@@ -83,7 +89,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       );
   }
 
-  void _continue() {
+  /// The next surah, or the road of surahs when all are memorized.
+  void _memorize() {
     final app = App.read(context), s = app.store.next(app.content);
     _open(s == null ? const MapScreen() : LessonScreen(surah: s));
   }
@@ -152,19 +159,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             final v = _nudge.value, a = v == 0 || v == 1 ? 0.0 : (1 - v) * .05 * ((v * 8).floor().isEven ? 1 : -1);
                             return Transform.rotate(angle: a, child: c);
                           },
-                          child: Floaty(
-                            amount: 0,
-                            tilt: 0,
-                            scale: .025,
-                            period: const Duration(milliseconds: 1800),
-                            child: BigButton(
-                              text: next == null ? t(s.bg('راجع سورك', 'راجعي سورك'), 'Review your surahs') : t('هيا نحفظ', 'Let\'s memorize'),
-                              sub: next == null ? null : t('سورة ${next.ar}', 'Surah ${next.en}'),
-                              picture: 'r/ui-play',
-                              height: isShort(context) ? 60 : 82,
-                              onTap: _continue,
-                            ),
-                          ),
+                          child: Floaty(amount: 0, tilt: 0, scale: .025, period: const Duration(milliseconds: 1800), child: _go(app, now, next)),
                         ),
                       ],
                     ),
@@ -177,6 +172,23 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         ),
       ),
     );
+  }
+
+  /// One large button that always leads to the next step of the day.
+  Widget _go(App app, int now, Surah? next) {
+    final t = app.t, s = app.store;
+    final (text, sub, pic, f) = switch (now) {
+      1 => (t('حديث اليوم', 'Today\'s hadith'), app.content.hadiths[s.hadithNow(app.content.hadiths.length)].title, 'n/ic-hadith', () => _open(const HadithScreen())),
+      2 => (t('أذكار اليوم', 'Today\'s adhkar'), null, 'n/ic-adhkar', () => _open(const AdhkarScreen())),
+      0 => (
+        next == null ? t(s.bg('راجع سورك', 'راجعي سورك'), 'Review your surahs') : t('هيا نحفظ', 'Let\'s memorize'),
+        next == null ? null : t('سورة ${next.ar}', 'Surah ${next.en}'),
+        'r/ui-play',
+        _memorize,
+      ),
+      _ => (t('هيا نقرأ قصة', 'Let\'s read a story'), null, 'n/ic-stories', () => _open(const StoriesScreen())),
+    };
+    return BigButton(text: text, sub: sub, picture: pic, height: isShort(context) ? 60 : 82, onTap: f);
   }
 
   Widget _top(App app) {
@@ -248,7 +260,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             Expanded(
               child: Press(
                 label: x.$3,
-                onTap: i == 0 ? () => _open(const MapScreen()) : _soon,
+                onTap: switch (i) {
+                  0 => () => _open(const MapScreen()),
+                  1 => () => _open(const HadithScreen()),
+                  2 => () => _open(const AdhkarScreen()),
+                  _ => _soon,
+                },
                 child: Column(
                   children: [
                     Stack(
@@ -289,39 +306,45 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   Widget _doors(App app) {
     final t = app.t;
     final d = [
-      ('n/ic-quran', t('السور', 'Surahs'), () => _open(const MapScreen())),
-      ('n/ic-stories', t('القصص', 'Stories'), _soon),
-      ('n/ic-games', t('الألعاب', 'Games'), _soon),
+      ('n/ic-stories', t('القصص', 'Stories'), () => _open(const StoriesScreen())),
+      ('n/ic-habits', t('يومي', 'My day'), () => _open(const DayScreen())),
       ('n/ic-draw', t('الرسم', 'Drawing'), _soon),
-      ('n/ic-habits', t('يومي', 'My day'), _soon),
       ('r/ic-ramadan', t('رمضان', 'Ramadan'), _soon),
     ];
-    return SizedBox(
-      height: isShort(context) ? 98 : 122,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
-        itemCount: d.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 10),
-        itemBuilder: (_, i) => Press(
-          label: d[i].$2,
-          onTap: d[i].$3,
-          child: Container(
-            width: isShort(context) ? 80 : 92,
-            padding: const EdgeInsets.fromLTRB(6, 6, 6, 4),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: .94),
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: [BoxShadow(color: ink.withValues(alpha: .10), blurRadius: 10, offset: const Offset(0, 4))],
+    // all of them are on the screen: nothing is cut at the edge
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
+      child: Row(
+        children: [
+          for (final x in d)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Press(
+                  label: x.$2,
+                  onTap: x.$3,
+                  child: Container(
+                    height: isShort(context) ? 80 : 108,
+                    padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: .94),
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: [BoxShadow(color: ink.withValues(alpha: .10), blurRadius: 10, offset: const Offset(0, 4))],
+                    ),
+                    child: Column(
+                      children: [
+                        Expanded(child: Image.asset(img(x.$1))),
+                        SizedBox(
+                          height: 26,
+                          child: FitText(x.$2, lines: 1, max: 17, min: 10, style: (z) => disp(z, w: FontWeight.w600, h: 1.3)),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ),
-            child: Column(
-              children: [
-                Expanded(child: Image.asset(img(d[i].$1))),
-                Text(d[i].$2, style: disp(16, w: FontWeight.w600, h: 1.3)),
-              ],
-            ),
-          ),
-        ),
+        ],
       ),
     );
   }

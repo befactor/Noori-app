@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/app.dart';
 import '../core/theme.dart';
+import '../widgets/fit.dart';
 import '../widgets/kid.dart';
 import '../widgets/pin.dart';
 
@@ -115,29 +116,43 @@ class _SetupScreenState extends State<SetupScreen> {
   Widget _page({required String title, String? sub, required String icon, required List<Widget> children, Widget? action}) => Column(
     children: [
       Expanded(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Image.asset(img(icon), width: 58, height: 58),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(title, style: disp(26, h: 1.3)),
-                        if (sub != null) Text(sub, style: txt(15, color: mute)),
-                      ],
+        child: LayoutBuilder(
+          builder: (context, box) => SingleChildScrollView(
+            // fills the screen; it can only scroll while the keyboard covers half of it
+            child: SizedBox(
+              height: box.maxHeight < 330 ? 420 : box.maxHeight,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      height: isShort(context) ? 58 : 76,
+                      child: Row(
+                        children: [
+                          Image.asset(img(icon), width: 52, height: 52),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              children: [
+                                Expanded(flex: 3, child: FitText(title, lines: 1, max: 28, style: (z) => disp(z, h: 1.3))),
+                                if (sub != null)
+                                  Expanded(
+                                    flex: 3,
+                                    child: FitText(sub, lines: 2, max: 16, min: 9, style: (z) => txt(z, color: mute, h: 1.3)),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 10),
+                    ...children,
+                  ],
+                ),
               ),
-              const SizedBox(height: 16),
-              ...children,
-            ],
+            ),
           ),
         ),
       ),
@@ -164,7 +179,7 @@ class _SetupScreenState extends State<SetupScreen> {
             counterText: '',
             filled: true,
             fillColor: Colors.white,
-            contentPadding: const EdgeInsets.all(14),
+            contentPadding: EdgeInsets.all(isShort(context) ? 6 : 14),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(24),
               borderSide: BorderSide(color: app.world.line, width: 3),
@@ -175,46 +190,49 @@ class _SetupScreenState extends State<SetupScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            for (final g in [false, true])
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: _Pick(
-                    on: s.girl == g,
-                    label: g ? t('بنت', 'Girl') : t('ولد', 'Boy'),
-                    onTap: () => s.setChild(girl: g, look: 1),
-                    child: Image.asset(img(g ? 'r/ch-g1' : 'r/ch-b1'), height: 150),
+        const SizedBox(height: 10),
+        Expanded(
+          child: Row(
+            children: [
+              for (final g in [false, true])
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: _Pick(
+                      on: s.girl == g,
+                      label: g ? t('بنت', 'Girl') : t('ولد', 'Boy'),
+                      onTap: () => s.setChild(girl: g, look: 1),
+                      child: Image.asset(img(g ? 'r/ch-g1' : 'r/ch-b1')),
+                    ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
-        const SizedBox(height: 18),
-        Text(t('العمر', 'Age'), style: disp(20)),
         const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          alignment: WrapAlignment.center,
-          children: [
-            for (var a = 3; a <= 10; a++)
-              Press(
-                label: s.num(a),
-                onTap: () => s.setChild(age: a),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  width: 68,
-                  height: 60,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: s.age == a ? app.world.acc : Colors.white, borderRadius: BorderRadius.circular(20)),
-                  child: Text(s.num(a), style: disp(26)),
+        Text(t('العمر', 'Age'), style: disp(isShort(context) ? 17 : 20, h: 1.2)),
+        for (final from in [3, 7])
+          Row(
+            children: [
+              for (var a = from; a < from + 4; a++)
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
+                    child: Press(
+                      label: s.num(a),
+                      onTap: () => s.setChild(age: a),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        height: isShort(context) ? 42 : 58,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(color: s.age == a ? app.world.acc : Colors.white, borderRadius: BorderRadius.circular(18)),
+                        child: Text(s.num(a), style: disp(isShort(context) ? 22 : 26, h: 1.2)),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-          ],
-        ),
+            ],
+          ),
       ],
       action: BigButton(
         text: t('التالي', 'Next'),
@@ -237,8 +255,12 @@ class _SetupScreenState extends State<SetupScreen> {
           : t('يطلبه التطبيق حتى لا يترك الطفل درسه أو يغير الإعدادات', 'The app asks for it so the child stays in the lesson and out of the settings'),
       icon: 'r/ui-lock',
       children: [
-        Panel(
-          child: PinPad(value: _pin, onChanged: _setPin),
+        Expanded(
+          child: Center(
+            child: Panel(
+              child: PinPad(value: _pin, onChanged: _setPin),
+            ),
+          ),
         ),
       ],
     );
@@ -290,26 +312,27 @@ class _SetupScreenState extends State<SetupScreen> {
       title: t(s.bg('اختر عالمك', 'اختاري عالمك'), 'Choose your world'),
       icon: 'r/ui-spark',
       children: [
-        LayoutBuilder(
-          builder: (_, c) => Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              for (final w in World.all)
-                SizedBox(
-                  width: w.key == 'noor' ? c.maxWidth : (c.maxWidth - 12) / 2,
-                  child: _Pick(
-                    on: World.of(s.world).key == w.key,
-                    color: Color.lerp(w.bg1, Colors.white, .2)!,
-                    label: t(w.ar, w.en),
-                    onTap: () => s.world = w.key,
-                    child: Image.asset(img(w.icon), height: 92),
+        for (final row in [World.all.sublist(0, 1), World.all.sublist(1, 3), World.all.sublist(3)])
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final w in row)
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: _Pick(
+                        on: World.of(s.world).key == w.key,
+                        color: Color.lerp(w.bg1, Colors.white, .2)!,
+                        label: t(w.ar, w.en),
+                        onTap: () => s.world = w.key,
+                        child: Image.asset(img(w.icon)),
+                      ),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
-        ),
       ],
       action: BigButton(
         text: t('هيا نبدأ', 'Let\'s begin'),
@@ -366,9 +389,10 @@ class _Pick extends StatelessWidget {
           ],
         ),
         child: Column(
+          mainAxisSize: label == null ? MainAxisSize.min : MainAxisSize.max,
           children: [
-            child,
-            if (label != null) Text(label!, textAlign: TextAlign.center, style: disp(19)),
+            label == null ? child : Expanded(child: child),
+            if (label != null) SizedBox(height: 30, child: FitText(label!, lines: 1, max: 20, min: 11, style: (z) => disp(z, h: 1.3))),
           ],
         ),
       ),
