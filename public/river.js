@@ -29,7 +29,7 @@
     var v;try{v=V}catch(e){return}
     if(!v||v.v!=='games'||document.querySelector('.rv-tile'))return;
     try{if(DR&&DR.on)return}catch(e){}
-    var host=document.querySelector('#app .g2-tiles')||document.querySelector('#app .gtl');
+    var host=document.querySelector('#app .g2-tiles')||(document.querySelector('#app .ln-h')?null:document.querySelector('#app .gtl'));
     if(!host)return;
     var b=document.createElement('button');b.type='button';b.className='rv-tile';
     b.innerHTML=ICON+'<b>'+(ar()?'نهر فنك':"Funk\'s River")+'</b><span>'+(ar()?'تزلج واقفز وطر فوق الشلالات: عشر مراحل':'Surf, jump and glide over waterfalls: ten worlds')+'</span>';

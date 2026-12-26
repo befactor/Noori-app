@@ -104,11 +104,11 @@ html body,html[data-th] body{background:linear-gradient(180deg,var(--n-bg1) 0,va
 .lr-lamp.yes{transform:scale(1.2) translateY(-8px)}
 #app .lr-big{min-height:84px;min-width:180px;font-size:34px;display:flex;align-items:center;gap:10px;justify-content:center}.lr-big span{font-size:20px}
 /* Ramadan */
-.rm-c{background:linear-gradient(180deg,#2B2A72,#4A3C9E)!important;text-align:center;display:grid!important;gap:12px;justify-items:center}
+#app .card.rm-c{background:linear-gradient(180deg,#2B2A72,#4A3C9E)!important;text-align:center;display:grid!important;gap:12px;justify-items:center}
 .rm-n{display:grid;justify-items:center}.rm-n small{font:700 18px/1.5 var(--body);color:#FFF3D0}.rm-n b{font:800 84px/1.15 var(--disp);color:#FFD15C}.rm-n.eid b{font-size:46px;line-height:1.5}
 .rm-e{background:#ffffff24;border-radius:99px;padding:6px 18px;color:#fff;font:700 17px/1.6 var(--body)}
-.rm-days{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;width:100%}
-.rm-days i{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:700 12px var(--body);color:#D9D3FF;background:#ffffff1c}
+.rm-days{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;width:100%}
+.rm-days i{aspect-ratio:1;min-width:0;border-radius:50%;display:grid;place-items:center;font:700 12px var(--body);color:#D9D3FF;background:#ffffff1c}
 .rm-days .p{background:#FFD15C;color:#3A2500}.rm-days .n{background:#fff;color:#2B2A72;box-shadow:0 0 0 3px #FFD15C;font-size:14px}
 #app .rm-g{display:flex!important;flex-direction:row;align-items:center;gap:12px;text-align:start;cursor:pointer;width:100%}
 .rm-g .rm-i{width:84px;height:84px;object-fit:contain}.rm-g b{font:800 21px/1.4 var(--disp);display:block}.rm-g small{color:var(--n-mute);font:500 14px/1.5 var(--body)}
@@ -191,3 +191,5 @@ body #splash{background:var(--n-bg2) url(img/r/bg-noor.webp) center top/cover no
 .aq:not(.pic) .btn{opacity:0;animation:aqin .3s 4s forwards}@keyframes aqin{to{opacity:1}}
 .aq-re{position:absolute;top:8px;inset-inline-end:8px;width:48px;height:48px;z-index:6;box-shadow:0 4px 0 #17334b40}.aq-re svg{width:28px}
 @media (prefers-reduced-motion:reduce){.aq-ear{animation:none}}
+#app #dcard.gplay{padding:12px!important;background:#fff;border:0}#app .g2-board.lantern .gmsc,#app .g2-board.lantern .v3-pet{display:none}
+.ln-h i{text-align:center;font-style:normal}

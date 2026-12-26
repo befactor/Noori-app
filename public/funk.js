@@ -28,7 +28,7 @@
     var v;try{v=V}catch(e){return}
     if(!v||v.v!=='games'||document.querySelector('.fk-tile'))return;
     try{if(DR&&DR.on)return}catch(e){}
-    var host=document.querySelector('#app .g2-tiles')||document.querySelector('#app .gtl');
+    var host=document.querySelector('#app .g2-tiles')||(document.querySelector('#app .ln-h')?null:document.querySelector('#app .gtl'));
     if(!host)return;
     var b=document.createElement('button');b.type='button';b.className='fk-tile';
     b.innerHTML=ICON+'<b>Funk</b><span>'+(ar()?'مغامرة ثلاثية الأبعاد: اجمع التفاح':'3D adventure: collect the apples')+'</span>';

@@ -217,7 +217,7 @@ const _rr=render;render=function(){if($('splash').hidden&&scGate())return;_rr();
   if(V.v==='surahs'&&V.race&&!V.lr&&!a.querySelector('.lr-sw')){const r=a.querySelector('.row');if(r)r.insertAdjacentHTML('afterend',sw())}
   if(V.v==='lesson'&&!a.querySelector('.rb-rec')){const c=a.querySelector('.card');if(c)c.insertAdjacentHTML('beforebegin',recBtn())}
   if(V.v==='game'&&G&&G.arc)aqDraw();
-  if(V.v==='games'&&!(typeof DR!=='undefined'&&DR.on)&&unlocked()&&!a.querySelector('.rb-lk')){const r=a.querySelector('.row');if(r)r.insertAdjacentHTML('beforeend','<button class="btn ghost sm rb-lk" data-a="jLock">🔒 '+t('أغلق الألعاب','Lock games')+'</button>')}
+  if(V.v==='games'&&V.sub!=='learn'&&!(typeof DR!=='undefined'&&DR.on)&&unlocked()&&!a.querySelector('.rb-lk')){const r=a.querySelector('.row');if(r)r.insertAdjacentHTML('beforeend','<button class="btn ghost sm rb-lk" data-a="jLock">🔒 '+t('أغلق الألعاب','Lock games')+'</button>')}
   if(V.v==='parent'&&ptab==='set'&&!a.querySelector('#rbLock')){const c=a.querySelector('.card');if(c){const pc=$('cLim')&&$('cLim').closest('.card');if(pc)pc.insertAdjacentHTML('afterend',scCard());c.insertAdjacentHTML('beforebegin',lockCard());c.insertAdjacentHTML('afterend','<div class="card"><h2>'+t('صوت القارئ','Reciter')+'</h2>'+recBtn()+'</div>')}}};
 if($('splash').hidden)render();
 })();
