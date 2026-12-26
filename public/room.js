@@ -5,29 +5,33 @@
 'use strict';
 const {act}=window.RB,{HAVE}=window.RB2,R='img/r/',A=()=>$('app');
 /* id, Arabic, English, emoji while the picture is not there */
-const G=[['d','👗',['فستان مرجاني','Coral dress'],['فستان سماوي','Sky dress'],['فستان نعناعي','Mint dress'],['فستان العيد','Eid dress'],['فستان بنفسجي','Lavender dress'],['فستان أصفر','Yellow dress']],
-['b','👚',['بلوزة بيضاء','White blouse'],['بلوزة مخططة','Striped blouse'],['بلوزة القلب','Heart blouse'],['كنزة صوف','Woolly jumper']],
-['k','🩱',['تنورة كحلية','Navy skirt'],['تنورة وردية','Pink skirt'],['تنورة جينز','Denim skirt'],['تنورة مزهرة','Flowered skirt']],
-['h','🧕',['حجاب أبيض','White hijab'],['حجاب منقط','Dotted hijab'],['حجاب فيروزي','Turquoise hijab'],['حجاب ليلكي','Lilac hijab'],['حجاب ذهبي الحافة','Gold edge hijab'],['حجاب كحلي','Navy hijab']],
-['r','🎀',['ذيل حصان','Ponytail'],['ضفيرتان','Two braids'],['كعكتان','Two buns'],['شعر قصير وطوق','Bob and hairband'],['شعر مجعد','Curls']],
+const G=[['d','👗',['فستان مرجاني','Coral dress'],['فستان سماوي','Sky dress'],['فستان نعناعي','Mint dress'],['فستان العيد','Eid dress'],['فستان بنفسجي','Lavender dress'],['فستان أصفر','Yellow dress'],['ثوب مطرز','Embroidered thobe'],['فستان رمضان','Ramadan dress'],['فستان وردي للعيد','Pink Eid dress'],['فستان شتوي','Winter dress']],
+['b','👚',['بلوزة بيضاء','White blouse'],['بلوزة مخططة','Striped blouse'],['بلوزة القلب','Heart blouse'],['كنزة صوف','Woolly jumper'],['كنزة النجمة','Star sweatshirt'],['بلوزة خضراء مزهرة','Green flowered blouse']],
+['k','🩱',['تنورة كحلية','Navy skirt'],['تنورة وردية','Pink skirt'],['تنورة جينز','Denim skirt'],['تنورة مزهرة','Flowered skirt'],['تنورة خمرية','Burgundy skirt'],['تنورة نعناعية','Mint skirt']],
+['h','🧕',['حجاب أبيض','White hijab'],['حجاب منقط','Dotted hijab'],['حجاب فيروزي','Turquoise hijab'],['حجاب ليلكي','Lilac hijab'],['حجاب ذهبي الحافة','Gold edge hijab'],['حجاب كحلي','Navy hijab'],['حجاب مرجاني','Coral hijab'],['حجاب زيتي','Green hijab'],['حجاب خمري','Burgundy hijab']],
+['r','🎀',['ذيل حصان','Ponytail'],['ضفيرتان','Two braids'],['كعكتان','Two buns'],['شعر قصير وطوق','Bob and hairband'],['شعر مجعد','Curls'],['شعر طويل وفراشة','Long hair and butterfly']],
 ['n','📿',['عقد لؤلؤ','Pearl necklace'],['عقد الهلال','Crescent necklace'],['عقد الزهرة','Flower necklace']],['c','⭕',['سوار ذهبي','Gold bracelet'],['سوار خرز','Bead bracelet'],['سوار شريط','Ribbon bracelet']],['e','✨',['أقراط نجوم','Star earrings'],['أقراط لؤلؤ','Pearl earrings'],['أقراط زهور','Flower earrings']],
-['s','👟',['حذاء رياضي','Trainers'],['حذاء وردي','Pink shoes'],['حذاء المدرسة','School shoes'],['صندل ذهبي','Gold sandals']],['g','🎒',['حقيبة المدرسة','School bag'],['حقيبة صغيرة','Small bag']],
-['u','🏫',['زي المدرسة','School uniform']],['p','🕌',['ثوب الصلاة','Prayer dress']],['w','🏊',['ثوب السباحة','Swimsuit']],['a','🍳',['مريول المطبخ','Apron']]];
-const OF=k=>G.find(x=>x[0]===k),nm2=id=>{const x=OF(id[0])[+id[1]+1];return t(x[0],x[1])};
-const TAB=[['d','فساتين','Dresses',['d','u','p','w']],['b','بلايز','Tops',['b','a']],['k','تنانير','Skirts',['k']],['h','حجاب','Hijabs',['h']],['r','تسريحات','Hair',['r']],['j','زينة','Jewellery',['n','c','e']],['s','أحذية','Shoes',['s','g']]];
-const Z='k b d u w p a n c r h e g'.split(' '),FULL='duwp'; /* shoes go under the girl: her trousers, and any skirt, come over them */
+['s','👟',['حذاء رياضي','Trainers'],['حذاء وردي','Pink shoes'],['حذاء المدرسة','School shoes'],['صندل ذهبي','Gold sandals'],['حذاء المطر','Rain boots'],['حذاء شتوي','Winter boots']],['g','🎒',['حقيبة المدرسة','School bag'],['حقيبة صغيرة','Small bag'],['مظلة','Umbrella']],
+['u','🏫',['زي المدرسة','School uniform'],['ملابس الرياضة','Sports clothes']],['p','🕌',['ثوب الصلاة الوردي','Pink prayer dress'],['ثوب الصلاة البنفسجي','Purple prayer dress']],['w','🏊',['ثوب السباحة','Swimsuit']],['a','🍳',['مريول المطبخ','Apron']],
+['o','🧥',['معطف وردي','Pink coat'],['معطف المطر','Raincoat'],['سترة مطرزة','Flowered cardigan']],['f','🧣',['وشاح الشتاء','Winter scarf']],['t','👒',['قبعة الشمس','Sun hat'],['قبعة الصوف','Woolly hat'],['طوق الزهور','Flower crown']],['l','👓',['نظارة وردية','Pink glasses'],['نظارة القلوب','Heart sunglasses']],
+['y','🌙',['بيجاما الغيوم','Cloud pyjamas'],['بيجاما الأرانب','Bunny pyjamas'],['قميص نوم القلوب','Heart nightgown'],['بيجاما النجوم','Star pyjamas']]];
+const OF=k=>G.find(x=>x[0]===k),nm2=id=>{const x=OF(id[0])[+id.slice(1)+1];return t(x[0],x[1])};
+const TAB=[['d','فساتين','Dresses',['d','u','p','w']],['b','بلايز','Tops',['b','a']],['k','تنانير','Skirts',['k']],['h','حجاب','Hijabs',['h']],['r','تسريحات','Hair',['r']],['j','زينة','Jewellery',['n','c','e','l']],['s','أحذية','Shoes',['s','g']],['o','معاطف','Coats',['o','f','t']]],TBN=[['y','بيجاما','Pyjamas',['y']],TAB[4],TAB[6]];
+/* pieces that open one by one, each after a day's activity */
+const GIFT=['d9','t3','o3','l2','s6','r6','d8','k6','f1','g3','h9','y3','d7','b6','t1'],open1=id=>{const i=GIFT.indexOf(id);return i<0||i<(st().gf||0)};
+const Z='k b d u y w p a n o c r h f t e l g'.split(' '),FULL='duwpy'; /* shoes go under the girl: her trousers, and any skirt, come over them */
 const BB=window.ROOM_BB||{}; /* where each garment lies on the canvas: x, y, width, height in parts of a hundred */
 const st=()=>S.room||(S.room={on:{},stars:{},garden:[]});
 const can=ks=>[...ks].some(k=>OF(k).slice(2).some((_,i)=>have(k+(i+1))))||!HAVE.has('gr-girl'),nd=(o,ks)=>!can(ks)||[...ks].some(k=>o[k]);
 const im=(k,e)=>HAVE.has(k)||/^(hb|pr|tm)-/.test(k)?'<img src="'+R+k+'.webp" alt="" draggable="false">':'<span class="pc-e">'+(e||'')+'</span>';
 const ho=(k,e)=>im('ho-'+k,e);
-let TM=0,TB='d',MG=null,JOY=0,NM='';const TBI={d:'d1',b:'b2',k:'k4',h:'h3',r:'r2',j:'n1',s:'s3'};
-const GV='.webp?v=2';/* raise when a garment is redrawn, so phones drop the old one */const file=id=>'gr-'+id,have=id=>HAVE.has(file(id));
+let TM=0,TB='d',TP=0,MG=null,JOY=0,NM='';const TBI={d:'d1',b:'b2',k:'k4',h:'h3',r:'r2',j:'n1',s:'s3',o:'o1',y:'y1'};
+const GV='.webp?v=3';/* raise when a garment is redrawn, so phones drop the old one */const file=id=>'gr-'+id,have=id=>HAVE.has(file(id));
 const TMS=[['am','الصباح','Morning','pr-0','صباح الخير! البسي للمدرسة: زي أو بلوزة وتنورة، وحذاء وحقيبة.','Good morning! Dress for school: a uniform or a top and skirt, shoes and a bag.',o=>dressed(o)&&nd(o,'hr')&&nd(o,'s')&&nd(o,'g')],
 ['pm','الظهر','Noon','rt-pray','حان وقت صلاة الظهر. البسي ثوب الصلاة أو فستانا طويلا وحجابا.','It is time for Dhuhr. Wear the prayer dress, or a long dress and a hijab.',o=>o.p||(dressed(o)&&nd(o,'h'))],
-['pm','العصر','Afternoon','rt-sew','وقت الهواية. البسي ما يناسب هواية اليوم ثم ابدئي.','Hobby time. Dress for today\'s hobby, then start.',null],
+['pm','العصر','Afternoon','rt-sew','وقت اللعب! افتحي نشاطي واختاري ماذا نفعل معا.','Play time! Open my activities and pick what we do together.',null],
 ['pm','المغرب','Evening','ed-visit','سنزور جدتي. البسي أجمل ثيابك واختاري زينة.','We are visiting grandma. Wear your best and choose jewellery.',o=>(o.d||(o.b&&o.k))&&nd(o,'hr')&&nd(o,'s')&&nd(o,'nce')],
-['nt','الليل','Night','tm-night','وقت النوم. أعيدي ثيابك إلى الخزانة والبسي البيجاما.','Bedtime. Put your clothes back in the wardrobe and wear pyjamas.',null]];
+['nt','الليل','Night','tm-night','اقترب وقت النوم. اختاري لي بيجاما، ثم الأسنان والنوم.','Bedtime is near. Choose my pyjamas, then teeth and sleep.',null]];
 const HOB=[['sew','الخياطة','Sewing','rt-sew'],['read','القراءة','Reading','hb-story'],['cook','الطبخ','Cooking','rt-cook'],['plant','الزراعة','Planting','rt-garden'],['swim','السباحة','Swimming','rt-swim']];
 const today=()=>[0,1,2,3,4,2,3][new Date().getDay()],WEAR={sew:o=>dressed(o),read:o=>dressed(o),cook:o=>nd(o,'a')&&dressed(o),plant:o=>dressed(o),swim:o=>nd(o,'w')};
 const dressed=o=>!!(o.d||o.u||(o.b&&o.k));
@@ -36,30 +40,32 @@ const pic=(id,c)=>{if(!have(id))return '<span class="pc-e">'+(OF(id[0])||['','�
   return '<span class="gr-th"><img src="'+R+file(id)+GV+'" alt="" draggable="false" style="aspect-ratio:2/3;width:'+(9200/s)+'%;left:'+(50-(b[0]+w/2)*92/s)+'%;top:'+(50-(b[1]*1.5+h/2)*92/s)+'%"></span>'};
 const lay=(id,k)=>'<img class="gl" data-k="'+(k||id[0])+'" src="'+R+file(id)+GV+'" alt="" draggable="false">';
 /* what she wears when nothing is chosen: pyjama top b0, trousers k0, slippers s0, and her own hair r0, which hides under a hood */
-const layers=o=>{const any=k=>[...k].some(x=>o[x]),w=[];if(!any('kduwp'))w.push('k0');if(!any('bduwp'))w.push('b0');if(!any('hpw'))w.push('r0');
-  return {under:lay(o.s?'s'+o.s:'s0','s'),over:w.filter(x=>x!=='b0').map(x=>lay(x)).join('')+Z.map(k=>(o[k]&&have(k+o[k])?lay(k+o[k]):'')+(k==='b'&&w.includes('b0')?lay('b0'):'')).join('')}};
-const dress=(o,base)=>{const l=layers(o);return l.under+'<img src="'+R+(base||'gr-girl')+GV+'" alt="'+t('البنت','The girl')+'">'+l.over};
-const girl=()=>'<div class="gr-g'+(JOY?' joy':'')+'" id="grG">'+dress(st().on,JOY&&HAVE.has('gr-girl-joy')?'gr-girl-joy':'')+'</div>';
+const layers=o=>{const any=k=>[...k].some(x=>o[x]),w=[];if(!any('kduwpy'))w.push('k0');if(!any('bduwpy'))w.push('b0');if(!any('hpw'))w.push('r0');
+  const tr=w.includes('k0')?'k0':o.u==='2'?'u2':o.y&&o.y!=='3'?'y'+o.y:'',bt=o.s==='5'||o.s==='6',bo=bt&&tr?lay('s'+o.s,'s'):'',cut=x=>x.replace('class="gl"','class="gl cut"'); /* boots go over trousers and under skirts */
+  return {under:bo?'':lay(o.s?'s'+o.s:'s0','s'),over:w.filter(x=>x!=='b0').map(x=>x==='k0'&&bo?cut(lay(x))+bo:lay(x)).join('')+Z.map(k=>{const id=k+o[k];return(o[k]&&have(id)?(bo&&id===tr?cut(lay(id))+bo:lay(id)):'')+(k==='b'&&w.includes('b0')?lay('b0'):'')}).join('')}};
+const dress=(o,base)=>{const l=layers(o);return l.under+'<img class="'+(o.g==='3'?'nohand':'')+'" src="'+R+(base&&HAVE.has(base)?base:'gr-girl')+GV+'" alt="'+t('البنت','The girl')+'">'+l.over};
+const girl=(base,o,c)=>'<div class="gr-g'+(JOY&&!base?' joy':'')+(c?' '+c:'')+'" id="grG">'+dress(o||st().on,base||(JOY?'gr-girl-joy':''))+'</div>';
 function wear(id,on){const o=st().on,k=id[0],n=id.slice(1),is=o[k]===n;if(is&&!on){delete o[k];save();return false}
-  o[k]=n;if(FULL.includes(k)){[...FULL,'b','k'].forEach(x=>{if(x!==k)delete o[x]});delete o.a;if(k==='p'||k==='w'){delete o.h;delete o.r;delete o.e;delete o.n;if(k==='w'){delete o.s;delete o.g;delete o.c}}}
-  if('bk'.includes(k))[...FULL].forEach(x=>delete o[x]);if(k==='h'){delete o.r;delete o.e}if(k==='r')delete o.h;if(k==='e'&&!o.r){delete o.h;o.r='1'}if('hrne'.includes(k)&&(o.p||o.w)){delete o.p;delete o.w}
+  o[k]=n;if(FULL.includes(k)){[...FULL,'b','k'].forEach(x=>{if(x!==k)delete o[x]});delete o.a;if('pwy'.includes(k))['o','f','t','l'].forEach(x=>delete o[x]);if(k==='p'||k==='w'){delete o.h;delete o.r;delete o.e;delete o.n;if(k==='w'){delete o.s;delete o.g;delete o.c}}}
+  if('bk'.includes(k))[...FULL].forEach(x=>delete o[x]);if(k==='h'){delete o.r;delete o.e}if(k==='r')delete o.h;if(k==='e'&&!o.r){delete o.h;o.r='1'}if('hrneoftl'.includes(k)&&(o.p||o.w)){delete o.p;delete o.w}if('of'.includes(k)&&o.y)delete o.y;if(k==='o')delete o.a;if(k==='a')delete o.o;
   save();return true}
 const done=()=>{const f=TMS[TM][6];return f&&f(st().on)};
 function page(){const T=TMS[TM],o=st().on,h=HOB[today()],ok=done();
   /* everything on one phone screen: the times of the day, the girl, the drawers and the clothes */
   const tm='<div class="gr-tm" role="tablist"><button class="gr-x" data-a="grOut" aria-label="'+t('رجوع','Back')+'"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><span>'+t('رجوع','Back')+'</span></button>'+TMS.map((x,i)=>'<button class="'+(i===TM?'on':'')+(st().stars[day()+i]?' ok':'')+'" data-a="grT" data-v="'+i+'">'+im(x[3])+t(x[1],x[2])+'</button>').join('')+'</div>';
-  const go=TM===4?['grC','',t('أعيد الثياب إلى الخزانة','Put the clothes away')]:TM!==2&&ok?['grT',TM+1,t('أنا جاهزة','I am ready')]:0;
-  const sc='<div class="gr-s '+T[0]+'" style="'+(HAVE.has('gr-room-'+T[0])?'background-image:url('+R+'gr-room-'+T[0]+'.webp)':'')+'" id="grS">'+girl()+'<div class="gr-say">'+(ok?t('ما شاء الله، أنت جاهزة!','Masha Allah, you are ready!'):t(T[4],T[5]))+'</div>'+
-   (TM===2?'<div class="gr-hb">'+HOB.map((x,i)=>'<button class="'+(i===today()?'td':'')+'" data-a="grH" data-v="'+x[0]+'">'+im(x[3])+'<b>'+t(x[1],x[2])+'</b></button>').join('')+'</div>':'')+(go?'<button class="gr-go'+(TM===4?' nt':'')+'" data-a="'+go[0]+'" data-v="'+go[1]+'">'+go[2]+'</button>':'')+(NM?'<div class="gr-nm">'+NM+'</div>':'')+'</div>';
-  const tb=TAB.find(x=>x[0]===TB),ids=tb[3].flatMap(k=>OF(k).slice(2).map((_,i)=>k+(i+1))).filter(id=>have(id)||!HAVE.has('gr-girl'));NM='';
-  return tm+sc+(TM===4?'':'<div class="gr-w"><div class="gr-tb">'+TAB.filter(x=>can(x[3])).map(x=>'<button class="'+(TB===x[0]?'on':'')+'" data-a="grB" data-v="'+x[0]+'">'+pic(TBI[x[0]])+'<b>'+t(x[1],x[2])+'</b></button>').join('')+'</div><div class="gr-it'+(ids.length===6?' six':ids.length>5?' two':'')+'">'+ids.map(id=>'<button class="gr-i '+(o[id[0]]===id.slice(1)?'on':'')+'" data-a="grW" data-v="'+id+'" aria-label="'+nm2(id)+'" aria-pressed="'+(o[id[0]]===id.slice(1))+'">'+pic(id)+'<b>'+nm2(id)+'</b></button>').join('')+'</div></div>')}
+  const go=ok&&TM<4?['grT',TM+1,t('أنا جاهزة','I am ready')]:0,D=window.DAY,side=D?D.side(TM):[];
+  const sc='<div class="gr-s '+T[0]+'" style="'+(HAVE.has('gr-room-'+T[0])?'background-image:url('+R+'gr-room-'+T[0]+'.webp)':'')+'" id="grS">'+(D?D.decor():'')+girl('',null,'tap')+'<div class="gr-say" id="grY">'+(ok?t('ما شاء الله، أنت جاهزة!','Masha Allah, you are ready!'):t(T[4],T[5]))+'</div>'+
+   (side.length?'<div class="gr-hb">'+side.map(x=>'<button class="'+(x.td?'td':'')+(x.ok?' ok':'')+'" data-a="'+x.a+'" data-v="'+x.v+'">'+x.p+'<b>'+x.l+'</b></button>').join('')+'</div>':'')+(D?'<button class="dy-cam" data-a="dyCam" aria-label="'+t('صورة للألبوم','A photo for the album')+'"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button>':'')+(go?'<button class="gr-go" data-a="'+go[0]+'" data-v="'+go[1]+'">'+go[2]+'</button>':'')+(NM?'<div class="gr-nm">'+NM+'</div>':'')+'</div>';
+  const tabs=(TM===4&&can(['y'])?TBN:TAB).filter(x=>can(x[3]));if(!tabs.some(x=>x[0]===TB))TB=tabs[0][0];
+  const tb=tabs.find(x=>x[0]===TB),all=tb[3].flatMap(k=>OF(k).slice(2).map((_,i)=>k+(i+1))).filter(id=>(have(id)||!HAVE.has('gr-girl'))&&open1(id)),pg=all.length>10,np=Math.ceil(all.length/9);if(TP>=np)TP=0;const ids=pg?all.slice(TP*9,TP*9+9):all;NM='';
+  return tm+sc+'<div class="gr-w"><div class="gr-tb n'+tabs.length+'">'+tabs.map(x=>'<button class="'+(TB===x[0]?'on':'')+'" data-a="grB" data-v="'+x[0]+'">'+pic(TBI[x[0]])+'<b>'+t(x[1],x[2])+'</b></button>').join('')+'</div><div class="gr-it'+(pg?' two':ids.length===6?' six':ids.length>5?' two':'')+'">'+ids.map(id=>'<button class="gr-i '+(o[id[0]]===id.slice(1)?'on':'')+'" data-a="grW" data-v="'+id+'" aria-label="'+nm2(id)+'" aria-pressed="'+(o[id[0]]===id.slice(1))+'">'+pic(id)+'<b>'+nm2(id)+'</b></button>').join('')+(pg?'<button class="gr-more" data-a="grM" aria-label="'+t('المزيد','More')+'"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><small>'+num(TP+1)+' / '+num(np)+'</small></button>':'')+'</div></div>'}
 const spark=(x,y)=>{const s=$('grS')||document.querySelector('.mg');if(!s)return;const r=s.getBoundingClientRect();for(let i=0;i<9;i++){const e=document.createElement('i');e.className='gr-sp';e.textContent=['✨','⭐','💛'][i%3];e.style.cssText='left:'+(x==null?50:(x-r.left)/r.width*100)+'%;top:'+(y==null?45:(y-r.top)/r.height*100)+'%;--x:'+(Math.cos(i*.7)*(50+i*7)).toFixed(0)+'px;--y:'+(Math.sin(i*.7)*(50+i*7)).toFixed(0)+'px';s.appendChild(e);setTimeout(()=>e.remove(),900)}};
 let was=false;
 function put(id,on){const w=wear(id,on);NM=w?nm2(id)+(id[0]==='n'&&(st().on.h||st().on.p||st().on.w)?' '+t('تحت الحجاب','under the hijab'):''):'';sfx(w?'ok':'tap');const ok=done();JOY=ok&&!was?1:0;render();if(w)spark();
-  if(ok&&!was){sfx('win');star(TM);setTimeout(()=>{JOY=0;const g=$('grG');if(g&&V.sub==='room'&&!MG)g.outerHTML=girl()},1800)}was=ok}
+  if(ok&&!was){sfx('win');star(TM);setTimeout(()=>{JOY=0;const g=$('grG');if(g&&V.sub==='room'&&!MG)g.outerHTML=girl('',null,'tap')},1800)}was=ok}
 const star=i=>{const s=st().stars,k=day()+i;if(!s[k]){Object.keys(s).forEach(x=>{if(!x.startsWith(day()))delete s[x]});s[k]=1;save()}};
-act('grT',v=>{TM=+v;MG=null;was=done();if(TM===0&&!Object.keys(st().on).length)was=false;sfx('tap');render();scrollTo(0,0)});
-act('grB',v=>{TB=v;const y=scrollY;render();scrollTo(0,y)});
+act('grT',v=>{TM=+v;MG=null;TP=0;was=done();if(TM===0&&!Object.keys(st().on).length)was=false;sfx('tap');render();scrollTo(0,0)});
+act('grM',()=>{TP++;sfx('tap');render()});act('grB',v=>{TB=v;TP=0;const y=scrollY;render();scrollTo(0,y)});
 let sup=0;act('grW',v=>{if(Date.now()-sup<250)return;put(v)});
 act('grOut',()=>{MG=null;V={v:'games'};render();scrollTo(0,0)});
 /* drag a garment from the wardrobe to the girl */
@@ -70,13 +76,13 @@ const dgEnd=e=>{if(!DG)return;const d=DG;DG=null;if(!d.g)return;d.g.remove();sup
 ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,dgEnd));
 
 /* ================= putting the clothes away ================= */
-const HOME={d:'rail',u:'rail',p:'rail',k:'rail',a:'rail',b:'shelf',w:'shelf',h:'drawer1',s:'low',g:'low',n:'drawer2',c:'drawer2',e:'drawer2',r:null};
+const HOME={d:'rail',u:'rail',p:'rail',k:'rail',a:'rail',o:'rail',b:'shelf',w:'shelf',f:'shelf',t:'shelf',l:'drawer2',h:'drawer1',s:'low',g:'low',n:'drawer2',c:'drawer2',e:'drawer2',r:null};
 const PL=[['rail','التعليق','Hanger','d3'],['shelf','الرف','Shelf','b1'],['drawer1','درج الحجاب','Hijab drawer','h2'],['drawer2','علبة الزينة','Jewellery box','n1'],['low','الأحذية والحقائب','Shoes and bags','s2']];
 act('grC',()=>{const o=st().on;let l=Object.keys(o).filter(k=>HOME[k]).map(k=>k+o[k]);['b2','d1','h3','n1','s1','k4','b3'].forEach(x=>{if(l.length<6&&!l.includes(x)&&(have(x)||!HAVE.has('gr-girl')))l.push(x)});MG={k:'closet',l,i:0,miss:0,in:{}};render();scrollTo(0,0)});
 act('grP',(v,b)=>{const m=MG;if(!m||m.k!=='closet'||m.i>=m.l.length)return;const id=m.l[m.i];if(HOME[id[0]]!==v){m.miss++;sfx('no');b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk');return}
   (m.in[v]=m.in[v]||[]).push(id);m.i++;sfx('ok');if(m.i>=m.l.length){const o=st().on;Object.keys(o).forEach(k=>delete o[k]);save();star(4);sfx('win')}render();spark()});
 /* ================= hobbies ================= */
-act('grH',v=>{const o=st().on;if(!WEAR[v](o)){const w=SAY[v]||['البسي ثيابك أولا.','Get dressed first.'];sfx('no');const s=document.querySelector('.gr-say');if(s){s.textContent=t(w[0],w[1]);s.classList.remove('shk');void s.offsetWidth;s.classList.add('shk')}if(v==='cook')TB='b';if(v==='swim')TB='d';const y=scrollY;const tx=s&&s.textContent;render();scrollTo(0,y);const s2=document.querySelector('.gr-say');if(s2&&tx)s2.textContent=tx;return}hob(v)});
+const goHob=v=>{const o=st().on;if(!WEAR[v](o)){const w=SAY[v]||['البسي ثيابك أولا.','Get dressed first.'];sfx('no');const s=document.querySelector('.gr-say');if(s){s.textContent=t(w[0],w[1]);s.classList.remove('shk');void s.offsetWidth;s.classList.add('shk')}if(v==='cook')TB='b';if(v==='swim')TB='d';const y=scrollY;const tx=s&&s.textContent;render();scrollTo(0,y);const s2=document.querySelector('.gr-say');if(s2&&tx)s2.textContent=tx;return}hob(v)};act('grH',goHob);
 const hob=v=>{const n=(st()['n_'+v]||0);MG={k:v,n,s:0,x:0};if(v==='read')MG.st=(n*3+2)%20;if(v==='read'){const a=[0,1,2];do a.sort(()=>Math.random()-.5);while(a.join()==='0,1,2');MG.a=a;MG.p=[]}if(v==='cook'){MG.rec=[['egg',2],['milk',1],['flour',2],['butter',1]].slice(0,3+n%2);MG.c=0;MG.d=[]}if(v==='swim'){MG.l=1;MG.it=[];MG.got=0}render();scrollTo(0,0);if(v==='swim')swim();if(v==='sew')sew()};
 const fin=(b)=>{const m=MG;if(!m||m.end)return;m.end=1;m.msg=b;const k='n_'+m.k;st()[k]=(st()[k]||0)+1;save();star(2);sfx('win');render();spark()};
 act('mgAgain',()=>hob(MG.k));act('mgBack',()=>{MG=null;render();scrollTo(0,0)});
@@ -96,7 +102,7 @@ const PLS=[[['ho-spade','⛏️'],'احفري حفرة صغيرة','Dig a small 
 act('plG',()=>{const m=MG;m.x++;sfx(m.x>=PLS[m.s][3]?'ok':'tap');if(m.x>=PLS[m.s][3]){m.s++;m.x=0}if(m.s>=PLS.length){st().garden=(st().garden||[]).concat(m.n%6).slice(-24);fin(t('كبرت زهرتك! من يزرع خيرا يحصد خيرا.','Your flower has grown!'))}else render()});
 act('rdP',v=>{const m=MG,n=m.p.length;if(m.a[+v]!==n){sfx('no');const b=document.querySelector('[data-a=rdP][data-v="'+v+'"]');if(b){b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk')}return}m.p.push(+v);sfx('ok');if(m.p.length===3)fin(t('رتبت القصة كما حدثت.','You put the story in order.'));else render()});
 act('rdO',()=>{const i=MG.st;MG=null;V={v:'home',sub:'story',si:i,pg:0};render();scrollTo(0,0)});
-function game(){const m=MG,hd=ti=>'<div class="row"><button class="btn ghost sm" data-a="mgBack">'+t('غرفتي','My room')+'</button><b style="flex:1">'+ti+'</b></div>',H=HOB.find(x=>x[0]===m.k),
+const X={};function game(){const m=MG;if(X[m.k])return X[m.k].view(m);const hd=ti=>'<div class="row"><button class="btn ghost sm" data-a="mgBack">'+t('غرفتي','My room')+'</button><b style="flex:1">'+ti+'</b></div>',H=HOB.find(x=>x[0]===m.k),
   end=x=>'<div class="card gr-end"><h2>'+t('أحسنت'+nm(),'Well done'+nm())+'!</h2><p>'+(m.msg||'')+'</p>'+(x||'')+'<div class="row" style="justify-content:center"><button class="btn" data-a="mgAgain">'+t('مرة أخرى','Again')+'</button><button class="btn ghost" data-a="mgBack">'+t('غرفتي','My room')+'</button></div></div>';
   if(m.k==='closet'){const dn=m.i>=m.l.length,id=m.l[m.i];return hd(t('أرتب الخزانة','Tidy the wardrobe'))+(dn?'<div class="gr-s nt" style="'+(HAVE.has('gr-room-nt')?'background-image:url('+R+'gr-room-nt.webp)':'')+'" id="grS">'+girl()+'<div class="gr-say">'+t('خزانتي مرتبة، تصبحون على خير!','My wardrobe is tidy, good night!')+'</div></div><button class="btn" data-a="grT" data-v="0">'+t('يوم جديد','A new day')+'</button>':
     '<div class="card mg"><p class="mg-q">'+t('أين نضع: ','Where does it go: ')+'<b>'+nm2(id)+'</b></p><div class="cl-now">'+pic(id)+'</div><p class="mute rt-m">'+num(m.i+1)+' / '+num(m.l.length)+'</p><div class="cl-g">'+PL.map(p=>'<button data-a="grP" data-v="'+p[0]+'"><span class="cl-in">'+((m.in[p[0]]||[]).slice(-3).map(x=>pic(x)).join('')||'<span class="cl-gh">'+pic(p[3])+'</span>')+'</span><b>'+t(p[1],p[2])+'</b></button>').join('')+'</div></div>')}
@@ -113,10 +119,10 @@ function game(){const m=MG,hd=ti=>'<div class="row"><button class="btn ghost sm"
   return hd(t(H[1],H[2]))+'<div class="card mg k-cook"><p class="mg-q">'+(m.end?t('كعكتي','My cake'):t(step[m.s],stE[m.s]))+'</p>'+b+'</div>'+(m.end?end():'')}
 const _vg=vGames;vGames=function(){return V.sub==='room'?(unlocked()?(MG?game():page()):_vg()):_vg()};
 const _tip=tip;tip=function(){return V.v==='games'&&V.sub==='room'?null:_tip()};
-const tile=()=>'<button class="gr-tile" data-a="grGo"><span class="gr-pv">'+(HAVE.has('gr-girl')?'<span class="gr-g mini">'+dress({s:'2',d:'2',h:'2'})+'</span>':'<img src="'+R+'ch-g2.webp" alt="">')+'</span><span class="g"><b>'+t('غرفتي','My room')+'</b><small>'+t('ألبس وأتزين وأرتب خزانتي، وهواية جديدة كل يوم','Dress up, tidy my wardrobe, and a new hobby every day')+'</small></span></button>';
-act('grGo',()=>{if(!unlocked()){lockMsg();return}if(!st().on)st().on={};MG=null;TM=0;TB='d';was=false;V={v:'games',sub:'room'};render();scrollTo(0,0)});
-const _r=render;render=function(){_r();const a=A();if(!a)return;if(V.v==='games'&&V.sub==='room'){$('nav').hidden=true;a.classList.add('in-room');document.body.classList.toggle('gr-one',!MG);if(MG&&!MG.end){if(MG.k==='sew')sew()}return}a.classList.remove('in-room');document.body.classList.remove('gr-one');
+const tile=()=>'<button class="gr-tile" data-a="grGo"><span class="gr-pv">'+(HAVE.has('gr-girl')?'<span class="gr-g mini">'+dress({s:'2',d:'2',h:'2'})+'</span>':'<img src="'+R+'ch-g2.webp" alt="">')+'</span><span class="g"><b>'+t('غرفتي','My room')+'</b><small>'+t('نلبس ونأكل ونصلي معا، ونشاط جديد كل يوم','We dress up, eat and pray together, with a new activity every day')+'</small></span></button>';
+act('grGo',()=>{if(!unlocked()){lockMsg();return}if(!st().on)st().on={};const h=new Date().getHours();MG=null;TM=h<4?4:h<11?0:h<15?1:h<17?2:h<20?3:4;TB='d';was=done();V={v:'games',sub:'room'};render();scrollTo(0,0)});
+const _r=render;render=function(){_r();const a=A();if(!a)return;if(V.v==='games'&&V.sub==='room'){$('nav').hidden=true;a.classList.add('in-room');document.body.classList.toggle('gr-one',!MG||!!X[MG.k]);if(MG&&X[MG.k]){const f=X[MG.k].mount;if(f)f(MG)}else if(MG&&!MG.end){if(MG.k==='sew')sew()}return}a.classList.remove('in-room');document.body.classList.remove('gr-one');
   if(V.v==='games'&&!V.sub&&avOf(S).g==='girl'&&unlocked()&&!(typeof DR!=='undefined'&&DR.on)&&!a.querySelector('.gr-tile')){const r=a.querySelector('.row');if(r)r.insertAdjacentHTML('afterend',tile())}};
-window.ROOM={wear,st,layers,G};
+window.ROOM={dressed,GV,goHob(v){MG=null;render();goHob(v)},wear,st,layers,G,X,HOB,GIFT,TMS,today,dress,girl,pic,im,nm2,have,wearOn:o=>Object.assign({},o),spark,star,R,day,open(k,o){MG=Object.assign({k},o||{});render();scrollTo(0,0)},close(){MG=null;was=done();render();scrollTo(0,0)},get m(){return MG},get tm(){return TM},joy(){JOY=1;const g=$('grG');if(g)g.outerHTML=girl('',null,'tap');setTimeout(()=>{JOY=0;const q=$('grG');if(q&&V.sub==='room'&&!MG)q.outerHTML=girl('',null,'tap')},1700)}};
 if($('splash').hidden)render();
 })();
