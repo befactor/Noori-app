@@ -102,7 +102,7 @@ Keep every section, button, word and feature. Do not touch JavaScript, saved dat
 ## 11. The rest of the story pages (after group 10)
 Group 8 is exactly right. Please do the same for the other story pages in which the child is present or acting: read each page's text in `STO` in public/index.html, and compare it with its picture `public/img/s<story>_<page>.webp`. Keep pages that work well without the child (close-ups of an object, a view), and keep pictures of parents, but show the child wherever the text says the child does or feels something and the picture leaves the child out. Start with page 0 of every story, because it is also the cover. Same rules, sizes and names as group 8 (`sh-<story>_<page>-b.webp`, `-g.webp`). A classmate or cousin in the girl version is a girl, in the boy version a boy. Push after every four stories, with the list of finished numbers in the commit message.
 
-**What is left (Dec 26, 16:00).** 13_0 is done, boy and girl. `docs/pages-ready/` holds finished boy pictures of 10_0, 14_0 and 18_0: copy them to `public/img/r/` unchanged and draw only the girl version of each, same scene (in the girl version of 14_0 the new pupil sitting alone is a girl in a hijab). In 10_0 the hand that reaches for the food is the left hand, because the story corrects it. Still to draw, boy and girl, in this order: 19_0 3_2 4_1 5_4 6_4 7_6 11_1 16_2 17_2, then 5_2 6_1 7_2 8_4 9_4 10_3 11_3 12_3 14_2 16_3 19_2. No other pages.
+**Done (Dec 26).** All 24 pages of this group are finished, boy and girl; the list is `SHP` in public/index.html.
 
 ## Group 12: last look at the finished screens
 
