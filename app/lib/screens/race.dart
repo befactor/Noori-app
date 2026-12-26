@@ -232,7 +232,9 @@ class _RaceScreenState extends State<RaceScreen> {
           Stars(r.medal, size: 62, pop: true),
           const SizedBox(height: 4),
           Text(
-            r.won ? t('وصلت إلى خط النهاية', 'You reached the finish line') : t('وصلت، جرب بأخطاء أقل', 'You made it, try with fewer mistakes'),
+            r.won
+                ? t('وصلت إلى خط النهاية', 'You reached the finish line')
+                : t(app.store.bg('وصلت، جرب بأخطاء أقل', 'وصلت، جربي بأخطاء أقل'), 'You made it, try with fewer mistakes'),
             textAlign: TextAlign.center,
             style: disp(24),
           ),

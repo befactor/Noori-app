@@ -249,7 +249,7 @@ class _SetupScreenState extends State<SetupScreen> {
     return Column(
       children: [
         const SizedBox(height: 10),
-        Text(t('اختر شخصيتك يا ${s.name}', 'Pick your character, ${s.name}'), textAlign: TextAlign.center, style: disp(28)),
+        Text(t('${s.bg('اختر', 'اختاري')} شخصيتك يا ${s.name}', 'Pick your character, ${s.name}'), textAlign: TextAlign.center, style: disp(28)),
         Expanded(
           child: LayoutBuilder(
             builder: (_, c) => Center(
@@ -287,7 +287,7 @@ class _SetupScreenState extends State<SetupScreen> {
   Widget _world(App app) {
     final s = app.store, t = app.t;
     return _page(
-      title: t('اختر عالمك', 'Choose your world'),
+      title: t(s.bg('اختر عالمك', 'اختاري عالمك'), 'Choose your world'),
       icon: 'r/ui-spark',
       children: [
         LayoutBuilder(

@@ -112,7 +112,7 @@ void main() {
         });
         testWidgets('setup', (t) async {
           for (var i = 0; i < 4; i++) {
-            await open(t, size, newStore(lang: lang, girl: i == 2), SetupScreen(key: ValueKey(i), step: i, onDone: () {}));
+            await open(t, size, newStore(lang: lang, girl: i == 2, name: i == 2 ? 'مريم' : 'سالم'), SetupScreen(key: ValueKey(i), step: i, onDone: () {}));
             await t.pump(const Duration(seconds: 1));
             await picture(t, n('02-setup$i'));
           }

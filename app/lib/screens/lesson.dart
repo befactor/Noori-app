@@ -104,7 +104,7 @@ class _LessonScreenState extends State<LessonScreen> {
             ? t('نستمع للسورة أولا', 'First we listen')
             : l.phase == Phase.link
             ? t('نربط الآيات من البداية', 'We link from the start')
-            : t('استمع جيدا', 'Listen carefully'),
+            : t(s.bg('استمع جيدا', 'استمعي جيدا'), 'Listen carefully'),
       ),
     };
     return Column(
@@ -485,7 +485,7 @@ class _DoneState extends State<_Done> {
           ),
           Text(t('ما شاء الله يا ${s.name}', 'Masha Allah ${s.name}'), textAlign: TextAlign.center, style: disp(34)),
           Text(
-            t(s.bg('حفظت سورة ${widget.surah.ar}', 'حفظتِ سورة ${widget.surah.ar}'), 'You memorized Surah ${widget.surah.en}'),
+            t('حفظت سورة ${widget.surah.ar}', 'You memorized Surah ${widget.surah.en}'),
             textAlign: TextAlign.center,
             style: disp(24, color: app.world.pri),
           ),
@@ -513,7 +513,7 @@ class _DoneState extends State<_Done> {
             width: double.infinity,
             child: BigButton(
               text: t('سباق الآيات', 'Verse race'),
-              sub: t('اربح النجمة الثالثة', 'Win the third star'),
+              sub: t(s.bg('اربح النجمة الثالثة', 'اربحي النجمة الثالثة'), 'Win the third star'),
               picture: 'r/ui-flag',
               onTap: () => Navigator.pushReplacement(context, rise<void>(RaceScreen(surah: widget.surah))),
             ),

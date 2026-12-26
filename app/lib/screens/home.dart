@@ -158,7 +158,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             scale: .025,
                             period: const Duration(milliseconds: 1800),
                             child: BigButton(
-                              text: next == null ? t('راجع سورك', 'Review your surahs') : t('هيا نحفظ', 'Let\'s memorize'),
+                              text: next == null ? t(s.bg('راجع سورك', 'راجعي سورك'), 'Review your surahs') : t('هيا نحفظ', 'Let\'s memorize'),
                               sub: next == null ? null : t('سورة ${next.ar}', 'Surah ${next.en}'),
                               picture: 'r/ui-play',
                               height: isShort(context) ? 60 : 82,
