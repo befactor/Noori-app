@@ -2,7 +2,7 @@
 import glob, os, json
 from PIL import Image
 d='public/img/r/'
-have=[os.path.basename(f)[:-5] for f in sorted(glob.glob(d+'*.webp')) if os.path.basename(f).split('-')[0] in ('gr','rt','rm','ed','ps','ho','cs') or os.path.basename(f)[:6] in ('hb-sew','hb-coo','hb-gar','hb-poo','hb-rea')]
+have=[os.path.basename(f)[:-5] for f in sorted(glob.glob(d+'*.webp')) if os.path.basename(f).split('-')[0] in ('gr','rt','rm','ed','ps','ho','cs','tf','ui') or os.path.basename(f)[:6] in ('hb-sew','hb-coo','hb-gar','hb-poo','hb-rea')]
 bb={}
 for h in have:
     if h[:3]=='gr-' and len(h)==5:

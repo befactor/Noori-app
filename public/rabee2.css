@@ -176,3 +176,8 @@ body #splash #dua::before{content:"";position:absolute;z-index:-1;left:50%;top:5
 /* surah pictures, prayer tiles */
 .tf-g button{padding:6px 6px 10px}.tf-i{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;display:block}.tf-h{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:20px;display:block}
 .sl-p{grid-template-columns:repeat(6,1fr)}.sl-p button{grid-column:span 2}.sl-p button:nth-child(n+4){grid-column:span 3}
+.ui-e{width:1.45em;height:1.45em;object-fit:contain;vertical-align:-.35em;display:inline-block;margin-inline:2px;pointer-events:none}
+.pc-e>.ui-e,.ic>.ui-e,.hq>.ui-e{margin:0;vertical-align:middle}
+
+.cd-im{width:100%;aspect-ratio:16/7;object-fit:cover;border-radius:18px;display:block}.cd-sq{width:64px;height:64px;border-radius:16px;object-fit:cover;flex:none}
+.mg.k-cook .ck-b.ovn{position:relative}.mg.k-cook .ck-b.ovn>img{width:290px;height:290px}.mg.k-cook .ck-b.ovn span{position:absolute;inset:0;display:grid;place-items:center;padding-top:26px}.mg.k-cook .ck-b.ovn span img{width:104px;height:104px;animation:bob 1.4s infinite}
