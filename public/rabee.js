@@ -178,6 +178,32 @@ avSvg=function(a){return '<svg viewBox="0 0 100 100" aria-hidden="true"><rect wi
 avModal=function(){const a=AVT,g=a.g==='girl'?'girl':'boy';
   modal('<h2>'+t('اختر شخصيتك','Choose your character')+'</h2><div class="avrow ch-g"><button class="chip '+(g==='boy'?'on':'')+'" data-a="avSet" data-k="g" data-v="boy">'+t('ولد','Boy')+'</button><button class="chip '+(g==='girl'?'on':'')+'" data-a="avSet" data-k="g" data-v="girl">'+t('بنت','Girl')+'</button></div><div class="ch-grid">'+[1,2,3,4].map(i=>'<button class="ch-c '+((a.ch||1)===i?'on':'')+'" data-a="avSet" data-k="ch" data-v="'+i+'" aria-label="'+t(CHN[g][i-1][0],CHN[g][i-1][1])+'"><img src="'+R+'ch-'+g[0]+i+'.webp" alt=""></button>').join('')+'</div><div class="row"><button class="btn" data-a="avSave">'+t('هذا أنا','This is me')+'</button><button class="btn ghost" data-a="close">'+t('إلغاء','Cancel')+'</button></div>')};
 
+/* ================= learning games: choose what to learn, then the game; the question is heard before play ================= */
+const WN=['صفر','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة','أحد عشر','اثنا عشر','ثلاثة عشر','أربعة عشر','خمسة عشر','ستة عشر','سبعة عشر','ثمانية عشر','تسعة عشر','عشرون'];
+window.nWord=n=>S.lang==='ar'?WN[n]||String(n):String(n);
+const TPI={mix:()=>'<i>أ</i><i>B</i><i>3</i>',let:()=>'<i>أ</i><i>ب</i><i>ت</i>',en:()=>'<i>A</i><i>B</i><i>C</i>',num:()=>'<i>1</i><i>2</i><i>3</i>',shp:()=>[0,1,2].map(i=>shp(SH[i],['#FF7EB6','#4FC3F7','#FFB74D'][i])).join(''),col:()=>[0,1,3].map(i=>'<u style="background:'+CLR[i][2]+'"></u>').join('')};
+const TPO=['mix','let','en','num','shp','col'],tpOf=()=>TOP2.find(x=>x[0]===S.topic)||TOP2[0],spk='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg>';
+const lnCard=()=>'<div class="card" id="lnPick"><h2>'+t('ماذا تحب أن تتعلم باللعب اليوم؟','What would you like to learn by playing today?')+'</h2><div class="ln-g">'+TPO.map((k,i)=>{const x=TOP2.find(y=>y[0]===k);return '<button class="ln-t c'+i+'" data-a="lnT" data-v="'+k+'"><span dir="ltr">'+TPI[k]()+'</span><b>'+t(x[1],x[2])+'</b></button>'}).join('')+'</div></div>';
+const lnPage=()=>{const x=tpOf(),i=TPO.indexOf(x[0]);return '<div class="row"><button class="btn ghost sm" data-a="lnB">'+t('رجوع','Back')+'</button><b style="flex:1">'+t('ألعاب الحركة والتعلم','Action games that teach')+'</b></div><div class="ln-t ln-h c'+i+'"><span dir="ltr">'+TPI[x[0]]()+'</span><b>'+t(x[1],x[2])+'</b></div><div class="card"><h2>'+t('اختر اللعبة','Choose the game')+'</h2><div class="list">'+Object.keys(ARC).map(k=>'<button class="item" data-a="game" data-v="'+k+'"><span class="g"><b>'+t(ARC[k][0],ARC[k][1])+'</b><span class="mute">'+t(ARC[k][2],ARC[k][3])+'</span></span></button>').join('')+'</div></div>'};
+const _vg=vGames;vGames=function(){return V.sub==='learn'?lnPage():_vg()+lnCard()};
+act('lnT',v=>{if(!unlocked()){lockMsg();return}S.topic=v;save();V={v:'games',sub:'learn'};render();window.scrollTo(0,0)});
+act('lnB',()=>{V={v:'games'};render();const c=$('lnPick');if(c)c.scrollIntoView({block:'center'})});
+const _go=go;go=function(v,o){const back=v==='games'&&V.v==='game'&&G&&G.arc;_go(v,o);if(back&&V.v==='games'){V.sub='learn';render()}};
+/* true when the teacher really has a voice for the whole sentence */
+const canSay=x=>{if(S.mute)return false;if(S.lang!=='ar')return canSpeak();try{const p=VC&&VC.state==='running'&&vParse2(x);return !!p&&!p.rest}catch(e){return false}};
+let AQ=0,aqEnd=null;
+window.askQ=function(g){const my=++AQ,x=t(g.q.s[0],g.q.s[1]),said=canSay(x);g.ask=g.waiting=true;g.askPic=!said;
+  aqEnd=()=>{if(my!==AQ)return;AQ++;g.ask=g.waiting=false;if(G===g&&V.v==='game')aqDraw()};const end=aqEnd;aqDraw();
+  if(said){sayL(x,S.lang,()=>setTimeout(end,250));setTimeout(end,9000)}else setTimeout(end,3500)};
+const aqSoon=g=>{g.ask=g.waiting=true;setTimeout(()=>{if(G===g&&!g.over&&V.v==='game')askQ(g);else g.ask=g.waiting=false},30)};
+const _an=arcNext;arcNext=function(){_an();aqSoon(G)};
+const _ngr=newGame;newGame=function(id){_ngr(id);if(G&&G.id==='arun')aqSoon(G)};
+function aqDraw(){const c=document.querySelector('#app .card.gplay'),g=G;if(!c)return;c.querySelectorAll('.aq,.aq-re').forEach(e=>e.remove());if(!g||!g.arc||g.over||V.v!=='game')return;
+  if(!g.ask){c.insertAdjacentHTML('beforeend','<button class="aq-re" data-a="aqAgain" aria-label="'+t('اسمع السؤال مرة أخرى','Hear the question again')+'">'+spk+'</button>');return}
+  const q=g.q;c.insertAdjacentHTML('beforeend','<div class="aq'+(g.askPic?' pic':'')+'"><button class="aq-ear" data-a="aqAgain" aria-label="'+t('اسمع السؤال مرة أخرى','Hear the question again')+'">'+spk+'</button><b>'+t(q.s[0],q.s[1])+'</b>'+(g.askPic?'<span class="aq-p">'+optH(q.tp,q.i)+'</span>':'')+'<button class="btn" data-a="aqGo">'+t('ابدأ اللعب','Start')+'</button></div>')}
+act('aqAgain',()=>{if(G&&G.arc&&!G.over&&!G.lock&&(G.ask||!G.waiting))askQ(G)});
+act('aqGo',()=>{shh();if(aqEnd)aqEnd()});
+
 /* ================= screens ================= */
 const _tip=tip;tip=function(){if(V.v==='home'&&V.sub==='ramadan')return null;if(V.v==='surahs'&&V.lr)return null;return _tip()};
 const lockCard=()=>{const d=todayLog();return '<div class="card" id="rbLock"><h2>'+t('الألعاب اليوم','Games today')+'</h2><p class="mute">'+(unlocked()?t('مفتوحة الآن.','Open now.'):d.lk?t('أغلقتها حتى نهاية اليوم. تعود غدا إلى خطوات اليوم.','You locked them until the end of today. Tomorrow the daily steps apply again.'):t('مغلقة حتى يكمل الطفل خطوات اليوم.','Closed until the daily steps are done.'))+'</p>'+(unlocked()?'<button class="btn" data-a="jLock">🔒 '+t('أغلق الألعاب الآن','Lock the games now')+'</button>':'<button class="btn" data-a="jOpen">🔓 '+t('افتح الألعاب اليوم','Open the games today')+'</button>')+'</div>'};
@@ -190,6 +216,7 @@ const _rr=render;render=function(){if($('splash').hidden&&scGate())return;_rr();
   if(V.v==='surahs'&&!V.race&&!V.cert&&!a.querySelector('.rb-rec')){const m=a.querySelector('.map,.list');if(m)m.insertAdjacentHTML('beforebegin',recBtn())}
   if(V.v==='surahs'&&V.race&&!V.lr&&!a.querySelector('.lr-sw')){const r=a.querySelector('.row');if(r)r.insertAdjacentHTML('afterend',sw())}
   if(V.v==='lesson'&&!a.querySelector('.rb-rec')){const c=a.querySelector('.card');if(c)c.insertAdjacentHTML('beforebegin',recBtn())}
+  if(V.v==='game'&&G&&G.arc)aqDraw();
   if(V.v==='games'&&!(typeof DR!=='undefined'&&DR.on)&&unlocked()&&!a.querySelector('.rb-lk')){const r=a.querySelector('.row');if(r)r.insertAdjacentHTML('beforeend','<button class="btn ghost sm rb-lk" data-a="jLock">🔒 '+t('أغلق الألعاب','Lock games')+'</button>')}
   if(V.v==='parent'&&ptab==='set'&&!a.querySelector('#rbLock')){const c=a.querySelector('.card');if(c){const pc=$('cLim')&&$('cLim').closest('.card');if(pc)pc.insertAdjacentHTML('afterend',scCard());c.insertAdjacentHTML('beforebegin',lockCard());c.insertAdjacentHTML('afterend','<div class="card"><h2>'+t('صوت القارئ','Reciter')+'</h2>'+recBtn()+'</div>')}}};
 if($('splash').hidden)render();
