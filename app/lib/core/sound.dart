@@ -40,6 +40,8 @@ class ReciterFiles {
   static const _host = 'https://everyayah.com/data';
   final _busy = <String, Future<File>>{};
 
+  static String address(Reciter r, int surah, int ayah) => '$_host/${r.folder}/${_three(surah)}${_three(ayah)}.mp3';
+
   static String _three(int n) => n.toString().padLeft(3, '0');
 
   /// Throws [AudioUnavailable] when the recording is not saved and can't be downloaded.
@@ -124,10 +126,16 @@ class DeviceSound implements Sound {
   Future<Duration> reciteAyah(Reciter r, int surah, int ayah) async {
     final my = ++_turn;
     _progress.value = 0;
-    final f = await _files.get(r, surah, ayah);
+    final f = kIsWeb ? null : await _files.get(r, surah, ayah);
     if (my != _turn) return Duration.zero;
     if (_voice.playing) await _voice.pause();
-    final d = await _voice.setFilePath(f.path) ?? const Duration(seconds: 3);
+    final Duration d;
+    try {
+      // the browser copy, made only for trying the screens, has no files of its own
+      d = await (f == null ? _voice.setUrl(ReciterFiles.address(r, surah, ayah)) : _voice.setFilePath(f.path)) ?? const Duration(seconds: 3);
+    } on PlayerException {
+      throw AudioUnavailable();
+    }
     if (my != _turn) return Duration.zero;
     await _playToEnd(my);
     return d;
@@ -135,6 +143,7 @@ class DeviceSound implements Sound {
 
   @override
   Future<void> saveSurah(Reciter r, Surah s) async {
+    if (kIsWeb) return;
     for (var i = 1; i <= s.verses.length; i++) {
       try {
         await _files.get(r, s.id, i);
