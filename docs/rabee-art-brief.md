@@ -88,3 +88,13 @@ Our story pages are pretty, but the child of the story is missing from them. Rep
 - sh-18_2 (s18_2): the child takes coins from the sheep money box to give them away, warm clothes in a bag
 - sh-19_3 (s19_3): the child proudly holds the repaired red toy plane
 Do all the -b pictures of the first eight scenes and their -g pictures, push, then the other eight, push.
+
+## 9. Stickers and helper hand (after group 8)
+Six stickers for the drawing board, same rich 3D style as the `ic-*.webp` icons, transparent 256x256, in `public/img/r/`: sk-star, sk-moon, sk-heart, sk-flower, sk-sun, sk-butterfly (butterfly without a face). Also `hand.webp` (transparent 220x280): a friendly child's pointing hand, index finger up, soft cartoon style.
+
+## 10. Screen design (after group 9)
+Phone-size pictures of the main screens are in `docs/screens/` on this branch (home, games, learning topics, habits and adhkar, Quran map, stories, story page, drawing, Ramadan, parents, printables). Look at every one as a children's app designer (users are 3 to 10 years old, Arabic, right to left).
+1. Write `docs/screens/review.md`: for each screen the 2 or 3 changes that make it clearer and nicer for a child, most important first.
+2. Make the redesign yourself as one stylesheet, `public/rabee-look.css`, loaded after `rabee.css`. Use only the class names and ids that are in the code now; it must work with all five themes (`html[data-th]`) and both directions, at 320 to 430 px width, with text contrast of at least 4.5 to 1 and touch targets of at least 44 px.
+3. Any new picture it needs: `public/img/r/ui-*.webp`, same style as the other pictures and the same picture rules.
+Keep every section, button, word and feature. Do not touch JavaScript, saved data or other files. Commit both to branch rabee-art.
