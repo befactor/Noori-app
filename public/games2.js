@@ -133,11 +133,9 @@
         return src;
       }
       switch(kind){
-        case 'coin':voice(920,1060,.14,.15);voice(1420,1600,.18,.09,'sine',.09);break;
-        case 'pad0':case 'pad1':case 'pad2':case 'pad3':{
-          const f=[392,494,587,784][+kind[3]];
-          voice(f*.99,f,.39,.13);voice(f*2,f*2,.23,.037);break;
-        }
+        case 'coin':voice(5200,4300,.06,.2,'noise');voice(2350,2300,.09,.06,'triangle');break;
+        // The four pads answer with a drop, a wooden click, a bird and a clap.
+        case 'pad0':case 'pad1':case 'pad2':case 'pad3':window.nzPad&&nzPad(+kind[3]);break;
         case 'pop':voice(310,1080,.17,.23);break;
         case 'splash':voice(4400,650,.48,.32,'noise');voice(340,850,.18,.16,'sine',.09);break;
         case 'pour':
@@ -146,7 +144,7 @@
           break;
         case 'clink':voice(1390,1385,.21,.07);voice(2110,2100,.27,.04,'sine',.055);break;
         case 'blend':return voice(74,190,5.85,.06,'sawtooth');
-        case 'toot':voice(471,569,.19,.12);voice(470,512,.32,.12,'sine',.2);break;
+        case 'toot':for(let i=0;i<3;i++)voice(900,2100,.16,.2,'noise',i*.17);break;
         case 'sizzle':voice(8200,3800,.42,.19,'noise');break;
         case 'whoosh':voice(360,2600,.33,.35,'noise');break;
         case 'boing':voice(360,90,.33,.16,'triangle');voice(100,320,.25,.1,'sine',.13);break;
@@ -695,7 +693,6 @@
     later(g,()=>{g.waiting=false;actWudu(g,key)},reduced.matches?140:704);
   }
   function wudu(g) {
-    const help=g.score<g.total&&(!g.level||g.msg);
     const steps=washing.map(([key,a,e],i)=>`<span class="${i===g.score?'now':''}">
       ${i<g.score?washPic(key):num(i+1)}</span>`).join('');
     if(g.waiting) return `<div class="g2-water">${washPic('feet')}<strong>${washLine(7)}</strong><div class="g2-track">${steps}</div></div>`;
@@ -705,11 +702,11 @@
     }).join('');
     return `<div class="g2-water">
       <div class="al-fountain" aria-hidden="true">${repeat(3,i=>`<i style="animation-delay:-${i*.54}s"></i>`)}</div>
-      <div class="v3-source">${g.score?washPic(washing[g.score-1][0]):''}
+      <div class="v3-source"><span class="wu-now">${washPic(washing[g.score][0])}</span>
         ${piece('water',t('قطرة ماء','Water drop'),pic('drop'),'v3-drop')}</div>
-      <strong>${t('اسحب قطرة الماء إلى الصورة','Drag the drop to the picture')}</strong>
+      <strong>${t('اسحب القطرة إلى الصورة نفسها','Drag the drop to the same picture')}</strong>
       <div class="g2-track">${steps}</div></div>
-      <div class="g2-question">${speakBtn()}${message(g,help?washLine(g.score):g.score?t('ما الخطوة التالية؟','What comes next?'):t('بماذا نبدأ؟','What comes first?'))}</div>
+      <div class="g2-question">${speakBtn()}${message(g,washLine(g.score))}</div>
       <div class="g2-steps">${choices}</div>`;
   }
   function nextLetters(g) {
@@ -799,8 +796,9 @@
     if (washing[g.score][0]!==v) {
       retry(g,washLine(g.score)); speak(g); return;
     }
-    chain(g,true);say(washLine(g.score));
+    chain(g,true);
     g.score++;
+    if(g.score<g.total)say(washLine(g.score));
     if (g.score===g.total) {
       g.waiting=true;
       sfx('ok');

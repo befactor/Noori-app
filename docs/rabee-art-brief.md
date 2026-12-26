@@ -60,3 +60,8 @@ No people, no faces, no readable text, no Quran words.
 - rd-8 the Kaaba, simple and respectful, with its band as plain areas
 - rd-9 charity (zakat) box with coins and a heart
 Also one colour icon in the style of the `ic-*.webp` icons: ic-ramadan (transparent 256x256, crescent with a small lantern hanging from it).
+
+## 7. Colouring pages for the drawing section (right after group 6, same line style and rules as group 6)
+Lovely, lively children's colouring-book pages, each one a small scene with a clear main subject and 2 or 3 simple things around it. Transparent, 1000x1000, closed outlines, no people, no faces on objects.
+- cp-mosque (small neighbourhood mosque with palm trees), cp-house (cosy house with a garden), cp-flower (big flowers and leaves), cp-fish (a cute fish with corals and bubbles; a fish may have a face)
+- cp-butterfly (big patterned butterfly over flowers), cp-car (rounded cute car on a road with a cloud and sun), cp-boat (sail boat on waves), cp-lantern (lantern hanging from a tree branch with stars)

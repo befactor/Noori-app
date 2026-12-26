@@ -53,27 +53,6 @@
       var e=b.querySelector('.emo');
       if(e&&!e.querySelector('.nz')&&GAMEI.indexOf(b.dataset.v)>=0){e.dataset.icon='game';e.innerHTML=pic('ic-game-'+b.dataset.v);}
     });
-    var sound=app.querySelector('.bgmb');
-    if(sound){
-      sound.setAttribute('aria-label',ar?'صوت الخلفية':'Background audio');
-      sound.setAttribute('aria-pressed',String(!sound.classList.contains('off')));
-    }
-    var firstDhikr=app.querySelector('.item.dh');
-    var adhkar=firstDhikr && firstDhikr.closest('.card');
-    var heading=adhkar && adhkar.querySelector('h2');
-    var banner=app.querySelector('.bnr');
-    if(heading&&banner&&!app.querySelector('.nz-jump')){
-      var jump=document.createElement('button');
-      jump.className='btn sm nz-jump';
-      jump.textContent=heading.textContent;
-      jump.addEventListener('click',function(){
-        adhkar.tabIndex=-1;
-        adhkar.focus({preventScroll:true});
-        adhkar.scrollIntoView({block:'start'});
-      });
-      banner.after(jump);
-    }
-
     /* During recitation the lesson uses the child’s avatar for their turn. */
     app.querySelectorAll('.teach').forEach(function(t){
       if(t.querySelector('img.tch'))return;
@@ -103,9 +82,6 @@
     deco();
     var mo=new MutationObserver(later);
     ['app','nav'].forEach(function(id){var e=document.getElementById(id);if(e)mo.observe(e,{childList:true,subtree:true})});
-    document.addEventListener('click',function(e){
-      if(e.target.closest('.bgmb'))later();
-    });
     window.addEventListener('pageshow',later);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
