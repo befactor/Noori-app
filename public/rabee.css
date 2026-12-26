@@ -196,3 +196,10 @@ body #splash{background:var(--n-bg2) url(img/r/bg-noor.webp) center top/cover no
 #app #dcard.gplay{padding:12px!important;background:#fff;border:0}#app .g2-board.lantern .gmsc,#app .g2-board.lantern .v3-pet{display:none}
 .ln-h i{text-align:center;font-style:normal}
 #app .scn:has(img[src*="/sh-"]) .sav{display:none}
+/* Last look: verse right under its title, parents' tabs in two even rows, Funk as a wide tile like the river. */
+#app .dhikr>b:first-child{display:block;margin-bottom:4px}#app .dhikr>b:first-child+br{display:none}
+#app .chips:has([data-a=ptab]){display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}#app .chips [data-a=ptab]{grid-column:span 2;padding-inline:4px;white-space:normal}#app .chips [data-a=ptab]:nth-child(n+4){grid-column:span 3}
+html #app .fk-tile{grid-column:1/-1;display:grid;grid-template-columns:38% 1fr;grid-template-rows:auto auto;gap:1px 10px;text-align:start;justify-items:start;padding:8px 10px;min-height:112px}
+html #app .fk-tile::before{grid-row:1/3;width:100%;height:100px;align-self:center}html #app .fk-tile b{align-self:end;font-size:20px}html #app .fk-tile span{align-self:start}
+html #app .rv-tile{order:-2}html #app .fk-tile{order:-1}
+html #app .g2-tiles .g2-tile:nth-child(6):nth-last-child(-n+2){grid-column:1/-1}
