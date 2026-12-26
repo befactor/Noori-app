@@ -66,11 +66,11 @@ act('wk',v=>{const p=v.split('|'),k=p[0],id=p[1],d=p[2];if(!/^\d{4}-\d\d-\d\d$/.
   if(WK===0&&total(ds)>=goalN()&&!S.wd[w]){S.wd[w]=1;save();try{boom()}catch(e){}sfx('win');modal('<h2>'+t('وصلت إلى هدف الأسبوع','You reached the weekly goal')+esc(nm())+'!</h2><div class="rb-big">'+rIcon(thKey(),0)+'</div><p>'+(rewT()?t('مكافأتك: ','Your reward: ')+'<b>'+esc(rewT())+'</b>':'')+'</p><button class="btn" data-a="close">'+t('الحمد لله','Alhamdulillah')+'</button>');return}
   if(k==='p')say(t('تقبل الله صلاتك'+nm(),'May Allah accept your prayer'+nm()));else if(k==='f')say(t('تقبل الله صيامك'+nm(),'May Allah accept your fast'+nm()));else say(t('بارك الله فيك'+nm(),'Well done'+nm()))});
 /* parents (PIN): picture cards of habits, the goal and the reward */
-let HT='pm';
+let HT='pm',HE='';
 function wkModal(){const top=document.querySelector('#modal .card'),y=top?top.scrollTop:0;
   modal('<h2>'+t('جدول العادات','Habits chart')+'</h2><p class="mute">'+t('اضغط على الصورة لتضيف العادة أو تخفيها. ما أنجزه الطفل يبقى محفوظا.','Tap a picture to add or hide a habit. What the child has done stays saved.')+'</p>'+
    GR.map(g=>'<h3>'+t(g[1],g[2])+'</h3><div class="hbg">'+HB.filter(x=>x[1]===g[0]).map(x=>{const on=S.custom.some(h=>h.id===NEWID(x[0]));return '<button class="hbc '+(on?'on':'')+'" data-a="wkHb" data-v="'+x[0]+'" aria-pressed="'+on+'">'+ico('hb-'+x[0],x[4])+'<b>'+t(x[2],x[3])+'</b></button>'}).join('')+S.custom.filter(h=>!keyOf(h)&&hTime(h)===g[0]).map(h=>'<button class="hbc on" data-a="wkCd" data-v="'+esc(h.id)+'">'+hIcon(h)+'<b>'+esc(h.name)+'</b></button>').join('')+'</div>').join('')+
-   '<h3>'+t('عادة أخرى','Another habit')+'</h3><div class="chips">'+GR.map(g=>'<button class="chip '+(HT===g[0]?'on':'')+'" data-a="wkT" data-v="'+g[0]+'">'+t(g[1],g[2])+'</button>').join('')+'</div><div class="row"><label class="field" style="flex:1">'+t('اسم العادة','Habit name')+'<input id="wkIn" maxlength="24"></label><button class="btn sm" data-a="wkAdd" style="align-self:flex-end">'+t('أضف','Add')+'</button></div>'+
+   '<h3>'+t('عادة أخرى','Another habit')+'</h3><div class="chips">'+GR.map(g=>'<button class="chip '+(HT===g[0]?'on':'')+'" data-a="wkT" data-v="'+g[0]+'">'+t(g[1],g[2])+'</button>').join('')+'</div><div class="row"><label class="field" style="flex:1">'+t('اسم العادة','Habit name')+'<input id="wkIn" maxlength="24"></label><button class="btn ghost sm wk-emo" data-a="wkEm" aria-label="'+t('اختر الصورة','Choose the picture')+'" style="align-self:flex-end">'+(HE?emo(HE):t('الصورة','Picture'))+'</button><button class="btn sm" data-a="wkAdd" style="align-self:flex-end">'+t('أضف','Add')+'</button></div>'+
    '<h3>'+t('هدف الأسبوع','Weekly goal')+'</h3><div class="row wk-goal"><button class="btn ghost sm" data-a="wkG" data-v="-5">−</button><b>'+num(goalN())+' '+t('نقطة','points')+'</b><button class="btn ghost sm" data-a="wkG" data-v="5">+</button></div>'+
    '<h3>'+t('المكافأة','Reward')+'</h3><div class="chips">'+S.rewards.map((r,i)=>'<button class="chip '+(rewT()===r?'on':'')+'" data-a="wkR" data-v="'+i+'">'+esc(r)+'</button>').join('')+'</div>'+
    '<button class="btn" data-a="wkEnd">'+t('تم','Done')+'</button>');const c=document.querySelector('#modal .card');if(c)c.scrollTop=y}
@@ -78,7 +78,9 @@ act('wkEdit',()=>askPin(()=>{closeModal();wkModal()}));
 act('wkHb',v=>{const id=NEWID(v),had=S.custom.some(h=>h.id===id);S.custom=had?S.custom.filter(h=>h.id!==id):S.custom.concat([mk(v)]);save();wkModal()});
 act('wkCd',(v,b)=>{if(!b.dataset.sure){b.dataset.sure=1;b.querySelector('b').textContent=t('إخفاء؟','Remove?');return}S.custom=S.custom.filter(h=>h.id!==v);save();wkModal()});
 act('wkT',v=>{HT=v;const n=$('wkIn').value;wkModal();$('wkIn').value=n});
-act('wkAdd',()=>{const n=$('wkIn').value.trim();if(n){S.custom.push({id:'h'+Date.now(),name:n,t:HT});save();wkModal()}});
+const wkAdd=()=>{const n=$('wkIn').value.trim();if(!n){$('wkIn').focus();return}if(!HE){wkPick(n,true);return}S.custom.push({id:'h'+Date.now(),name:n,t:HT,e:HE});HE='';save();wkModal()};
+const wkPick=(n,add)=>emoPick(e=>{HE=e;wkModal();$('wkIn').value=n;if(add)wkAdd()},()=>{wkModal();$('wkIn').value=n});
+act('wkAdd',wkAdd);act('wkEm',()=>wkPick($('wkIn').value.trim()));
 act('wkG',v=>{S.wg=Math.max(5,Math.min(200,goalN()+ +v));save();wkModal()});
 act('wkR',v=>{S.wr=S.rewards[+v];save();wkModal()});
 act('wkEnd',()=>{closeModal();render()});
@@ -148,7 +150,7 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closes
 /* first day of Ramadan and length of the month by the Umm al-Qura calculation; the sighting can move it a day */
 const RT=[['2026-02-18',30],['2027-02-08',29],['2028-01-28',29],['2029-01-16',29],['2030-01-05',30],['2030-12-26',29],['2031-12-16',29],['2032-12-04',30],['2033-11-23',30],['2034-11-12',30],['2035-11-01',30],['2036-10-21',29]];
 const UT=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10)),D1=864e5;
-window.ramadan=function(today){const n=UT(today||day());for(const [s,len] of RT){const adj=(S.rm||{})[s]||{s:0,l:0},a=UT(s)+adj.s*D1,m=Math.max(29,Math.min(30,len+(adj.l||0))),e=a+m*D1;
+window.ramadan=function(today){const n=UT(today||window.RSIM||day());for(const [s,len] of RT){const adj=(S.rm||{})[s]||{s:0,l:0},a=UT(s)+adj.s*D1,m=Math.max(29,Math.min(30,len+(adj.l||0))),e=a+m*D1;
   if(n<a)return{k:'before',left:(a-n)/D1,key:s,date:a};if(n<e)return{k:'in',d:(n-a)/D1+1,left:(e-n)/D1,key:s,len:m};if(n<e+3*D1)return{k:'eid',d:(n-e)/D1+1,key:s}}return{k:'none'}};
 const dy=n=>S.lang==='ar'?(n===1?'يوم واحد':n===2?'يومان':n<=10?num(n)+' أيام':num(n)+' يوما'):n+(n===1?' day':' days');
 const dfmt=ms=>new Date(ms).toLocaleDateString(S.lang==='ar'?'ar-EG':'en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
@@ -204,6 +206,7 @@ function aqDraw(){const c=document.querySelector('#app .card.gplay'),g=G;if(!c)r
 act('aqAgain',()=>{if(G&&G.arc&&!G.over&&!G.lock&&(G.ask||!G.waiting))askQ(G)});
 act('aqGo',()=>{shh();if(aqEnd)aqEnd()});
 
+window.RB={im,ico,lib,keyOf,NEWID,HB,hName,weekCard,adhCard,wkModal,RT,UT,D1,dfmt,dy,lg,act,DN,rmModal,chOf};
 /* ================= screens ================= */
 const _tip=tip;tip=function(){if(V.v==='home'&&V.sub==='ramadan')return null;if(V.v==='surahs'&&V.lr)return null;return _tip()};
 const lockCard=()=>{const d=todayLog();return '<div class="card" id="rbLock"><h2>'+t('الألعاب اليوم','Games today')+'</h2><p class="mute">'+(unlocked()?t('مفتوحة الآن.','Open now.'):d.lk?t('أغلقتها حتى نهاية اليوم. تعود غدا إلى خطوات اليوم.','You locked them until the end of today. Tomorrow the daily steps apply again.'):t('مغلقة حتى يكمل الطفل خطوات اليوم.','Closed until the daily steps are done.'))+'</p>'+(unlocked()?'<button class="btn" data-a="jLock">🔒 '+t('أغلق الألعاب الآن','Lock the games now')+'</button>':'<button class="btn" data-a="jOpen">🔓 '+t('افتح الألعاب اليوم','Open the games today')+'</button>')+'</div>'};
@@ -211,7 +214,7 @@ const SCN=[['games','الألعاب','Games'],['draw','الرسم والتلوي
 const scCard=()=>'<div class="card" id="rbSc"><h2>'+t('ما الذي يحسب من وقت الشاشة','What counts as screen time')+'</h2><p class="mute">'+t('القسم غير المحسوب يوقف العداد ويبقى مفتوحا بعد انتهاء الوقت. يمكنك تغييره في أي يوم.','A section that does not count pauses the timer and stays open when time is up. Change it any day.')+'</p><div class="list">'+SCN.map(x=>'<button class="item sc-r" data-a="scT" data-v="'+x[0]+'" role="switch" aria-checked="'+counts(x[0])+'"><b class="g">'+t(x[1],x[2])+'</b><small>'+(counts(x[0])?t('يحسب','Counts'):t('لا يحسب','Free'))+'</small><span class="sc-s '+(counts(x[0])?'on':'')+'"><i></i></span></button>').join('')+'</div><p class="mute">'+t('حسب اليوم: ','Counted today: ')+num(Math.floor((S.cu[day()]||0)/60))+t(' دقيقة',' min')+(S.limit?t(' من ',' of ')+num(S.limit+(S.extra[day()]||0)):t(' · لا يوجد حد يومي',' · no daily limit'))+'</p></div>';
 act('scT',v=>{S.sc=Object.assign({},S.sc);S.sc[v]=counts(v)?0:1;save();scSync();const c=$('rbSc');if(c)c.outerHTML=scCard()});
 const _rr=render;render=function(){if($('splash').hidden&&scGate())return;_rr();const a=A();if(!a)return;
-  if(V.v==='home'&&V.sub==='ramadan'){$('nav').hidden=true;a.innerHTML=rmHtml();return}
+  if(V.v==='home'&&V.sub==='ramadan'){$('nav').hidden=true;a.innerHTML=(window.rmPage||rmHtml)();return}
   if(V.v==='home'&&!V.sub){const hr=$('hero');if(hr&&!hr.querySelector('.rb-ch'))hr.insertAdjacentHTML('beforeend','<img class="rb-ch" src="'+R+chOf(avOf(S))+'.webp" alt="" draggable="false">');const tl=a.querySelector('.tiles.tl2');if(tl&&!tl.querySelector('[data-v="ramadan"]')){const h='<button class="tile kid" style="--c:#8E7BEF" data-a="sub" data-v="ramadan"><span class="tk">'+im('ic-ramadan')+'</span><b>'+t('رمضان','Ramadan')+'</b><span class="mute">'+rmTile()+'</span></button>',g=tl.querySelector('[data-v="stories"]');if(g)g.insertAdjacentHTML('afterend',h);else tl.insertAdjacentHTML('beforeend',h)}}
   if(V.v==='surahs'&&!V.race&&!V.cert&&!a.querySelector('.rb-rec')){const m=a.querySelector('.map,.list');if(m)m.insertAdjacentHTML('beforebegin',recBtn())}
   if(V.v==='surahs'&&V.race&&!V.lr&&!a.querySelector('.lr-sw')){const r=a.querySelector('.row');if(r)r.insertAdjacentHTML('afterend',sw())}
