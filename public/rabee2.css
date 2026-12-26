@@ -173,3 +173,6 @@ body #splash #dua::before{content:"";position:absolute;z-index:-1;left:50%;top:5
 .mg.k-cook{background:linear-gradient(#fff3,#fff3),url(img/r/hb-cook-bg.webp) center/cover!important;min-height:min(120vw,520px);align-content:space-between}.mg.k-read{background:linear-gradient(#fffc,#fffc),url(img/r/hb-read-bg.webp) center/cover!important}
 .mg.k-cook .mg-q{background:#fffffff0;border-radius:16px;padding:4px 12px;justify-self:center}
 .mg.k-cook .ck-b{align-self:center;margin-block:auto}.mg.k-cook .ck-b img{width:220px;height:220px}.mg.k-cook .ck-b.mix #ckB,.mg.k-cook .ck-b.mix #ckB img{width:140px;height:140px}.mg.k-cook .ck-b.oven img{width:170px;height:170px}.mg.k-cook .rt-m{background:#fffffff0;border-radius:12px;justify-self:center;padding:2px 12px}
+/* surah pictures, prayer tiles */
+.tf-g button{padding:6px 6px 10px}.tf-i{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;display:block}.tf-h{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:20px;display:block}
+.sl-p{grid-template-columns:repeat(6,1fr)}.sl-p button{grid-column:span 2}.sl-p button:nth-child(n+4){grid-column:span 3}
