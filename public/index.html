@@ -20,7 +20,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}:focus-visible{outline:3px solid var(--light);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="noori.css?v=20261227h"><link rel="stylesheet" href="rabee.css?v=20261227h"><link rel="stylesheet" href="rabee-look.css?v=20261227h"><link rel="stylesheet" href="rabee2.css?v=20261227h"></head>
+<link rel="stylesheet" href="noori.css?v=20261227i"><link rel="stylesheet" href="rabee.css?v=20261227i"><link rel="stylesheet" href="rabee-look.css?v=20261227i"><link rel="stylesheet" href="rabee2.css?v=20261227i"></head>
 <body>
 
 <style>
@@ -983,7 +983,7 @@ const STO=[['🥛','الكوب المكسور','الصدق','[كان|كانت] {
  ['🪙','الحصالة','الصدقة','[كان|كانت] {N} [يجمع|تجمع] النقود في حصالة صغيرة [ليشتري|لتشتري] لعبة جديدة. [وكان يعد|وكانت تعد] النقود كل أسبوع بفرح.\nذات يوم [سمع|سمعت] أن في الحي عائلة فقيرة، وأولادها لا يجدون ملابس دافئة للشتاء.\n[فكر|فكرت] {N} طويلا، ثم [أخذ|أخذت] نصف ما في الحصالة [وأعطاه|وأعطته] [لأبيه|لأمها] [وقال|وقالت]: «هذه صدقة لهم». [قال الأب|قالت الأم]: «قال رسول الله صلى الله عليه وسلم: ما نقصت صدقة من مال».\nبعد أيام [فاز|فازت] {N} في مسابقة القرآن، وكانت الجائزة أكبر مما [أعطى|أعطت]! [فقال|فقالت]: «الصدقة لا تنقص المال، بل يبارك الله فيه».','الصدقة لا تنقص المال، والله يبارك لمن يعطي.'],
  ['🧸','اللعبة المكسورة','العفو','[جاء ابن خاله|جاءت ابنة خالتها] [يلعب|تلعب] في البيت، فسقطت لعبة {N} المفضلة من [يده|يدها] وانكسرت.\n[غضب|غضبت] {N} في البداية [وكاد يصرخ|وكادت تصرخ]. لكن [ابن خاله قال|ابنة خالتها قالت] بحزن: «أنا [آسف|آسفة]، لم أقصد ذلك».\n[تذكر|تذكرت] {N} قول الله تعالى: «وليعفوا وليصفحوا ألا تحبون أن يغفر الله لكم». [فأخذ نفسا عميقا وقال|فأخذت نفسا عميقا وقالت]: «لا بأس، سامحتك».\nثم [أصلحا|أصلحتا] اللعبة معا بالغراء، [وضحكا|وضحكتا] كثيرا. [وشعر|وشعرت] {N} أن العفو أجمل من الغضب.','نسامح من يعتذر، والله يحب العافين عن الناس.']];
 /* one fixed hero name per story: [boy, girl] */
-const HERO=[['أيمن','أمل'],['عمرو','هالة'],['زكريا','أمل'],['أيمن','هالة'],['عمرو','أمل'],['زكريا','هالة'],['أيمن','أمل'],['عمرو','هالة'],['زكريا','أمل'],['أيمن','هالة'],['عمرو','أمل'],['زكريا','هالة'],['أيمن','أمل'],['عمرو','هالة'],['زكريا','أمل'],['أيمن','هالة'],['عمرو','أمل'],['زكريا','هالة'],['أيمن','أمل'],['عمرو','هالة']];
+const HERO=[['أيمن','أمل'],['عمرو','هالة'],['زكريا','هيا'],['هاشم','أمل'],['أيمن','هالة'],['عمرو','هيا'],['زكريا','أمل'],['هاشم','هالة'],['أيمن','هيا'],['عمرو','أمل'],['زكريا','هالة'],['هاشم','هيا'],['أيمن','أمل'],['عمرو','هالة'],['زكريا','هيا'],['هاشم','أمل'],['أيمن','هالة'],['عمرو','هيا'],['زكريا','أمل'],['هاشم','هالة']];
 function stText(x){const girl=avOf(S).g==='girl',i=STO.findIndex(s=>s[3]===x),n=(HERO[i]||['أيمن','أمل'])[girl?1:0];return x.replace(/\[([^|\]]*)\|([^\]]*)\]/g,(m,a,b)=>girl?b:a).replace(/\{N\}/g,()=>n)}
 const SR={on:false,tok:0};
 function stStop(){SR.tok++;SR.on=false}
@@ -1443,6 +1443,6 @@ if($('splash')&&$('splash').hidden)render();
 window.addEventListener('pagehide',save);
 render();
 </script>
-<script src="draw.js?v=20261227h"></script><script src="noori.js?v=20261227h"></script><script src="games2.js?v=20261227h"></script><script src="joy.js?v=3"></script><script src="rabee.js?v=20261227h"></script><script src="have.js?v=20261227h"></script><script src="rabee2.js?v=20261227h"></script><script src="ramadan.js?v=20261227h"></script><script src="room.js?v=20261227h"></script><script src="tafsir.js?v=20261227h"></script><script src="prayer.js?v=20261227h"></script><script src="companions.js?v=20261227h"></script>
-<script src="uipics.js?v=20261227h"></script><script src="sara.js?v=20261227h"></script></body>
+<script src="draw.js?v=20261227i"></script><script src="noori.js?v=20261227i"></script><script src="games2.js?v=20261227i"></script><script src="joy.js?v=3"></script><script src="rabee.js?v=20261227i"></script><script src="have.js?v=20261227i"></script><script src="rabee2.js?v=20261227i"></script><script src="ramadan.js?v=20261227i"></script><script src="room.js?v=20261227i"></script><script src="tafsir.js?v=20261227i"></script><script src="prayer.js?v=20261227i"></script><script src="companions.js?v=20261227i"></script>
+<script src="uipics.js?v=20261227i"></script><script src="sara.js?v=20261227i"></script></body>
 </html>
