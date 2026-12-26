@@ -182,7 +182,7 @@ class _DayScreenState extends State<DayScreen> {
     final t = app.t, short = isShort(context);
     return Column(
       children: [
-        TopBar(title: t('كيف تحب أن يكون يومك؟', 'How do you want your day?')),
+        TopBar(title: t(app.store.bg('كيف تحب أن يكون يومك؟', 'كيف تحبين أن يكون يومك؟'), 'How do you want your day?')),
         Expanded(
           child: Padding(
             padding: const EdgeInsets.all(16),

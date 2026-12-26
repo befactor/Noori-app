@@ -67,7 +67,7 @@ class _StoriesScreenState extends State<StoriesScreen> {
   }
 
   Widget _shelf(App app, bool c) {
-    final on = c == _comp, label = c ? app.t('قصص الصحابة', 'Companions') : app.t('أنا البطل', 'I am the hero');
+    final on = c == _comp, label = c ? app.t('قصص الصحابة', 'Companions') : app.t(app.store.bg('أنا البطل', 'أنا البطلة'), 'I am the hero');
     return Press(
       label: label,
       onTap: () => setState(() => _comp = c),
