@@ -32,3 +32,13 @@ jobs:
           path: app/build/app/outputs/flutter-apk/app-release.apk
           retention-days: 7
           compression-level: 0
+      - name: What the file holds
+        run: |
+          f=app/build/app/outputs/flutter-apk/app-release.apk
+          a=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)
+          echo "::notice title=apk::$(stat -c %s $f) bytes; $(${a}aapt2 dump badging $f | grep -E "^package|minSdk|targetSdk|uses-permission|application-label:|native-code" | tr '\n' '|')"
+          echo "::notice title=sha256::$(sha256sum $f | cut -d' ' -f1)"
+      - name: Open the app on an emulator
+        run: |
+          (cd app && flutter build apk --release --target-platform android-x64)
+          bash app/tool/try_on_emulator.sh app/build/app/outputs/flutter-apk/app-release.apk
