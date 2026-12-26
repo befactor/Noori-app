@@ -1,0 +1,54 @@
+# Screen plan
+
+Test for every screen (owner's request, 27 Dec 2026): very attractive to children and very easy for them.
+One main action, large and at the same place; a picture for every word; the teacher's recording where one exists;
+an answer (sound, motion) to every touch; no more than two touches from opening the app to memorizing.
+
+## Rules that hold everywhere
+- One voice only: the recorded teacher. No device speech. The opening dua keeps its recorded child's voice. No music.
+- Leaving a lesson, a game or the settings asks for the parents' code. A parent who forgot it answers a multiplication and sets a new one.
+- Today's steps open the games: memorize, one hadith, five adhkar.
+- No ads, no tracking, no links out, purchases only behind the parents' code (Apple 1.3, Google Families).
+
+## Native screens
+| Screen | State | Taken as it is from the web app |
+|---|---|---|
+| Opening dua (once a day) | done | text, recording |
+| Set-up: name, age, code, character, world | done | characters, five worlds |
+| Home: character, next step, picture doors | done | background, icons |
+| Children (up to three) | done | |
+| Surah map | done | garden picture |
+| Lesson: listen, repeat five times, link, words hide step by step | done | surahs, meanings, reciters |
+| Verse race, three stars | done | road, car, gate |
+| Parents: portion, reciter, lock, world, language, voice | first version | |
+| Hadith (42) with sound and one question | next | texts, 40 recordings, pictures |
+| Adhkar one at a time, five a day | next | texts, recordings |
+| Stories (20) and the Companions (8) | next | texts, pictures, narration |
+| My day: picture routine, weekly chart, goal | next | pictures |
+| Prayer and wudu steps, Ramadan, surah meanings | next | pictures, texts |
+| Drawing and colouring, tracing letters | after | colouring pages |
+| Simple games (pairs, odd one, count, sequence, pattern, balloons, ice cream, juice) | after | pictures |
+| Letter games (runner, football, basketball), my room | after | pictures |
+| Stickers, certificate, weekly report, screen time, reminders | after | |
+| Subscriptions: one free week, 5 JD monthly, 25 JD yearly, 50 JD once | after | |
+
+## Embedded at first
+Funk and the river (3D, Three.js): opened inside the app from files on the device by a small local server. Rebuilt later only if they feel slow.
+
+## Saved progress
+Each child is one record on the device with the same field names as the web app's `noori.v1`, so a parent can carry progress over
+from the web with a code (to build). The phone's own backup covers a new phone. Nothing is sent anywhere.
+
+## Offline
+Everything is inside the app except the reciter: each surah is downloaded the first time it is opened and kept. With no internet
+the lesson still works by reading and tapping.
+
+## Size
+Only pictures and sounds that a screen uses are copied (`tool/sync_assets.py` fails if one is missing). Now 4 MB; with every section
+about 55 MB, and about 40 MB if the ten old stories are re-recorded at the new quality.
+
+## Only the owner can settle
+1. Written permission of the reciters (or their publishers) before the app is sold.
+2. The app's permanent id. `com.rabeeapp.rabee` is provisional and can't be changed after the first upload.
+3. A yes for each Codemagic build (about 2 USD), the store records, the subscriptions and each upload.
+4. A privacy policy page and the age group (Apple Kids Category, Google "children only").

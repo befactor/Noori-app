@@ -1,0 +1,53 @@
+name: rabee
+description: "ربيع: تعلم والعب"
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+
+  shared_preferences: ^2.5.6
+  path_provider: ^2.1.7
+  http: ^1.7.0
+  just_audio: ^0.10.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+  fake_async: ^1.3.3
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/data/content.json
+    - assets/fx/
+    # copied by tool/sync_assets.py
+    - assets/web/
+    - assets/web/sara/
+    - assets/web/img/
+    - assets/web/img/n/
+    - assets/web/img/r/
+  fonts:
+    - family: Baloo
+      fonts:
+        - asset: assets/fonts/BalooBhaijaan2-600.ttf
+          weight: 600
+        - asset: assets/fonts/BalooBhaijaan2-800.ttf
+          weight: 800
+    - family: Readex
+      fonts:
+        - asset: assets/fonts/ReadexPro-400.ttf
+          weight: 400
+        - asset: assets/fonts/ReadexPro-600.ttf
+          weight: 600
+    - family: RabeeQuran
+      fonts:
+        - asset: assets/fonts/RabeeQuran.ttf
