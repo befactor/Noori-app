@@ -30,6 +30,8 @@ void main() {
         expect((w.options.toSet().length, w.options.contains(w.answer)), (w.options.length, true));
         final l = letterAsk(level, r, 28, not: 3);
         expect((l.answer != 3, l.options.toSet().length, l.options.contains(l.answer)), (true, level == 2 ? 4 : 3, true));
+        final z = QuizAsk.make(level, r, 28);
+        expect((z.options.toSet().length, z.options.contains(z.answer)), (3, true));
         for (var s = 0; s < 8; s++) {
           final c = wuduChoices(level, s, r);
           expect((c.toSet().length, c.contains(s)), (level + 2, true));
@@ -50,6 +52,9 @@ void main() {
     }
     for (var i = 0; i < 26; i++) {
       expect(said('أين الحرف الإنجليزي ${String.fromCharCode(65 + i)}'), true);
+    }
+    for (final l in [for (final n in digitNames) 'أين الرقم $n', for (final c in quizColors) 'أين اللون ${c.$2}', for (final s in quizShapes) 'أين شكل ${s.$1}']) {
+      expect(said(l), true, reason: l);
     }
     for (final s in wuduSteps) {
       expect(said(s.$3), true, reason: s.$3);
@@ -127,6 +132,10 @@ void main() {
             if (!o.wait) await t.tapAt(t.getCenter(find.bySemanticsLabel(s.num(o.g.order[o.g.at] + 1)).first));
             await t.pump(const Duration(milliseconds: 300));
             continue;
+          }
+          for (var k = 0; k < 3 && hand.nextInt(4) == 0; k++) {
+            final lane = find.byKey(ValueKey('lane${hand.nextInt(3)}'));
+            if (lane.evaluate().isNotEmpty) await t.tapAt(t.getBottomLeft(lane) + const Offset(20, -20));
           }
           final choices = find.descendant(of: find.byType(IgnorePointer), matching: find.byType(Press)).evaluate().toList();
           if (choices.isNotEmpty) await t.tapAt(t.getCenter(find.byWidget(choices[hand.nextInt(choices.length)].widget)));

@@ -174,3 +174,39 @@ List<String> coneOrder(int level, Random r) => [
 Map<String, int> juiceOrder(int level, Random r) => {
   for (final f in r.some(fruits, const [2, 2, 3][level])) f: 1 + r.nextInt(const [2, 3, 4][level]),
 };
+
+/// What the ball games and the run ask about: a letter, a number, a colour or a shape.
+enum Quiz { letter, number, color, shape }
+
+const quizColors = [
+  (0xFFF0524F, 'الأحمر', 'red'),
+  (0xFFFFC93C, 'الأصفر', 'yellow'),
+  (0xFF2F8DEB, 'الأزرق', 'blue'),
+  (0xFF38B764, 'الأخضر', 'green'),
+  (0xFF8B5BD6, 'البنفسجي', 'purple'),
+  (0xFFFF8A2B, 'البرتقالي', 'orange'),
+];
+const quizShapes = [('الدائرة', 'circle'), ('المربع', 'square'), ('المثلث', 'triangle'), ('النجمة', 'star'), ('القلب', 'heart'), ('الهلال', 'crescent')];
+const digitNames = ['صفر', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة'];
+
+/// A question with three choices, not the same as the one before.
+class QuizAsk {
+  QuizAsk(this.kind, this.ask);
+  final Quiz kind;
+  final Ask<int> ask;
+  int get answer => ask.answer;
+  List<int> get options => ask.options;
+
+  static QuizAsk make(int level, Random r, int letters, {QuizAsk? not}) {
+    while (true) {
+      final kind = r.of(Quiz.values);
+      final n = switch (kind) {
+        Quiz.letter => min(letters, const [8, 16, 99][level]),
+        Quiz.number => const [6, 10, 10][level],
+        _ => 6,
+      };
+      final o = r.some([for (var i = 0; i < n; i++) i], 3), a = r.of(o);
+      if (not == null || not.kind != kind || not.answer != a) return QuizAsk(kind, Ask(o, a));
+    }
+  }
+}

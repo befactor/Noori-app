@@ -6,10 +6,14 @@ import '../widgets/fit.dart';
 import '../widgets/kid.dart';
 import 'play.dart';
 import 'shops.dart';
+import 'sports.dart';
 
 /// key, Arabic, English, picture, the game.
 final gameList = <(String, String, String, String, Widget Function())>[
   ('balloons', 'بالونات الحروف', 'Letter balloons', 'n/ic-game-balloons', () => const BalloonsScreen()),
+  ('football', 'كرة القدم', 'Football', 'n/ic-game-afoot', () => const FootballScreen()),
+  ('basket', 'كرة السلة', 'Basketball', 'n/ic-game-abask', () => const BasketScreen()),
+  ('run', 'سباق التعلم', 'Learning run', 'n/ic-game-arun', () => const RunScreen()),
   ('ice', 'متجر المثلجات', 'Ice cream shop', 'n/ic-game-ice', () => const IceScreen()),
   ('juice', 'عصير الفواكه', 'Juice bar', 'n/ic-game-juice', () => const JuiceScreen()),
   ('pairs', 'الأزواج', 'Matching pairs', 'n/ic-game-pairs', () => const PairsScreen()),
