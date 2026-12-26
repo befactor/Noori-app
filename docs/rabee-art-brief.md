@@ -65,3 +65,26 @@ Also one colour icon in the style of the `ic-*.webp` icons: ic-ramadan (transpar
 Lovely, lively children's colouring-book pages, each one a small scene with a clear main subject and 2 or 3 simple things around it. Transparent, 1000x1000, closed outlines, no people, no faces on objects.
 - cp-mosque (small neighbourhood mosque with palm trees), cp-house (cosy house with a garden), cp-flower (big flowers and leaves), cp-fish (a cute fish with corals and bubbles; a fish may have a face)
 - cp-butterfly (big patterned butterfly over flowers), cp-car (rounded cute car on a road with a cloud and sun), cp-boat (sail boat on waves), cp-lantern (lantern hanging from a tree branch with stars)
+
+## 8. Story pages that show the child (32 pictures)
+Our story pages are pretty, but the child of the story is missing from them. Repaint these 16 scenes with the child as the clear main subject, each one twice: a boy version (-b) and a girl version (-g).
+- Characters: the boy is `public/img/r/ch-b1.webp` and the girl is `public/img/r/ch-g1.webp`. Same face, age (about 7), hair or hijab and colours in every picture. The girl always wears full hijab and a long modest dress. Never put a boy and a girl in one picture. Father, mother and other adults look exactly as in the current story pictures `public/img/s*_*.webp`.
+- Rooms, light and painting style: match the current picture named in brackets. Warm, soft, rich 3D storybook look. Expressive face and a clear pose, seen large, not tiny in the distance. No text, no Quran words, correct hands with five fingers. Eating, giving and greeting use the RIGHT hand.
+- 960x640 WebP, under 90 KB each, in `public/img/r/`, named `sh-<number>-b.webp` and `sh-<number>-g.webp`.
+- sh-0_0 (s0_0): the child stands worried beside a broken glass on the floor, a ball next to it, nobody else there
+- sh-1_1 (s1_1): the child helps the father set the breakfast table
+- sh-2_1 (s2_1): the child holds a small found purse and looks at it thoughtfully, school street
+- sh-3_0 (s3_0): the child stops playing with the moon puzzle and listens, hand near the ear, mosque seen from the window
+- sh-6_2 (s6_2): the child smiles and offers a sweet with the right hand towards the viewer, school bench
+- sh-8_2 (s8_2): the child with gloves puts litter into a green bag in the park
+- sh-9_3 (s9_3): the child carries the old neighbour's shopping bags to her teal door, she smiles
+- sh-10_2 (s10_2): the child eats rice from the near side of the plate with a spoon in the right hand
+- sh-11_2 (s11_2): the child lies in bed on the right side under the star blanket, calm, night window
+- sh-12_2 (s12_2): the child gives the shopkeeper a big smile and he smiles back
+- sh-13_3 (s13_3): the child rubs soapy hands while the tap is closed, happy
+- sh-14_1 (s14_1): the child greets with a friendly wave beside an empty seat in the classroom
+- sh-15_1 (s15_1): the child draws a card with flowers and a sun, oranges beside it
+- sh-17_1 (s17_1): the child waters a newly planted little tree
+- sh-18_2 (s18_2): the child takes coins from the sheep money box to give them away, warm clothes in a bag
+- sh-19_3 (s19_3): the child proudly holds the repaired red toy plane
+Do all the -b pictures of the first eight scenes and their -g pictures, push, then the other eight, push.
