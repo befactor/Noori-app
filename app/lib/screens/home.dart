@@ -16,6 +16,7 @@ import 'hadith.dart';
 import 'lesson.dart';
 import 'map.dart';
 import 'parents.dart';
+import 'ramadan.dart';
 import 'stories.dart';
 
 /// The child's own place: the character, one big button for the next step, and picture doors.
@@ -70,25 +71,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     App.read(context).sound.stop();
     await Navigator.push(context, rise<void>(page));
     if (mounted) _wait();
-  }
-
-  void _soon() {
-    final app = App.read(context);
-    ScaffoldMessenger.of(context)
-      ..clearSnackBars()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: ink,
-          duration: const Duration(seconds: 2),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          content: Text(
-            app.t('هذا القسم يأتي قريبا', 'This section is coming soon'),
-            textAlign: TextAlign.center,
-            style: disp(18, color: Colors.white),
-          ),
-        ),
-      );
   }
 
   /// The next surah, or the road of surahs when all are memorized.
@@ -311,7 +293,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       ('n/ic-stories', t('القصص', 'Stories'), () => _open(const StoriesScreen())),
       ('n/ic-habits', t('يومي', 'My day'), () => _open(const DayScreen())),
       ('n/ic-draw', t('الرسم', 'Drawing'), () => _open(const DrawingsScreen())),
-      ('r/ic-ramadan', t('رمضان', 'Ramadan'), _soon),
+      ('r/ic-ramadan', t('رمضان', 'Ramadan'), () => _open(const RamadanScreen())),
     ];
     // all of them are on the screen: nothing is cut at the edge
     return Padding(

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import 'content.dart';
+import 'ramadan.dart';
 
 /// Small key-value storage, so tests can run without the device.
 abstract class Kv {
@@ -338,6 +339,44 @@ class AppStore extends ChangeNotifier {
   List<String> get week {
     final n = _now(), from = n.weekday % 7;
     return [for (var i = 0; i < 7; i++) dayKey(DateTime(n.year, n.month, n.day - from + i))];
+  }
+
+  // ---- Ramadan, Eid and the prayer ----
+  Ramadan get ramadan => Ramadan.of(today, moved: _moved);
+  int _moved(String key, String what) => ((_map(_c, 'rm')[key] as Json?)?[what] as int?) ?? 0;
+
+  /// The new moon can move Ramadan by a day; a parent sets it.
+  void moveRamadan(String key, {int? first, int? length}) {
+    final m = _map(_map(_c, 'rm'), key);
+    m['s'] = (first ?? _moved(key, 's')).clamp(-2, 2);
+    m['l'] = (length ?? _moved(key, 'l')).clamp(-1, 1);
+    _save();
+  }
+
+  int ramadanMoved(String key) => _moved(key, 's');
+
+  /// How long the child fasted: 0 not, 1 until noon, 2 until Asr, 3 the whole day.
+  int fasted(String day) {
+    final l = _map(_c, 'log')[day] as Json?;
+    return (l?['fl'] as int?) ?? (l?['fast'] == 1 ? 3 : 0);
+  }
+
+  void setFasted(String day, int v) {
+    log(day)['fl'] = v;
+    log(day)['fast'] = v == 3 ? 1 : 0;
+    _save();
+  }
+
+  bool rmDone(String key) => _map(log(), 'rm')[key] == 1;
+  void setRm(String key, bool on) {
+    _map(log(), 'rm')[key] = on ? 1 : 0;
+    key == 'fajr' ? setPrayed(0, on) : _save();
+  }
+
+  bool get knowsPrayer => _c['sl'] == 1;
+  void prayerLearned() {
+    _c['sl'] = 1;
+    _save();
   }
 
   int get stickers => (_c['stickers'] as int?) ?? 0;

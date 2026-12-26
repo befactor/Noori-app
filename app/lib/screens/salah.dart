@@ -1,0 +1,427 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../core/app.dart';
+import '../core/content.dart';
+import '../core/play.dart';
+import '../core/theme.dart';
+import '../widgets/fit.dart';
+import '../widgets/kid.dart';
+import 'play.dart';
+
+const dailyPrayers = [('الفجر', 'Fajr', 2), ('الظهر', 'Dhuhr', 4), ('العصر', 'Asr', 4), ('المغرب', 'Maghrib', 3), ('العشاء', 'Isha', 4)];
+
+/// Learning to pray: two games, the whole prayer to watch, and the whole wudu.
+class SalahScreen extends StatelessWidget {
+  const SalahScreen({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final app = App.of(context), t = app.t, s = app.store, short = isShort(context);
+    void open(Widget w) => Navigator.push(context, rise<void>(w));
+    return Scaffold(
+      body: Sky(
+        child: SafeArea(
+          child: Column560(
+            max: 760,
+            child: Column(
+              children: [
+                TopBar(title: t('أتعلم الصلاة', 'I learn to pray')),
+                Expanded(
+                  child: Padding(padding: const EdgeInsets.fromLTRB(20, 4, 20, 8), child: _Poses(s.girl)),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+                  child: Column(
+                    children: [
+                      BigButton(
+                        text: t('رتب خطوات الصلاة', 'Put the steps in order'),
+                        picture: 'r/ui-play',
+                        height: short ? 62 : 76,
+                        onTap: () => open(const PrayOrderScreen()),
+                      ),
+                      const SizedBox(height: 10),
+                      BigButton(
+                        text: t('ماذا نقول في الصلاة؟', 'What do we say?'),
+                        picture: 'r/tch-listen',
+                        height: short ? 62 : 76,
+                        color: const Color(0xFF4C3FB8),
+                        onTap: () => open(const PrayOrderScreen(words: true)),
+                      ),
+                    ],
+                  ),
+                ),
+                Text(t('أشاهد الصلاة كاملة', 'Watch the whole prayer'), style: disp(short ? 19 : 22)),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(10, 4, 10, short ? 8 : 16),
+                  child: Row(
+                    children: [
+                      for (final (i, p) in dailyPrayers.indexed)
+                        _door('r/pr-$i', t(p.$1, p.$2), short, () => open(WatchScreen(title: t('صلاة ${p.$1}', '${p.$2} prayer'), steps: prayerSteps(app, p.$3)))),
+                      _door('g/drop', t('الوضوء', 'Wudu'), short, () => open(WatchScreen(title: t('الوضوء كاملا', 'The whole wudu'), steps: wuduAll(app)))),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _door(String picture, String text, bool short, VoidCallback onTap) => Expanded(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 3),
+      child: Press(
+        label: text,
+        onTap: onTap,
+        child: Container(
+          height: short ? 76 : 94,
+          padding: const EdgeInsets.fromLTRB(3, 5, 3, 2),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [BoxShadow(color: ink.withValues(alpha: .10), blurRadius: 10, offset: const Offset(0, 4))],
+          ),
+          child: Column(
+            children: [
+              Expanded(child: Image.asset(img(picture))),
+              SizedBox(
+                height: 24,
+                child: FitText(text, lines: 1, max: 16, min: 8, style: (z) => disp(z, w: FontWeight.w600, h: 1.3)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// The child prays slowly: one picture after another.
+class _Poses extends StatefulWidget {
+  const _Poses(this.girl);
+  final bool girl;
+  @override
+  State<_Poses> createState() => _PosesState();
+}
+
+class _PosesState extends State<_Poses> {
+  static const _order = [1, 2, 3, 4, 5, 6, 5, 7, 8];
+  int _i = 0;
+  late final _t = Timer.periodic(const Duration(milliseconds: 2200), (_) => setState(() => _i = (_i + 1) % _order.length));
+
+  @override
+  void initState() {
+    super.initState();
+    _t.isActive;
+  }
+
+  @override
+  void dispose() {
+    _t.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: const Duration(milliseconds: 450),
+    child: Image.asset(img('r/ps-${_order[_i]}-${widget.girl ? 'g' : 'b'}'), key: ValueKey(_i), gaplessPlayback: true),
+  );
+}
+
+/// The next step of the prayer by its picture, or what is said in a step.
+class PrayOrderScreen extends StatefulWidget {
+  const PrayOrderScreen({super.key, this.words = false});
+  final bool words;
+  @override
+  State<PrayOrderScreen> createState() => _PrayOrderState();
+}
+
+class _PrayOrderState extends GameState<PrayOrderScreen> {
+  late final _steps = app.content.prayer;
+  late List<PrayStep> _options;
+  int _miss = -1;
+
+  @override
+  (String, String) get title => widget.words ? ('ماذا نقول؟', 'What do we say?') : ('خطوات الصلاة', 'Prayer steps');
+  @override
+  int get rounds => _steps.length;
+
+  Object _same(PrayStep s) => widget.words ? s.say : s.pose;
+
+  @override
+  void start() {
+    // standing twice or sitting three times looks almost the same, so only one of them is offered
+    Object kind(PrayStep s) => widget.words ? s.say : const {4: 2, 7: 6, 8: 6}[s.pose] ?? s.pose;
+    final now = _steps[score], seen = {kind(now)};
+    _options = r.some([
+      now,
+      ...r.some([
+        for (final x in _steps)
+          if (seen.add(kind(x))) x,
+      ], level == 0 ? 1 : 2),
+    ], 3);
+    _miss = -1;
+  }
+
+  void _pick(int i) {
+    if (_same(_options[i]) == _same(_steps[score])) {
+      if (score == rounds - 1) app.store.prayerLearned();
+      return right(next: start, pause: 1500);
+    }
+    _miss = i;
+    wrong();
+  }
+
+  @override
+  Widget board(BuildContext context, App app) {
+    // while the star flies, score has already moved on
+    final now = _steps[wait ? score - 1 : score.clamp(0, rounds - 1)], t = app.t, short = isShort(context), girl = app.store.girl;
+    return Column(
+      children: [
+        Expanded(
+          flex: widget.words ? 4 : 3,
+          child: Panel(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+            child: Column(
+              children: [
+                Text(
+                  wait || widget.words
+                      ? t(now.ar, now.en)
+                      : t(score == 0 ? 'كيف نبدأ الصلاة؟' : 'ماذا نفعل بعد ذلك؟', score == 0 ? 'How do we start?' : 'What comes next?'),
+                  textAlign: TextAlign.center,
+                  style: disp(short ? 21 : 26, h: 1.3),
+                ),
+                Expanded(
+                  child: wait || widget.words
+                      ? Row(
+                          children: [
+                            Expanded(child: Image.asset(img(now.picture(girl)))),
+                            if (wait)
+                              Expanded(
+                                child: FitText(
+                                  now.say,
+                                  dir: TextDirection.rtl,
+                                  max: 26,
+                                  min: 10,
+                                  style: (z) => disp(z, w: FontWeight.w600, h: 1.5),
+                                ),
+                              ),
+                          ],
+                        )
+                      : Row(
+                          children: [
+                            // what the child has already put in order
+                            for (final x in _steps.take(score).toList().reversed.take(3).toList().reversed) Expanded(child: Image.asset(img(x.picture(girl)))),
+                            Expanded(child: Floaty(child: Image.asset(img('r/ui-question')))),
+                          ],
+                        ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Expanded(
+          flex: 5,
+          child: Column(
+            children: [
+              for (final (i, x) in _options.indexed)
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(5),
+                    child: Shake(
+                      times: i == _miss ? wrongs : 0,
+                      child: PicTile(
+                        picture: x.picture(girl),
+                        label: widget.words ? x.say : t(x.ar, x.en),
+                        pad: 6,
+                        on: wait && _same(x) == _same(now),
+                        onTap: () => _pick(i),
+                        child: widget.words
+                            ? FitText(
+                                x.say,
+                                dir: TextDirection.rtl,
+                                max: 24,
+                                min: 9,
+                                style: (z) => disp(z, w: FontWeight.w600, h: 1.45),
+                              )
+                            : null,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A step to watch: picture, title, text, how many times, and the recording when there is one.
+typedef Watch = ({String picture, String title, String text, int times, String? line});
+
+List<Watch> prayerSteps(App app, int rakahs) => [
+  for (final x in app.content.prayers[rakahs]!) (picture: x.picture(app.store.girl), title: app.t(x.ar, x.en), text: x.say, times: x.times, line: null),
+];
+
+List<Watch> wuduAll(App app) {
+  final t = app.t, girl = app.store.girl;
+  return [
+    (picture: 'g/hands', title: t('النية', 'Intention'), text: t('أنوي بقلبي وأقول بسم الله', 'I make the intention and say Bismillah'), times: 1, line: null),
+    for (final (i, x) in wuduSteps.indexed)
+      (picture: girl && (i == 3 || i == 5) ? '${x.$1}-girl' : x.$1, title: t(x.$2, 'Step ${i + 1}'), text: t(x.$3, x.$4), times: i == 5 || i == 6 ? 1 : 3, line: x.$3),
+    (
+      picture: 'g/hands',
+      title: t('بعد الوضوء', 'After wudu'),
+      text: t(
+        'أشهد أن لا إله إلا الله وحده لا شريك له، وأشهد أن محمدا عبده ورسوله',
+        'I bear witness that there is no god but Allah alone, and that Muhammad is His servant and messenger',
+      ),
+      times: 1,
+      line: null,
+    ),
+  ];
+}
+
+class WatchScreen extends StatefulWidget {
+  const WatchScreen({super.key, required this.title, required this.steps});
+  final String title;
+  final List<Watch> steps;
+  @override
+  State<WatchScreen> createState() => _WatchState();
+}
+
+class _WatchState extends State<WatchScreen> {
+  late final App _app = App.read(context);
+  int _i = 0;
+  bool _on = true;
+  Timer? _next;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _run());
+  }
+
+  @override
+  void dispose() {
+    _next?.cancel();
+    _app.sound.stop();
+    super.dispose();
+  }
+
+  void _run() {
+    _next?.cancel();
+    if (!mounted || !_on) return;
+    final s = widget.steps[_i];
+    if (s.line != null && _app.store.isAr) _app.teacher.say([s.line!]);
+    final ms = (2200 + s.text.length * 85 * (s.times > 1 ? 1.5 : 1)).clamp(3600, 30000).round();
+    _next = Timer(Duration(milliseconds: ms), () {
+      if (!mounted) return;
+      setState(() => _i < widget.steps.length - 1 ? _i++ : _on = false);
+      _run();
+    });
+  }
+
+  void _go(int to) {
+    _app.sound.stop();
+    setState(() => _i = to);
+    _run();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final app = App.of(context), t = app.t, s = widget.steps[_i], short = isShort(context), n = widget.steps.length, last = _i == n - 1;
+    return Scaffold(
+      body: Sky(
+        child: SafeArea(
+          child: Column560(
+            max: 760,
+            child: Column(
+              children: [
+                TopBar(title: widget.title),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(9),
+                    child: LinearProgressIndicator(value: (_i + 1) / n, minHeight: 10, color: app.world.acc, backgroundColor: Colors.white),
+                  ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
+                    child: Panel(
+                      child: Column(
+                        children: [
+                          Text(s.title, textAlign: TextAlign.center, style: disp(short ? 22 : 27, h: 1.3)),
+                          Expanded(
+                            flex: 5,
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 380),
+                              child: Image.asset(img(s.picture), key: ValueKey('$_i'), fit: BoxFit.contain),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Expanded(
+                            flex: 4,
+                            child: FitText(s.text, max: 28, min: 11, style: (z) => disp(z, w: FontWeight.w600, h: 1.5)),
+                          ),
+                          SizedBox(
+                            height: 34,
+                            child: s.times < 2
+                                ? null
+                                : Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      for (var i = 0; i < s.times; i++) Image.asset(img('r/ui-star'), width: 24),
+                                      const SizedBox(width: 8),
+                                      Text(t(s.times == 2 ? 'مرتان' : 'ثلاث مرات', '${s.times} times'), style: disp(18, w: FontWeight.w600)),
+                                    ],
+                                  ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(14, 4, 14, short ? 10 : 18),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Arrow(next: false, size: short ? 58 : 68, onTap: _i > 0 ? () => _go(_i - 1) : null),
+                      const SizedBox(width: 24),
+                      RoundPic(
+                        picture: _on
+                            ? 'r/ui-pause'
+                            : last
+                            ? 'r/ui-repeat'
+                            : 'r/ui-play',
+                        size: short ? 74 : 88,
+                        label: _on ? t('توقف', 'Pause') : t('شغل', 'Play'),
+                        onTap: () {
+                          setState(() {
+                            _on = !_on;
+                            if (_on && last) _i = 0;
+                          });
+                          _on ? _run() : _next?.cancel();
+                          if (!_on) _app.sound.stop();
+                        },
+                      ),
+                      const SizedBox(width: 24),
+                      Arrow(next: true, size: short ? 58 : 68, onTap: last ? null : () => _go(_i + 1)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

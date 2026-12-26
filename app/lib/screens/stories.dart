@@ -66,31 +66,12 @@ class _StoriesScreenState extends State<StoriesScreen> {
     );
   }
 
-  Widget _shelf(App app, bool c) {
-    final on = c == _comp, label = c ? app.t('قصص الصحابة', 'Companions') : app.t(app.store.bg('أنا البطل', 'أنا البطلة'), 'I am the hero');
-    return Press(
-      label: label,
-      onTap: () => setState(() => _comp = c),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        height: isShort(context) ? 56 : 70,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(
-          color: on ? app.world.acc : Colors.white,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Colors.white, width: 4),
-          boxShadow: [BoxShadow(color: ink.withValues(alpha: .10), blurRadius: 10, offset: const Offset(0, 4))],
-        ),
-        child: Row(
-          children: [
-            Image.asset(img(c ? 'r/pr-1' : 'r/ch-${app.store.look}-h'), width: isShort(context) ? 36 : 48),
-            const SizedBox(width: 6),
-            Expanded(child: FitText(label, lines: 2, max: 22, min: 11, style: (s) => disp(s, h: 1.3))),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget _shelf(App app, bool c) => PicTab(
+    picture: c ? 'r/pr-1' : 'r/ch-${app.store.look}-h',
+    text: c ? app.t('قصص الصحابة', 'Companions') : app.t(app.store.bg('أنا البطل', 'أنا البطلة'), 'I am the hero'),
+    on: c == _comp,
+    onTap: () => setState(() => _comp = c),
+  );
 }
 
 /// A picture book: one drawing and a few lines on a page. The recording turns the pages by itself.

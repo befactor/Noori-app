@@ -84,6 +84,21 @@ class Companion {
   String picture(int p) => 'r/cs-${i}_${p > 1 ? 1 : 0}';
 }
 
+/// Something good to know or to do in Ramadan or at Eid, with its source.
+class Good {
+  const Good(this.key, this.ar, this.en, {this.picture = '', this.source = '', this.more, this.moreEn});
+  final String key, ar, en, picture, source;
+  final String? more, moreEn;
+}
+
+/// One step of the prayer. [pose] is the number of its picture.
+class PrayStep {
+  const PrayStep(this.pose, this.ar, this.en, this.say, this.times, [this.rakah = 0]);
+  final int pose, times, rakah;
+  final String ar, en, say;
+  String picture(bool girl) => 'r/ps-$pose-${girl ? 'g' : 'b'}';
+}
+
 typedef Json = Map<String, dynamic>;
 
 /// All texts of the app, read once at start from assets/data/content.json.
@@ -100,6 +115,11 @@ class Content {
     required this.tasbih,
     required this.stories,
     required this.companions,
+    required this.ramadanDays,
+    required this.ramadanRoutine,
+    required this.eid,
+    required this.prayer,
+    required this.prayers,
   });
   final String dua;
   final List<Surah> surahs;
@@ -114,12 +134,20 @@ class Content {
   final List<Dhikr> morning, evening, tasbih;
   final List<Story> stories;
   final List<Companion> companions;
+  final List<Good> ramadanDays, ramadanRoutine, eid;
+
+  /// The nine steps to learn, and the whole prayer for two, three and four rak'ahs.
+  final List<PrayStep> prayer;
+  final Map<int, List<PrayStep>> prayers;
 
   static Future<Content> load(AssetBundle b) async => parse(await b.loadString('assets/data/content.json'));
 
   static Content parse(String source) {
     final j = jsonDecode(source) as Json;
     List<T> list<T>(String k, T Function(int, Json) f) => [for (final (i, x) in (j[k] as List).indexed) f(i, x as Json)];
+    final rm = j['ramadan'] as Json;
+    List<T> rows<T>(List from, T Function(int, List) f) => [for (final (i, x) in from.indexed) f(i, x as List)];
+    PrayStep step(int i, List x) => PrayStep(x[0] as int, x[1] as String, x[2] as String, x[3] as String, x[4] as int, x.length > 5 ? x[5] as int : 0);
     Dhikr dhikr(int i, Json x) => Dhikr(x['id'] as String, x['text'] as String, x['n'] as int, x['audio'] as String?);
     return Content._(
       j['dua'] as String,
@@ -161,6 +189,14 @@ class Content {
           x['source'] as String,
         ),
       ),
+      ramadanDays: rows(rm['days'] as List, (i, x) => Good('$i', x[0] as String, x[1] as String, source: x[2] as String)),
+      ramadanRoutine: rows(rm['routine'] as List, (i, x) => Good(x[0] as String, x[1] as String, x[2] as String, picture: 'r/${x[3]}', source: x[4] as String)),
+      eid: rows(
+        rm['eid'] as List,
+        (i, x) => Good('e$i', x[0] as String, x[1] as String, more: x[2] as String, moreEn: x[3] as String, picture: 'r/${x[4]}', source: x[5] as String),
+      ),
+      prayer: rows(j['salah'] as List, step),
+      prayers: {for (final e in (j['salahFull'] as Json).entries) int.parse(e.key): rows(e.value as List, step)},
     );
   }
 

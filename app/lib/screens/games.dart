@@ -5,6 +5,7 @@ import '../core/theme.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
 import 'play.dart';
+import 'salah.dart';
 import 'shops.dart';
 import 'sports.dart';
 
@@ -19,6 +20,7 @@ final gameList = <(String, String, String, String, Widget Function())>[
   ('pairs', 'الأزواج', 'Matching pairs', 'n/ic-game-pairs', () => const PairsScreen()),
   ('count', 'كم العدد؟', 'How many?', 'n/ic-game-count', () => const CountScreen()),
   ('wudu', 'خطوات الوضوء', 'Wudu steps', 'n/ic-game-wudu', () => const WuduScreen()),
+  ('pray', 'أتعلم الصلاة', 'I learn to pray', 'r/rt-pray', () => const SalahScreen()),
   ('odd', 'المختلف', 'Odd one out', 'n/ic-game-odd', () => const OddScreen()),
   ('next', 'ماذا بعد؟', 'What comes next?', 'n/ic-game-next', () => const NextScreen()),
   ('seq', 'تذكر الترتيب', 'Remember the order', 'n/ic-game-seq', () => const OrderScreen()),

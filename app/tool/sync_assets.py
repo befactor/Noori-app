@@ -14,6 +14,8 @@ pics = """mascot n/bg-home n/map-tile n/ic-quran n/ic-hadith n/ic-adhkar n/ic-ga
  r/hb-help r/hb-ball r/hb-plant r/rt-wake r/rt-wudu r/rt-pray r/rt-adhkar r/rt-mem r/rt-charity r/rt-lunch r/rt-snack r/rt-dinner r/rt-room
  r/rt-nap r/rt-school r/rt-draw r/rt-kind r/rt-family r/rt-play r/rt-walk r/rt-swim r/rt-cook r/rt-sew r/rt-screen""".split()
 pics += [f'n/ic-game-{g}' for g in 'abask afoot arun balloons count ice juice next odd pairs seq wudu'.split()] + ['r/sk-star', 'r/sk-moon', 'r/sk-sun', 'r/sk-flower']
+pics += [f'r/{p}' for p in '''rm-dates rm-dua rm-iftar rm-m0 rm-m1 rm-m2 rm-m3 rm-night rm-suhoor rm-taraweeh ed-clothes ed-gift ed-takbir ed-visit tm-night'''.split()]
+pics += [f'r/ps-{i}-{g}' for i in range(1, 9) for g in 'bg']
 pics += [f'g/{p.stem}' for p in sorted((src / 'img/g').glob('*.webp')) if p.stem not in ('lamp', 'night')]
 pics += [f'r/ch-{g}{i}{h}' for g in 'bg' for i in range(1, 5) for h in ('', '-h')]
 files = [f'img/{p}.webp' for p in pics]

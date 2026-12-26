@@ -14,7 +14,11 @@ import 'package:rabee/main.dart';
 import 'package:rabee/screens/adhkar.dart';
 import 'package:rabee/screens/day.dart';
 import 'package:rabee/screens/draw.dart';
+import 'package:rabee/core/app.dart';
+import 'package:rabee/core/ramadan.dart';
 import 'package:rabee/screens/games.dart';
+import 'package:rabee/screens/ramadan.dart';
+import 'package:rabee/screens/salah.dart';
 import 'package:rabee/screens/hadith.dart';
 import 'package:rabee/screens/home.dart';
 import 'package:rabee/screens/lesson.dart';
@@ -360,6 +364,57 @@ void main() {
             await t.pump(const Duration(milliseconds: 1500));
             fits(t);
             await picture(t, n('42-$i-${g.$1}'));
+          }
+          await close(t);
+        });
+        testWidgets('Ramadan', (t) async {
+          await open(t, size, busy(lang: lang), const RamadanScreen());
+          fits(t);
+          await picture(t, n('60-ramadan'));
+          for (final (i, p) in [Season.fasting, Season.eid].indexed) {
+            await open(t, size, busy(lang: lang), RamadanScreen(key: UniqueKey(), preview: p));
+            for (var k = 0; k < find.byType(PicTab).evaluate().length; k++) {
+              await t.tap(find.byType(PicTab).at(k));
+              await t.pump(const Duration(milliseconds: 400));
+              fits(t);
+              await picture(t, n('61-$i-$k'));
+            }
+          }
+          await open(t, size, busy(lang: lang), RamadanScreen(key: UniqueKey(), preview: Season.fasting));
+          await t.tap(find.bySemanticsLabel(lang == 'ar' ? 'يوم ٣' : 'Day 3'));
+          await t.pump(const Duration(seconds: 1));
+          fits(t);
+          await picture(t, n('62-day'));
+          await close(t);
+        });
+        testWidgets('prayer', (t) async {
+          gameRandom = () => Random(7);
+          await open(t, size, busy(lang: lang), const SalahScreen());
+          fits(t);
+          await picture(t, n('63-pray'));
+          for (final w in [false, true]) {
+            await open(t, size, busy(lang: lang), PrayOrderScreen(key: UniqueKey(), words: w));
+            fits(t);
+            await picture(t, n('64-order-$w'));
+          }
+          for (var i = 0; i < 2; i++) {
+            await open(
+              t,
+              size,
+              busy(lang: lang),
+              Builder(
+                key: UniqueKey(),
+                builder: (c) => WatchScreen(title: lang == 'ar' ? 'صلاة الفجر' : 'Fajr prayer', steps: i == 0 ? prayerSteps(App.read(c), 2) : wuduAll(App.read(c))),
+              ),
+            );
+            for (var k = 0; k < 40; k++) {
+              fits(t);
+              if (k == 1 || k == 14) await picture(t, n('65-$i-$k'));
+              final next = find.bySemanticsLabel(lang == 'ar' ? 'التالي' : 'Next');
+              if (t.widget<Arrow>(find.byType(Arrow).last).onTap == null) break;
+              await t.tap(next.last);
+              await t.pump(const Duration(milliseconds: 500));
+            }
           }
           await close(t);
         });

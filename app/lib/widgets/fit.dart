@@ -446,3 +446,36 @@ class WinStar extends StatelessWidget {
     ),
   );
 }
+
+/// One of two or three parts of a screen: a picture and a word.
+class PicTab extends StatelessWidget {
+  const PicTab({super.key, required this.picture, required this.text, required this.on, required this.onTap});
+  final String picture, text;
+  final bool on;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Press(
+    label: text,
+    onTap: onTap,
+    child: AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      height: isShort(context) ? 56 : 68,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      decoration: BoxDecoration(
+        color: on ? App.of(context).world.acc : Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white, width: 4),
+        boxShadow: [BoxShadow(color: ink.withValues(alpha: .10), blurRadius: 10, offset: const Offset(0, 4))],
+      ),
+      child: LayoutBuilder(
+        builder: (context, c) => Row(
+          children: [
+            Image.asset(img(picture), width: (c.maxWidth * .32).clamp(20, isShort(context) ? 34 : 46)),
+            const SizedBox(width: 6),
+            Expanded(child: FitText(text, lines: 2, max: 21, min: 10, style: (s) => disp(s, h: 1.25))),
+          ],
+        ),
+      ),
+    ),
+  );
+}

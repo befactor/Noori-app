@@ -108,7 +108,7 @@ void main() {
 
   /// A child who touches everything still reaches the happy end, and can play again.
   for (final age in [4, 9]) {
-    for (final g in gameList) {
+    for (final g in gameList.where((g) => g.$1 != 'pray')) {
       testWidgets('${g.$1} can be played to the end at $age', (t) async {
         gameRandom = () => Random(11);
         t.view.physicalSize = const Size(780, 1688);

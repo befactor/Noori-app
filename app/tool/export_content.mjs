@@ -27,6 +27,10 @@ const o = await p.evaluate(() => {
     companions: COMP.map(s => ({ title: s[1], en: s[6], value: s[2], pages: s[3], lesson: s[4], source: s[5] })),
     teacher: TK.filter(k => !/^يا /.test(k[0])),
     sara: window.SARA && SARA.LINES,
+    // fact, English, source / key, Arabic, English, picture, source / title, English, text, English, picture, source
+    ramadan: { days: RMD.DAYS, routine: RMD.RD.map(x => [x[0], x[1], x[2], x[4], x[5]]), eid: RMD.ES.map(x => [x[0], x[1], x[2], x[3], x[5], x[6]]) },
+    // picture 1-8, name, English, what is said, times
+    salah: SALAH.ST, salahFull: Object.fromEntries([2, 3, 4].map(n => [n, SALAH.build(n)])),
   };
 });
 if (!o.sara || o.surahs.length < 38) throw new Error('content missing: ' + JSON.stringify({ sara: !!o.sara, s: o.surahs.length }));
