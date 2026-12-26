@@ -10,6 +10,7 @@ import '../widgets/kid.dart';
 import '../widgets/pin.dart';
 import 'adhkar.dart';
 import 'day.dart';
+import 'games.dart';
 import 'hadith.dart';
 import 'lesson.dart';
 import 'map.dart';
@@ -186,7 +187,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         'r/ui-play',
         _memorize,
       ),
-      _ => (t('هيا نقرأ قصة', 'Let\'s read a story'), null, 'n/ic-stories', () => _open(const StoriesScreen())),
+      _ => (t('هيا نلعب', 'Let\'s play'), null, 'n/ic-games', () => _open(const GamesScreen())),
     };
     return BigButton(text: text, sub: sub, picture: pic, height: isShort(context) ? 60 : 82, onTap: f);
   }
@@ -264,7 +265,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   0 => () => _open(const MapScreen()),
                   1 => () => _open(const HadithScreen()),
                   2 => () => _open(const AdhkarScreen()),
-                  _ => _soon,
+                  _ => () => _open(const GamesScreen()),
                 },
                 child: Column(
                   children: [

@@ -246,10 +246,14 @@ class WinView extends StatefulWidget {
     this.picture = 'n/badge-trophy',
     this.buttonPicture = 'r/ui-play',
     this.lines = const ['ما شاء الله'],
+    this.onBack,
   });
   final String title, button, picture, buttonPicture;
   final String? sub;
   final VoidCallback onTap;
+
+  /// A way back, when the button does something else.
+  final VoidCallback? onBack;
   final List<String> lines;
   @override
   State<WinView> createState() => _WinViewState();
@@ -276,6 +280,11 @@ class _WinViewState extends State<WinView> {
           padding: const EdgeInsets.all(16),
           child: Column(
             children: [
+              if (widget.onBack != null)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: RoundPic(picture: 'r/ui-back', flip: app.store.isAr, label: app.t('رجوع', 'Back'), size: isShort(context) ? 48 : 56, onTap: widget.onBack),
+                ),
               SizedBox(
                 height: isShort(context) ? 52 : 64,
                 child: FitText(widget.title, max: 36, lines: 1, style: (s) => disp(s)),

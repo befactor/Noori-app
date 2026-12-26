@@ -18,7 +18,7 @@ def save(name, sec, f):
         w.writeframes(b''.join(struct.pack('<h', int(v / m * GAIN[name] * 32767 * min(1, (n - i) / fade))) for i, v in enumerate(x)))
 
 
-GAIN = dict(tap=.35, pop=.55, ok=.5, no=.4, clap=.6)
+GAIN = dict(tap=.35, pop=.55, ok=.5, no=.4, clap=.6, drop=.55, knock=.6, chirp=.4, splash=.45)
 
 
 def bubble(t, f0, f1, d):  # a water-drop: a tone that slides quickly and dies out
@@ -43,4 +43,17 @@ def clap(t):
 
 
 save('clap', 1.7, clap)
+# four touches that sound clearly different, for remembering their order
+save('drop', .3, lambda t: bubble(t, 300, 1150, .09))
+save('knock', .2, lambda t: (math.sin(2 * math.pi * 210 * t) + .5 * random.uniform(-1, 1) * math.exp(-t / .006)) * math.exp(-t / .035) * min(1, t / .002))
+save('chirp', .3, lambda t: bubble(t, 2300, 3300, .035) + bubble(t - .13, 2500, 3500, .04))
+wet = [0.0]
+
+
+def splash(t):
+    wet[0] += (.6 - .5 * min(1, t / .4)) * (random.uniform(-1, 1) - wet[0])
+    return wet[0] * min(1, t / .02) * math.exp(-t / .16) + .3 * bubble(t - .1, 340, 850, .08)
+
+
+save('splash', .6, splash)
 print(sorted(p.name for p in out.iterdir()))

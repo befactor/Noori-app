@@ -8,7 +8,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'content.dart';
 
-enum Fx { tap, pop, ok, no, clap }
+enum Fx { tap, pop, ok, no, clap, drop, knock, chirp, splash }
 
 /// What the screens need from audio. There is no device speech in the app: only recordings.
 abstract class Sound {

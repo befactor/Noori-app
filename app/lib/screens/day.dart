@@ -9,13 +9,16 @@ import 'adhkar.dart';
 
 /// The six times of a day. They follow the prayers, not the clock.
 const daySlots = [
-  ('عندما أستيقظ', 'When I wake up', 'r/tm-am'),
+  ('الصباح', 'Morning', 'r/tm-am'),
   ('الفجر', 'Fajr', 'r/pr-0'),
   ('الظهر', 'Dhuhr', 'r/pr-1'),
   ('العصر', 'Asr', 'r/pr-2'),
   ('المغرب', 'Maghrib', 'r/pr-3'),
   ('العشاء', 'Isha', 'r/pr-4'),
 ];
+
+/// Shown in this order. The numbers stay as they were saved: 0 is the morning.
+const dayOrder = [1, 0, 2, 3, 4, 5];
 
 /// Everything a child can put in a day: key -> (Arabic, English, picture). Same keys as the web app.
 const dayItems = {
@@ -59,8 +62,8 @@ const dayItems = {
 };
 
 const readyDay = [
-  ['wake', 'wudu', 'bed', 'teeth'],
-  ['pray', 'adh', 'quran', 'breakfast'],
+  ['bed', 'teeth', 'clothes', 'breakfast'],
+  ['wake', 'wudu', 'pray', 'adh', 'quran'],
   ['pray', 'lunch', 'homework'],
   ['pray', 'play', 'help'],
   ['pray', 'mem', 'dinner', 'family'],
@@ -85,9 +88,8 @@ class _DayScreenState extends State<DayScreen> {
   /// The first time of the day that still has something to do.
   int _firstOpen() {
     final p = _app.store.plan;
-    if (p == null) return 0;
-    final i = [for (var i = 0; i < 6; i++) i].indexWhere((i) => _left(p, i) > 0);
-    return i < 0 ? 0 : i;
+    if (p == null) return dayOrder.first;
+    return dayOrder.firstWhere((i) => _left(p, i) > 0, orElse: () => dayOrder.first);
   }
 
   List<String> _items(List<List<String>> p, int i) =>
@@ -112,7 +114,7 @@ class _DayScreenState extends State<DayScreen> {
     _app.store.plan = p ?? _app.store.plan;
     setState(() {
       _edit = edit;
-      _slot = 0;
+      _slot = dayOrder.first;
     });
   }
 
@@ -222,7 +224,7 @@ class _DayScreenState extends State<DayScreen> {
     return Column(
       children: [
         TopBar(
-          title: _edit ? t('ماذا أفعل ${_slot == 0 ? '' : 'وقت '}${daySlots[_slot].$1}؟', '${daySlots[_slot].$2}: what will I do?') : t('يومي', 'My day'),
+          title: _edit ? t('ماذا أفعل وقت ${daySlots[_slot].$1}؟', '${daySlots[_slot].$2}: what will I do?') : t('يومي', 'My day'),
           onBack: _edit ? () => setState(() => _edit = false) : null,
           end: _edit ? null : RoundPic(picture: 'r/ui-medal', size: short ? 48 : 56, label: t('أسبوعي', 'My week'), onTap: () => setState(() => _week = true)),
         ),
@@ -230,7 +232,7 @@ class _DayScreenState extends State<DayScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Row(
             children: [
-              for (var i = 0; i < 6; i++)
+              for (final i in dayOrder)
                 Expanded(
                   child: Press(
                     label: t(daySlots[i].$1, daySlots[i].$2),
@@ -271,13 +273,7 @@ class _DayScreenState extends State<DayScreen> {
                         ),
                         SizedBox(
                           height: 24,
-                          child: FitText(
-                            i == 0 ? t('الصباح', 'Morning') : t(daySlots[i].$1, daySlots[i].$2),
-                            lines: 1,
-                            max: 15,
-                            min: 9,
-                            style: (z) => disp(z, w: FontWeight.w600, h: 1.3),
-                          ),
+                          child: FitText(t(daySlots[i].$1, daySlots[i].$2), lines: 1, max: 15, min: 9, style: (z) => disp(z, w: FontWeight.w600, h: 1.3)),
                         ),
                       ],
                     ),

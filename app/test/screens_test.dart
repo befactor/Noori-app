@@ -12,11 +12,13 @@ import 'package:rabee/core/store.dart';
 import 'package:rabee/main.dart';
 import 'package:rabee/screens/adhkar.dart';
 import 'package:rabee/screens/day.dart';
+import 'package:rabee/screens/games.dart';
 import 'package:rabee/screens/hadith.dart';
 import 'package:rabee/screens/home.dart';
 import 'package:rabee/screens/lesson.dart';
 import 'package:rabee/screens/map.dart';
 import 'package:rabee/screens/parents.dart';
+import 'package:rabee/screens/play.dart';
 import 'package:rabee/screens/race.dart';
 import 'package:rabee/screens/setup.dart';
 import 'package:rabee/screens/start.dart';
@@ -284,7 +286,7 @@ void main() {
           await t.pump(const Duration(seconds: 1));
           fits(t);
           await picture(t, n('32-day'));
-          expect(s.ticked(0, 'wudu'), true);
+          expect(s.ticked(1, 'wudu'), true);
           await open(t, size, s, DayScreen(key: UniqueKey(), edit: true, slot: 5));
           fits(t);
           await picture(t, n('33-day-edit'));
@@ -300,6 +302,24 @@ void main() {
           await t.pump(const Duration(seconds: 1));
           fits(t);
           await picture(t, n('35-week'));
+          await close(t);
+        });
+        testWidgets('games', (t) async {
+          gameRandom = () => Random(7);
+          final s = busy(lang: lang);
+          await open(t, size, s, const GamesScreen());
+          fits(t);
+          await picture(t, n('40-games-closed'));
+          s.openToday(true);
+          await open(t, size, s, GamesScreen(key: UniqueKey()));
+          fits(t);
+          await picture(t, n('41-games'));
+          for (final (i, g) in gameList.indexed) {
+            await open(t, size, s, KeyedSubtree(key: UniqueKey(), child: g.$5()));
+            await t.pump(const Duration(milliseconds: 1500));
+            fits(t);
+            await picture(t, n('42-$i-${g.$1}'));
+          }
           await close(t);
         });
         testWidgets('parents', (t) async {

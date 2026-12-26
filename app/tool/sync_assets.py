@@ -9,21 +9,23 @@ pics = """mascot n/bg-home n/map-tile n/ic-quran n/ic-hadith n/ic-adhkar n/ic-ga
  n/badge-star n/badge-trophy n/badge-medal r/pr-0 r/pr-1 r/pr-2 r/pr-3 r/pr-4 r/ic-ramadan r/lr-car r/lr-road r/lr-gate r/sk-butterfly r/sk-heart
  r/bg-noor r/bg-space r/bg-football r/bg-garden r/bg-beads r/tch-wave r/tch-listen r/tch-point r/tch-cheer
  r/ui-back r/ui-bulb r/ui-check r/ui-ear r/ui-flag r/ui-flame r/ui-headphones r/ui-lock r/ui-unlock r/ui-pause r/ui-play r/ui-plus
- r/ui-repeat r/ui-spark r/ui-star r/ui-gift r/ui-medal r/tf-day r/tm-am r/hb-dua
+ r/ui-repeat r/ui-spark r/ui-star r/ui-gift r/ui-question r/ui-medal r/tf-day r/tm-am r/hb-dua
  r/hb-quran r/hb-bed r/hb-teeth r/hb-bath r/hb-clothes r/hb-breakfast r/hb-water r/hb-toys r/hb-sleep r/hb-bag r/hb-homework r/hb-story
  r/hb-help r/hb-ball r/hb-plant r/rt-wake r/rt-wudu r/rt-pray r/rt-adhkar r/rt-mem r/rt-charity r/rt-lunch r/rt-snack r/rt-dinner r/rt-room
  r/rt-nap r/rt-school r/rt-draw r/rt-kind r/rt-family r/rt-play r/rt-walk r/rt-swim r/rt-cook r/rt-sew r/rt-screen""".split()
+pics += [f'n/ic-game-{g}' for g in 'balloons count ice juice next odd pairs seq wudu'.split()] + ['r/sk-star', 'r/sk-moon', 'r/sk-sun', 'r/sk-flower']
+pics += [f'g/{p.stem}' for p in sorted((src / 'img/g').glob('*.webp')) if p.stem not in ('lamp', 'night')]
 pics += [f'r/ch-{g}{i}{h}' for g in 'bg' for i in range(1, 5) for h in ('', '-h')]
 files = [f'img/{p}.webp' for p in pics]
 files += [str(p.relative_to(src)) for p in sorted((src / 'img/r').glob('tf-[0-9]*.webp'))]
 for g in ('img/h[0-9]*.webp', 'img/s[0-9]*_[0-9]*.webp', 'img/r/sh-*.webp', 'img/r/cs-*.webp', 'hs/*.mp3', 'nm/*.mp3', 'st/*.mp3', 'af_*.mp3'):
     files += [str(p.relative_to(src)) for p in sorted(src.glob(g))]
-files += ['dua.mp3', 'teacher.mp3'] + [f'sara/{i}.mp3' for i in range(133, 155)]
+files += ['dua.mp3', 'teacher.mp3'] + [f'sara/{i}.mp3' for i in range(155)]
 
 # every picture named in the code must be in the list above
 used = set()
 for d in (app / 'lib').rglob('*.dart'):
-    used |= {m for m in re.findall(r"'((?:n|r)/[a-z][\w-]*)'", d.read_text())}
+    used |= {m for m in re.findall(r"'((?:n|r|g)/[a-z][\w-]*)'", d.read_text())}
 missing = sorted(u for u in used if u not in pics and not u.endswith('-'))
 if missing:
     sys.exit('add to sync_assets.py: ' + ' '.join(missing))

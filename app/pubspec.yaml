@@ -36,6 +36,7 @@ flutter:
     - assets/web/nm/
     - assets/web/st/
     - assets/web/img/
+    - assets/web/img/g/
     - assets/web/img/n/
     - assets/web/img/r/
   fonts:
