@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/app.dart';
 import 'core/content.dart';
+import 'core/reminders.dart';
 import 'core/sound.dart';
 import 'core/store.dart';
 import 'core/theme.dart';
@@ -27,7 +29,11 @@ Future<void> main() async {
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
   final prefs = await SharedPreferencesWithCache.create(cacheOptions: const SharedPreferencesWithCacheOptions());
   final content = await Content.load(rootBundle);
-  runApp(RabeeApp(store: AppStore(_Prefs(prefs)), content: content, sound: DeviceSound()));
+  final store = AppStore(_Prefs(prefs));
+  if (!kIsWeb) reminders = PhoneReminders();
+  runApp(RabeeApp(store: store, content: content, sound: DeviceSound()));
+  // the words of the reminder follow the child who is learning now
+  await reminders.sync(store);
 }
 
 class RabeeApp extends StatelessWidget {

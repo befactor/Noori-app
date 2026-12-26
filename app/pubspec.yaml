@@ -16,6 +16,12 @@ dependencies:
   path_provider: ^2.1.7
   http: ^1.7.0
   just_audio: ^0.10.6
+  # Funk and the river are 3D pages; everything else is native
+  webview_flutter: ^4.14.1
+  webview_flutter_android: ^4.14.1
+  webview_flutter_wkwebview: ^3.27.2
+  flutter_local_notifications: ^23.2.0
+  timezone: ^0.11.2
 
 dev_dependencies:
   flutter_test:
@@ -39,6 +45,10 @@ flutter:
     - assets/web/img/g/
     - assets/web/img/n/
     - assets/web/img/r/
+    - assets/web/funk/
+    - assets/web/funk/bg/
+    - assets/web/river/
+    - assets/web/river/tex/
   fonts:
     - family: Baloo
       fonts:

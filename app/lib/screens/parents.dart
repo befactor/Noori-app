@@ -1,149 +1,434 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app.dart';
 import '../core/content.dart';
+import '../core/reminders.dart';
 import '../core/sound.dart';
 import '../core/theme.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
+import '../widgets/pin.dart';
+import 'draw.dart' show artFiles;
+import 'setup.dart';
 
-/// Settings behind the parents' code.
+/// Settings behind the parents' code: twelve pictures on one screen, each opens one subject.
 class ParentsScreen extends StatefulWidget {
-  const ParentsScreen({super.key, this.tab = 0});
-  final int tab;
+  const ParentsScreen({super.key, this.tab});
+  final int? tab;
+  static const count = 12;
   @override
   State<ParentsScreen> createState() => _ParentsScreenState();
 }
 
 class _ParentsScreenState extends State<ParentsScreen> {
-  late int _tab = widget.tab;
+  late int? _tab = widget.tab;
+  int? _leaving;
+  bool _refused = false;
+  String _pin = '', _first = '', _pinSays = '';
 
   @override
   Widget build(BuildContext context) {
     final app = App.of(context), t = app.t, s = app.store;
-    final tabs = [
-      ('n/ic-quran', t('الورد', 'Portion')),
-      ('r/ui-headphones', t('القارئ', 'Reciter')),
-      ('n/ic-games', t('الألعاب', 'Games')),
-      ('r/ui-spark', t('العالم', 'World')),
-      ('r/ui-ear', t('الصوت', 'Sound')),
+    final subjects = <(String, String, List<Widget> Function())>[
+      ('n/badge-star', t('تقرير الأسبوع', 'This week'), () => _report(app)),
+      ('n/ic-quran', t('الورد', 'Portion'), () => _portion(app)),
+      ('r/ui-headphones', t('القارئ', 'Reciter'), () => _reciter(app)),
+      ('n/ic-games', t('الألعاب', 'Games'), () => _games(app)),
+      ('r/tm-am', t('وقت الشاشة', 'Screen time'), () => _time(app)),
+      ('r/ui-flag', t('التذكير', 'Reminder'), () => _reminder(app)),
+      ('r/ch-${s.look}-h', t('الأطفال', 'Children'), () => _children(app)),
+      ('r/ui-spark', t('العالم', 'World'), () => _world(app)),
+      ('r/ui-ear', t('الصوت واللغة', 'Sound and language'), () => _sound(app)),
+      ('r/ui-lock', t('الرمز السري', 'The code'), () => _code(app)),
+      ('r/ui-gift', t('الاشتراك', 'Plans'), () => _plans(app)),
+      ('n/ic-parents', t('الخصوصية', 'Privacy'), () => _privacy(app)),
     ];
-    // one subject at a time, so nothing needs scrolling
-    final boxes = [
-      _box(t('ورد ${s.name} اليوم', '${s.name}\'s daily portion'), 'n/ic-quran', [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _round(Icons.remove, t('أقل', 'Less'), s.goal > 1 ? () => s.goal-- : null),
-            SizedBox(
-              width: 150,
-              child: Text('${s.num(s.goal)} ${t('آيات', 'ayahs')}', textAlign: TextAlign.center, style: disp(26)),
-            ),
-            _round(Icons.add, t('أكثر', 'More'), s.goal < 30 ? () => s.goal++ : null),
-          ],
-        ),
-      ]),
-      _box(t('القارئ', 'Reciter'), 'r/ui-headphones', [
-        for (final r in app.content.reciters)
-          _row(
-            context,
-            on: r.key == app.reciter.key,
-            text: t(r.ar, r.en),
-            onTap: () {
-              s.reciter = r.key;
-              _hear(app, r);
-            },
-          ),
-      ]),
-      _box(t('الألعاب اليوم', 'Games today'), 'n/ic-games', [
-        Text(s.playOpen ? t('مفتوحة الآن', 'Open now') : t('تفتح بعد خطوات اليوم الثلاث', 'They open after today\'s three steps'), style: txt(16, color: mute)),
-        const SizedBox(height: 8),
-        BigButton(
-          text: s.playOpen ? t('أغلقها اليوم', 'Lock them today') : t('افتحها اليوم', 'Open them today'),
-          height: 60,
-          picture: s.playOpen ? 'r/ui-lock' : 'r/ui-unlock',
-          onTap: () => s.openToday(!s.playOpen),
-        ),
-      ]),
-      _box(t('عالم الطفل', 'The child\'s world'), 'r/ui-spark', [
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final w in World.all)
-              ChoiceChip(
-                label: Text(t(w.ar, w.en), style: disp(17, w: FontWeight.w600)),
-                selected: app.world.key == w.key,
-                selectedColor: app.world.acc,
-                backgroundColor: app.world.bg1,
-                side: BorderSide.none,
-                onSelected: (_) => s.world = w.key,
-              ),
-          ],
-        ),
-      ]),
-      _box(t('الصوت واللغة', 'Sound and language'), 'r/ui-ear', [
-        _row(context, on: !s.muted, text: t('صوت المعلمة', 'Teacher\'s voice'), onTap: () => s.muted = !s.muted),
-        _row(context, on: s.isAr, text: 'العربية', onTap: () => s.lang = 'ar'),
-        _row(context, on: !s.isAr, text: 'English', onTap: () => s.lang = 'en'),
-      ]),
-    ];
-    return Scaffold(
-      body: Sky(
-        child: SafeArea(
-          child: Column560(
-            child: Column(
-              children: [
-                TopBar(title: t('للوالدين', 'For parents'), onBack: () => Navigator.pop(context)),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  child: Row(
-                    children: [
-                      for (final (i, x) in tabs.indexed)
-                        Expanded(
-                          child: Press(
-                            label: x.$2,
-                            onTap: () => setState(() => _tab = i),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 200),
-                              margin: const EdgeInsets.symmetric(horizontal: 4),
-                              padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
-                              decoration: BoxDecoration(
-                                color: i == _tab ? app.world.acc : Colors.white,
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: Colors.white, width: 3),
-                              ),
-                              child: Column(
-                                children: [
-                                  Image.asset(img(x.$1), width: 40, height: 40),
-                                  SizedBox(
-                                    height: 24,
-                                    child: FitText(x.$2, lines: 1, max: 16, min: 9, style: (z) => disp(z, w: FontWeight.w600, h: 1.3)),
+    final at = _tab;
+    return PopScope(
+      canPop: at == null || widget.tab != null,
+      onPopInvokedWithResult: (done, _) {
+        if (!done) setState(() => _tab = null);
+      },
+      child: Scaffold(
+        body: Sky(
+          child: SafeArea(
+            child: Column560(
+              child: Column(
+                children: [
+                  TopBar(title: at == null ? t('للوالدين', 'For parents') : subjects[at].$2),
+                  Expanded(
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 240),
+                      child: at == null
+                          ? Pages(
+                              count: subjects.length,
+                              tile: isShort(context) ? const Size(92, 96) : const Size(100, 120),
+                              maxCols: 4,
+                              item: (_, i) => Press(
+                                label: subjects[i].$2,
+                                onTap: () => setState(() => _tab = i),
+                                child: Panel(
+                                  padding: const EdgeInsets.fromLTRB(6, 10, 6, 4),
+                                  child: Column(
+                                    children: [
+                                      Expanded(child: Image.asset(img(subjects[i].$1))),
+                                      SizedBox(
+                                        height: isShort(context) ? 34 : 42,
+                                        child: FitText(subjects[i].$2, lines: 2, max: 18, min: 10, style: (z) => disp(z, w: FontWeight.w600, h: 1.15)),
+                                      ),
+                                    ],
                                   ),
-                                ],
+                                ),
+                              ),
+                            )
+                          : Align(
+                              key: ValueKey(at),
+                              alignment: Alignment.topCenter,
+                              child: SingleChildScrollView(
+                                padding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
+                                child: Panel(
+                                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: subjects[at].$3()),
+                                ),
                               ),
                             ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 240),
-                    child: Align(
-                      key: ValueKey(_tab),
-                      alignment: Alignment.topCenter,
-                      child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 14), child: boxes[_tab]),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
+  }
+
+  Widget _note(String x) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: Text(x, style: txt(15, color: mute)),
+  );
+
+  Widget _choice(App app, String text, bool on, VoidCallback f) => ChoiceChip(
+    label: Text(text, style: disp(17, w: FontWeight.w600)),
+    selected: on,
+    selectedColor: app.world.acc,
+    backgroundColor: app.world.bg1,
+    side: BorderSide.none,
+    onSelected: (_) => f(),
+  );
+
+  List<Widget> _report(App app) {
+    final s = app.store, t = app.t, w = s.weekReport, days = s.week, most = days.map(s.ayahsOn).fold(s.goal, (a, b) => a > b ? a : b);
+    final names = s.isAr ? ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    Widget line(String pic, String text, String n) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Image.asset(img(pic), width: 34, height: 34),
+          const SizedBox(width: 10),
+          Expanded(child: Text(text, style: txt(17))),
+          Text(n, style: disp(20)),
+        ],
+      ),
+    );
+    return [
+      Text(t('آيات ${s.name} هذا الأسبوع', '${s.name}\'s ayahs this week'), style: disp(20)),
+      const SizedBox(height: 8),
+      SizedBox(
+        height: 130,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (final (i, d) in days.indexed)
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Text(s.num(s.ayahsOn(d)), style: disp(15, w: FontWeight.w600)),
+                    Container(
+                      height: 6 + 74 * s.ayahsOn(d) / most,
+                      margin: const EdgeInsets.symmetric(horizontal: 6),
+                      decoration: BoxDecoration(color: s.ayahsOn(d) >= s.goal ? good : app.world.acc, borderRadius: BorderRadius.circular(9)),
+                    ),
+                    SizedBox(
+                      height: 24,
+                      child: FittedBox(
+                        child: Text(names[i], style: disp(14, w: FontWeight.w600)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+      const Divider(height: 18),
+      line('n/ic-quran', t('أيام أتم فيها الورد', 'Days with the whole portion'), '${s.num(w.portions)} / ${s.num(7)}'),
+      line('n/ic-hadith', t('أيام الحديث', 'Days with a hadith'), '${s.num(w.hadiths)} / ${s.num(7)}'),
+      line('n/ic-adhkar', t('أيام الأذكار', 'Days with adhkar'), '${s.num(w.adhkar)} / ${s.num(7)}'),
+      line('r/rt-pray', t('الصلوات المسجلة', 'Prayers recorded'), '${s.num(w.prayers)} / ${s.num(35)}'),
+      line('n/badge-trophy', t('سور حفظها كلها', 'Surahs memorized'), s.num(s.memorizedCount(app.content))),
+    ];
+  }
+
+  List<Widget> _portion(App app) {
+    final s = app.store, t = app.t;
+    return [
+      Text(t('كم آية يحفظ ${s.name} في اليوم؟', 'How many ayahs a day for ${s.name}?'), textAlign: TextAlign.center, style: disp(20)),
+      const SizedBox(height: 10),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          _round(Icons.remove, t('أقل', 'Less'), s.goal > 1 ? () => s.goal-- : null),
+          SizedBox(
+            width: 150,
+            child: Text('${s.num(s.goal)} ${t(s.goal > 2 && s.goal < 11 ? 'آيات' : 'آية', 'ayahs')}', textAlign: TextAlign.center, style: disp(26)),
+          ),
+          _round(Icons.add, t('أكثر', 'More'), s.goal < 30 ? () => s.goal++ : null),
+        ],
+      ),
+    ];
+  }
+
+  List<Widget> _reciter(App app) => [
+    for (final r in app.content.reciters)
+      _row(
+        context,
+        on: r.key == app.reciter.key,
+        text: app.t(r.ar, r.en),
+        onTap: () {
+          app.store.reciter = r.key;
+          _hear(app, r);
+        },
+      ),
+  ];
+
+  List<Widget> _games(App app) {
+    final s = app.store, t = app.t;
+    return [
+      Text(s.playOpen ? t('مفتوحة الآن', 'Open now') : t('تفتح بعد الحفظ والحديث والأذكار', 'They open after Quran, hadith and adhkar'), style: txt(17, color: mute)),
+      const SizedBox(height: 10),
+      BigButton(
+        text: s.playOpen ? t('أغلقها اليوم', 'Lock them today') : t('افتحها اليوم', 'Open them today'),
+        height: 62,
+        picture: s.playOpen ? 'r/ui-lock' : 'r/ui-unlock',
+        onTap: () => s.openToday(!s.playOpen),
+      ),
+    ];
+  }
+
+  List<Widget> _time(App app) {
+    final s = app.store, t = app.t;
+    return [
+      Text(t('كم دقيقة للألعاب والرسم والقصص في اليوم؟', 'Minutes a day for games, drawing and stories'), style: disp(19)),
+      const SizedBox(height: 10),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final m in [0, 15, 20, 30, 45, 60]) _choice(app, m == 0 ? t('بلا حد', 'No limit') : t('${s.num(m)} دقيقة', '$m min'), s.limit == m, () => s.limit = m),
+        ],
+      ),
+      _note(t('القرآن والحديث والأذكار والعادات لا تحسب، وتبقى مفتوحة.', 'Quran, hadith, adhkar and habits do not count and stay open.')),
+      if (s.limit > 0) _note(t('استعمل اليوم ${s.num(s.usedToday ~/ 60)} دقيقة.', 'Used today: ${s.usedToday ~/ 60} min.')),
+    ];
+  }
+
+  Future<void> _remind(App app, int? at) async {
+    final s = app.store;
+    if (at != null && s.reminder == null && !await reminders.allow()) {
+      if (mounted) setState(() => _refused = true);
+      return;
+    }
+    if (mounted) setState(() => _refused = false);
+    s.reminder = at;
+    await reminders.sync(s);
+  }
+
+  List<Widget> _reminder(App app) {
+    final s = app.store, t = app.t, at = s.reminder;
+    String clock(int m) {
+      final h = m ~/ 60, x = '${h % 12 == 0 ? 12 : h % 12}:${(m % 60).toString().padLeft(2, '0')}';
+      return '${s.num(x)} ${t(h < 12 ? 'صباحا' : 'مساء', h < 12 ? 'AM' : 'PM')}';
+    }
+
+    return [
+      _row(context, on: at != null, text: t('تذكير يومي بالورد', 'A daily reminder'), onTap: () => _remind(app, at == null ? 17 * 60 : null)),
+      if (at != null)
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _round(Icons.remove, t('أبكر', 'Earlier'), () => _remind(app, (at - 30) % 1440)),
+            Expanded(
+              child: SizedBox(
+                height: 42,
+                child: FittedBox(child: Text(clock(at), style: disp(26))),
+              ),
+            ),
+            _round(Icons.add, t('أبعد', 'Later'), () => _remind(app, (at + 30) % 1440)),
+          ],
+        ),
+      if (_refused)
+        _note(
+          t(
+            'الهاتف لا يسمح بالإشعارات لهذا التطبيق. يمكن السماح بها من إعدادات الهاتف.',
+            'This phone does not allow notifications for the app. You can allow them in its settings.',
+          ),
+        ),
+      if (kIsWeb) _note(t('التذكير يعمل في التطبيق نفسه، لا في نسخة المتصفح.', 'Reminders work in the app, not in this browser copy.')),
+    ];
+  }
+
+  List<Widget> _children(App app) {
+    final s = app.store, t = app.t, ids = s.childIds;
+    return [
+      for (final id in ids)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Row(
+            children: [
+              CircleAvatar(radius: 28, backgroundColor: app.world.bg1, backgroundImage: AssetImage(img(s.headOf(id)))),
+              const SizedBox(width: 12),
+              Expanded(child: Text(s.nameOf(id), style: disp(21))),
+              if (id == s.currentId)
+                TextButton(
+                  onPressed: () => Navigator.push(context, rise<void>(Builder(builder: (c) => SetupScreen(onDone: () => Navigator.pop(c))))),
+                  child: Text(t('تعديل', 'Edit'), style: disp(18, color: app.world.pri)),
+                )
+              else
+                TextButton(
+                  onPressed: () {
+                    if (_leaving != id) return setState(() => _leaving = id);
+                    setState(() => _leaving = null);
+                    s.removeChild(id);
+                    artFiles.forget(id).catchError((_) {});
+                  },
+                  child: Text(_leaving == id ? t('نعم، احذف', 'Yes, delete') : t('حذف', 'Delete'), style: disp(18, color: const Color(0xFFB3261E))),
+                ),
+            ],
+          ),
+        ),
+      if (_leaving != null)
+        _note(
+          t(
+            'يحذف كل ما حفظه ${s.nameOf(_leaving!)} ورسوماته من هذا الهاتف، ولا يمكن التراجع.',
+            'This removes all of ${s.nameOf(_leaving!)}\'s progress and drawings from this phone. It can\'t be undone.',
+          ),
+        ),
+      _note(t('أضيفوا طفلا آخر من صورة الطفل في الصفحة الرئيسية.', 'Add another child from the picture on the home page.')),
+    ];
+  }
+
+  List<Widget> _world(App app) => [
+    Wrap(spacing: 8, runSpacing: 8, children: [for (final w in World.all) _choice(app, app.t(w.ar, w.en), app.world.key == w.key, () => app.store.world = w.key)]),
+  ];
+
+  List<Widget> _sound(App app) {
+    final s = app.store, t = app.t;
+    return [
+      _row(context, on: !s.muted, text: t('صوت المعلمة', 'Teacher\'s voice'), onTap: () => s.muted = !s.muted),
+      _row(context, on: s.isAr, text: 'العربية', onTap: () => s.lang = 'ar'),
+      _row(context, on: !s.isAr, text: 'English', onTap: () => s.lang = 'en'),
+    ];
+  }
+
+  List<Widget> _code(App app) {
+    final t = app.t;
+    return [
+      Text(
+        _pinSays.isNotEmpty
+            ? _pinSays
+            : _first.isEmpty
+            ? t('اكتبوا رمزا جديدا من أربعة أرقام', 'Enter a new code of four digits')
+            : t('اكتبوه مرة ثانية', 'Enter it again'),
+        textAlign: TextAlign.center,
+        style: disp(20),
+      ),
+      const SizedBox(height: 12),
+      PinPad(
+        value: _pin,
+        onChanged: (v) => setState(() {
+          _pin = v;
+          _pinSays = '';
+          if (v.length < 4) return;
+          if (_first.isEmpty) {
+            _first = v;
+          } else if (_first == v) {
+            app.store.pin = v;
+            _pinSays = t('تغير الرمز', 'The code was changed');
+            _first = '';
+          } else {
+            _pinSays = t('الرمزان مختلفان، جربوا من جديد', 'They differ, try again');
+            _first = '';
+          }
+          _pin = '';
+        }),
+      ),
+    ];
+  }
+
+  List<Widget> _plans(App app) {
+    final s = app.store, t = app.t;
+    return [
+      Text(t('أسبوع مجاني أولا، ثم اختاروا ما يناسبكم', 'One free week first, then choose what suits you'), textAlign: TextAlign.center, style: disp(20)),
+      const SizedBox(height: 10),
+      for (final (n, ar, unit, en) in const [
+        (5, 'كل شهر', 'دنانير', 'a month'),
+        (25, 'كل سنة', 'دينارا', 'a year'),
+        (50, 'مدى الحياة، دفعة واحدة', 'دينارا', 'for life, paid once'),
+      ])
+        Container(
+          margin: const EdgeInsets.symmetric(vertical: 5),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+          decoration: BoxDecoration(color: n == 25 ? app.world.acc : app.world.bg1, borderRadius: BorderRadius.circular(22)),
+          child: Row(
+            children: [
+              Text(t('${s.num(n)} $unit', '$n JD'), style: disp(26)),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  t(ar, en),
+                  textAlign: TextAlign.end,
+                  style: disp(18, w: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+        ),
+      _note(
+        t(
+          'السور القصيرة مجانية دائما. الدفع غير مفعل في هذه النسخة، وكل شيء مفتوح.',
+          'Short surahs are always free. Payment is not active in this version, and everything is open.',
+        ),
+      ),
+    ];
+  }
+
+  List<Widget> _privacy(App app) {
+    final t = app.t;
+    return [
+      for (final (pic, ar, en) in const [
+        ('r/ui-lock', 'اسم الطفل وتقدمه ورسوماته محفوظة على هذا الهاتف فقط.', 'The child\'s name, progress and drawings stay on this phone only.'),
+        ('r/ui-check', 'لا حسابات ولا إعلانات ولا تتبع.', 'No accounts, no ads and no tracking.'),
+        (
+          'r/ui-headphones',
+          'يستعمل التطبيق الإنترنت لتنزيل تلاوة القارئ فقط، ولا يرسل معها شيئا عن الطفل.',
+          'The internet is used only to download the reciter\'s voice, and nothing about the child is sent.',
+        ),
+        ('r/ui-flag', 'التذكير يصنعه الهاتف نفسه إذا اخترتموه.', 'The reminder is made by the phone itself, if you choose it.'),
+      ])
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 7),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Image.asset(img(pic), width: 38, height: 38),
+              const SizedBox(width: 12),
+              Expanded(child: Text(t(ar, en), style: txt(17))),
+            ],
+          ),
+        ),
+    ];
   }
 
   Future<void> _hear(App app, Reciter r) async {
@@ -153,26 +438,6 @@ class _ParentsScreenState extends State<ParentsScreen> {
       // offline: the choice is saved, only the sample is not heard
     }
   }
-
-  Widget _box(String title, String icon, List<Widget> children) => Padding(
-    padding: const EdgeInsets.only(bottom: 14),
-    child: Panel(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Image.asset(img(icon), width: 40, height: 40),
-              const SizedBox(width: 10),
-              Expanded(child: Text(title, style: disp(22))),
-            ],
-          ),
-          const SizedBox(height: 10),
-          ...children,
-        ],
-      ),
-    ),
-  );
 
   Widget _round(IconData i, String label, VoidCallback? f) =>
       IconButton.filled(onPressed: f, tooltip: label, iconSize: 30, padding: const EdgeInsets.all(12), icon: Icon(i));

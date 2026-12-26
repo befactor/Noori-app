@@ -114,4 +114,10 @@ class ArtFiles {
     await f.parent.create(recursive: true);
     await f.writeAsBytes(png, flush: true);
   }
+
+  /// The drawings of a child that was removed from the app go with them.
+  Future<void> forget(int child) async {
+    final d = (await file(child, 'x'))?.parent;
+    if (d != null && await d.exists()) await d.delete(recursive: true);
+  }
 }

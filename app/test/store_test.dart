@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rabee/core/content.dart';
 import 'package:rabee/core/race.dart';
+import 'package:rabee/core/reminders.dart';
 import 'package:rabee/core/store.dart';
 
 import 'helpers.dart';
@@ -115,5 +116,35 @@ void main() {
       r.pick(r.words[r.at].$1);
     }
     expect((r.won, r.medal), (false, 2));
+  });
+
+  test('time for play: counted, over, and a little more from a parent', () {
+    final s = newStore()..limit = 15;
+    s.used(890);
+    expect(s.timeUp, false);
+    s.used(10);
+    expect(s.timeUp, true);
+    s.moreTime(15);
+    expect(s.timeUp, false);
+    s.used(15 * 60);
+    expect(s.timeUp, true);
+    s.moreTime(15);
+    expect(s.timeUp, false);
+    s.limit = 0;
+    s.used(99999);
+    expect(s.timeUp, false);
+  });
+
+  test('the week in numbers, and the next hour of the reminder', () {
+    final s = newStore();
+    for (var i = 0; i < 6; i++) {
+      s.countAyah();
+    }
+    s.setPrayed(0, true);
+    s.setPrayed(3, true);
+    final w = s.weekReport;
+    expect((w.ayahs, w.portions, w.hadiths, w.prayers), (6, 1, 0, 2));
+    expect(nextAt(DateTime(2027, 1, 31, 16, 59), 17 * 60), DateTime(2027, 1, 31, 17));
+    expect(nextAt(DateTime(2027, 1, 31, 17), 17 * 60), DateTime(2027, 2, 1, 17));
   });
 }

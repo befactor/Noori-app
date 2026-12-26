@@ -4,6 +4,7 @@ import '../core/app.dart';
 import '../core/theme.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
+import '../widgets/timed.dart';
 
 /// Two shelves of picture books: stories with the child as the hero, and stories of the Companions.
 class StoriesScreen extends StatefulWidget {
@@ -27,38 +28,40 @@ class _StoriesScreenState extends State<StoriesScreen> {
     }
 
     void open(int i) => Navigator.push(context, rise<void>(_comp ? BookScreen.companion(i) : BookScreen.story(i)));
-    return Scaffold(
-      body: Sky(
-        child: SafeArea(
-          child: Column560(
-            max: 900,
-            child: Column(
-              children: [
-                TopBar(title: t('القصص', 'Stories')),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 4, 14, 6),
-                  child: Row(
-                    children: [
-                      for (final c in [false, true])
-                        Expanded(
-                          child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: _shelf(app, c)),
-                        ),
-                    ],
+    return Timed(
+      child: Scaffold(
+        body: Sky(
+          child: SafeArea(
+            child: Column560(
+              max: 900,
+              child: Column(
+                children: [
+                  TopBar(title: t('القصص', 'Stories')),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 4, 14, 6),
+                    child: Row(
+                      children: [
+                        for (final c in [false, true])
+                          Expanded(
+                            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: _shelf(app, c)),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: Pages(
-                    key: ValueKey(_comp),
-                    count: _comp ? co.length : st.length,
-                    first: _comp ? firstNew(co.length, s.companionRead) : firstNew(st.length, s.storyRead),
-                    tile: isShort(context) ? const Size(130, 120) : const Size(160, 160),
-                    maxCols: 4,
-                    item: (_, i) => _comp
-                        ? Cover(picture: co[i].picture(0), title: t(co[i].title, co[i].en), done: s.companionRead(i), onTap: () => open(i))
-                        : Cover(picture: st[i].picture(0, s.girl), title: st[i].title, done: s.storyRead(i), onTap: () => open(i)),
+                  Expanded(
+                    child: Pages(
+                      key: ValueKey(_comp),
+                      count: _comp ? co.length : st.length,
+                      first: _comp ? firstNew(co.length, s.companionRead) : firstNew(st.length, s.storyRead),
+                      tile: isShort(context) ? const Size(130, 120) : const Size(160, 160),
+                      maxCols: 4,
+                      item: (_, i) => _comp
+                          ? Cover(picture: co[i].picture(0), title: t(co[i].title, co[i].en), done: s.companionRead(i), onTap: () => open(i))
+                          : Cover(picture: st[i].picture(0, s.girl), title: st[i].title, done: s.storyRead(i), onTap: () => open(i)),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

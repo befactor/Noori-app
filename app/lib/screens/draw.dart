@@ -10,6 +10,7 @@ import '../core/sound.dart';
 import '../core/theme.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
+import '../widgets/timed.dart';
 
 /// Page to draw on -> its name. The empty page comes first.
 const drawPages = {
@@ -64,48 +65,50 @@ class _DrawingsScreenState extends State<DrawingsScreen> {
   @override
   Widget build(BuildContext context) {
     final app = App.of(context), t = app.t, keys = drawPages.keys.toList(), short = isShort(context);
-    return Scaffold(
-      body: Sky(
-        child: SafeArea(
-          child: Column560(
-            max: 900,
-            child: Column(
-              children: [
-                TopBar(title: t('الرسم والتلوين', 'Drawing and colouring')),
-                Expanded(
-                  child: Pages(
-                    count: keys.length,
-                    tile: short ? const Size(130, 122) : const Size(160, 166),
-                    maxCols: 4,
-                    item: (_, i) {
-                      final k = keys[i], name = drawPages[k]!;
-                      return Press(
-                        label: t(name.$1, name.$2),
-                        onTap: () async {
-                          await Navigator.push(context, rise<void>(ColorScreen(page: k, before: k == 'free' ? null : _mine[k])));
-                          _load();
-                        },
-                        child: Panel(
-                          padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
-                          child: Column(
-                            children: [
-                              Expanded(
-                                child: _mine[k] != null
-                                    ? ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.memory(_mine[k]!, gaplessPlayback: true))
-                                    : Image.asset(img(k == 'free' ? 'n/ic-draw' : 'r/$k')),
-                              ),
-                              SizedBox(
-                                height: 30,
-                                child: FitText(t(name.$1, name.$2), lines: 1, max: 19, min: 10, style: (z) => disp(z, w: FontWeight.w600, h: 1.3)),
-                              ),
-                            ],
+    return Timed(
+      child: Scaffold(
+        body: Sky(
+          child: SafeArea(
+            child: Column560(
+              max: 900,
+              child: Column(
+                children: [
+                  TopBar(title: t('الرسم والتلوين', 'Drawing and colouring')),
+                  Expanded(
+                    child: Pages(
+                      count: keys.length,
+                      tile: short ? const Size(130, 122) : const Size(160, 166),
+                      maxCols: 4,
+                      item: (_, i) {
+                        final k = keys[i], name = drawPages[k]!;
+                        return Press(
+                          label: t(name.$1, name.$2),
+                          onTap: () async {
+                            await Navigator.push(context, rise<void>(ColorScreen(page: k, before: k == 'free' ? null : _mine[k])));
+                            _load();
+                          },
+                          child: Panel(
+                            padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+                            child: Column(
+                              children: [
+                                Expanded(
+                                  child: _mine[k] != null
+                                      ? ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.memory(_mine[k]!, gaplessPlayback: true))
+                                      : Image.asset(img(k == 'free' ? 'n/ic-draw' : 'r/$k')),
+                                ),
+                                SizedBox(
+                                  height: 30,
+                                  child: FitText(t(name.$1, name.$2), lines: 1, max: 19, min: 10, style: (z) => disp(z, w: FontWeight.w600, h: 1.3)),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

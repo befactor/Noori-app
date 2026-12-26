@@ -419,11 +419,21 @@ void main() {
           await close(t);
         });
         testWidgets('parents', (t) async {
-          for (var i = 0; i < 5; i++) {
-            await open(t, size, busy(lang: lang), ParentsScreen(key: ValueKey(i), tab: i));
+          await open(t, size, busy(lang: lang), const ParentsScreen());
+          fits(t);
+          await picture(t, n('10-parents'));
+          for (var i = 0; i < ParentsScreen.count; i++) {
+            final s = busy(lang: lang)..reminder = 17 * 60;
+            await open(t, size, s, ParentsScreen(key: ValueKey(i), tab: i));
             fits(t);
             await picture(t, n('11-parents$i'));
           }
+          final s = busy(lang: lang)
+            ..limit = 15
+            ..used(900);
+          await open(t, size, s, const StoriesScreen());
+          fits(t);
+          await picture(t, n('12-time-up'));
           await close(t);
         });
       });

@@ -1,0 +1,95 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../core/app.dart';
+import '../core/theme.dart';
+import 'kid.dart';
+import 'pin.dart';
+
+/// Counts the minutes of games, drawing and stories, and closes them kindly when the day's time is over.
+class Timed extends StatefulWidget {
+  const Timed({super.key, required this.child});
+  final Widget child;
+  @override
+  State<Timed> createState() => _TimedState();
+}
+
+class _TimedState extends State<Timed> with WidgetsBindingObserver {
+  static const _step = 10;
+  late final App _app = App.read(context);
+  late final Timer _t = Timer.periodic(const Duration(seconds: _step), (_) => _tick());
+  bool _awake = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _t.isActive;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _app.store.timeUp) _app.teacher.say(['انتهى وقت الشاشة اليوم']);
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) => _awake = state == AppLifecycleState.resumed;
+
+  @override
+  void dispose() {
+    _t.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  void _tick() {
+    final s = _app.store;
+    if (!_awake || !mounted || s.limit == 0 || s.timeUp) return;
+    s.used(_step);
+    if (!s.timeUp) return;
+    // a game may be open above this screen
+    final route = ModalRoute.of(context);
+    if (route != null) Navigator.of(context).popUntil((r) => r == route);
+    _app.sound.stop().then((_) => _app.teacher.say(['انتهى وقت الشاشة اليوم']));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final app = App.of(context), t = app.t, s = app.store;
+    if (!s.timeUp) return widget.child;
+    return Scaffold(
+      body: Sky(
+        scene: true,
+        child: SafeArea(
+          child: Column560(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                children: [
+                  Expanded(child: Floaty(child: Image.asset(img('r/tm-night')))),
+                  Text(t('انتهى وقت الشاشة اليوم', 'Screen time is over for today'), textAlign: TextAlign.center, style: disp(30)),
+                  Text(
+                    t('القرآن والأذكار والحديث مفتوحة دائما', 'Quran, adhkar and hadith are always open'),
+                    textAlign: TextAlign.center,
+                    style: disp(20, w: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 20),
+                  BigButton(text: t('رجوع', 'Back'), picture: 'r/ui-play', onTap: () => Navigator.pop(context)),
+                  const SizedBox(height: 10),
+                  TextButton(
+                    onPressed: () async {
+                      if (await askParents(context)) s.moreTime(15);
+                    },
+                    child: Text(
+                      t('للوالدين: ${s.num(15)} دقيقة أخرى', 'Parents: 15 more minutes'),
+                      style: txt(16, color: app.world.pri, w: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

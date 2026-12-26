@@ -28,12 +28,12 @@ class FitText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final d = dir ?? Directionality.of(context), scaler = MediaQuery.textScalerOf(context);
+    final d = dir ?? Directionality.of(context), scaler = MediaQuery.textScalerOf(context), base = DefaultTextStyle.of(context).style;
     return LayoutBuilder(
       builder: (_, box) {
         bool fits(double s) {
           final p = TextPainter(
-            text: TextSpan(text: spans == null ? text : null, children: spans, style: style(s)),
+            text: TextSpan(text: spans == null ? text : null, children: spans, style: base.merge(style(s))),
             textDirection: d,
             textAlign: TextAlign.center,
             textScaler: scaler,

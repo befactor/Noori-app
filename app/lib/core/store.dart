@@ -100,6 +100,13 @@ class AppStore extends ChangeNotifier {
     _save();
   }
 
+  /// Minutes after midnight for the daily reminder, or null.
+  int? get reminder => _g['rem'] as int?;
+  set reminder(int? v) {
+    _g['rem'] = v;
+    _save();
+  }
+
   String num(Object n) {
     final s = '$n';
     if (!isAr) return s;
@@ -378,6 +385,44 @@ class AppStore extends ChangeNotifier {
     _c['sl'] = 1;
     _save();
   }
+
+  // ---- time for play and stories ----
+  /// Minutes a day for games, drawing and stories; 0 is no limit. Quran, hadith, adhkar and habits never count.
+  int get limit => (_c['limit'] as int?) ?? 0;
+  set limit(int v) {
+    _c['limit'] = v;
+    _save();
+  }
+
+  int get usedToday => (_map(_c, 'cu')[today] as int?) ?? 0;
+  bool get timeUp => limit > 0 && usedToday >= (limit + ((_map(_c, 'extra')[today] as int?) ?? 0)) * 60;
+  void moreTime(int minutes) {
+    final x = _map(_c, 'extra');
+    x[today] = ((x[today] as int?) ?? 0) + usedToday ~/ 60 - limit - ((x[today] as int?) ?? 0) + minutes;
+    _save();
+  }
+
+  void used(int seconds) {
+    _map(_c, 'cu')[today] = usedToday + seconds;
+    _save();
+  }
+
+  // ---- the parents' report ----
+  int ayahsOn(String day) => (_map(_c, 'ay')[day] as int?) ?? 0;
+  bool _did(String day, String step) => ((_map(_c, 'log')[day] as Json?)?['g'] as Json?)?[step] == 1;
+
+  /// This week in numbers: ayahs, days with the whole portion, hadiths, adhkar days and prayers.
+  ({int ayahs, int portions, int hadiths, int adhkar, int prayers}) get weekReport => (
+    ayahs: week.fold(0, (a, d) => a + ayahsOn(d)),
+    portions: week.where((d) => _did(d, 'w')).length,
+    hadiths: week.where((d) => _did(d, 'h')).length,
+    adhkar: week.where((d) => _did(d, 'a')).length,
+    prayers: [
+      for (final d in week)
+        for (var i = 0; i < 5; i++)
+          if (((_map(_c, 'log')[d] as Json?)?['p'] as List?)?.elementAtOrNull(i) == 1) 1,
+    ].length,
+  );
 
   int get stickers => (_c['stickers'] as int?) ?? 0;
 

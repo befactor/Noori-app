@@ -1,13 +1,22 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app.dart';
 import '../core/theme.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
+import '../widgets/timed.dart';
 import 'play.dart';
 import 'salah.dart';
 import 'shops.dart';
 import 'sports.dart';
+import 'web_game.dart';
+
+/// The 3D games run in a web view, so they are only on phones, not in the browser copy.
+final webGames = <(String, String, String, String, Widget Function())>[
+  ('funk', 'فنك', 'Funk', 'r/ui-funk', () => const WebGameScreen.funk()),
+  ('river', 'نهر فنك', 'Funk\'s River', 'river', () => const WebGameScreen.river()),
+];
 
 /// key, Arabic, English, picture, the game.
 final gameList = <(String, String, String, String, Widget Function())>[
@@ -46,26 +55,28 @@ class _GamesScreenState extends State<GamesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final app = App.of(context), t = app.t, s = app.store;
-    return Scaffold(
-      body: Sky(
-        child: SafeArea(
-          child: Column560(
-            max: 760,
-            child: Column(
-              children: [
-                TopBar(title: t('الألعاب', 'Games')),
-                Expanded(
-                  child: s.playOpen
-                      ? Pages(
-                          count: gameList.length,
-                          tile: isShort(context) ? const Size(88, 110) : const Size(104, 130),
-                          maxCols: 3,
-                          item: (_, i) => _tile(context, app, gameList[i]),
-                        )
-                      : _closed(app),
-                ),
-              ],
+    final app = App.of(context), t = app.t, s = app.store, all = [...gameList.take(4), if (!kIsWeb) ...webGames, ...gameList.skip(4)];
+    return Timed(
+      child: Scaffold(
+        body: Sky(
+          child: SafeArea(
+            child: Column560(
+              max: 760,
+              child: Column(
+                children: [
+                  TopBar(title: t('الألعاب', 'Games')),
+                  Expanded(
+                    child: s.playOpen
+                        ? Pages(
+                            count: all.length,
+                            tile: isShort(context) ? const Size(88, 110) : const Size(104, 130),
+                            maxCols: 3,
+                            item: (_, i) => _tile(context, app, all[i], i),
+                          )
+                        : _closed(app),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -75,7 +86,7 @@ class _GamesScreenState extends State<GamesScreen> {
 
   static const _tints = [Color(0xFFFFE7A8), Color(0xFFFFD6E5), Color(0xFFD8F5DC), Color(0xFFCDEBFF), Color(0xFFE7DBFF), Color(0xFFD2F4F0)];
 
-  Widget _tile(BuildContext context, App app, (String, String, String, String, Widget Function()) g) {
+  Widget _tile(BuildContext context, App app, (String, String, String, String, Widget Function()) g, int i) {
     final name = app.t(g.$2, g.$3);
     return Press(
       label: name,
@@ -83,7 +94,7 @@ class _GamesScreenState extends State<GamesScreen> {
       child: Container(
         padding: const EdgeInsets.fromLTRB(6, 8, 6, 4),
         decoration: BoxDecoration(
-          color: _tints[gameList.indexOf(g) % _tints.length],
+          color: _tints[i % _tints.length],
           borderRadius: BorderRadius.circular(28),
           border: Border.all(color: Colors.white, width: 4),
           boxShadow: [BoxShadow(color: ink.withValues(alpha: .12), blurRadius: 12, offset: const Offset(0, 5))],
@@ -94,8 +105,13 @@ class _GamesScreenState extends State<GamesScreen> {
               child: Floaty(
                 amount: 2,
                 tilt: .03,
-                period: Duration(milliseconds: 2600 + 170 * gameList.indexOf(g)),
-                child: Image.asset(img(g.$4)),
+                period: Duration(milliseconds: 2600 + 170 * i),
+                child: g.$4 == 'river'
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: Image.asset('assets/web/river/tex/lv-jungle.webp', fit: BoxFit.cover, width: 200, height: 200),
+                      )
+                    : Image.asset(img(g.$4)),
               ),
             ),
             SizedBox(
