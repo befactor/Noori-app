@@ -159,3 +159,8 @@ Opaque scenes 900x900 with a calm empty middle, no people: hb-sew-bg (table with
 
 ## 17. Companions' stories (after 15)
 960x640 opaque story pages, same painting as `s*_*.webp`. **Never show the Prophet, his Companions or any figure standing for them, not even from behind or as a shadow.** Only places and objects of 7th-century Arabia. The exact list of pages is in `docs/companions-art.md`.
+
+## 18. Drawn icons in place of the last emoji (after 15)
+Transparent 256x256, object fills 85 to 90%, same soft 3D style and light as `ic-*` and `hb-*`, one clear shape that still reads at 28 px, no text. Save in `public/img/r/`:
+ui-lock (closed golden padlock), ui-unlock (open one), ui-flame (friendly flame, no face), ui-star, ui-medal (gold medal with a teal ribbon), ui-plus (a plus on a mint button), ui-headphones, ui-ear, ui-spark (three small sparkles), ui-question (question mark on a bubble), ui-bulb, ui-flag (chequered flag), ui-check (white tick on a green round), ui-hide (closed eye), ui-scroll (paper scroll), ui-hand (open hand, palm forward), ui-play, ui-pause, ui-back (left arrow button), ui-repeat (two arrows in a circle), ui-gift.
+Moon phases for the fasting map, golden, soft, no face: rm-m0 (new moon: dark blue disc with a thin rim), rm-m1 (half moon), rm-m2 (three quarters), rm-m3 (full glowing moon).
