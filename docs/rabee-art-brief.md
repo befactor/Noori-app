@@ -44,3 +44,19 @@ decorations are small and hug the left and right edges and the bottom 15%. No mo
 - lr-lamp-red, lr-lamp-blue, lr-lamp-green (transparent, 320x420): the same friendly glowing lantern in three clear colours
 
 Commit in this order and push after each group: 1, 2, 3, 4, 5.
+
+## 6. Colouring pages (do this group right after group 1, it is needed first)
+Black line art for small children to colour on screen. 1000x1000 WebP, TRANSPARENT background, only smooth dark navy lines (#22304F, about 9 px thick), no grey, no shading, no fill.
+Every shape must be a CLOSED outline with no gaps, because the app fills an area when the child taps it. Big simple areas (12 to 25 areas a page), no tiny details, drawing centred with a 50 px margin.
+No people, no faces, no readable text, no Quran words.
+- rd-0 Ramadan lantern (fanous) with geometric star glass
+- rd-1 crescent and stars over soft clouds
+- rd-2 iftar: a plate of dates and a cup of water on a small table
+- rd-3 mosque with a dome and two minarets
+- rd-4 prayer mat with an arch pattern and prayer beads
+- rd-5 open Quran on a wooden stand (blank pages)
+- rd-6 plate of Eid ma'amoul cookies with different patterns
+- rd-7 Eid gift box with balloons and a ribbon
+- rd-8 the Kaaba, simple and respectful, with its band as plain areas
+- rd-9 charity (zakat) box with coins and a heart
+Also one colour icon in the style of the `ic-*.webp` icons: ic-ramadan (transparent 256x256, crescent with a small lantern hanging from it).
