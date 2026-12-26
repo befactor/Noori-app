@@ -94,12 +94,27 @@ class DeviceSound implements Sound {
   /// because not every device reports the end of a part.
   Future<bool> _playToEnd(int my, [Duration? length]) async {
     // play() completes at the end, or when the player is paused; a pause must not count as the end.
-    unawaited(_voice.play());
+    final failed = Completer<void>();
+    unawaited(
+      _voice.play().catchError((_) {
+        if (!failed.isCompleted) failed.complete();
+      }),
+    );
+    // a phone that refuses to start the sound must not leave the child waiting
+    final watch = Timer(const Duration(seconds: 7), () {
+      if (my == _turn && _voice.playing && _voice.position < const Duration(milliseconds: 50) && !failed.isCompleted) failed.complete();
+    });
     await Future.any([
+      failed.future,
       _voice.processingStateStream.firstWhere((s) => s == ProcessingState.completed || my != _turn),
       if (length != null) _voice.positionStream.firstWhere((p) => p >= length - const Duration(milliseconds: 30) || my != _turn, orElse: () => Duration.zero),
     ]);
+    watch.cancel();
     if (my != _turn) return false;
+    if (failed.isCompleted) {
+      await _voice.pause();
+      return false;
+    }
     // the player must not start the next recording by itself while it is being prepared
     await _voice.pause();
     return my == _turn;
@@ -133,11 +148,12 @@ class DeviceSound implements Sound {
     try {
       // the browser copy, made only for trying the screens, has no files of its own
       d = await (f == null ? _voice.setUrl(ReciterFiles.address(r, surah, ayah)) : _voice.setFilePath(f.path)) ?? const Duration(seconds: 3);
-    } on PlayerException {
+    } catch (_) {
+      if (my != _turn) return Duration.zero;
       throw AudioUnavailable();
     }
     if (my != _turn) return Duration.zero;
-    await _playToEnd(my);
+    if (!await _playToEnd(my) && my == _turn) throw AudioUnavailable();
     return d;
   }
 
