@@ -114,3 +114,34 @@ html body,html[data-th] body{background:linear-gradient(180deg,var(--n-bg1) 0,va
 .rm-g .rm-i{width:84px;height:84px;object-fit:contain}.rm-g b{font:800 21px/1.4 var(--disp);display:block}.rm-g small{color:var(--n-mute);font:500 14px/1.5 var(--body)}
 .rm-m{text-align:center}.rm-ch{justify-content:center}
 @media (max-width:374px){.wr{grid-template-columns:minmax(0,1fr) repeat(7,minmax(0,27px)) 26px;gap:2px}.wn b{font-size:11.5px}.rb-ic{width:26px;height:26px}}
+/* the child's character and the teacher */
+body #hero,body[data-g=girl] #hero,[dir=ltr] body #hero,[dir=ltr] body[data-g=girl] #hero{background:radial-gradient(circle at 18% 88%,#fff 0 15%,transparent 15.5%),radial-gradient(circle at 34% 98%,#fff 0 13%,transparent 13.5%),radial-gradient(circle at 3% 100%,#fff 0 14%,transparent 14.5%),linear-gradient(180deg,var(--n-bg1),color-mix(in srgb,var(--n-acc) 22%,#fff))!important;min-height:196px!important;overflow:visible!important;margin-top:14px}
+[dir=ltr] body #hero{background:linear-gradient(180deg,var(--n-bg1),color-mix(in srgb,var(--n-acc) 22%,#fff))!important}
+body #hero:before{display:none!important}
+body #hero .rb-ch{position:absolute;left:12px;bottom:6px;height:206px;width:auto;pointer-events:none;filter:drop-shadow(0 6px 6px #17334b2e);z-index:0}
+[dir=ltr] body #hero .rb-ch{left:auto;right:12px}
+body #hero .chips span{background:#fff}
+#pf2 .pc svg{width:40px;height:40px;border-radius:50%}
+.ch-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ch-c{border:4px solid var(--n-line);border-radius:24px;background:linear-gradient(var(--n-bg1),#fff);padding:8px;cursor:pointer}
+.ch-c img{height:172px;display:block;margin:auto}.ch-c.on{border-color:var(--n-gold);box-shadow:0 5px 0 #E9B93A}
+.ch-g{display:flex;gap:8px;justify-content:center}
+#app .teach img.tch{width:92px;height:92px}
+#app .teach img.nz-pupil{width:84px;height:84px;object-fit:cover}
+@media (max-width:360px){#app .teach img.tch{width:74px;height:74px}}
+body[data-view=habits] #app .bnr{display:none!important}
+body #splash{background:linear-gradient(180deg,var(--n-bg1),var(--n-bg2))!important}
+#modal .card h3{color:var(--n-ink)!important}
+.up-go{display:grid;gap:8px}
+#app .sc-r{display:flex;align-items:center;gap:10px;width:100%;text-align:start;cursor:pointer;padding:10px 14px}
+.sc-r .g{flex:1;font:700 16px/1.4 var(--body)}.sc-r small{font:600 13px var(--body);color:var(--n-mute)}
+.sc-s{width:52px;height:30px;border-radius:99px;background:#C6D3DE;position:relative;flex:none}.sc-s i{position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}.sc-s.on{background:var(--n-pri)}.sc-s.on i{inset-inline-start:25px}
+/* one quiet picture for each world */
+html body,html[data-th] body{background:var(--n-bg2) url(img/r/bg-noor.webp) center top/cover no-repeat fixed!important}
+html[data-th=space] body{background-image:url(img/r/bg-space.webp)!important}
+html[data-th=football] body{background-image:url(img/r/bg-football.webp)!important}
+html[data-th=garden] body{background-image:url(img/r/bg-garden.webp)!important}
+html[data-th=beads] body{background-image:url(img/r/bg-beads.webp)!important}
+html body:before{display:none!important}
+body #splash{background:var(--n-bg2) url(img/r/bg-noor.webp) center top/cover no-repeat!important}
+.lr-car img{position:relative}.lr-car .lr-kid{position:absolute;width:44%;left:33%;bottom:52%}

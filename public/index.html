@@ -367,7 +367,7 @@ document.addEventListener('change',e=>{if(e.target.id==='sPhoto')story.photo=e.t
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;const L=todayLog();
-  if(a==='go')go(v);
+  if(a==='go'){if(b.closest('#modal'))closeModal();go(v)}
   else if(a==='lesson')startLesson(+v);
   else if(a==='mark')askPin(()=>{closeModal();const q=S.surahs[v];if(q&&q.stage==='done')delete S.surahs[v];else S.surahs[v]={stage:'done',ay:0,rep:0,link:false,ms:(q&&q.ms)||0,done:day()};save();render()});
   else if(a==='leave')askPin(()=>{closeModal();go(V.v==='lesson'?'surahs':V.v==='game'?'games':'home')});
@@ -401,7 +401,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='sMode'){story.mode=v;render()}else if(a==='sTop'){story.topic=+v;story.custom='';render()}
   else if(a==='sGo'){const cu=$('sCus');if(cu)story.custom=cu.value.trim();if(caps.sample&&!story.busy)writeStory()}
   else if(a==='sRead'){speak(story.text.slice(0,1900),S.lang)}
-  else if(a==='more'){askPin(()=>{S.extra[day()]=(S.extra[day()]||0)+10;save();closeModal();timeUp=false})}
+  else if(a==='more'){askPin(()=>{S.extra[day()]=(S.extra[day()]||0)+10;save();closeModal();scSync();render()})}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pinIn'){const b=document.querySelector('[data-a="pinOk"]');b&&b.click()}});
 $('langBtn').onclick=()=>{S.lang=S.lang==='ar'?'en':'ar';save();render()};
@@ -409,11 +409,23 @@ $('parentBtn').onclick=()=>askPin(()=>{closeModal();go('parent')});
 
 /* ---------- usage timer ---------- */
 let timeUp=false,ticks=0;
+/* screen time counts only in the sections the parents chose; Quran, hadith, habits and adhkar are free by default */
+const SCD={games:1,draw:1,stories:1,print:1,book:1,quran:0,hadith:0,habits:0,ramadan:0};
+if(!S.cu){S.cu={};if(S.usage[day()])S.cu[day()]=S.usage[day()]}
+function secOf(){if(V.v==='surahs'||V.v==='lesson')return 'quran';if(V.v==='habits')return 'habits';if(V.v==='print')return 'print';if(V.v==='games'||V.v==='game')return typeof DR!=='undefined'&&DR.on?'draw':'games';if(V.v==='home')return ({naw:'hadith',nawH:'hadith',stories:'stories',story:'stories',book:'book',ramadan:'ramadan'})[V.sub]||'';return ''}
+function counts(k){return !!k&&!!(S.sc&&k in S.sc?S.sc[k]:SCD[k])}
+function isUp(){const d=day();return !!S.limit&&(S.cu[d]||0)>=(S.limit+(S.extra[d]||0))*60}
+function scSync(){timeUp=isUp()&&counts('games')}
+function upMsg(){const free=[['quran','القرآن','Quran','data-a="go" data-v="surahs"'],['hadith','الأحاديث','Hadith','data-a="sub" data-v="naw"'],['habits','العادات والأذكار','Habits and adhkar','data-a="go" data-v="habits"']].filter(x=>!counts(x[0]));
+  modal('<h2>'+t('انتهى وقت اللعب اليوم','Play time is over for today')+'</h2><p>'+(free.length?t('أحسنت'+nm()+'. ما زال مفتوحا لك: ','Well done'+nm()+'. Still open for you: ')+free.map(x=>t(x[1],x[2])).join(t(' و',', '))+'.':t('أحسنت اليوم. نلتقي غدا إن شاء الله.','Well done today. See you tomorrow, insha Allah.'))+'</p><div class="up-go">'+free.map(x=>'<button class="btn" '+x[3]+'>'+t(x[1],x[2])+'</button>').join('')+'</div><button class="btn ghost" data-a="more">'+t('للوالدين: إضافة 10 دقائق','Parents: add 10 minutes')+'</button>')}
+/* a counted section closes when the time is up; the others stay open */
+function scGate(){scSync();if(!isUp()||!counts(secOf()))return false;stopAu();G=null;if(typeof DR!=='undefined')DR.on=false;V={v:'home'};render();upMsg();return true}
+function scTick(d){if(!counts(secOf()))return;S.cu[d]=(S.cu[d]||0)+1;if(isUp()&&!pinCb){save();scGate()}}
 setInterval(()=>{if(document.hidden||!$('splash').hidden)return;const d=day();S.usage[d]=(S.usage[d]||0)+1;
   if(V.v==='lesson'&&S.surahs[V.id]&&S.surahs[V.id].stage!=='done')S.surahs[V.id].ms=(S.surahs[V.id].ms||0)+1000;
   if(++ticks%10===0)save();
   if(G&&V.v==='game'&&ticks%6===0&&G.id!=='seq'){G.tick++;if(!G.busy)render()}
-  if(S.limit&&V.v!=='parent'&&!timeUp&&!pinCb&&S.usage[d]>=(S.limit+(S.extra[d]||0))*60){timeUp=true;save();modal('<h2>'+t('انتهى وقت اليوم','Time is up for today')+'</h2><p>'+t('أحسنت اليوم. نلتقي غدا إن شاء الله.','Well done today. See you tomorrow, insha Allah.')+'</p><button class="btn ghost" data-a="more">'+t('للوالدين: إضافة 10 دقائق','Parents: add 10 minutes')+'</button>')}
+  scTick(d)
 },1000);
 /* ---------- cheers, child-like sounds, stickers ---------- */
 document.head.insertAdjacentHTML('beforeend','<style>.conf{position:fixed;top:-14px;width:10px;height:14px;border-radius:3px;z-index:60;pointer-events:none;animation:fall 1.9s ease-in forwards}@keyframes fall{to{transform:translateY(106vh) rotate(540deg)}}.cheer{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:61;background:var(--light);color:#2a1f00;font-family:var(--disp);font-weight:700;font-size:20px;padding:12px 24px;border-radius:999px;box-shadow:0 8px 30px rgba(0,0,0,.45);max-width:90%;text-align:center;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{from{transform:translateX(-50%) scale(.3)}}</style>');
@@ -674,7 +686,7 @@ const _r5=render;render=function(){stkSync();_r5();
 document.addEventListener('click',e=>{const tb=e.target.closest('.teach');if(tb&&!e.target.closest('button')){const p=tb.querySelector('p');if(p)say(p.textContent);return}
   const bk=e.target.closest('.book');if(bk&&!e.target.closest('.s')&&SEL!=null&&S.stk[SEL]){const r=bk.getBoundingClientRect();S.stk[SEL].x=Math.round(Math.max(9,Math.min(91,(e.clientX-r.left)/r.width*100)));S.stk[SEL].y=Math.round(Math.max(9,Math.min(91,(e.clientY-r.top)/r.height*100)));SEL=null;save();sfx('ok');render();return}
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v,L=todayLog();
-  if(a==='sub'){dhStop();nwStop();stopAu();SEL=null;V={v:'home',sub:v};render();window.scrollTo(0,0)}
+  if(a==='sub'){if(b.closest('#modal'))closeModal();dhStop();nwStop();stopAu();SEL=null;V={v:'home',sub:v};render();window.scrollTo(0,0)}
   else if(a==='nwOpen'){V={v:'home',sub:'nawH',h:+v};window.scrollTo(0,0);nwRead(+v)}
   else if(a==='nwStop'){nwStop();render()}
   else if(a==='stkPut'){const k=S.stk.filter(x=>x.in).length,e2=S.stk[+v];e2.in=1;e2.x=14+(k%4)*24;e2.y=12+(Math.floor(k/4)%5)*19;save();render();cheer(t('وضعت الملصق في دفترك'+nm(),'Sticker added to your book'+nm()))}
@@ -1342,7 +1354,7 @@ const _gA=gameAct;gameAct=function(v){if(!G){return _gA(v)}const id=G.id,s0=G.sc
 const _lp=lightPad;lightPad=function(){_lp();if(G&&G.id==='seq'&&G.lit>=0&&G.lit!==G._ln)sfx('note',G.lit);if(G)G._ln=G.lit};
 
 /* ---- runner: brighter road, avatar runner, swipe, sparkles ---- */
-let AVI=null,AVK='';function avImg(){try{const s=avSvg(avOf(S));if(s!==AVK){AVK=s;AVI=new Image();AVI.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s.indexOf('xmlns')<0?s.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'):s)}}catch(e){}return AVI}
+let AVI=null,AVK='';function avImg(){const u=chHead();if(u!==AVK){AVK=u;AVI=new Image();AVI.src=u}return AVI}
 const FX=[];
 runLoop=function(ts){if(!G||G.id!=='arun'||G.over||V.v!=='game')return;const R=G.R,cv=$('runc');const dt=Math.min(.05,R.last?(ts-R.last)/1000:0);R.last=ts;const W=360,H=520,py=H-78,sp=(gk('run',150+lvl()*45))*(window.ILFAST?6:1);
   R.sp-=dt;if(R.sp<=0){R.sp=1.15/(window.ILFAST?6:1);R.items.push({lane:rnd(3),y:-40,tp:G.q.tp,i:Math.random()<.5?G.q.i:G.q.o[rnd(3)],w:Math.random()*6})}

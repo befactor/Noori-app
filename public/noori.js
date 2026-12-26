@@ -7,6 +7,8 @@
   function pic(n,c){return '<img class="nz'+(c?' '+c:'')+'" src="'+N+n+'.webp" alt="" draggable="false">'}
   function st(){try{return (typeof V!=='undefined'&&V)?V:{}}catch(e){return {}}}
   function child(){try{return (typeof S!=='undefined'&&S&&S.child)?S.child:{}}catch(e){return {}}}
+  /* the teacher listens, points or waves, depending on the screen */
+  function tch(v){var n=v.v==='surahs'||v.v==='lesson'||v.v==='print'?'point':v.v==='habits'||v.sub?'listen':'wave';return '<img class="nz tch" src="img/r/tch-'+n+'.webp" alt="" draggable="false">'}
   function isEmoji(el){return el&&!el.querySelector('img,svg')&&/[\u2600-\u27BF\uD83C-\uDBFF]/.test(el.textContent||'')}
 
   // index.html uses style 2 for the hijab. Normalize the display copy,
@@ -58,7 +60,7 @@
       if(t.querySelector('img.tch'))return;
       var f=t.querySelector(':scope>svg,:scope>img');
       var myTurn=v.v==='lesson' && typeof IL!=='undefined' && IL && IL.turn==='c';
-      t.insertAdjacentHTML('afterbegin',myTurn ? pic(g,'tch nz-pupil') : pic('teacher','tch'));
+      t.insertAdjacentHTML('afterbegin',myTurn ? '<img class="nz tch nz-pupil" src="'+(window.chHead?chHead():N+g+'.webp')+'" alt="" draggable="false">' : tch(v));
       var im=t.querySelector('img.tch');
       if(f){f.classList.add('nz-old');im.addEventListener('click',function(){f.dispatchEvent(new MouseEvent('click',{bubbles:true}))})}
     });
@@ -73,7 +75,7 @@
 
     /* Rewards: clapping teacher on certificates */
     app.querySelectorAll('.cert').forEach(function(el){
-      if(el.querySelector('img.chr'))return;el.insertAdjacentHTML('afterbegin',pic('teacher-cheer','chr'));
+      if(el.querySelector('img.chr'))return;el.insertAdjacentHTML('afterbegin','<img class="nz chr" src="img/r/tch-cheer.webp" alt="" draggable="false">');
     });
   }
 
