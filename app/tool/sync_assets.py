@@ -18,7 +18,7 @@ pics += [f'g/{p.stem}' for p in sorted((src / 'img/g').glob('*.webp')) if p.stem
 pics += [f'r/ch-{g}{i}{h}' for g in 'bg' for i in range(1, 5) for h in ('', '-h')]
 files = [f'img/{p}.webp' for p in pics]
 files += [str(p.relative_to(src)) for p in sorted((src / 'img/r').glob('tf-[0-9]*.webp'))]
-for g in ('img/h[0-9]*.webp', 'img/s[0-9]*_[0-9]*.webp', 'img/r/sh-*.webp', 'img/r/cs-*.webp', 'hs/*.mp3', 'nm/*.mp3', 'st/*.mp3', 'af_*.mp3'):
+for g in ('img/h[0-9]*.webp', 'img/s[0-9]*_[0-9]*.webp', 'img/r/sh-*.webp', 'img/r/cs-*.webp', 'img/r/cp-*.webp', 'img/r/rd-*.webp', 'hs/*.mp3', 'nm/*.mp3', 'st/*.mp3', 'af_*.mp3'):
     files += [str(p.relative_to(src)) for p in sorted(src.glob(g))]
 files += ['dua.mp3', 'teacher.mp3'] + [f'sara/{i}.mp3' for i in range(155)]
 

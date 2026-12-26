@@ -1,7 +1,9 @@
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rabee/core/art.dart';
 import 'package:rabee/core/play.dart';
 import 'package:rabee/core/sound.dart';
 import 'package:rabee/main.dart';
@@ -78,6 +80,25 @@ void main() {
       if (!g.over) g.more();
     }
     expect(g.order.length, 4);
+  });
+
+  test('colour fills one part only, and undo gives back what was there', () {
+    // a 20 x 10 picture with a wall down the middle that has no gap
+    final lines = Uint8List(20 * 10 * 4);
+    for (var y = 0; y < 10; y++) {
+      lines[(y * 20 + 10) * 4 + 3] = 255;
+    }
+    final c = Coloring(20, 10, lines);
+    int a(int x, int y) => c.rgba[(y * 20 + x) * 4 + 3];
+    expect(c.fill(2, 2, 0xFFFF0000), 0);
+    expect((a(0, 9), a(9, 0), a(11, 5), a(19, 9)), (255, 255, 0, 0));
+    expect(c.fill(3, 3, 0xFFFF0000), null);
+    final was = c.fill(3, 3, 0xFF00FF00);
+    expect(was, 0xFFFF0000);
+    c.fill(3, 3, was!);
+    expect((c.rgba[0], c.rgba[1]), (255, 0));
+    c.fill(3, 3, 0);
+    expect(a(3, 3), 0);
   });
 
   /// A child who touches everything still reaches the happy end, and can play again.

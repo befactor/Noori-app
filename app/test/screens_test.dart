@@ -6,12 +6,14 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rabee/core/art.dart';
 import 'package:rabee/core/race.dart';
 import 'package:rabee/core/sound.dart';
 import 'package:rabee/core/store.dart';
 import 'package:rabee/main.dart';
 import 'package:rabee/screens/adhkar.dart';
 import 'package:rabee/screens/day.dart';
+import 'package:rabee/screens/draw.dart';
 import 'package:rabee/screens/games.dart';
 import 'package:rabee/screens/hadith.dart';
 import 'package:rabee/screens/home.dart';
@@ -23,6 +25,7 @@ import 'package:rabee/screens/race.dart';
 import 'package:rabee/screens/setup.dart';
 import 'package:rabee/screens/start.dart';
 import 'package:rabee/screens/stories.dart';
+import 'package:rabee/widgets/fit.dart';
 import 'package:rabee/widgets/pin.dart';
 
 import 'helpers.dart';
@@ -302,6 +305,44 @@ void main() {
           await t.pump(const Duration(seconds: 1));
           fits(t);
           await picture(t, n('35-week'));
+          await close(t);
+        });
+        testWidgets('drawing', (t) async {
+          final dir = Directory.systemTemp.createTempSync('art');
+          addTearDown(() => dir.deleteSync(recursive: true));
+          artFiles = ArtFiles(folder: () async => dir);
+          final s = busy(lang: lang);
+          await open(t, size, s, const DrawingsScreen());
+          fits(t);
+          await picture(t, n('50-drawings'));
+          await open(t, size, s, const ColorScreen(page: 'cp-butterfly'));
+          Future<void> work([int n = 6]) async {
+            for (var i = 0; i < n && find.byType(WinView).evaluate().isEmpty; i++) {
+              await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+              await t.pump(const Duration(milliseconds: 40));
+            }
+          }
+
+          await work();
+          final sheet = t.getRect(find.byKey(const ValueKey('sheet')));
+          for (final (i, p) in const [Offset(.5, .45), Offset(.3, .3), Offset(.7, .3), Offset(.2, .8), Offset(.8, .8), Offset(.05, .5)].indexed) {
+            await t.tap(find.bySemanticsLabel(lang == 'ar' ? 'لون ${arabicDigits('${i * 2 + 1}')}' : 'Colour ${i * 2 + 1}'));
+            await t.pump();
+            await t.tapAt(sheet.topLeft + Offset(p.dx * sheet.width, p.dy * sheet.height));
+            await work();
+          }
+          await t.tap(find.bySemanticsLabel(lang == 'ar' ? 'لون ٧' : 'Colour 7'));
+          await t.tap(find.bySemanticsLabel(lang == 'ar' ? 'فرشاة' : 'Brush'));
+          await t.pump();
+          await t.timedDragFrom(sheet.topLeft + Offset(sheet.width * .35, sheet.height * .93), Offset(sheet.width * .3, -14), const Duration(milliseconds: 300));
+          await work();
+          fits(t);
+          await picture(t, n('51-colour'));
+          await t.tap(find.bySemanticsLabel(lang == 'ar' ? 'انتهيت' : 'Finished'));
+          await work(80);
+          await t.pump(const Duration(seconds: 1));
+          expect(find.byType(WinView), findsOneWidget);
+          expect(File('${dir.path}/art/1/cp-butterfly.png').lengthSync(), greaterThan(5000));
           await close(t);
         });
         testWidgets('games', (t) async {

@@ -10,6 +10,7 @@ import '../widgets/kid.dart';
 import '../widgets/pin.dart';
 import 'adhkar.dart';
 import 'day.dart';
+import 'draw.dart';
 import 'games.dart';
 import 'hadith.dart';
 import 'lesson.dart';
@@ -309,7 +310,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final d = [
       ('n/ic-stories', t('القصص', 'Stories'), () => _open(const StoriesScreen())),
       ('n/ic-habits', t('يومي', 'My day'), () => _open(const DayScreen())),
-      ('n/ic-draw', t('الرسم', 'Drawing'), _soon),
+      ('n/ic-draw', t('الرسم', 'Drawing'), () => _open(const DrawingsScreen())),
       ('r/ic-ramadan', t('رمضان', 'Ramadan'), _soon),
     ];
     // all of them are on the screen: nothing is cut at the edge
