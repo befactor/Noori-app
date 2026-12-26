@@ -11,9 +11,10 @@ const pic=(k,e,c)=>k&&(HAVE.has(k)||/^(hb|pr|tm)-/.test(k))?'<img class="'+(c||'
 /* ================= own picture for an own item ================= */
 const EMO='📖 🕌 🤲 📿 🌙 ⭐ 🌅 💧 🧼 🪥 🛏️ 🧹 🧺 👕 🧦 👟 🎒 📚 ✏️ 📝 🎨 🧩 ⚽ 🏀 🚲 🏊 🤸 🏃 🥋 🧘 🥣 🍎 🥕 🥛 🍞 🍲 🍪 👩‍🍳 🌱 🌻 🐱 🐟 🐦 🐰 ❤️ 😊 🤝 🎁 👨‍👩‍👧 👵 👴 👶 ☎️ 🚗 🏡 🧵 🪴 🔬 💻 🧮 🌍 🏆 💪 🛁 😴 🪙 📅 🧸'.split(' ');
 const SK=['star','moon','heart','flower','sun','butterfly'];
-window.emo=e=>/^sk:/.test(e)?'<img class="pc-i" src="'+R+'sk-'+e.slice(3).replace(/[^a-z]/g,'')+'.webp" alt="">':'<span class="pc-e">'+esc(e)+'</span>';
+window.emo=e=>/^p:/.test(e)?'<img class="pc-i" src="'+R+e.slice(2).replace(/[^a-z0-9-]/g,'')+'.webp" alt="">':/^sk:/.test(e)?'<img class="pc-i" src="'+R+'sk-'+e.slice(3).replace(/[^a-z]/g,'')+'.webp" alt="">':'<span class="pc-e">'+esc(e)+'</span>';
+const PC='rt-pray rt-wudu hb-quran rt-adhkar rt-charity rt-wake hb-bed hb-teeth hb-bath hb-clothes hb-breakfast rt-lunch rt-snack rt-dinner hb-water hb-toys rt-room rt-nap hb-sleep hb-bag rt-school hb-homework hb-story rt-draw hb-help rt-kind rt-family rt-play hb-ball rt-walk rt-gym rt-swim hb-plant rt-garden rt-cook rt-sew rt-screen ed-gift ed-visit'.split(' ');
 let EP=null;
-window.emoPick=(ok,no)=>{EP={ok,no};modal('<h2>'+t('اختر صورة','Choose a picture')+'</h2><h3>'+t('ملصقات','Stickers')+'</h3><div class="ep-g">'+SK.map(k=>'<button data-a="epS" data-v="sk:'+k+'">'+emo('sk:'+k)+'</button>').join('')+'</div><h3>'+t('رموز','Emoji')+'</h3><div class="ep-g">'+EMO.map(e=>'<button data-a="epS" data-v="'+e+'">'+emo(e)+'</button>').join('')+'</div><label class="field">'+t('أو اكتب أي رمز من لوحة المفاتيح','Or type any emoji from the keyboard')+'<input id="epI" maxlength="8"></label><div class="row"><button class="btn" data-a="epI">'+t('تم','Done')+'</button><button class="btn ghost" data-a="epX">'+t('رجوع','Back')+'</button></div>')};
+window.emoPick=(ok,no)=>{EP={ok,no};modal('<h2>'+t('اختر صورة','Choose a picture')+'</h2><h3>'+t('صور وملصقات','Pictures and stickers')+'</h3><div class="ep-g">'+SK.map(k=>'sk:'+k).concat(PC.map(k=>'p:'+k)).map(k=>'<button data-a="epS" data-v="'+k+'">'+emo(k)+'</button>').join('')+'</div><h3>'+t('رموز','Emoji')+'</h3><div class="ep-g">'+EMO.map(e=>'<button data-a="epS" data-v="'+e+'">'+emo(e)+'</button>').join('')+'</div><label class="field">'+t('أو اكتب أي رمز من لوحة المفاتيح','Or type any emoji from the keyboard')+'<input id="epI" maxlength="8"></label><div class="row"><button class="btn" data-a="epI">'+t('تم','Done')+'</button><button class="btn ghost" data-a="epX">'+t('رجوع','Back')+'</button></div>')};
 act('epS',v=>{const p=EP;EP=null;if(p)p.ok(v)});
 act('epI',()=>{const v=$('epI').value.trim();if(!v){$('epI').focus();return}const p=EP;EP=null;if(p)p.ok(v)});
 act('epX',()=>{const p=EP;EP=null;if(p&&p.no)p.no();else closeModal()});
@@ -86,7 +87,7 @@ act('ownX',()=>{const g=ON.go;ON={n:'',e:'',go:null};g&&g(null)});
 act('rtOwn',()=>ownForm(t('شيء جديد في يومي','Something new in my day'),(n,e)=>{if(n){const id='h'+Date.now();S.custom.push({id,name:n,e,t:['am','am','pm','pm','nt','nt'][PS]});edit(p=>p[PS].push('@'+id));sfx('ok')}palette()}));
 
 /* ================= focus goals: the same thing every day for a chosen number of days ================= */
-const FS=[['📖','أقرأ سورة البقرة كاملة','Read all of Surat al-Baqarah'],['🌅','أصلي الفجر في وقته','Pray Fajr on time'],['📿','أقول أذكار الصباح والمساء','Say morning and evening adhkar'],['🧠','أحفظ سورة جديدة','Memorize a new surah'],['😊','أتكلم بلطف ولا أصرخ','Speak gently'],['📚','أقرأ كل يوم قصة','Read a story every day'],['🧹','أرتب غرفتي كل يوم','Tidy my room every day'],['🥛','أشرب الماء بدل العصير','Drink water']];
+const FS=[['p:hb-quran','أقرأ سورة البقرة كاملة','Read all of Surat al-Baqarah'],['p:pr-0','أصلي الفجر في وقته','Pray Fajr on time'],['p:rt-adhkar','أقول أذكار الصباح والمساء','Say morning and evening adhkar'],['p:rt-pray','أحفظ سورة جديدة','Memorize a new surah'],['p:rt-kind','أتكلم بلطف ولا أصرخ','Speak gently'],['p:hb-story','أقرأ كل يوم قصة','Read a story every day'],['p:rt-room','أرتب غرفتي كل يوم','Tidy my room every day'],['p:hb-water','أشرب الماء بدل العصير','Drink water']];
 let FN={n:'',e:'',d:14};
 const fgs=()=>S.fg||(S.fg=[]),live=g=>!g.x,diff=(a,b)=>Math.round((UT(b)-UT(a))/D1);
 function fgCard(){const xs=fgs().filter(live);

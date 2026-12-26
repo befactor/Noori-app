@@ -154,3 +154,7 @@ body #splash #dua::before{content:"";position:absolute;z-index:-1;left:50%;top:5
 .cs-im{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:20px;display:block}.cs-im.no{display:grid;place-items:center;background:linear-gradient(#FFE1A8,#F2B880 60%,#D99A5B)}.cs-im.no span{font-size:64px}
 .bkc .cs-im{border-radius:16px}.cs-th{width:92px;height:68px;border-radius:16px;object-fit:cover;flex:none}
 .sh-v img{position:absolute;inset:0;width:100%;height:100%}.sh-v.wu img{inset:7% 0;height:86%}
+
+.gr-tm img{width:34px;height:34px;object-fit:contain}.gr-hb img{width:42px;height:42px;object-fit:contain}
+.cl-gh{opacity:.55}.cl-gh .gr-th{width:52px;height:52px}
+.mn{width:22px;height:22px;object-fit:contain;vertical-align:-5px}.rmd .pc-e,.rm-k .pc-e,.lkd .pc-e,.rmd .pc-i{width:22px;height:22px;font-size:16px;display:inline-grid}.rm-g .lkd{margin-inline-start:auto;width:34px}.lkd .mn{width:32px;height:32px}
