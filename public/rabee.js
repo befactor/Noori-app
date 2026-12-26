@@ -190,7 +190,7 @@ act('lnT',v=>{if(!unlocked()){lockMsg();return}S.topic=v;save();V={v:'games',sub
 act('lnB',()=>{V={v:'games'};render();const c=$('lnPick');if(c)c.scrollIntoView({block:'center'})});
 const _go=go;go=function(v,o){const back=v==='games'&&V.v==='game'&&G&&G.arc;_go(v,o);if(back&&V.v==='games'){V.sub='learn';render()}};
 /* true when the teacher really has a voice for the whole sentence */
-const canSay=x=>{if(S.mute)return false;if(S.lang!=='ar')return canSpeak();try{const p=VC&&VC.state==='running'&&vParse2(x);return !!p&&!p.rest}catch(e){return false}};
+const canSay=x=>{if(S.mute)return false;if(S.lang!=='ar')return canSpeak();try{if(window.saraHas&&saraHas(x)&&VC&&VC.state==='running')return true;const p=VC&&VC.state==='running'&&vParse2(x);return !!p&&!p.rest}catch(e){return false}};
 let AQ=0,aqEnd=null;
 window.askQ=function(g){const my=++AQ,x=t(g.q.s[0],g.q.s[1]),said=canSay(x);g.ask=g.waiting=true;g.askPic=!said;
   aqEnd=()=>{if(my!==AQ)return;AQ++;g.ask=g.waiting=false;if(G===g&&V.v==='game')aqDraw()};const end=aqEnd;aqDraw();
