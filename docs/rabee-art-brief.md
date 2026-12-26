@@ -102,6 +102,8 @@ Keep every section, button, word and feature. Do not touch JavaScript, saved dat
 ## 11. The rest of the story pages (after group 10)
 Group 8 is exactly right. Please do the same for the other story pages in which the child is present or acting: read each page's text in `STO` in public/index.html, and compare it with its picture `public/img/s<story>_<page>.webp`. Keep pages that work well without the child (close-ups of an object, a view), and keep pictures of parents, but show the child wherever the text says the child does or feels something and the picture leaves the child out. Start with page 0 of every story, because it is also the cover. Same rules, sizes and names as group 8 (`sh-<story>_<page>-b.webp`, `-g.webp`). A classmate or cousin in the girl version is a girl, in the boy version a boy. Push after every four stories, with the list of finished numbers in the commit message.
 
+**Done (Dec 26).** All 24 pages of this group are finished, boy and girl; the list is `SHP` in public/index.html.
+
 ## Group 12: last look at the finished screens
 
 Branch `rabee` now has your `rabee-look.css` in the app. Pictures of the 11 finished screens are in `docs/screens/after/`. Compare them with the best children's learning apps and list, screen by screen, what still looks weak. Then fix it yourself: merge `rabee` into `rabee-art`, change only `public/rabee-look.css` and add `public/img/r/ui-*.webp` where a picture is needed. Look closely at:
