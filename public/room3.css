@@ -72,9 +72,11 @@
 .bo-sr{position:absolute;transform:translate(-50%,-50%);z-index:2;animation:dyp 1s infinite}.bo-sr.got{opacity:0;transition:opacity .3s}
 .bo-ba{position:absolute;left:50%;top:86%;width:17%;transform:translate(-50%,-50%);z-index:4;transition:left .6s ease-out,top .6s ease-out,width .6s,rotate .6s}.bo-tg{position:absolute;width:9%;top:38%;left:38%;transform:translate(-50%,-50%);z-index:2;animation:botg 3.4s ease-in-out infinite alternate}@keyframes botg{to{left:62%}}
 .bo-st .gr-g.bo{bottom:auto}.bo-st>.gr-g{bottom:0!important}
-.dy-s:has(.bo-nx) .gr-g:not(.big):not(.wlk){height:calc(100% - 262px)!important;bottom:216px!important}
-@media(max-height:620px){.bo-w button{height:74px}.bo-w{gap:4px;padding:6px}.bo-w b{font-size:12px}.bo-cl{width:56px;bottom:6px}.bo-cl img{width:32px;height:32px}.btn.bo-nx{min-height:48px;font-size:17px}.dy-s:has(.bo-nx) .gr-g:not(.big):not(.wlk){height:calc(100% - 210px)!important;bottom:176px!important}.x4 .dy-i>img,.x4 .dy-i .gr-th{width:44px;height:44px}}
+.dy-s:has(.bo-nx) .gr-g:not(.big):not(.wlk){height:calc(100% - 198px)!important;bottom:156px!important}
+@media(max-height:620px){.bo-w button{height:74px}.bo-w{gap:4px;padding:6px}.bo-w b{font-size:12px}.bo-cl{width:56px;bottom:6px}.bo-cl img{width:32px;height:32px}.btn.bo-nx{min-height:48px;font-size:17px}.dy-s:has(.bo-nx) .gr-g:not(.big):not(.wlk){height:calc(100% - 170px)!important;bottom:132px!important}.x4 .dy-i>img,.x4 .dy-i .gr-th{width:44px;height:44px}}
 .dy-i.gone em{display:none}.gr-one .gr-it.sets{grid-template-columns:repeat(4,minmax(0,1fr));height:164px}.gr-one .gr-it.sets .gr-i{overflow:hidden}.gr-one .gr-it.sets .gr-g.mn-d{height:78px!important;width:70px!important}
 @media(max-height:620px){.gr-one .gr-it.sets{height:132px}.gr-one .gr-it.sets .gr-g.mn-d{height:62px!important;width:58px!important}}
 .dy-t:has(.dy-i:nth-child(6)):not(.x3):not(.x4) .dy-i>img{width:min(12.5vw,64px);height:min(12.5vw,64px)}
-.cl.b .cz>.bg,.cl.b .cz-f{filter:hue-rotate(-85deg) saturate(1.15)}
+.cl.b .cz-f{background-image:url(img/r/bo-closet.webp)}
+.gr-one .dy-s:has(.dy-end) .gr-g.big{height:168%!important}.swm:has(.dy-end) .sw-g{top:46%;width:min(48%,200px)}
+.bo-r{align-items:stretch}.dy-end .bo-r .btn{min-width:0}.dy-end .bo-r .bo-ic{flex:0 0 56px;padding:0;display:grid;place-items:center}.bo-ic svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}

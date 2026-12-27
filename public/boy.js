@@ -34,8 +34,10 @@ function page(){const tm=RM.tm,T=RM.TMS,n=nx(tm),bg=['am','pm','pm','pm','nt'][t
 /* a small hand shows the next step to a child who does not read yet */
 const _r=render;render=function(){_r();if(V.v==='games'&&V.sub==='room'&&!RM.m&&avOf(S).g!=='girl')K.hand(()=>document.querySelector('.bo-w .nx'),null,2200)};
 /* after a step: straight on to the next one */
-const end=m=>{const tm=RM.tm,n=nx(tm),b=n?btn(n,'btn bo-nx',n[3]+'<span>'+t(n[4],n[5])+'</span>'):tm<4?'<button class="btn bo-nx" data-a="grT" data-v="'+(tm+1)+'">'+im('pr-'+(tm+1))+'<span>'+t(RM.TMS[tm+1][1],RM.TMS[tm+1][2])+'</span></button>':'';
-  return '<div class="dy-end"><h2>'+t('أحسنت'+nm0(),'Well done'+nm0())+'!</h2><p>'+(m.msg||'')+'</p>'+b+'<div>'+(m.k==='pray'||m.k==='bwake'?'':'<button class="btn ghost" data-a="'+(m.v==null&&X[m.k]&&!INIT[m.k]&&['cook','plant','swim'].includes(m.k)?'dyHob':m.k==='closet'?'grC':'dyGo')+'" data-v="'+m.k+(m.v==null?'':':'+m.v)+'">'+t('مرة أخرى','Again')+'</button>')+'<button class="btn ghost" data-a="dyBack">'+t('يومي','My day')+'</button></div></div>'};
+const end=m=>{const tm=RM.tm,l=D[tm],key=m.k+(['pray','meal','teeth','bdress'].includes(m.k)?m.v:''),i=l.findIndex(x=>x[0]===key),n=l.slice(i+1).find(x=>!did(x[0]))||nx(tm),
+  b=n?btn(n,'btn bo-nx',n[3]+'<span>'+t(n[4],n[5])+'</span>'):tm<4?'<button class="btn bo-nx" data-a="grT" data-v="'+(tm+1)+'">'+im('pr-'+(tm+1))+'<span>'+t(RM.TMS[tm+1][1],RM.TMS[tm+1][2])+'</span></button>':'';
+  const ic=(a,v,l,p)=>'<button class="btn ghost bo-ic" data-a="'+a+'" data-v="'+v+'" aria-label="'+l+'"><svg viewBox="0 0 24 24">'+p+'</svg></button>';
+  return '<div class="dy-end"><h2>'+t('أحسنت'+nm0(),'Well done'+nm0())+'!</h2><p>'+(m.msg||'')+'</p><div class="bo-r">'+b+(m.k==='pray'||m.k==='bwake'?'':ic(['cook','plant','swim'].includes(m.k)?'dyHob':m.k==='closet'?'grC':'dyGo',m.k+(m.v==null?'':':'+m.v),t('مرة أخرى','Again'),'<path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.500h-4.500"/>'))+ic('dyBack','',t('يومي','My day'),'<path d="M4 11l8-7 8 7M6 10v9h12v-9"/>')+'</div></div>'};
 /* nobody goes out in pyjamas */
 const out=n=>{const o=st().on;return o.t&&!'17'.includes(o.t)?o:{t:n,b:n,s:n,h:'1'}};
 const nm0=()=>window._nm0();
@@ -84,7 +86,7 @@ X.bbag={view(m){const L=t('أجهز حقيبتي','I pack my bag');if(m.end)retu
 const PH=[[0,52,97,58],[.35,56,80,36],[.65,51,64,21],[.85,42,54,14],[1,32,48,10]],pos=p=>{let i=0;while(i<PH.length-2&&p>PH[i+1][0])i++;const a=PH[i],b=PH[i+1],k=(p-a[0])/(b[0]-a[0]);return[1,2,3].map(j=>a[j]+(b[j]-a[j])*k)};
 const SS=[.22,.42,.6,.78];
 const put=p=>{const q=pos(p);return 'left:'+q[0]+'%!important;top:'+(q[1]-q[2])+'%;height:'+q[2]+'%!important'};
-X.bschool={view(m){const L=t('إلى المدرسة','To school'),o=out('3'),f='<div class="gr-g bo wlk" id="grG" style="'+put(m.end?.12:m.p||0)+'">'+lays(o)+'<img class="bo-bk" src="'+R+'hb-bag.webp" alt=""></div>';
+X.bschool={view(m){const L=t('إلى المدرسة','To school'),o=out('3'),f='<div class="gr-g bo wlk" id="grG" style="'+put(m.end?.6:m.p||0)+'">'+lays(o)+'<img class="bo-bk" src="'+R+'hb-bag.webp" alt=""></div>';
   if(m.end)return head(L)+stage('br-street','',f.replace('class="gr-g','class="gr-g sx')+say(t('وصلت في الموعد!','I arrived on time!'))+end(m));
   return head(L)+stage('br-street',SS.map((x,i)=>{const q=pos(x);return '<img class="bo-sr'+((m.p||0)>x?' got':'')+'" data-i="'+i+'" src="'+R+'ui-star.webp" alt="" style="left:'+q[0]+'%;top:'+(q[1]-q[2]*.35)+'%;width:'+(4+q[2]*.16)+'%">'}).join('')+f,say(m.s?t('اسحب البطل على الطريق إلى المدرسة.','Drag him along the path to school.'):t('ماذا نقول عندما نخرج من البيت؟','What do we say when we leave home?'))+(m.s?'':bigB('boDu','',t('بسم الله، توكلت على الله','Bismillah, tawakkaltu ala Allah'))))},
  mount(m){if(m.end||!m.s)return;const s=$('boI'),G=$('grG');m.p=m.p||0;K.hand(()=>$('grG'),()=>{const r=s.getBoundingClientRect(),q=pos(.6);return{x:r.left+r.width*q[0]/100,y:r.top+r.height*q[1]/100}},900);

@@ -55,5 +55,5 @@ SC.pl=async(f,k,stop)=>{await SC.go(f,...k.split('/'));const [n]=k.split('/'),st
  if(n==='box'){await f.tap('[data-a=dyOp]',1);log(f.n,'gift',f.ev('JSON.stringify([ROOM.st().gx,ROOM.st().gd,DAY.K.giftDue()])'));return}
  if(stop==null){await zz(300);fin(f,n)}};
 (async()=>{const s=q.get('s')||'repro',g=q.get('g')||'girl',L=[];for(const p of(q.get('f')||'390x664.ar').split(',')){const f=await frame(p,g,q.get('seed')?JSON.parse(q.get('seed')):null);f.ev("V={v:'games'};render();1");L.push([f,p])}
-await zz(300);await Promise.all(L.map(async([f,p])=>{try{for(const x of (p.split('.')[2]||s).split('+')){const[n,...a]=x.split(':');await SC[n](f,...a)}}catch(e){bad++;log(f.n,'THROW',e.stack)}}));
+await zz(300);await Promise.all(L.map(async([f,p])=>{try{for(const x of (p.split('.')[2]||s).split(/[+ ]/)){const[n,...a]=x.split(':');await SC[n](f,...a)}}catch(e){bad++;log(f.n,'THROW',e.stack)}}));
 log('DONE bad='+bad)})();
