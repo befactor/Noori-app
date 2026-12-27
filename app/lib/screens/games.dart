@@ -2,10 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app.dart';
+import '../core/play.dart';
 import '../core/theme.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
 import '../widgets/timed.dart';
+import 'levels.dart';
 import 'play.dart';
 import 'room.dart';
 import 'room_boy.dart';
@@ -25,7 +27,7 @@ final boyRoomGame = ('room', 'غرفتي', 'My room', 'r/bo-closet', () => const
 
 /// key, Arabic, English, picture, the game.
 final gameList = <(String, String, String, String, Widget Function())>[
-  ('balloons', 'بالونات الحروف', 'Letter balloons', 'n/ic-game-balloons', () => const BalloonsScreen()),
+  ('balloons', 'بالونات التعلم', 'Learning balloons', 'n/ic-game-balloons', () => const BalloonsScreen()),
   ('football', 'كرة القدم', 'Football', 'n/ic-game-afoot', () => const FootballScreen()),
   ('basket', 'كرة السلة', 'Basketball', 'n/ic-game-abask', () => const BasketScreen()),
   ('run', 'سباق التعلم', 'Learning run', 'n/ic-game-arun', () => const RunScreen()),
@@ -39,6 +41,17 @@ final gameList = <(String, String, String, String, Widget Function())>[
   ('next', 'ماذا بعد؟', 'What comes next?', 'n/ic-game-next', () => const NextScreen()),
   ('seq', 'تذكر الترتيب', 'Remember the order', 'n/ic-game-seq', () => const OrderScreen()),
 ];
+
+/// The games that ask about letters, numbers, shapes or colours.
+const _learning = {'balloons', 'football', 'basket', 'run'};
+
+/// What opens for a game: first what to learn, then the map of levels, where the game has them.
+Widget gameDoor((String, String, String, String, Widget Function()) g) {
+  final id = levelIds[g.$1];
+  if (id == null) return g.$5();
+  Widget map() => LevelMap(id: id, title: (g.$2, g.$3), game: g.$5);
+  return _learning.contains(g.$1) ? TopicScreen(next: map) : map();
+}
 
 /// All games on one screen. Closed until the three steps of the day are done, or a parent opens them.
 class GamesScreen extends StatefulWidget {
@@ -98,7 +111,7 @@ class _GamesScreenState extends State<GamesScreen> {
     final name = app.t(g.$2, g.$3);
     return Press(
       label: name,
-      onTap: () => Navigator.push(context, rise<void>(g.$5())),
+      onTap: () => Navigator.push(context, rise<void>(gameDoor(g))),
       child: Container(
         padding: const EdgeInsets.fromLTRB(6, 8, 6, 4),
         decoration: BoxDecoration(

@@ -10,7 +10,18 @@ import 'kid.dart';
 /// Text in the largest size that shows all of it in the room it gets. A child never has to scroll to
 /// read; only if even [min] is too large does the text scroll.
 class FitText extends StatelessWidget {
-  const FitText(this.text, {super.key, required this.style, required this.max, this.min = 15, this.dir, this.lines, this.hug = false, this.spans, this.reverse = false});
+  const FitText(
+    this.text, {
+    super.key,
+    required this.style,
+    required this.max,
+    this.min = 15,
+    this.dir,
+    this.lines,
+    this.hug = false,
+    this.spans,
+    this.reverse = false,
+  });
   final String text;
   final TextStyle Function(double size) style;
   final double max, min;
@@ -85,7 +96,13 @@ class TopBar extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(12, short ? 6 : 10, 12, 4),
       child: Row(
         children: [
-          RoundPic(picture: 'r/ui-back', flip: app.store.isAr, size: short ? 48 : 56, label: app.t('رجوع', 'Back'), onTap: onBack ?? () => Navigator.maybePop(context)),
+          RoundPic(
+            picture: 'r/ui-back',
+            flip: app.store.isAr,
+            size: short ? 48 : 56,
+            label: app.t('رجوع', 'Back'),
+            onTap: onBack ?? () => Navigator.maybePop(context),
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: SizedBox(
@@ -110,7 +127,13 @@ class Arrow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = App.of(context);
-    return RoundPic(picture: 'r/ui-back', flip: next != app.store.isAr, size: size, label: next ? app.t('التالي', 'Next') : app.t('السابق', 'Previous'), onTap: onTap);
+    return RoundPic(
+      picture: 'r/ui-back',
+      flip: next != app.store.isAr,
+      size: size,
+      label: next ? app.t('التالي', 'Next') : app.t('السابق', 'Previous'),
+      onTap: onTap,
+    );
   }
 }
 
@@ -271,7 +294,11 @@ class WinView extends StatefulWidget {
     this.buttonPicture = 'r/ui-play',
     this.lines = const ['ما شاء الله'],
     this.onBack,
+    this.stars,
   });
+
+  /// One to three stars that were won.
+  final int? stars;
   final String title, button, picture, buttonPicture;
   final String? sub;
   final VoidCallback onTap;
@@ -307,12 +334,19 @@ class _WinViewState extends State<WinView> {
               if (widget.onBack != null)
                 Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: RoundPic(picture: 'r/ui-back', flip: app.store.isAr, label: app.t('رجوع', 'Back'), size: isShort(context) ? 48 : 56, onTap: widget.onBack),
+                  child: RoundPic(
+                    picture: 'r/ui-back',
+                    flip: app.store.isAr,
+                    label: app.t('رجوع', 'Back'),
+                    size: isShort(context) ? 48 : 56,
+                    onTap: widget.onBack,
+                  ),
                 ),
               SizedBox(
                 height: isShort(context) ? 52 : 64,
                 child: FitText(widget.title, max: 36, lines: 1, style: (s) => disp(s)),
               ),
+              if (widget.stars != null) Stars(widget.stars!, size: isShort(context) ? 54 : 72, pop: true),
               if (widget.sub != null)
                 ConstrainedBox(
                   constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .2),

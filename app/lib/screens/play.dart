@@ -9,22 +9,41 @@ import '../core/sound.dart';
 import '../core/theme.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
-import 'room_play.dart' show hueShift;
 
 /// Tests give their own [Random] here, so that a game always has the same questions.
 Random Function() gameRandom = Random.new;
 
+/// Says which level of a game is played: the game opens below it and brings its stars to the level map.
+class Level extends InheritedWidget {
+  const Level({super.key, required this.id, required this.n, required this.game, required super.child});
+  final String id;
+  final int n;
+
+  /// The same game again, for the next level.
+  final Widget Function() game;
+  static Widget of(String id, int n, Widget Function() game) => Level(id: id, n: n, game: game, child: game());
+  @override
+  bool updateShouldNotify(Level old) => false;
+}
+
 /// What every small game has: a title, stars for the rounds, a happy end, and the teacher's voice.
 abstract class GameState<T extends StatefulWidget> extends State<T> {
   late final App app = App.read(context);
-  late final int level = levelOf(app.store.age);
+  late final Level? _map = context.getInheritedWidgetOfExactType<Level>();
+
+  /// 0 to 9, from the map; without a map it goes by the age.
+  late final int level = _map?.n ?? levelOf(app.store.age);
+  int get tier => tierOf(level);
+
+  /// Stars for the level.
+  int get earned => starsFor(wrongs);
   Random r = gameRandom();
 
   (String, String) get title;
 
   /// The recorded lines that tell the child what to do.
   List<String> get call => const [];
-  int get rounds => 6;
+  int get rounds => rule('rounds', level);
   int score = 0, wrongs = 0;
   bool over = false, wait = false;
 
@@ -70,10 +89,22 @@ abstract class GameState<T extends StatefulWidget> extends State<T> {
     later(pause, () {
       setState(() {
         wait = false;
-        score >= rounds ? over = true : next();
+        score >= rounds ? finish() : next();
       });
       if (!over) hear();
     });
+  }
+
+  /// The happy end; on the map the level gets its stars and the next one opens.
+  void finish() {
+    over = true;
+    final m = _map;
+    if (m != null) WidgetsBinding.instance.addPostFrameCallback((_) => app.store.levelDone(m.id, m.n, earned));
+  }
+
+  void _nextLevel() {
+    final m = _map!;
+    Navigator.pushReplacement(context, rise<void>(Level.of(m.id, m.n + 1, m.game)));
   }
 
   void wrong({bool speak = true}) {
@@ -101,7 +132,16 @@ abstract class GameState<T extends StatefulWidget> extends State<T> {
         child: SafeArea(
           child: Column560(
             max: 700,
-            child: over
+            child: over && _map != null
+                ? WinView(
+                    title: t('أحسنت يا ${s.name}', 'Well done ${s.name}'),
+                    stars: earned,
+                    picture: _map.n == 9 ? 'n/badge-trophy' : 'n/badge-medal',
+                    button: _map.n == 9 ? t('خريطة المراحل', 'Level map') : t('المرحلة التالية', 'Next level'),
+                    onTap: _map.n == 9 ? () => Navigator.pop(context) : _nextLevel,
+                    onBack: () => Navigator.pop(context),
+                  )
+                : over
                 ? WinView(
                     title: t('أحسنت يا ${s.name}', 'Well done ${s.name}'),
                     picture: 'n/badge-medal',
@@ -114,14 +154,17 @@ abstract class GameState<T extends StatefulWidget> extends State<T> {
                 : Column(
                     children: [
                       TopBar(
-                        title: t(title.$1, title.$2),
+                        title: t(title.$1, title.$2) + (_map == null ? '' : ' · ${s.num(level + 1)}'),
                         end: call.isEmpty ? null : RoundPic(picture: 'r/ui-ear', size: short ? 48 : 56, label: t('اسمع', 'Listen'), onTap: hear),
                       ),
                       Semantics(
                         label: '${s.num(score)} / ${s.num(rounds)}',
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [for (var i = 0; i < rounds; i++) WinStar(on: i < score, size: short || rounds > 7 ? 28 : 36)],
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [for (var i = 0; i < rounds; i++) WinStar(on: i < score, size: short || rounds > 7 ? 28 : 36)],
+                          ),
                         ),
                       ),
                       Expanded(
@@ -225,7 +268,19 @@ class _PairsState extends GameState<PairsScreen> {
   @override
   int get rounds => g.cards.length ~/ 2;
   @override
-  void start() => g = PairsGame(level, r);
+  void start() {
+    g = PairsGame(level, r);
+    _misses = 0;
+  }
+
+  /// Turning cards to look at them is part of the game, so many turns are allowed.
+  int _misses = 0;
+  @override
+  int get earned => _misses <= rounds
+      ? 3
+      : _misses <= rounds * 2
+      ? 2
+      : 1;
 
   void _turn(int i) {
     final same = g.turn(i);
@@ -234,8 +289,9 @@ class _PairsState extends GameState<PairsScreen> {
       app.sound.fx(Fx.ok);
       if (score.isOdd) app.teacher.praise();
       setState(() => score++);
-      if (g.over) later(1000, () => setState(() => over = true));
+      if (g.over) later(1000, () => setState(finish));
     } else if (same == false) {
+      _misses++;
       later(900, () => setState(g.hide));
     }
   }
@@ -373,7 +429,12 @@ class _CountState extends GameState<CountScreen> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      AnimatedScale(scale: k < 0 ? .94 : .8, duration: const Duration(milliseconds: 300), curve: Curves.elasticOut, child: Image.asset(img(_pic))),
+                      AnimatedScale(
+                        scale: k < 0 ? .94 : .8,
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.elasticOut,
+                        child: Image.asset(img(_pic)),
+                      ),
                       if (k >= 0)
                         Align(
                           alignment: Alignment.bottomRight,
@@ -531,7 +592,7 @@ class OrderState extends GameState<OrderScreen> {
   void start() {
     g = OrderGame(level, r);
     wait = true;
-    later(level == 0 ? 3600 : 3000, _show);
+    later(tier == 0 ? 3600 : 3000, _show);
   }
 
   static const _pads = [
@@ -572,7 +633,7 @@ class OrderState extends GameState<OrderScreen> {
       score++;
       wait = true;
     });
-    if (g.over) return later(900, () => setState(() => over = true));
+    if (g.over) return later(900, () => setState(finish));
     if (score.isEven) app.teacher.praise();
     later(1300, () {
       g.more();
@@ -585,7 +646,12 @@ class OrderState extends GameState<OrderScreen> {
     children: [
       SizedBox(
         height: 40,
-        child: FitText(wait ? app.t('انظر جيدا', 'Look well') : app.t('دورك الآن', 'Your turn'), lines: 1, max: 26, style: (z) => disp(z, color: app.world.pri, h: 1.3)),
+        child: FitText(
+          wait ? app.t('انظر جيدا', 'Look well') : app.t('دورك الآن', 'Your turn'),
+          lines: 1,
+          max: 26,
+          style: (z) => disp(z, color: app.world.pri, h: 1.3),
+        ),
       ),
       Expanded(
         child: Shake(
@@ -629,143 +695,6 @@ class OrderState extends GameState<OrderScreen> {
   );
 }
 
-// ---------------------------------------------------------------- letter balloons
-
-class BalloonsScreen extends StatefulWidget {
-  const BalloonsScreen({super.key});
-  @override
-  State<BalloonsScreen> createState() => _BalloonsState();
-}
-
-class _BalloonsState extends GameState<BalloonsScreen> with SingleTickerProviderStateMixin {
-  late Ask<int> q;
-  int? _last;
-  int _popped = -1, _miss = -1;
-  late final _rise = AnimationController(
-    vsync: this,
-    duration: Duration(seconds: const [13, 11, 9][level]),
-  )..repeat();
-  late final _names = app.content.sara.keys.toList().sublist(39, 67);
-
-  @override
-  (String, String) get title => ('أين الحرف؟', 'Find the letter');
-  @override
-  int get rounds => const [5, 6, 8][level];
-  @override
-  List<String> get call => app.store.isAr ? ['أين حرف ${_names[q.answer]}'] : ['أين الحرف الإنجليزي ${_letter(q.answer)}'];
-  String _letter(int i) => app.store.isAr ? arabicLetters[i] : String.fromCharCode(65 + i);
-
-  @override
-  void start() {
-    q = letterAsk(level, r, app.store.isAr ? 28 : 26, not: _last);
-    _last = q.answer;
-    _popped = _miss = -1;
-  }
-
-  @override
-  void dispose() {
-    _rise.dispose();
-    super.dispose();
-  }
-
-  static const _hues = [0.0, 145.0, 224.0, 67.0];
-
-  @override
-  Widget board(BuildContext context, App app) => Column(
-    children: [
-      Container(
-        padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 2),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(30),
-          border: Border.all(color: app.world.acc, width: 4),
-        ),
-        child: Text(_letter(q.answer), style: disp(isShort(context) ? 40 : 52, h: 1.35)),
-      ),
-      const SizedBox(height: 10),
-      Expanded(
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(34),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              image: DecorationImage(image: AssetImage(img('g/sky')), fit: BoxFit.cover),
-            ),
-            child: LayoutBuilder(
-              builder: (_, c) {
-                final n = q.options.length, w = min(c.maxWidth / n * .96, c.maxHeight * .36), h = w * 1.21;
-                return AnimatedBuilder(
-                  animation: _rise,
-                  builder: (_, _) => Stack(
-                    children: [
-                      for (final (i, x) in q.options.indexed)
-                        () {
-                          // each balloon rises in its own lane; all of them can be reached from the start
-                          final v = (_rise.value + const [.42, .12, .55, .25][i % 4]) % 1;
-                          return Positioned(
-                            left: c.maxWidth / n * (i + .5) - w / 2 + sin(v * 6 * pi) * w * .04,
-                            top: c.maxHeight - v * (c.maxHeight + h),
-                            width: w,
-                            height: h,
-                            child: Shake(times: x == _miss ? wrongs : 0, child: _balloon(app, x, _hues[(i + score) % 4])),
-                          );
-                        }(),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
-
-  Widget _balloon(App app, int x, double hue) => Press(
-    label: _letter(x),
-    fx: Fx.tap,
-    onTap: () {
-      if (x != q.answer) {
-        _miss = x;
-        return wrong();
-      }
-      app.sound.fx(Fx.pop);
-      setState(() => _popped = x);
-      right(next: start);
-    },
-    child: AnimatedOpacity(
-      duration: const Duration(milliseconds: 200),
-      opacity: x == _popped ? 0 : 1,
-      child: AnimatedScale(
-        duration: const Duration(milliseconds: 200),
-        scale: x == _popped ? 1.7 : 1,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            ColorFiltered(
-              colorFilter: hueShift(hue),
-              child: Image.asset(img('g/balloon'), fit: BoxFit.fill),
-            ),
-            Align(
-              alignment: const Alignment(0, -.35),
-              child: FractionallySizedBox(
-                heightFactor: .6,
-                child: FittedBox(
-                  child: Text(
-                    _letter(x),
-                    style: disp(60, color: Colors.white, h: 1.3).copyWith(
-                      shadows: [Shadow(color: ink.withValues(alpha: .45), blurRadius: 6, offset: const Offset(0, 2))],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
 // ---------------------------------------------------------------- steps of wudu
 
 class WuduScreen extends StatefulWidget {
@@ -805,7 +734,7 @@ class _WuduState extends GameState<WuduScreen> {
     later(1100, () {
       setState(() {
         wait = false;
-        score == 8 ? over = true : start();
+        score == 8 ? finish() : start();
       });
       if (!over) hear();
     });

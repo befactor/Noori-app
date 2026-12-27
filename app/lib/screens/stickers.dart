@@ -87,7 +87,10 @@ class _StickersState extends State<StickersScreen> {
                                           children: [
                                             const Floaty(child: _First()),
                                             Text(
-                                              t(s.bg('احفظ وردك لتربح أول ملصق', 'احفظي وردك لتربحي أول ملصق'), 'Finish today\'s portion to win your first sticker'),
+                                              t(
+                                                s.bg('احفظ وردك لتربح أول ملصق', 'احفظي وردك لتربحي أول ملصق'),
+                                                'Finish today\'s portion to win your first sticker',
+                                              ),
                                               textAlign: TextAlign.center,
                                               style: disp(22, w: FontWeight.w600),
                                             ),

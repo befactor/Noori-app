@@ -102,7 +102,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
                   child: TeacherSays(
                     size: isShort(context) ? 58 : 84,
-                    text: t('أهلا يا ${s.name}، ${now == 0 ? 'هيا نحفظ' : 'أحسنت اليوم'}', 'Hello ${s.name}, ${now == 0 ? 'let\'s memorize' : 'well done today'}'),
+                    text: t(
+                      'أهلا يا ${s.name}، ${now == 0 ? 'هيا نحفظ' : 'أحسنت اليوم'}',
+                      'Hello ${s.name}, ${now == 0 ? 'let\'s memorize' : 'well done today'}',
+                    ),
                     onTap: _greet,
                   ),
                 ),
@@ -163,7 +166,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   Widget _go(App app, int now, Surah? next) {
     final t = app.t, s = app.store;
     final (text, sub, pic, f) = switch (now) {
-      1 => (t('حديث اليوم', 'Today\'s hadith'), app.content.hadiths[s.hadithNow(app.content.hadiths.length)].title, 'n/ic-hadith', () => _open(const HadithScreen())),
+      1 => (
+        t('حديث اليوم', 'Today\'s hadith'),
+        app.content.hadiths[s.hadithNow(app.content.hadiths.length)].title,
+        'n/ic-hadith',
+        () => _open(const HadithScreen()),
+      ),
       2 => (t('أذكار اليوم', 'Today\'s adhkar'), null, 'n/ic-adhkar', () => _open(const AdhkarScreen())),
       0 => (
         next == null ? t(s.bg('راجع سورك', 'راجعي سورك'), 'Review your surahs') : t('هيا نحفظ', 'Let\'s memorize'),
@@ -284,7 +292,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           ),
                           child: Image.asset(img(x.$2)),
                         ),
-                        if (x.$1 || i == 3) PositionedDirectional(bottom: -4, end: -6, child: Image.asset(img(x.$1 ? 'r/ui-check' : 'r/ui-lock'), width: 28, height: 28)),
+                        if (x.$1 || i == 3)
+                          PositionedDirectional(bottom: -4, end: -6, child: Image.asset(img(x.$1 ? 'r/ui-check' : 'r/ui-lock'), width: 28, height: 28)),
                       ],
                     ),
                     const SizedBox(height: 3),

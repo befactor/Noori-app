@@ -55,7 +55,12 @@ class _MapScreenState extends State<MapScreen> {
                     width: w,
                     height: h,
                     decoration: BoxDecoration(
-                      image: DecorationImage(image: AssetImage(img('n/map-tile')), repeat: ImageRepeat.repeatY, fit: BoxFit.fitWidth, alignment: Alignment.topCenter),
+                      image: DecorationImage(
+                        image: AssetImage(img('n/map-tile')),
+                        repeat: ImageRepeat.repeatY,
+                        fit: BoxFit.fitWidth,
+                        alignment: Alignment.topCenter,
+                      ),
                     ),
                     child: Stack(
                       clipBehavior: Clip.none,
@@ -125,7 +130,9 @@ class _MapScreenState extends State<MapScreen> {
         border: Border.all(color: Colors.white, width: 5),
         boxShadow: [BoxShadow(color: ink.withValues(alpha: .28), blurRadius: 8, offset: const Offset(0, 6))],
       ),
-      child: done ? Image.asset(img('n/badge-star'), width: 54, height: 54) : Text(app.store.num(i + 1), style: disp(34, color: now ? ink : Colors.white, h: 1.2)),
+      child: done
+          ? Image.asset(img('n/badge-star'), width: 54, height: 54)
+          : Text(app.store.num(i + 1), style: disp(34, color: now ? ink : Colors.white, h: 1.2)),
     );
     return Positioned(
       left: p.dx - 70,

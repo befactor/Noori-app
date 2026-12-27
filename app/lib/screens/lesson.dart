@@ -372,14 +372,21 @@ class _LessonScreenState extends State<LessonScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  BigButton(text: t('قلتها', 'I said it'), picture: 'r/ui-check', height: isShort(context) ? 64 : 84, color: const Color(0xFF2E9E2A), onTap: l.saidIt),
+                  BigButton(
+                    text: t('قلتها', 'I said it'),
+                    picture: 'r/ui-check',
+                    height: isShort(context) ? 64 : 84,
+                    color: const Color(0xFF2E9E2A),
+                    onTap: l.saidIt,
+                  ),
                   const SizedBox(height: 7),
                   if (!l.silent)
                     ClipRRect(
                       borderRadius: BorderRadius.circular(9),
                       child: ValueListenableBuilder<double>(
                         valueListenable: l.childTime,
-                        builder: (_, v, _) => LinearProgressIndicator(value: 1 - v, minHeight: 9, backgroundColor: Colors.white, color: const Color(0xFF8FD98B)),
+                        builder: (_, v, _) =>
+                            LinearProgressIndicator(value: 1 - v, minHeight: 9, backgroundColor: Colors.white, color: const Color(0xFF8FD98B)),
                       ),
                     ),
                 ],

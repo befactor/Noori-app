@@ -361,7 +361,9 @@ void main() {
 
   testWidgets('sewing', (t) async {
     final room = await open(t, const SewScreen());
-    final box = t.getRect(find.descendant(of: find.byType(DragTarget<String>), matching: find.byWidgetPredicate((w) => w is CustomPaint && '${w.painter}'.contains('Sew'))));
+    final box = t.getRect(
+      find.descendant(of: find.byType(DragTarget<String>), matching: find.byWidgetPredicate((w) => w is CustomPaint && '${w.painter}'.contains('Sew'))),
+    );
     const shape = [
       Offset(50, 86),
       Offset(20, 58),
@@ -428,7 +430,10 @@ void main() {
       // small pieces around where it was let go, and no jar on the cake
       expect(sugar().length, greaterThan(25));
       expect(sugar().where((x) => x.at.dx > .35).length, sugar().length);
-      expect(find.descendant(of: find.byType(DragTarget<String>), matching: find.byWidgetPredicate((w) => w is Image && '${w.image}'.contains('ho-sprinkles'))), findsNothing);
+      expect(
+        find.descendant(of: find.byType(DragTarget<String>), matching: find.byWidgetPredicate((w) => w is Image && '${w.image}'.contains('ho-sprinkles'))),
+        findsNothing,
+      );
       await touch(t, 'الفراولة');
       await touch(t, 'الكعكة جاهزة!');
       expect(room.did('cook'), isTrue);
@@ -468,7 +473,10 @@ void main() {
 
     testWidgets('swimming with $who, following the finger', (t) async {
       final room = await open(t, const SwimScreen(), store: store());
-      final stars = find.descendant(of: find.byType(DragTarget<String>), matching: find.byWidgetPredicate((w) => w is Image && '${w.image}'.contains('ho-star')));
+      final stars = find.descendant(
+        of: find.byType(DragTarget<String>),
+        matching: find.byWidgetPredicate((w) => w is Image && '${w.image}'.contains('ho-star')),
+      );
       final box = scene(t), g = await t.startGesture(box.center);
       for (var i = 0; i < 2600 && !room.did('swim'); i++) {
         double low = 0;

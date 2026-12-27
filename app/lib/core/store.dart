@@ -389,6 +389,28 @@ class AppStore extends ChangeNotifier {
   void saveRoom() => _save();
   int get dayNumber => DateTime.utc(_now().year, _now().month, _now().day).millisecondsSinceEpoch ~/ 86400000;
 
+  // ---- levels of the games ----
+  Json _lv(String id) => _map(_map(_c, 'glv'), id);
+
+  /// How many levels of a game are open, 1 to 10.
+  int levelsOpen(String id) => ((_lv(id)['u'] as int?) ?? 1).clamp(1, 10);
+  int levelStars(String id, int level) => (_map(_lv(id), 's')['$level'] as int?) ?? 0;
+  int gameStars(String id) => [for (var i = 0; i < 10; i++) levelStars(id, i)].fold(0, (a, b) => a + b);
+  void levelDone(String id, int level, int stars) {
+    final l = _lv(id);
+    if (stars > levelStars(id, level)) _map(l, 's')['$level'] = stars;
+    if (level + 2 > levelsOpen(id)) l['u'] = (level + 2).clamp(1, 10);
+    l['u'] ??= 1;
+    _save();
+  }
+
+  /// What the child learns in the letter games: a key of [topics].
+  String? get topic => _c['topic'] as String?;
+  set topic(String? v) {
+    _c['topic'] = v;
+    _save();
+  }
+
   // ---- time for play and stories ----
   /// Minutes a day for games, drawing and stories; 0 is no limit. Quran, hadith, adhkar and habits never count.
   int get limit => (_c['limit'] as int?) ?? 0;

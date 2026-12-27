@@ -57,7 +57,12 @@ class SalahScreen extends StatelessWidget {
                   child: Row(
                     children: [
                       for (final (i, p) in dailyPrayers.indexed)
-                        _door('r/pr-$i', t(p.$1, p.$2), short, () => open(WatchScreen(title: t('صلاة ${p.$1}', '${p.$2} prayer'), steps: prayerSteps(app, p.$3)))),
+                        _door(
+                          'r/pr-$i',
+                          t(p.$1, p.$2),
+                          short,
+                          () => open(WatchScreen(title: t('صلاة ${p.$1}', '${p.$2} prayer'), steps: prayerSteps(app, p.$3))),
+                        ),
                       _door('g/drop', t('الوضوء', 'Wudu'), short, () => open(WatchScreen(title: t('الوضوء كاملا', 'The whole wudu'), steps: wuduAll(app)))),
                     ],
                   ),
@@ -161,7 +166,7 @@ class _PrayOrderState extends GameState<PrayOrderScreen> {
       ...r.some([
         for (final x in _steps)
           if (seen.add(kind(x))) x,
-      ], level == 0 ? 1 : 2),
+      ], tier == 0 ? 1 : 2),
     ], 3);
     _miss = -1;
   }
@@ -273,7 +278,13 @@ List<Watch> wuduAll(App app) {
   return [
     (picture: 'g/hands', title: t('النية', 'Intention'), text: t('أنوي بقلبي وأقول بسم الله', 'I make the intention and say Bismillah'), times: 1, line: null),
     for (final (i, x) in wuduSteps.indexed)
-      (picture: girl && (i == 3 || i == 5) ? '${x.$1}-girl' : x.$1, title: t(x.$2, 'Step ${i + 1}'), text: t(x.$3, x.$4), times: i == 5 || i == 6 ? 1 : 3, line: x.$3),
+      (
+        picture: girl && (i == 3 || i == 5) ? '${x.$1}-girl' : x.$1,
+        title: t(x.$2, 'Step ${i + 1}'),
+        text: t(x.$3, x.$4),
+        times: i == 5 || i == 6 ? 1 : 3,
+        line: x.$3,
+      ),
     (
       picture: 'g/hands',
       title: t('بعد الوضوء', 'After wudu'),

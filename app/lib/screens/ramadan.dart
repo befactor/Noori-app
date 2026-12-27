@@ -471,10 +471,18 @@ class _RamadanScreenState extends State<RamadanScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        IconButton.filled(tooltip: t('قبل بيوم', 'A day earlier'), onPressed: r.key.isEmpty ? null : () => move(-1), icon: const Icon(Icons.remove)),
+                        IconButton.filled(
+                          tooltip: t('قبل بيوم', 'A day earlier'),
+                          onPressed: r.key.isEmpty ? null : () => move(-1),
+                          icon: const Icon(Icons.remove),
+                        ),
                         SizedBox(
                           width: 190,
-                          child: Text('${s.num(d.day)} ${t(months[d.month - 1], en[d.month - 1])} ${s.num(d.year)}', textAlign: TextAlign.center, style: disp(22)),
+                          child: Text(
+                            '${s.num(d.day)} ${t(months[d.month - 1], en[d.month - 1])} ${s.num(d.year)}',
+                            textAlign: TextAlign.center,
+                            style: disp(22),
+                          ),
                         ),
                         IconButton.filled(tooltip: t('بعد بيوم', 'A day later'), onPressed: r.key.isEmpty ? null : () => move(1), icon: const Icon(Icons.add)),
                       ],

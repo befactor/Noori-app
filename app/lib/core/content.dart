@@ -49,7 +49,8 @@ class Story {
   final Json _nar;
 
   int get length => _pages.length;
-  String _fill(String x, bool girl) => x.replaceAllMapped(RegExp(r'\[([^|\]]*)\|([^\]]*)\]'), (m) => girl ? m[2]! : m[1]!).replaceAll('{N}', girl ? forGirl : boy);
+  String _fill(String x, bool girl) =>
+      x.replaceAllMapped(RegExp(r'\[([^|\]]*)\|([^\]]*)\]'), (m) => girl ? m[2]! : m[1]!).replaceAll('{N}', girl ? forGirl : boy);
   String page(int p, bool girl) => _fill(_pages[p], girl);
   String lesson(bool girl) => _fill(_lesson, girl);
 

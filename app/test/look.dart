@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:ui' as ui;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rabee/core/sound.dart';
 import 'package:rabee/core/store.dart';
 import 'package:rabee/main.dart';
+
 import 'helpers.dart';
 
 /// Pictures of screens while working on them: flutter test <file> --dart-define=SHOTS=folder
@@ -53,7 +55,12 @@ Future<void> open(WidgetTester t, AppStore store, Widget screen, {Size size = co
   t.view.physicalSize = size * 2;
   t.view.devicePixelRatio = 2;
   addTearDown(t.view.reset);
-  await t.pumpWidget(RepaintBoundary(key: const ValueKey('shot'), child: RabeeApp(store: store, content: content, sound: sound ?? SilentSound(), home: screen)));
+  await t.pumpWidget(
+    RepaintBoundary(
+      key: const ValueKey('shot'),
+      child: RabeeApp(store: store, content: content, sound: sound ?? SilentSound(), home: screen),
+    ),
+  );
   await t.pump(const Duration(milliseconds: 500));
 }
 

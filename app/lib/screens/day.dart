@@ -216,7 +216,8 @@ class _DayScreenState extends State<DayScreen> {
 
   Widget _day(App app, List<List<String>> p) {
     final t = app.t, s = app.store, short = isShort(context), items = _items(p, _slot);
-    final all = [for (var i = 0; i < 6; i++) _items(p, i).length].fold(0, (a, b) => a + b), left = [for (var i = 0; i < 6; i++) _left(p, i)].fold(0, (a, b) => a + b);
+    final all = [for (var i = 0; i < 6; i++) _items(p, i).length].fold(0, (a, b) => a + b),
+        left = [for (var i = 0; i < 6; i++) _left(p, i)].fold(0, (a, b) => a + b);
     final palette = [
       for (final k in dayItems.keys)
         if (_slot > 0 || k != 'pray') k,
@@ -323,7 +324,12 @@ class _DayScreenState extends State<DayScreen> {
         Padding(
           padding: EdgeInsets.fromLTRB(16, 2, 16, short ? 8 : 16),
           child: _edit
-              ? BigButton(text: t('يومي جاهز', 'My day is ready'), picture: 'r/ui-check', height: short ? 58 : 76, onTap: all == 0 ? null : () => _begin(null, false))
+              ? BigButton(
+                  text: t('يومي جاهز', 'My day is ready'),
+                  picture: 'r/ui-check',
+                  height: short ? 58 : 76,
+                  onTap: all == 0 ? null : () => _begin(null, false),
+                )
               : Row(
                   children: [
                     Expanded(
@@ -429,7 +435,8 @@ class _DayScreenState extends State<DayScreen> {
                         ),
                     ],
                   ),
-                  for (var i = 0; i < 5; i++) row(daySlots[i + 1].$3, t(daySlots[i + 1].$1, daySlots[i + 1].$2), (d) => s.prayed(i, d), (d, v) => s.setPrayed(i, v, d)),
+                  for (var i = 0; i < 5; i++)
+                    row(daySlots[i + 1].$3, t(daySlots[i + 1].$1, daySlots[i + 1].$2), (d) => s.prayed(i, d), (d, v) => s.setPrayed(i, v, d)),
                   for (final r in _rows) row(r.$2, t(r.$3, r.$4), (d) => s.habitOn(r.$1, d), (d, v) => s.setHabit(r.$1, v, d)),
                 ],
               ),

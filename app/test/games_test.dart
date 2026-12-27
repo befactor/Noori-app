@@ -9,6 +9,7 @@ import 'package:rabee/core/sound.dart';
 import 'package:rabee/main.dart';
 import 'package:rabee/screens/games.dart';
 import 'package:rabee/screens/play.dart';
+import 'package:rabee/screens/sports.dart';
 import 'package:rabee/widgets/fit.dart';
 import 'package:rabee/widgets/kid.dart';
 
@@ -19,8 +20,8 @@ void main() {
 
   test('every question has one right answer among its choices, at every age', () {
     final r = Random(3);
-    for (var level = 0; level < 3; level++) {
-      for (var i = 0; i < 400; i++) {
+    for (var level = 0; level < 10; level++) {
+      for (var i = 0; i < 150; i++) {
         final o = oddOne(level, r);
         expect(o.items.where((x) => x == o.items[o.answer]).length, 1);
         final n = howMany(level, r);
@@ -28,17 +29,18 @@ void main() {
         final w = whatNext(level, r), u = w.shown.toSet().length;
         expect(w.answer, w.shown[w.shown.length % u]);
         expect((w.options.toSet().length, w.options.contains(w.answer)), (w.options.length, true));
-        final l = letterAsk(level, r, 28, not: 3);
-        expect((l.answer != 3, l.options.toSet().length, l.options.contains(l.answer)), (true, level == 2 ? 4 : 3, true));
-        final z = QuizAsk.make(level, r, 28);
-        expect((z.options.toSet().length, z.options.contains(z.answer)), (3, true));
+        for (final (k, x) in topics.indexed) {
+          final z = QuizAsk.make(level, r, topic: x.$1, choices: 3 + i % 2);
+          expect((z.options.toSet().length, z.options.contains(z.answer), k == 5 || z.kind.index == k), (3 + i % 2, true, true));
+        }
         for (var s = 0; s < 8; s++) {
           final c = wuduChoices(level, s, r);
-          expect((c.toSet().length, c.contains(s)), (level + 2, true));
+          expect((c.toSet().length, c.contains(s)), (rule('wudu', level) + 1, true));
         }
         final cone = coneOrder(level, r);
         expect((cone.first, cone.last, cone.toSet().length), ('g/cone', 'g/cherry', cone.length));
-        expect(juiceOrder(level, r).values.every((v) => v > 0 && v <= 5), true);
+        final juice = juiceOrder(level, r);
+        expect((juice.length, juice.values.first), (rule('juiK', level), rule('juiR', level)));
       }
     }
   });
@@ -53,7 +55,11 @@ void main() {
     for (var i = 0; i < 26; i++) {
       expect(said('أين الحرف الإنجليزي ${String.fromCharCode(65 + i)}'), true);
     }
-    for (final l in [for (final n in digitNames) 'أين الرقم $n', for (final c in quizColors) 'أين اللون ${c.$2}', for (final s in quizShapes) 'أين شكل ${s.$1}']) {
+    for (final l in [
+      for (final n in digitNames) 'أين الرقم $n',
+      for (final c in quizColors) 'أين اللون ${c.$2}',
+      for (final s in quizShapes) 'أين شكل ${s.$1}',
+    ]) {
       expect(said(l), true, reason: l);
     }
     for (final s in wuduSteps) {
@@ -84,7 +90,7 @@ void main() {
       }
       if (!g.over) g.more();
     }
-    expect(g.order.length, 4);
+    expect(g.order.length, 3);
   });
 
   test('colour fills one part only, and undo gives back what was there', () {
@@ -106,6 +112,67 @@ void main() {
     expect(a(3, 3), 0);
   });
 
+  test('the levels are kept for each child under the names of the web app', () {
+    final s = newStore();
+    expect((s.levelsOpen('pairs'), s.levelStars('pairs', 0)), (1, 0));
+    s.levelDone('pairs', 0, 2);
+    s.levelDone('pairs', 0, 1);
+    expect((s.levelsOpen('pairs'), s.levelStars('pairs', 0), s.gameStars('pairs')), (2, 2, 2));
+    s.levelDone('pairs', 9, 3);
+    expect(s.levelsOpen('pairs'), 10);
+    s.addChild();
+    expect(s.levelsOpen('pairs'), 1);
+  });
+
+  testWidgets('from the games: what to learn, the map, a game, its stars and the next level', (t) async {
+    gameRandom = () => Random(2);
+    t.view.physicalSize = const Size(780, 1688);
+    t.view.devicePixelRatio = 2;
+    addTearDown(t.view.reset);
+    final s = newStore()..openToday(true);
+    await t.pumpWidget(
+      RabeeApp(
+        store: s,
+        content: content,
+        sound: SilentSound(length: const Duration(milliseconds: 100)),
+        home: const GamesScreen(),
+      ),
+    );
+    Future<void> settle() async {
+      await t.pump(const Duration(milliseconds: 100));
+      await t.pump(const Duration(milliseconds: 700));
+    }
+
+    await settle();
+    await t.tap(find.bySemanticsLabel('كرة القدم'));
+    await settle();
+    await t.tap(find.bySemanticsLabel('الأرقام'));
+    await settle();
+    expect(s.topic, 'num');
+    // a closed level does not open
+    await t.tap(find.byKey(const ValueKey('level4')));
+    await settle();
+    expect(find.byType(FootballScreen), findsNothing);
+    await t.tap(find.byKey(const ValueKey('level0')));
+    await settle();
+    for (var i = 0; i < 40 && find.byType(WinView).evaluate().isEmpty; i++) {
+      expect(find.textContaining('أين الرقم'), findsOneWidget);
+      final signs = find.byType(Sign).evaluate().toList();
+      await t.tapAt(t.getCenter(find.byWidget(signs[i % signs.length].widget)));
+      await t.pump(const Duration(seconds: 1));
+      await t.pump(const Duration(seconds: 2));
+    }
+    await settle();
+    expect(s.levelsOpen('afoot'), 2);
+    expect(s.levelStars('afoot', 0), greaterThan(0));
+    await t.tap(find.text('المرحلة التالية'));
+    await settle();
+    expect(find.text('كرة القدم'), findsNothing);
+    expect(find.textContaining('· 2'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(minutes: 1));
+  });
+
   /// A child who touches everything still reaches the happy end, and can play again.
   for (final age in [4, 9]) {
     for (final g in gameList.where((g) => g.$1 != 'pray')) {
@@ -125,7 +192,7 @@ void main() {
         );
         await t.pump(const Duration(seconds: 1));
         final hand = Random(5);
-        for (var i = 0; i < 1500 && find.byType(WinView).evaluate().isEmpty; i++) {
+        for (var i = 0; i < 4000 && find.byType(WinView).evaluate().isEmpty; i++) {
           final order = find.byType(OrderScreen);
           if (order.evaluate().isNotEmpty) {
             final o = t.state<OrderState>(order);

@@ -113,8 +113,12 @@ class _StartScreenState extends State<StartScreen> {
                                 borderRadius: BorderRadius.circular(9),
                                 child: ValueListenableBuilder<double>(
                                   valueListenable: app.sound.progress,
-                                  builder: (_, v, _) =>
-                                      LinearProgressIndicator(value: _done ? 1 : v, minHeight: 16, backgroundColor: Colors.white, color: const Color(0xFFFFCA48)),
+                                  builder: (_, v, _) => LinearProgressIndicator(
+                                    value: _done ? 1 : v,
+                                    minHeight: 16,
+                                    backgroundColor: Colors.white,
+                                    color: const Color(0xFFFFCA48),
+                                  ),
                                 ),
                               ),
                             ],

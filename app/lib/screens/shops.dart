@@ -142,7 +142,7 @@ class _IceState extends GameState<IceScreen> {
   @override
   (String, String) get title => ('متجر المثلجات', 'Ice cream shop');
   @override
-  int get rounds => const [3, 3, 4][level];
+  int get rounds => const [3, 3, 4][tier];
   @override
   List<String> get call => const ['حضر طلب القطة'];
 
@@ -151,7 +151,7 @@ class _IceState extends GameState<IceScreen> {
     _order = coneOrder(level, r);
     // the balls of the order and at least one more to choose from
     final wanted = _order.where(scoops.contains).toList();
-    _scoops = r.some([...wanted, ...r.some(scoops.where((x) => !wanted.contains(x)).toList(), max(1, 3 - wanted.length))], 9);
+    _scoops = r.some([...wanted, ...r.some(scoops.where((x) => !wanted.contains(x)).toList(), max(0, rule('iceO', level) - wanted.length))], 9);
     _done = 1;
     _miss = '';
   }
@@ -246,14 +246,14 @@ class _JuiceState extends GameState<JuiceScreen> {
   @override
   (String, String) get title => ('عصير الفواكه', 'Juice bar');
   @override
-  int get rounds => const [3, 3, 4][level];
+  int get rounds => const [3, 3, 4][tier];
   @override
   List<String> get call => const ['عد واخلط وقدم'];
 
   @override
   void start() {
     _order = juiceOrder(level, r);
-    _tray = r.some([..._order.keys, ...r.some(fruits.where((x) => !_order.containsKey(x)).toList(), max(1, 4 - _order.length - (level == 0 ? 1 : 0)))], 9);
+    _tray = r.some([..._order.keys, ...r.some(fruits.where((x) => !_order.containsKey(x)).toList(), max(0, rule('juiO', level) - _order.length))], 9);
     _in.clear();
     _miss = '';
     _mixing = _ready = false;
@@ -355,10 +355,10 @@ class _JuiceState extends GameState<JuiceScreen> {
                     for (final x in _tray)
                       Expanded(
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 5),
+                          padding: EdgeInsets.symmetric(horizontal: _tray.length > 4 ? 2 : 5),
                           child: Shake(
                             times: x == _miss ? wrongs : 0,
-                            child: PicTile(picture: x, label: app.t(_names[x]!.$1, _names[x]!.$2), onTap: () => _add(x)),
+                            child: PicTile(picture: x, pad: _tray.length > 4 ? 1 : 12, label: app.t(_names[x]!.$1, _names[x]!.$2), onTap: () => _add(x)),
                           ),
                         ),
                       ),

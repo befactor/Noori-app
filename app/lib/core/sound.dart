@@ -34,7 +34,9 @@ class AudioUnavailable implements Exception {}
 
 /// The reciter's recordings: downloaded once, then read from the device.
 class ReciterFiles {
-  ReciterFiles({http.Client? client, Future<Directory> Function()? folder}) : _client = client ?? http.Client(), _folder = folder ?? getApplicationSupportDirectory;
+  ReciterFiles({http.Client? client, Future<Directory> Function()? folder})
+    : _client = client ?? http.Client(),
+      _folder = folder ?? getApplicationSupportDirectory;
   final http.Client _client;
   final Future<Directory> Function() _folder;
   static const _host = 'https://everyayah.com/data';

@@ -9,7 +9,17 @@ class World {
   static const all = [
     World('noor', 'عالم ربيع', 'Rabee World', Color(0xFFDDF7FA), Color(0xFFFFF8E9), Color(0xFF006761), Color(0xFFFFCA48), Color(0xFFE3EEF5), 'mascot'),
     World('space', 'عالم الفضاء', 'Space World', Color(0xFFE6E3FF), Color(0xFFF7F3FF), Color(0xFF4C3FB8), Color(0xFFFFCA48), Color(0xFFE4DEFA), 'r/ui-star'),
-    World('football', 'ملعب الأبطال', 'Champions Field', Color(0xFFDDF5E2), Color(0xFFF6FFF4), Color(0xFF126B41), Color(0xFFFFD23F), Color(0xFFD9EEDC), 'n/badge-trophy'),
+    World(
+      'football',
+      'ملعب الأبطال',
+      'Champions Field',
+      Color(0xFFDDF5E2),
+      Color(0xFFF6FFF4),
+      Color(0xFF126B41),
+      Color(0xFFFFD23F),
+      Color(0xFFD9EEDC),
+      'n/badge-trophy',
+    ),
     World(
       'garden',
       'حديقة الفراشات',

@@ -25,7 +25,9 @@ import 'package:rabee/screens/room_play.dart';
 import 'package:rabee/screens/salah.dart';
 import 'package:rabee/screens/hadith.dart';
 import 'package:rabee/screens/home.dart';
+import 'package:rabee/core/play.dart';
 import 'package:rabee/screens/lesson.dart';
+import 'package:rabee/screens/levels.dart';
 import 'package:rabee/screens/map.dart';
 import 'package:rabee/screens/parents.dart';
 import 'package:rabee/screens/play.dart';
@@ -49,7 +51,11 @@ void fits(WidgetTester t) {
   for (final s in t.stateList<ScrollableState>(find.byWidgetPredicate((w) => w is Scrollable))) {
     if (s.context.findAncestorWidgetOfExactType<PageView>() != null && s.context.findAncestorWidgetOfExactType<SingleChildScrollView>() == null) continue;
     if (s.context.findAncestorWidgetOfExactType<TextField>() != null) continue;
-    expect(s.position.maxScrollExtent, lessThan(1), reason: 'something on this screen has to be scrolled: ${s.context.findAncestorWidgetOfExactType<FitText>()?.text}');
+    expect(
+      s.position.maxScrollExtent,
+      lessThan(1),
+      reason: 'something on this screen has to be scrolled: ${s.context.findAncestorWidgetOfExactType<FitText>()?.text}',
+    );
   }
 }
 
@@ -343,7 +349,11 @@ void main() {
           await t.tap(find.bySemanticsLabel(lang == 'ar' ? 'لون 7' : 'Colour 7'));
           await t.tap(find.bySemanticsLabel(lang == 'ar' ? 'فرشاة' : 'Brush'));
           await t.pump();
-          await t.timedDragFrom(sheet.topLeft + Offset(sheet.width * .35, sheet.height * .93), Offset(sheet.width * .3, -14), const Duration(milliseconds: 300));
+          await t.timedDragFrom(
+            sheet.topLeft + Offset(sheet.width * .35, sheet.height * .93),
+            Offset(sheet.width * .3, -14),
+            const Duration(milliseconds: 300),
+          );
           await work();
           fits(t);
           await picture(t, n('51-colour'));
@@ -369,7 +379,26 @@ void main() {
             await t.pump(const Duration(milliseconds: 1500));
             fits(t);
             await picture(t, n('42-$i-${g.$1}'));
+            final id = levelIds[g.$1];
+            if (id == null) continue;
+            // the hardest level has the most things on the screen
+            for (final x in i < 4 ? topics : topics.take(1)) {
+              s.topic = x.$1;
+              await open(t, size, s, KeyedSubtree(key: UniqueKey(), child: Level.of(id, 9, g.$5)));
+              await t.pump(const Duration(milliseconds: 1500));
+              fits(t);
+            }
+            await picture(t, n('43-$i-${g.$1}'));
           }
+          await open(t, size, s, TopicScreen(next: () => const SizedBox()));
+          fits(t);
+          await picture(t, n('44-topics'));
+          for (var i = 0; i < 4; i++) {
+            s.levelDone('pairs', i, 1 + i % 3);
+          }
+          await open(t, size, s, LevelMap(id: 'pairs', title: ('الأزواج', 'Matching pairs'), game: () => const PairsScreen()));
+          fits(t);
+          await picture(t, n('45-levels'));
           await close(t);
         });
         testWidgets('stickers', (t) async {
@@ -679,7 +708,8 @@ void main() {
               busy(lang: lang),
               Builder(
                 key: UniqueKey(),
-                builder: (c) => WatchScreen(title: lang == 'ar' ? 'صلاة الفجر' : 'Fajr prayer', steps: i == 0 ? prayerSteps(App.read(c), 2) : wuduAll(App.read(c))),
+                builder: (c) =>
+                    WatchScreen(title: lang == 'ar' ? 'صلاة الفجر' : 'Fajr prayer', steps: i == 0 ? prayerSteps(App.read(c), 2) : wuduAll(App.read(c))),
               ),
             );
             for (var k = 0; k < 40; k++) {

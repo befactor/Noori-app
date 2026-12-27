@@ -90,7 +90,10 @@ class _WebGameState extends State<WebGameScreen> {
                     children: [
                       Floaty(child: Image.asset(img('r/ui-funk'), width: 190)),
                       const SizedBox(height: 14),
-                      Text(_failed ? t('لم تفتح اللعبة. جرب مرة أخرى', 'The game did not open. Try again') : t('فنك قادم...', 'Funk is coming...'), style: disp(26)),
+                      Text(
+                        _failed ? t('لم تفتح اللعبة. جرب مرة أخرى', 'The game did not open. Try again') : t('فنك قادم...', 'Funk is coming...'),
+                        style: disp(26),
+                      ),
                     ],
                   ),
                 ),

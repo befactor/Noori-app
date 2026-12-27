@@ -10,22 +10,23 @@ import '../core/theme.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
 import 'play.dart';
+import 'room_play.dart' show hueShift;
 
-/// Football, basketball and the run: the teacher asks for a letter, a number, a colour or a shape.
+/// Balloons, football, basketball and the run: the teacher asks for what the child chose to learn.
 abstract class QuizState<T extends StatefulWidget> extends GameState<T> {
   QuizAsk? _q;
   QuizAsk get q => _q!;
   late final _names = app.content.sara.keys.toList().sublist(39, 67);
 
   @override
-  int get rounds => const [5, 6, 8][level];
-  @override
-  void start() => _q = QuizAsk.make(level, r, app.store.isAr ? 28 : 26, not: _q);
+  void start() => _q = QuizAsk.make(level, r, topic: app.store.topic ?? 'mix', choices: choices, not: _q);
+  int get choices => 3;
 
   @override
   List<String> get call => [
     switch (q.kind) {
-      Quiz.letter => app.store.isAr ? 'أين حرف ${_names[q.answer]}' : 'أين الحرف الإنجليزي ${label(q.answer)}',
+      Quiz.letter => 'أين حرف ${_names[q.answer]}',
+      Quiz.english => 'أين الحرف الإنجليزي ${label(q.answer)}',
       Quiz.number => 'أين الرقم ${digitNames[q.answer]}',
       Quiz.color => 'أين اللون ${quizColors[q.answer].$2}',
       Quiz.shape => 'أين شكل ${quizShapes[q.answer].$1}',
@@ -33,14 +34,15 @@ abstract class QuizState<T extends StatefulWidget> extends GameState<T> {
   ];
 
   String get question => app.t('${call.first}؟', switch (q.kind) {
-    Quiz.letter => 'Where is the letter ${label(q.answer)}?',
+    Quiz.letter || Quiz.english => 'Where is the letter ${label(q.answer)}?',
     Quiz.number => 'Where is the number ${q.answer}?',
     Quiz.color => 'Where is ${quizColors[q.answer].$3}?',
     Quiz.shape => 'Where is the ${quizShapes[q.answer].$2}?',
   });
 
   String label(int i) => switch (q.kind) {
-    Quiz.letter => app.store.isAr ? arabicLetters[i] : String.fromCharCode(65 + i),
+    Quiz.letter => arabicLetters[i],
+    Quiz.english => String.fromCharCode(65 + i),
     Quiz.number => app.store.num(i),
     Quiz.color => app.t(quizColors[i].$2, quizColors[i].$3),
     Quiz.shape => app.t(quizShapes[i].$1, quizShapes[i].$2),
@@ -48,14 +50,17 @@ abstract class QuizState<T extends StatefulWidget> extends GameState<T> {
 
   /// The choice itself, to be put on a sign, a ball or a bubble.
   Widget choice(int i) => switch (q.kind) {
-    Quiz.letter || Quiz.number => FittedBox(child: Text(label(i), style: disp(60, h: 1.25))),
+    Quiz.letter || Quiz.english || Quiz.number => FittedBox(child: Text(label(i), style: disp(60, h: 1.25))),
     Quiz.color => FractionallySizedBox(
       widthFactor: .78,
       heightFactor: .78,
       child: DecoratedBox(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: RadialGradient(center: const Alignment(-.4, -.5), colors: [Color.lerp(Color(quizColors[i].$1), Colors.white, .45)!, Color(quizColors[i].$1)]),
+          gradient: RadialGradient(
+            center: const Alignment(-.4, -.5),
+            colors: [Color.lerp(Color(quizColors[i].$1), Colors.white, .45)!, Color(quizColors[i].$1)],
+          ),
         ),
       ),
     ),
@@ -196,6 +201,134 @@ class Fans extends StatelessWidget {
 
 Offset _curve(Offset a, Offset b, Offset c, double t) => Offset.lerp(Offset.lerp(a, b, t), Offset.lerp(b, c, t), t)!;
 
+// ---------------------------------------------------------------- letter balloons
+
+class BalloonsScreen extends StatefulWidget {
+  const BalloonsScreen({super.key});
+  @override
+  State<BalloonsScreen> createState() => _BalloonsState();
+}
+
+class _BalloonsState extends QuizState<BalloonsScreen> with SingleTickerProviderStateMixin {
+  int _popped = -1, _miss = -1;
+  late final _rise = AnimationController(
+    vsync: this,
+    duration: Duration(milliseconds: (levels['sky']![level] * 1000).round()),
+  )..repeat();
+
+  @override
+  (String, String) get title => ('بالونات التعلم', 'Learning balloons');
+  @override
+  int get rounds => rule('bal', level);
+  @override
+  int get choices => 1 + rule('balN', level);
+
+  @override
+  void start() {
+    super.start();
+    _popped = _miss = -1;
+  }
+
+  @override
+  void dispose() {
+    _rise.dispose();
+    super.dispose();
+  }
+
+  static const _hues = [0.0, 145.0, 224.0, 67.0];
+
+  @override
+  Widget board(BuildContext context, App app) => Column(
+    children: [
+      banner(context),
+      Expanded(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(34),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              image: DecorationImage(image: AssetImage(img('g/sky')), fit: BoxFit.cover),
+            ),
+            child: LayoutBuilder(
+              builder: (_, c) {
+                final n = q.options.length, w = min(c.maxWidth / max(3, n) * .96, c.maxHeight * .36), h = w * 1.21;
+                return AnimatedBuilder(
+                  animation: _rise,
+                  builder: (_, _) => Stack(
+                    children: [
+                      for (final (i, x) in q.options.indexed)
+                        () {
+                          // each balloon rises in its own lane; all of them can be reached from the start
+                          final v = (_rise.value + const [.42, .12, .55, .25][i % 4]) % 1;
+                          return Positioned(
+                            left: c.maxWidth / n * (i + .5) - w / 2 + sin(v * 6 * pi) * w * .04,
+                            top: c.maxHeight - v * (c.maxHeight + h),
+                            width: w,
+                            height: h,
+                            child: Shake(times: x == _miss ? wrongs : 0, child: _balloon(app, x, _hues[(i + score) % 4])),
+                          );
+                        }(),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+
+  Widget _balloon(App app, int x, double hue) => Press(
+    label: label(x),
+    fx: Fx.tap,
+    onTap: () {
+      if (x != q.answer) {
+        _miss = x;
+        return wrong();
+      }
+      app.sound.fx(Fx.pop);
+      setState(() => _popped = x);
+      right(next: start);
+    },
+    child: AnimatedOpacity(
+      duration: const Duration(milliseconds: 200),
+      opacity: x == _popped ? 0 : 1,
+      child: AnimatedScale(
+        duration: const Duration(milliseconds: 200),
+        scale: x == _popped ? 1.7 : 1,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ColorFiltered(
+              colorFilter: hueShift(hue),
+              child: Image.asset(img('g/balloon'), fit: BoxFit.fill),
+            ),
+            Align(
+              alignment: const Alignment(0, -.35),
+              child: FractionallySizedBox(
+                heightFactor: .6,
+                child: q.kind.index < 3
+                    ? FittedBox(
+                        child: Text(
+                          label(x),
+                          style: disp(60, color: Colors.white, h: 1.3).copyWith(
+                            shadows: [Shadow(color: ink.withValues(alpha: .45), blurRadius: 6, offset: const Offset(0, 2))],
+                          ),
+                        ),
+                      )
+                    : AspectRatio(
+                        aspectRatio: 1,
+                        child: Sign(edge: Colors.white, pad: .04, child: choice(x)),
+                      ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 // ---------------------------------------------------------------- football
 
 class FootballScreen extends StatefulWidget {
@@ -257,7 +390,13 @@ class _FootballState extends QuizState<FootballScreen> with TickerProviderStateM
     children: [
       banner(context),
       scene((z) {
-        final w = z.width, h = z.height, gw = min(w * .92, h * .95), gh = min(gw * .56, h * .42), left = (w - gw) / 2, top = h * .17, sign = min(gw * .27, gh * .62);
+        final w = z.width,
+            h = z.height,
+            gw = min(w * .92, h * .95),
+            gh = min(gw * .56, h * .42),
+            left = (w - gw) / 2,
+            top = h * .17,
+            sign = min(gw * .27, gh * .62);
         final ball = min(w * .24, h * .17), home = Offset(w / 2, h * .85), keeper = gh * .47;
         Offset target(int i) => Offset(left + gw * (.2 + .3 * i), top + gh * .42);
         return GestureDetector(
@@ -384,7 +523,10 @@ class _Pitch extends CustomPainter {
         ..lineTo(goal.right - goal.width * .06, line + 4),
       white,
     );
-    canvas.drawOval(Rect.fromCenter(center: Offset(z.width / 2, z.height * .925), width: z.width * .3, height: z.height * .05), Paint()..color = const Color(0x33143B2A));
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(z.width / 2, z.height * .925), width: z.width * .3, height: z.height * .05),
+      Paint()..color = const Color(0x33143B2A),
+    );
   }
 
   @override
@@ -768,7 +910,7 @@ class _RunState extends QuizState<RunScreen> with SingleTickerProviderStateMixin
     _x += (_lane - _x) * min(1, dt * 11);
     if (!_resting) {
       final before = _row;
-      _row += dt / const [6.5, 5.4, 4.4][level];
+      _row += dt / levels['run']![level];
       _stars.removeWhere((s) {
         final at = _row + s.$1;
         if (at < .84) return false;
@@ -935,7 +1077,12 @@ class _Road extends CustomPainter {
     final top = y(0), all = Rect.fromLTRB(0, top, z.width, z.height);
     canvas.drawRect(
       all,
-      Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFA9EBA0), Color(0xFF58C56A)]).createShader(all),
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFA9EBA0), Color(0xFF58C56A)],
+        ).createShader(all),
     );
     Path strip(double a, double b, double p, double q) => Path()
       ..moveTo(x(a, p), y(p))
