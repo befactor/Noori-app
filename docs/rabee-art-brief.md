@@ -164,3 +164,30 @@ Opaque scenes 900x900 with a calm empty middle, no people: hb-sew-bg (table with
 Transparent 256x256, object fills 85 to 90%, same soft 3D style and light as `ic-*` and `hb-*`, one clear shape that still reads at 28 px, no text. Save in `public/img/r/`:
 ui-lock (closed golden padlock), ui-unlock (open one), ui-flame (friendly flame, no face), ui-star, ui-medal (gold medal with a teal ribbon), ui-plus (a plus on a mint button), ui-headphones, ui-ear, ui-spark (three small sparkles), ui-question (question mark on a bubble), ui-bulb, ui-flag (chequered flag), ui-check (white tick on a green round), ui-hide (closed eye), ui-scroll (paper scroll), ui-hand (open hand, palm forward), ui-play, ui-pause, ui-back (left arrow button), ui-repeat (two arrows in a circle), ui-gift.
 Moon phases for the fasting map, golden, soft, no face: rm-m0 (new moon: dark blue disc with a thin rim), rm-m1 (half moon), rm-m2 (three quarters), rm-m3 (full glowing moon).
+
+# Third set (27 December). Branch `rabee-art` from the newest `main`. Push after each group.
+Same soft 3D storybook style, light and colours as the pictures already in `public/img/r/` (look at `gr-room-am.webp`, `dy-bed.webp`, `ch-b1.webp`, `hb-toys.webp`, `rd-3.webp` first). No text, no letters, no logos, no musical instruments.
+
+## 19. The boy's day: scenes (opaque WebP, 900x1200, under 120 KB, calm empty middle where the boy will stand, no people)
+- `br-room-am` a boy's bedroom in the morning, same camera and layout as `gr-room-am` but blue, teal and sand colours: bed with a rumpled star blanket on the left, window with morning light, wooden wardrobe on the right, football and books, round rug in front
+- `br-room-pm` the same room in the afternoon with the bed made, `br-room-nt` the same room at night with a warm lamp
+- `br-bath` a bright bathroom: washbasin with a mirror above it on the right, tiles, towel, the middle empty
+- `br-kitchen` a family breakfast corner: a window, shelves, and the front edge of a wooden table across the bottom 20 percent
+- `br-street` the way to school: garden gate, trees, a school building far away on the left with a flag in one plain colour, a path in front
+- `br-pitch` a small grass football pitch with a goal behind, trees, afternoon light
+- `br-bed` one exception with a person: the boy of `ch-b1` (curly dark hair, no cap) asleep in his bed under the star blanket, lamp beside him, same camera as `dy-bed`; and `br-bed-up` the same picture in morning light, the boy sitting up in bed, awake, smiling and stretching, pyjamas in light blue with small stars
+
+## 20. Toys and small things (transparent WebP, 320x320, object fills 85 to 90 percent, like `dy-teddy`)
+`ty-car` (red toy car), `ty-blocks` (three wooden cubes without letters), `ty-ball` (colourful beach ball), `ty-train` (small wooden train), `ty-rocket` (toy rocket), `ty-puzzle` (four puzzle pieces), `ty-dino` (friendly dinosaur), `ty-bunny` (cloth bunny), `ty-box` (big EMPTY open toy box seen from the front and slightly above, teal and yellow like `hb-toys`, 640x480), `gd-sun` (smiling is not wanted: a plain warm sun without a face), `gd-cloud` (soft white cloud), `gd-glove` (one garden glove), `br-comb`, `br-tap` (tap with running water), `br-tissue`
+
+## 21. Sheets to print (opaque WebP, 1240x1754 portrait, pure white paper, black line art only, no grey, no shading, line about 9 px, big simple shapes for ages 3 to 7, 80 px free margin, no text)
+Original drawings of our own. Cutting lines are dashed lines with a small scissors at the start; colouring lines are solid.
+- `pl-cat` one big sitting cat to colour, with a simple dashed cutting line all around it
+- `pl-fish`, `pl-butterfly`, `pl-star` (crescent and star), `pl-dino`: the same idea, one big figure with a dashed line around it
+- `pl-hair` the head and shoulders of a smiling boy whose hair is 9 long vertical paper strips going up to the top of the page, with dashed lines between the strips: the child gives him a haircut
+- `pl-lion` a lion face whose mane is a ring of strips with dashed lines between them
+- `pl-snail` a snail whose shell is one spiral dashed line to cut along
+- `pl-mosque` cut and paste: on top a solid outline of a mosque with a dome, a minaret, a door and two windows, all empty; below, separated by a line, the same five parts loose, each with a dashed line around it
+- `pl-fruit` cut and match: a fruit bowl empty on top, six fruits below each in a dashed square
+- `pl-boat`, `pl-train`: cut and paste like the mosque, with four or five parts
+- colouring only: `pl-c1` a girl in a full hijab watering flowers, `pl-c2` a boy flying a kite, `pl-c3` a camel, palms and a tent, `pl-c4` an underwater scene, `pl-c5` a farm with a cow, hens and a barn, `pl-c6` a rocket and planets without faces, `pl-c7` a Ramadan table under lanterns, `pl-c8` a mosque garden with birds
