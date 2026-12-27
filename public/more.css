@@ -21,6 +21,7 @@
 .mo-sky small{font:700 15px/1.6 var(--body)}.mo-sky b{font:800 50px/1.6 var(--disp)}.mo-sky.big b{font-size:54px}.mo-sky em{font:700 18px/1.4 var(--body)}
 .mo-m{margin:0;font:800 20px/1.6 var(--disp);color:var(--n-ink)}
 .mo-do{margin:0;justify-self:center;width:auto;display:flex;align-items:center;gap:8px;background:var(--n-bg1);border-radius:99px;padding:6px 16px;font:700 16px/1.6 var(--body)}
+#app .mo-day .mo-do{align-self:center;justify-self:center;width:max-content;max-width:100%}
 .mo-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mo-n{position:relative;border:0;border-radius:16px;background:var(--n-bg1);min-height:62px;padding:6px 2px;display:grid;place-content:center;justify-items:center;cursor:pointer;color:var(--n-ink);touch-action:manipulation}
 .mo-n b{font:800 20px/1.5 var(--disp)}.mo-n small{font:600 11.5px/1.2 var(--body);overflow-wrap:anywhere}.mo-n.on{background:#FFF3CF;box-shadow:inset 0 0 0 2px #F2C54B}
