@@ -90,3 +90,4 @@
 @media print{.shc #sheet{width:100%!important}}
 .hd-en{background:var(--n-bg1);border-radius:16px;padding:10px 14px;margin:0}.sh-tk{position:absolute;inset:auto 4% 6%;z-index:5;background:#0B6B5EF2;color:#fff;border-radius:22px;padding:10px 12px;font:800 clamp(26px,8vw,38px)/1.5 var(--disp);text-align:center;animation:shtk 1.5s both;box-shadow:0 8px 18px #0003}.sh-tk small{display:block;font:700 17px/1.4 var(--body)}.sh-v{position:relative}@keyframes shtk{0%{transform:scale(.6);opacity:0}16%{transform:scale(1.06);opacity:1}26%{transform:none}86%{opacity:1}100%{opacity:0}}
 .page.sm-ar{font-size:20px!important;line-height:1.9!important;padding:12px 16px!important}
+.pn-sp>:is(.h,.md){inset:20% 0 -20%}.pn-sp .sd{top:62%}.pn-sp .wt{inset:62% 4% -4%}
