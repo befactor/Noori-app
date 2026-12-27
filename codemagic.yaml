@@ -43,9 +43,13 @@ workflows:
       - name: Checks before the build
         script: cd app && flutter analyze && flutter test
       - name: The signed bundle
-        script: cd app && flutter build appbundle --release && bash tool/check_bundle.sh
+        script: |
+          set -e
+          cd app && flutter build appbundle --release && bash tool/check_bundle.sh
+          v=$(sed -n 's/^version: *//p' pubspec.yaml | tr '+' '-')
+          cp build/app/outputs/bundle/release/app-release.aab "build/rabee-$v.aab"
     artifacts:
-      - app/build/app/outputs/bundle/release/app-release.aab
+      - app/build/rabee-*.aab
 
   # The signed iPhone build. It goes to TestFlight for the owner alone: no review, no store.
   # Needs first: the app record of com.rabeeapp.rabee in App Store Connect, and a distribution profile for
