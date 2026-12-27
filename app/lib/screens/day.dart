@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app.dart';
@@ -6,6 +8,7 @@ import '../core/theme.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
 import 'adhkar.dart';
+import 'own.dart';
 
 /// The six times of a day. They follow the prayers, not the clock.
 const daySlots = [
@@ -219,6 +222,8 @@ class _DayScreenState extends State<DayScreen> {
     final all = [for (var i = 0; i < 6; i++) _items(p, i).length].fold(0, (a, b) => a + b),
         left = [for (var i = 0; i < 6; i++) _left(p, i)].fold(0, (a, b) => a + b);
     final palette = [
+      '+',
+      for (final id in s.ownIds) '@$id',
       for (final k in dayItems.keys)
         if (_slot > 0 || k != 'pray') k,
     ];
@@ -227,7 +232,21 @@ class _DayScreenState extends State<DayScreen> {
         TopBar(
           title: _edit ? t('ماذا أفعل وقت ${daySlots[_slot].$1}؟', '${daySlots[_slot].$2}: what will I do?') : t('يومي', 'My day'),
           onBack: _edit ? () => setState(() => _edit = false) : null,
-          end: _edit ? null : RoundPic(picture: 'r/ui-medal', size: short ? 48 : 56, label: t('أسبوعي', 'My week'), onTap: () => setState(() => _week = true)),
+          end: _edit
+              ? null
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    RoundPic(
+                      picture: 'r/tf-goal',
+                      size: short ? 48 : 56,
+                      label: t('هدفي', 'My goal'),
+                      onTap: () => Navigator.push(context, rise<void>(const GoalsScreen())),
+                    ),
+                    const SizedBox(width: 8),
+                    RoundPic(picture: 'r/ui-medal', size: short ? 48 : 56, label: t('أسبوعي', 'My week'), onTap: () => setState(() => _week = true)),
+                  ],
+                ),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -293,8 +312,9 @@ class _DayScreenState extends State<DayScreen> {
                       count: palette.length,
                       tile: short ? const Size(88, 92) : const Size(106, 118),
                       gap: 6,
-                      item: (_, i) =>
-                          _Tile(picture: dayItems[palette[i]]!.$3, text: _name(app, palette[i]), on: items.contains(palette[i]), onTap: () => _put(palette[i])),
+                      item: (_, i) => palette[i] == '+'
+                          ? _Tile(picture: const _Add(), text: t('شيء جديد', 'Something new'), on: false, onTap: _addOwn)
+                          : _Tile(picture: _picture(palette[i]), text: _name(app, palette[i]), on: items.contains(palette[i]), onTap: () => _put(palette[i])),
                     )
                   : items.isEmpty
                   ? Center(
@@ -311,7 +331,7 @@ class _DayScreenState extends State<DayScreen> {
                       tile: short ? const Size(120, 100) : const Size(140, 130),
                       maxCols: 3,
                       item: (_, i) => _Tile(
-                        picture: dayItems[items[i]]?.$3 ?? 'r/ui-star',
+                        picture: _picture(items[i]),
                         text: _name(app, items[i]),
                         on: s.ticked(_slot, items[i]),
                         big: true,
@@ -353,6 +373,19 @@ class _DayScreenState extends State<DayScreen> {
     );
   }
 
+  Widget _picture(String k) => k.startsWith('@') ? OwnPic(_app.store.ownPicture(k.substring(1))) : Image.asset(img(dayItems[k]!.$3));
+
+  Future<void> _addOwn() async {
+    final t = _app.t;
+    final x = await Navigator.push(
+      context,
+      rise<(String, String)>(OwnForm(title: t('شيء جديد في يومي', 'Something new in my day'), hint: t('ماذا أفعل؟', 'What will I do?'))),
+    );
+    if (x == null || !mounted) return;
+    _put('@${_app.store.addOwn(x.$1, x.$2, slot: _slot)}');
+    _app.teacher.praise();
+  }
+
   String _name(App app, String k) {
     if (k == 'pray' && _slot > 0) return app.t('أصلي ${daySlots[_slot].$1}', 'Pray ${daySlots[_slot].$2}');
     final x = dayItems[k];
@@ -366,36 +399,83 @@ class _DayScreenState extends State<DayScreen> {
     ('d4', 'r/hb-story', 'قصة', 'A story'),
   ];
 
-  /// Seven days on one screen: the prayers and four habits.
+  bool _habits = false;
+
+  /// The week: a band for each prayer or habit with its name, and a circle to touch for each day.
   Widget _weekView(App app) {
-    final t = app.t, s = app.store, week = s.week, now = week.indexOf(s.today);
+    final t = app.t, s = app.store, week = s.week, now = week.indexOf(s.today), short = isShort(context), plan = s.plan ?? const [];
     const ar = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'], en = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    Widget row(String pic, String name, bool Function(String) on, void Function(String, bool) set) => Expanded(
-      child: Row(
-        children: [
-          Expanded(
-            child: Semantics(
-              label: name,
-              child: Padding(padding: const EdgeInsets.all(2), child: Image.asset(img(pic))),
-            ),
-          ),
-          for (var d = 0; d < 7; d++)
-            Expanded(
-              child: d > now
-                  ? const _Cell(on: false, future: true)
-                  : Press(
-                      label: '$name ${t(ar[d], en[d])}',
-                      fx: on(week[d]) ? Fx.tap : Fx.ok,
-                      onTap: () => set(week[d], !on(week[d])),
-                      child: _Cell(on: on(week[d]), today: d == now),
-                    ),
-            ),
-        ],
-      ),
-    );
+    final prayers = <_Row>[
+      for (var i = 0; i < 5; i++)
+        (
+          picture: Image.asset(img(daySlots[i + 1].$3)),
+          name: t('صلاة ${daySlots[i + 1].$1}', '${daySlots[i + 1].$2} prayer'),
+          on: (d) => s.prayed(i, d),
+          set: (d, v) => s.setPrayed(i, v, d),
+        ),
+    ];
+    final habits = <_Row>[
+      for (final r in _rows) (picture: Image.asset(img(r.$2)), name: t(r.$3, r.$4), on: (d) => s.habitOn(r.$1, d), set: (d, v) => s.setHabit(r.$1, v, d)),
+      // own things that are planned now or were done this week
+      for (final id in s.ownIds)
+        if (plan.any((x) => x.contains('@$id')) || week.any((d) => s.habitOn(id, d)))
+          (picture: OwnPic(s.ownPicture(id)), name: s.ownName(id) ?? '', on: (d) => s.habitOn(id, d), set: (d, v) => s.setHabit(id, v, d)),
+    ];
+    final rows = _habits ? habits : prayers;
     final count = [
-      for (final d in week.take(now + 1)) [for (var i = 0; i < 5; i++) s.prayed(i, d), for (final r in _rows) s.habitOn(r.$1, d)].where((x) => x).length,
+      for (final d in week.take(now + 1)) [...prayers, ...habits].where((r) => r.on(d)).length,
     ].fold(0, (a, b) => a + b);
+
+    Widget band(_Row r) => LayoutBuilder(
+      builder: (_, c) {
+        final z = min(c.maxWidth / 7, c.maxHeight * .66);
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          decoration: BoxDecoration(color: const Color(0xFFEFF7FC), borderRadius: BorderRadius.circular(22)),
+          child: Column(
+            children: [
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    AspectRatio(aspectRatio: 1, child: Center(child: r.picture)),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(r.name, style: disp(18, h: 1.2)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(
+                height: z,
+                child: Row(
+                  children: [
+                    for (var d = 0; d < 7; d++)
+                      Expanded(
+                        child: d > now
+                            ? const _Cell(on: false, future: true)
+                            : Press(
+                                label: '${r.name} ${t(ar[d], en[d])}',
+                                fx: r.on(week[d]) ? Fx.tap : Fx.ok,
+                                onTap: () => r.set(week[d], !r.on(week[d])),
+                                child: Pulse(
+                                  on: d == now && !r.on(week[d]),
+                                  child: _Cell(on: r.on(week[d]), today: d == now),
+                                ),
+                              ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+
     return Column(
       children: [
         TopBar(
@@ -413,31 +493,68 @@ class _DayScreenState extends State<DayScreen> {
             ),
           ),
         ),
+        SizedBox(
+          height: short ? 28 : 38,
+          child: FitText(
+            t(s.bg('اضغط الدائرة عندما تنجز', 'اضغطي الدائرة عندما تنجزين'), 'Touch the circle when you do it'),
+            lines: 1,
+            max: 24,
+            style: (z) => disp(z, color: app.world.pri, h: 1.3),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 2, 12, 2),
+          child: Row(
+            children: [
+              for (final h in [false, true]) ...[
+                if (h) const SizedBox(width: 10),
+                Expanded(
+                  child: PicTab(
+                    picture: h ? 'n/ic-habits' : 'r/rt-pray',
+                    text: h ? t('عاداتي', 'My habits') : t('صلاتي', 'My prayers'),
+                    on: _habits == h,
+                    onTap: () => setState(() => _habits = h),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 6, 10, 14),
+            padding: EdgeInsets.fromLTRB(10, 4, 10, short ? 6 : 14),
             child: Panel(
-              padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
+              padding: const EdgeInsets.fromLTRB(2, 6, 2, 2),
               child: Column(
                 children: [
-                  Row(
-                    children: [
-                      const Expanded(child: SizedBox()),
-                      for (var d = 0; d < 7; d++)
-                        Expanded(
-                          child: Container(
-                            height: 28,
-                            margin: const EdgeInsets.symmetric(horizontal: 1),
-                            padding: const EdgeInsets.symmetric(horizontal: 2),
-                            decoration: BoxDecoration(color: d == now ? app.world.acc : null, borderRadius: BorderRadius.circular(12)),
-                            child: FitText(t(ar[d], en[d]), lines: 1, max: 16, min: 8, style: (z) => disp(z, w: FontWeight.w600, h: 1.3)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Row(
+                      children: [
+                        for (var d = 0; d < 7; d++)
+                          Expanded(
+                            child: Container(
+                              height: 28,
+                              margin: const EdgeInsets.symmetric(horizontal: 1),
+                              padding: const EdgeInsets.symmetric(horizontal: 2),
+                              decoration: BoxDecoration(color: d == now ? app.world.acc : null, borderRadius: BorderRadius.circular(12)),
+                              child: FitText(t(ar[d], en[d]), lines: 1, max: 16, min: 8, style: (z) => disp(z, w: FontWeight.w600, h: 1.3)),
+                            ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
-                  for (var i = 0; i < 5; i++)
-                    row(daySlots[i + 1].$3, t(daySlots[i + 1].$1, daySlots[i + 1].$2), (d) => s.prayed(i, d), (d, v) => s.setPrayed(i, v, d)),
-                  for (final r in _rows) row(r.$2, t(r.$3, r.$4), (d) => s.habitOn(r.$1, d), (d, v) => s.setHabit(r.$1, v, d)),
+                  Expanded(
+                    child: Pages(
+                      key: ValueKey(_habits),
+                      count: rows.length,
+                      maxCols: 1,
+                      gap: 5,
+                      slim: true,
+                      tile: Size(200, short ? 58 : 76),
+                      item: (_, i) => band(rows[i]),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -446,6 +563,14 @@ class _DayScreenState extends State<DayScreen> {
       ],
     );
   }
+}
+
+typedef _Row = ({Widget picture, String name, bool Function(String) on, void Function(String, bool) set});
+
+class _Add extends StatelessWidget {
+  const _Add();
+  @override
+  Widget build(BuildContext context) => Image.asset(img('r/ui-plus'));
 }
 
 class _Cell extends StatelessWidget {
@@ -520,7 +645,8 @@ class _Bar extends StatelessWidget {
 /// One thing of the day as a picture. A star falls on it when it is done.
 class _Tile extends StatelessWidget {
   const _Tile({required this.picture, required this.text, required this.on, required this.onTap, this.big = false});
-  final String picture, text;
+  final Widget picture;
+  final String text;
   final bool on, big;
   final VoidCallback onTap;
   @override
@@ -544,7 +670,7 @@ class _Tile extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.asset(img(picture)),
+                  Center(child: picture),
                   _Check(on: on, size: big ? 44 : 32),
                 ],
               ),
