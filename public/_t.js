@@ -17,6 +17,7 @@ async function frame(spec,g,seed){const[m,lang,,g0]=spec.split('.');g=g0||g;cons
  const S=Object.assign({lang:lang||'ar',child:{name:g==='girl'?(lang==='en'?'Layla':'ليلى'):(lang==='en'?'Omar':'عمر'),age:7,gender:g,traits:''},pin:'1234',goal:5,surahs:{},log:{[dayK()]:L},av:{g,ch:1},theme:q.get('th')||'flowers'},seed||{});
  localStorage.clear();localStorage.setItem('noori.v1',JSON.stringify(S));sessionStorage.setItem('noori.dua','1');
  const i=document.createElement('iframe');i.width=w;i.height=h;i.style.width=w+'px';i.style.height=h+'px';i.setAttribute('aria-hidden','true');i.src='index.html?t='+Date.now();W.appendChild(i);await new Promise(r=>i.onload=r);await zz(250);const f=new F(i,i.contentWindow,m+'.'+(lang||'ar')+'.'+g);
+ {const m=Object.fromEntries(Object.entries(localStorage));Object.defineProperty(i.contentWindow,'localStorage',{configurable:true,value:{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]},clear(){for(const k in m)delete m[k]}}})}
  i.contentWindow.addEventListener('error',e=>{bad++;log(f.n,'ERROR',e.message,(e.filename||'').split('/').pop(),e.lineno)},true);
  f.ev("(()=>{try{$('splash').hidden=true}catch(e){}S.pinSkip=1})()");return f}
 const SC={};window.SC=SC;
@@ -62,6 +63,8 @@ SC.rew=async(f,mode)=>{f.ev("V={v:'home'};render();1");
  if(mode==='old')f.ev("S.pending=S.rewards[0];delete S.rewW;1");
  f.ev("reward('T1');1");await zz(300);const n1=f.qa('[data-a=pick]').length;if(n1){if(mode==='first')return;await f.tap('[data-a=pick]',1)}await zz(200);log(f.n,'rew',mode,'choices',n1,'pending',f.ev('S.pending'),'W',f.ev('S.rewW'));f.ev("closeModal();reward('T2');1");await zz(300);log(f.n,'second choices',f.qa('[data-a=pick]').length);
  if(mode==='next'){f.ev("closeModal();S.rewW='2026-1';S.pending=null;reward('T3');1");await zz(300);log(f.n,'next week choices',f.qa('[data-a=pick]').length)}};
+SC.room=async f=>{f.ev("V={v:'games',sub:'room'};render();1");await zz(500);f.ov()};
+SC.pg=async(f,v,sub,x)=>{f.ev("V={v:'"+v+"'"+(sub?",sub:'"+sub+"'":'')+"};"+(x||'')+";render();1");await zz(600);f.ov()};
 SC.v=async(f,j)=>{f.ev('V='+decodeURIComponent(j)+';render();1');await zz(400);f.ov()};
 (async()=>{const s=q.get('s')||'repro',g=q.get('g')||'girl',L=[];for(const p of(q.get('f')||'390x664.ar').split(',')){const f=await frame(p,g,q.get('seed')?JSON.parse(q.get('seed')):null);f.ev("V={v:'games'};render();1");L.push([f,p])}
 await zz(300);await Promise.all(L.map(async([f,p])=>{try{for(const x of (p.split('.')[2]||s).split(/[+ ]/)){const[n,...a]=x.split(':');await SC[n](f,...a)}}catch(e){bad++;log(f.n,'THROW',e.stack)}}));
