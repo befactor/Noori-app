@@ -74,3 +74,6 @@
 .bo-st .gr-g.bo{bottom:auto}.bo-st>.gr-g{bottom:0!important}
 .dy-s:has(.bo-nx) .gr-g:not(.big):not(.wlk){height:calc(100% - 262px)!important;bottom:216px!important}
 @media(max-height:620px){.bo-w button{height:74px}.bo-w{gap:4px;padding:6px}.bo-w b{font-size:12px}.bo-cl{width:56px;bottom:6px}.bo-cl img{width:32px;height:32px}.btn.bo-nx{min-height:48px;font-size:17px}.dy-s:has(.bo-nx) .gr-g:not(.big):not(.wlk){height:calc(100% - 210px)!important;bottom:176px!important}.x4 .dy-i>img,.x4 .dy-i .gr-th{width:44px;height:44px}}
+.dy-i.gone em{display:none}.gr-one .gr-it.sets{grid-template-columns:repeat(4,minmax(0,1fr));height:164px}.gr-one .gr-it.sets .gr-i{overflow:hidden}.gr-one .gr-it.sets .gr-g.mn-d{height:78px!important;width:70px!important}
+@media(max-height:620px){.gr-one .gr-it.sets{height:132px}.gr-one .gr-it.sets .gr-g.mn-d{height:62px!important;width:58px!important}}
+.dy-t:has(.dy-i:nth-child(6)):not(.x3):not(.x4) .dy-i>img{width:min(12.5vw,64px);height:min(12.5vw,64px)}
