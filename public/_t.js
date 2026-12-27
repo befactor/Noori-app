@@ -71,6 +71,9 @@ SC.room=async f=>{f.ev("V={v:'games',sub:'room'};render();1");await zz(500);f.ov
 SC.pg=async(f,v,sub,x)=>{f.ev("V={v:'"+v+"'"+(sub?",sub:'"+sub+"'":'')+"};"+(x||'')+";render();1");await zz(600);f.ov()};
 /* where does the hand point? */
 SC.hnd=async f=>{for(let k=0;k<40&&!f.q('.dy-hnd');k++)await zz(100);const h=f.q('.dy-hnd');if(!h){bad++;log(f.n,'NO HAND');return}const x=parseFloat(h.style.left),y=parseFloat(h.style.top),e=f.qa('.dy-i[data-i]').find(b=>{const r=b.getBoundingClientRect();return x>r.left&&x<r.right&&y>r.top&&y<r.bottom});const m=M(f);log(f.n,m&&m.k,'hand on',e&&e.dataset.i,'|',e&&e.textContent,'|',m&&m.v,m&&m.s,m&&m.w,m&&JSON.stringify(m.c||''))};
+SC.dump=async f=>{f.ev('save();1');log('DUMP '+f.w.localStorage.getItem('noori.v1'))};
+/* data written by the version before: is every value still there after the new version has opened, saved and opened the room, home, rewards? */
+SC.kept=async f=>{const a=JSON.parse(q.get('seed'));f.ev("V={v:'home'};render();V={v:'games',sub:'room'};render();V={v:'parents'};1");await zz(300);f.ev("save();1");const b=JSON.parse(f.w.localStorage.getItem('noori.v1')),df=[];const cmp=(x,y,p)=>{if(x&&typeof x==='object'){for(const k in x)cmp(x[k],(y||{})[k],p+'.'+k)}else if(x!==y)df.push(p+': '+x+' -> '+y)};cmp(a,b,'');log(f.n,'kept: '+Object.keys(a).length+' keys, changed: '+(df.join(' | ')||'none'));if(df.length)bad++;f.ev("V={v:'home'};render();1")};
 SC.v=async(f,j)=>{f.ev('V='+decodeURIComponent(j)+';render();1');await zz(400);f.ov()};
 (async()=>{const s=q.get('s')||'repro',g=q.get('g')||'girl',L=[];for(const p of(q.get('f')||'390x664.ar').split(',')){const f=await frame(p,g,q.get('seed')?JSON.parse(q.get('seed')):null);f.ev("V={v:'games'};render();1");L.push([f,p])}
 await zz(300);await Promise.all(L.map(async([f,p])=>{try{for(const x of (p.split('.')[2]||s).split(/[+ ]/)){const[n,...a]=x.split(':');await SC[n](f,...a)}}catch(e){bad++;log(f.n,'THROW',e.stack)}}));
