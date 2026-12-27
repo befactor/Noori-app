@@ -104,3 +104,22 @@ body.sl-one .sh>*{flex:none}body.sl-one .sh .sh-v{flex:1 1 0;height:auto!importa
 body.sl-one #app .sh .sl-d{margin:0;padding:8px 12px}body.sl-one #app .sh .sl-d.lg{font-size:17px;line-height:1.65}body.sl-one #app .sh .sl-d.xl{font-size:16px!important;line-height:1.6!important}
 .sh-r{display:flex;gap:8px}.sh-r:empty{display:none}#app .sh-r .btn{flex:1;min-width:0;min-height:48px;padding:4px 8px;font-size:15px;line-height:1.35}
 @media(max-height:620px){body.sl-one .sh{gap:5px;height:calc(100svh - 68px);padding-block:6px 8px}body.sl-one .sh-t{display:flex;justify-content:center;align-items:baseline;gap:10px}body.sl-one .sh-t b{font-size:18px}body.sl-one .sh-n{min-height:0}body.sl-one #app .sh .sl-d{padding:4px 8px;font-size:16px;line-height:1.5}body.sl-one #app .sh .sl-d.lg,body.sl-one #app .sh .sl-d.xl{font-size:14px!important;line-height:1.5!important}#app .sh-r .btn{font-size:13.5px;min-height:44px}.sh-r svg{width:22px;height:22px}}
+
+/* decorations stand on the room's picture itself, whatever the size of the scene: .dc-l has the picture's own box (3:4, cover, centre 78%) */
+.dc-w{position:absolute;inset:0;container-type:size;pointer-events:none;z-index:0}.dc-l{--w:max(100cqw,75cqh);position:absolute;width:var(--w);height:calc(var(--w)*4/3);left:calc((100cqw - var(--w))*.5);top:calc((100cqh - var(--w)*4/3)*.78)}
+.dc-p{position:absolute;aspect-ratio:1;transform:translateX(-50%)}.dc-p i{position:absolute;inset:0}.dc-p img{width:100%;height:100%;object-fit:contain;display:block}
+.dc-p:is(.wall,.shelf,.hang) img{filter:drop-shadow(0 3px 3px #4a2a1a55)}.dc-p.onf::before{content:"";position:absolute;left:4%;right:4%;bottom:-3%;height:20%;border-radius:50%;background:radial-gradient(#5a321a80,#5a321a00 70%)}.dc-p:is(.sill,.bed)::before{content:"";position:absolute;left:10%;right:10%;bottom:0;height:12%;border-radius:50%;background:radial-gradient(#5a321a70,#5a321a00 70%)}
+.gr-s.am .dc-l{filter:brightness(1.02)}.gr-s.nt .dc-l{filter:brightness(.8) saturate(.9)}
+.dc-w.nw .dc-p{animation:dcin .5s backwards}.dc-w.nw .dc-p:nth-child(2){animation-delay:.08s}.dc-w.nw .dc-p:nth-child(3){animation-delay:.16s}.dc-w.nw .dc-p:nth-child(4){animation-delay:.24s}.dc-w.nw .dc-p:nth-child(5){animation-delay:.32s}.dc-w.nw .dc-p:nth-child(n+6){animation-delay:.4s}@keyframes dcin{from{opacity:0;translate:0 -18px}}
+.dc-t{flex:1;min-width:0;display:grid;gap:7px}.dc-s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.dc-s button,.dc-o button{border:0;border-radius:14px;background:var(--n-bg1);cursor:pointer;min-width:0;padding:4px;color:#17334B}
+.dc-s button{display:grid;justify-items:center;border-radius:18px}.dc-s span{display:flex;justify-content:center}.dc-s i{width:38px;height:38px;margin-inline:-5px}.dc-s img{width:100%;height:100%;object-fit:contain;display:block}.dc-s b{font:700 14px/1.35 var(--body)}
+.dc-o{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.dc-o button{min-height:44px;display:grid;place-items:center;padding:2px}.dc-o i{width:36px;height:36px}.dc-o img{width:100%;height:100%;object-fit:contain;display:block}.dc-t .nx{box-shadow:inset 0 0 0 3px #3FB56B;background:#DFF7E4}
+#app .dc-t .btn{min-height:46px;padding:4px;font-size:18px}
+.bo-dc{inset-inline-end:auto;inset-inline-start:8px}.bo-dc.hi{bottom:84px}
+@media(max-height:620px){.dc-t{gap:4px}.dc-s i{width:26px;height:26px}.dc-s b{font-size:12.5px}.dc-o i{width:30px;height:30px}#app .dc-t .btn{min-height:44px}}
+/* while decorating, the whole room is seen */
+#app .gr-s.dcv{align-self:center;width:auto;max-width:100%;aspect-ratio:3/4}
+#app .gr-s.dcv .gr-say{top:auto;bottom:6px}
+.dc-p.rugl::before{bottom:10%!important}.dc-p.rugl{margin-bottom:-2%}
+#app .dc-o button,#app .dc-s button{min-width:0!important}
+@media(max-height:560px){#app .gr-s.dcv .gr-say{display:none}#app .dc-o button{min-height:40px}#app .dc-o{gap:4px}}
