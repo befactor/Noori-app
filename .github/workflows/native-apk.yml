@@ -1,12 +1,12 @@
-# Trial builds of the native app in app/. Runs only when the branch native-apk (both) or native-ios (iPhone only)
-# is pushed, free on GitHub
+# Trial builds of the native app in app/. Runs only when the branch native-apk (both), native-ios (iPhone only)
+# or native-mac (only what the signed iPhone build does, before paying for one) is pushed, free on GitHub
 # because this repository is public. Nothing is signed for a store and nothing is sent to one.
 # The Android file and pictures of the real screens are put on the branches native-try-android and
 # native-try-ios, which can be deleted at any time.
 name: native-apk
 on:
   push:
-    branches: [native-apk, native-ios]
+    branches: [native-apk, native-ios, native-mac]
 permissions:
   contents: write
 jobs:
@@ -51,6 +51,7 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
   ios:
+    if: github.ref_name != 'native-mac'
     runs-on: macos-26
     timeout-minutes: 90
     steps:
@@ -77,3 +78,22 @@ jobs:
         run: bash app/tool/keep.sh "$RUNNER_TEMP/out" native-try-ios
         env:
           TOKEN: ${{ github.token }}
+  mac:
+    if: github.ref_name == 'native-mac'
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - name: Flutter
+        run: |
+          curl -fsSL -o /tmp/f.zip https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/flutter_macos_arm64_3.50.4-stable.zip
+          unzip -q /tmp/f.zip -d "$HOME"
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+      - run: python3 app/tool/sync_assets.py
+      - run: xcodebuild -version && cd app && flutter pub get
+      - name: Checks before the build, in four orders
+        run: |
+          cd app && flutter analyze && flutter test
+          for s in 1 2 3; do flutter test --test-randomize-ordering-seed=$s; done
+      - name: The archive, without a signature
+        run: cd app && flutter build ipa --release --no-codesign

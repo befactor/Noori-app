@@ -2400,7 +2400,7 @@ class _GiftBoxState extends State<GiftBoxScreen> {
                                   app.sound.fx(Fx.clap);
                                   setState(() => _new = room.takeGift());
                                 },
-                                child: Floaty(amount: 12, tilt: .08, child: Image.asset(img('r/ui-gift'))),
+                                child: Floaty(amount: 12, tilt: .08, child: Image.asset(img('r/ui-gift'), width: 256, height: 256)),
                               )
                             : TweenAnimationBuilder<double>(
                                 tween: Tween(begin: 0, end: 1),
