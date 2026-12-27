@@ -97,7 +97,7 @@ class _BookScreenState extends State<BookScreen> {
 
   int get _n => _s?.length ?? _c!.pages.length;
   String _pic(int p) => _s?.picture(p, _girl) ?? _c!.picture(p);
-  (String, double, double)? get _voice => _s?.voice(_p, _girl);
+  (String, double, double)? get _voice => _s?.voice(_p, _girl) ?? _c?.voice(_p);
 
   @override
   void initState() {

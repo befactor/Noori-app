@@ -78,11 +78,15 @@ class Story {
 
 /// A true story of a Companion, with its source. Its pictures show places and things only.
 class Companion {
-  Companion(this.i, this.title, this.en, this.value, this.pages, this.lesson, this.source);
+  Companion(this.i, this.title, this.en, this.value, this.pages, this.lesson, this.source, [this._nar = const []]);
   final int i;
   final String title, en, value, lesson, source;
   final List<String> pages;
+  final List<dynamic> _nar;
   String picture(int p) => 'r/cs-${i}_${p > 1 ? 1 : 0}';
+
+  /// The recording of a page: (file, from, to).
+  (String, double, double)? voice(int p) => p < _nar.length ? ('assets/web/st/c$i.mp3', (_nar[p][0] as num).toDouble(), (_nar[p][1] as num).toDouble()) : null;
 }
 
 /// Something good to know or to do in Ramadan or at Eid, with its source.
@@ -188,6 +192,7 @@ class Content {
           (x['pages'] as List).cast<String>(),
           x['lesson'] as String,
           x['source'] as String,
+          x['nar'] as List? ?? const [],
         ),
       ),
       ramadanDays: rows(rm['days'] as List, (i, x) => Good('$i', x[0] as String, x[1] as String, source: x[2] as String)),

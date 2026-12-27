@@ -37,6 +37,8 @@ void main() {
     for (final s in c.companions) {
       for (var p = 0; p < s.pages.length; p++) {
         expect(pic(s.picture(p)), true, reason: s.title);
+        final v = s.voice(p)!;
+        expect(there(v.$1) && v.$3 > v.$2, true, reason: '${s.title} $p');
       }
     }
     for (final i in [...dayItems.values.map((x) => x.$3), ...daySlots.map((x) => x.$3)]) {

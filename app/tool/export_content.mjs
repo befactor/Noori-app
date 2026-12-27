@@ -24,7 +24,7 @@ const o = await p.evaluate(() => {
     hadiths: HN.map(h => ({ title: h[0], text: h[1], meaning: h[2] })),
     // hero: [boy, girl]; nar: page times inside st/<i>_b.mp3 and _g.mp3 (gi = which pages the girl's file has)
     stories: STO.map((s, i) => ({ title: s[1], value: s[2], text: s[3], lesson: s[4], hero: HERO[i], nar: NAR[i] })),
-    companions: COMP.map(s => ({ title: s[1], en: s[6], value: s[2], pages: s[3], lesson: s[4], source: s[5] })),
+    companions: COMP.map((s, i) => ({ nar: SARA.CTP[i],  title: s[1], en: s[6], value: s[2], pages: s[3], lesson: s[4], source: s[5] })),
     teacher: TK.filter(k => !/^يا /.test(k[0])),
     sara: window.SARA && SARA.LINES,
     // fact, English, source / key, Arabic, English, picture, source / title, English, text, English, picture, source
