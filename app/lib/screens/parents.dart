@@ -206,7 +206,14 @@ class _ParentsScreenState extends State<ParentsScreen> {
   List<Widget> _games(App app) {
     final s = app.store, t = app.t;
     return [
-      Text(s.playOpen ? t('مفتوحة الآن', 'Open now') : t('تفتح بعد الحفظ والحديث والأذكار', 'They open after Quran, hadith and adhkar'), style: txt(17, color: mute)),
+      Text(
+        s.playOpen
+            ? t('مفتوحة الآن', 'Open now')
+            : s.closedByParent
+            ? t('أغلقتها حتى نهاية اليوم', 'You closed them until the end of today')
+            : t('تفتح بعد الحفظ والحديث والأذكار', 'They open after Quran, hadith and adhkar'),
+        style: txt(17, color: mute),
+      ),
       const SizedBox(height: 10),
       BigButton(
         text: s.playOpen ? t('أغلقها اليوم', 'Lock them today') : t('افتحها اليوم', 'Open them today'),
@@ -226,7 +233,8 @@ class _ParentsScreenState extends State<ParentsScreen> {
         spacing: 8,
         runSpacing: 8,
         children: [
-          for (final m in [0, 15, 20, 30, 45, 60]) _choice(app, m == 0 ? t('بلا حد', 'No limit') : t('${s.num(m)} دقيقة', '$m min'), s.limit == m, () => s.limit = m),
+          for (final m in [0, 15, 20, 30, 45, 60])
+            _choice(app, m == 0 ? t('بلا حد', 'No limit') : t('${s.num(m)} دقيقة', '$m min'), s.limit == m, () => s.limit = m),
         ],
       ),
       _note(t('القرآن والحديث والأذكار والعادات لا تحسب، وتبقى مفتوحة.', 'Quran, hadith, adhkar and habits do not count and stay open.')),
@@ -320,7 +328,11 @@ class _ParentsScreenState extends State<ParentsScreen> {
   }
 
   List<Widget> _world(App app) => [
-    Wrap(spacing: 8, runSpacing: 8, children: [for (final w in World.all) _choice(app, app.t(w.ar, w.en), app.world.key == w.key, () => app.store.world = w.key)]),
+    Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [for (final w in World.all) _choice(app, app.t(w.ar, w.en), app.world.key == w.key, () => app.store.world = w.key)],
+    ),
   ];
 
   List<Widget> _sound(App app) {

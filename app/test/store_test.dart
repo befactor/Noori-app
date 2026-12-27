@@ -81,6 +81,28 @@ void main() {
     expect(s.streak, 0);
   });
 
+  test('a lock made before the steps are done does not outlive them', () {
+    final c = readContent(), s = newStore()..goal = 1;
+    s.openToday(true);
+    s.openToday(false);
+    s.countAyah();
+    s.hadithLearned(0);
+    for (final d in c.morning.take(AppStore.adhkarADay)) {
+      for (var i = 0; i < d.need; i++) {
+        s.sayDhikr(d, c);
+      }
+    }
+    expect((s.stepsDone, s.playOpen, s.closedByParent), (true, true, false));
+    // what an earlier version kept
+    s.log()['lk'] = 1;
+    expect(s.playOpen, true);
+    // a parent closes them after the steps
+    s.openToday(false);
+    expect((s.playOpen, s.closedByParent), (false, true));
+    s.openToday(true);
+    expect(s.playOpen, true);
+  });
+
   test('stars: listened, memorized, race', () {
     final s = newStore();
     s.keepPlace(112, heard: false);

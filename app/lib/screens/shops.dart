@@ -309,13 +309,16 @@ class _JuiceState extends GameState<JuiceScreen> {
           child: _Customer(
             who: score.isOdd ? 'g/cat' : 'g/panda',
             happy: _ready,
-            // the order in fruits: each one gets its colour when it is in the bowl
+            // the order in fruits: each one gets its colour when it is in the blender
             wish: Squares(
               count: list.length,
               gap: 6,
               max: 78,
-              item: (i) =>
-                  AnimatedOpacity(duration: const Duration(milliseconds: 300), opacity: list[i].$2 < _have(list[i].$1) ? 1 : .32, child: Image.asset(img(list[i].$1))),
+              item: (i) => AnimatedOpacity(
+                duration: const Duration(milliseconds: 300),
+                opacity: list[i].$2 < _have(list[i].$1) ? 1 : .32,
+                child: Image.asset(img(list[i].$1)),
+              ),
             ),
           ),
         ),
@@ -328,9 +331,7 @@ class _JuiceState extends GameState<JuiceScreen> {
               duration: const Duration(milliseconds: 400),
               switchInCurve: Curves.elasticOut,
               transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
-              child: _ready
-                  ? Image.asset(img('g/drink'), key: const ValueKey('drink'))
-                  : Floaty(key: const ValueKey('bowl'), amount: 0, tilt: _mixing ? .12 : 0, period: const Duration(milliseconds: 260), child: _bowl()),
+              child: _ready ? Image.asset(img('g/drink'), key: const ValueKey('drink')) : Blender(_in, key: ValueKey('blender$score'), mixing: _mixing),
             ),
           ),
         ),
@@ -367,36 +368,198 @@ class _JuiceState extends GameState<JuiceScreen> {
       ],
     );
   }
+}
 
-  Widget _bowl() => AspectRatio(
-    aspectRatio: 1.35,
+/// The blender of the juice bar: the fruit falls into the glass jar, whirls, and turns into juice.
+class Blender extends StatefulWidget {
+  const Blender(this.fruit, {super.key, required this.mixing});
+  final List<String> fruit;
+  final bool mixing;
+  @override
+  State<Blender> createState() => _BlenderState();
+}
+
+class _BlenderState extends State<Blender> with SingleTickerProviderStateMixin {
+  static const juice = {
+    'g/strawberry': Color(0xFFF2566B),
+    'g/banana': Color(0xFFFFD95A),
+    'g/apple': Color(0xFFF07A5F),
+    'g/grapes': Color(0xFF9B62C9),
+    'g/orange': Color(0xFFFF9D2E),
+    'g/kiwi': Color(0xFF8CCB45),
+  };
+  late final _mix = AnimationController(vsync: this, duration: const Duration(milliseconds: 1450));
+
+  @override
+  void didUpdateWidget(Blender old) {
+    super.didUpdateWidget(old);
+    if (widget.mixing && !old.mixing) _mix.forward(from: 0);
+    if (!widget.mixing && old.mixing) _mix.reset();
+  }
+
+  @override
+  void dispose() {
+    _mix.dispose();
+    super.dispose();
+  }
+
+  Color get _color {
+    if (widget.fruit.isEmpty) return juice.values.first;
+    double sum(double Function(Color) f) => widget.fruit.map((x) => f(juice[x]!)).reduce((a, b) => a + b) / widget.fruit.length;
+    return Color.from(alpha: 1, red: sum((c) => c.r), green: sum((c) => c.g), blue: sum((c) => c.b));
+  }
+
+  @override
+  Widget build(BuildContext context) => AspectRatio(
+    aspectRatio: .86,
     child: LayoutBuilder(
-      builder: (_, c) {
-        final w = c.maxWidth, f = w * .23;
-        return Stack(
-          clipBehavior: Clip.none,
-          children: [
-            for (final (i, x) in _in.indexed)
-              Positioned(
-                left: w * (.16 + .155 * (i % 4) + .06 * (i ~/ 4 % 2)),
-                bottom: w * (.32 + .13 * (i ~/ 4)),
-                width: f,
-                height: f,
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 1, end: 0),
-                  duration: const Duration(milliseconds: 420),
-                  curve: Curves.bounceOut,
-                  builder: (_, v, ch) => Transform.translate(
-                    offset: Offset(0, -w * .5 * v),
-                    child: Transform.rotate(angle: (i % 3 - 1) * .3, child: ch),
+      builder: (_, c) => AnimatedBuilder(
+        animation: _mix,
+        builder: (_, _) {
+          final w = c.maxWidth, h = c.maxHeight, v = _mix.value, on = widget.mixing;
+          final jarW = w * .66, jarH = h * .7, f = jarW * .37, left = (w - jarW) / 2;
+          final shake = on && v < 1 ? sin(v * 190) * w * .008 : 0.0;
+          BoxDecoration red(double r) => BoxDecoration(
+            borderRadius: BorderRadius.circular(r),
+            gradient: const LinearGradient(colors: [Color(0xFFDD4A64), Color(0xFFFFAEA4), Color(0xFFFF6881), Color(0xFFD93862)], stops: [0, .24, .6, 1]),
+            boxShadow: const [BoxShadow(color: Color(0xFF9B274A), offset: Offset(0, 5))],
+          );
+          return Transform.translate(
+            offset: Offset(shake, 0),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // the handle
+                Positioned(
+                  left: left + jarW - w * .04,
+                  top: h * .2,
+                  width: w * .17,
+                  height: h * .33,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border.all(color: const Color(0xFF59CABD), width: w * .05),
+                      borderRadius: BorderRadius.horizontal(right: Radius.circular(w * .12), left: Radius.circular(w * .06)),
+                    ),
                   ),
-                  child: Image.asset(img(x)),
                 ),
-              ),
-            Positioned(left: w * .1, right: w * .1, bottom: 0, child: Image.asset(img('g/bowl'))),
-          ],
-        );
-      },
+                // the motor with its button
+                Positioned(
+                  left: w * .14,
+                  right: w * .14,
+                  bottom: h * .015,
+                  height: h * .27,
+                  child: Container(
+                    decoration: red(w * .1),
+                    alignment: Alignment.center,
+                    child: Container(
+                      width: h * .14,
+                      height: h * .14,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 4),
+                        color: on ? const Color(0xFFFFD544) : const Color(0xFF1FB9AE),
+                        boxShadow: on ? const [BoxShadow(color: Color(0xFFFFF597), blurRadius: 14)] : null,
+                      ),
+                    ),
+                  ),
+                ),
+                // the glass jar
+                Positioned(
+                  left: left,
+                  top: h * .05,
+                  width: jarW,
+                  height: jarH,
+                  child: Container(
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      color: const Color(0xE6D5F6FF),
+                      border: Border.all(color: Colors.white, width: 5),
+                      borderRadius: BorderRadius.vertical(top: Radius.circular(w * .05), bottom: Radius.circular(w * .13)),
+                      boxShadow: const [BoxShadow(color: Color(0xFF65C4D9), offset: Offset(0, 3))],
+                    ),
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        // juice rises while the fruit gets smaller
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          height: jarH * .74 * Curves.easeOut.transform(v),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: _color,
+                              border: Border(top: BorderSide(color: Color.lerp(_color, Colors.white, .55)!, width: 5)),
+                            ),
+                          ),
+                        ),
+                        if (on)
+                          for (var i = 0; i < 12; i++)
+                            Positioned(
+                              left: jarW * (.44 + .36 * sin(i * 2.1 + v * 26)),
+                              bottom: jarH * (.06 + .5 * v * ((i * .37 + v * 3) % 1)),
+                              width: jarW * .07,
+                              height: jarW * .07,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: juice[widget.fruit[i % widget.fruit.length]]!.withValues(alpha: 1 - v * .5),
+                                ),
+                              ),
+                            ),
+                        for (final (i, x) in widget.fruit.indexed)
+                          if (v < .72)
+                            Positioned(
+                              left: on ? jarW * (.3 + .3 * sin(i * 1.7 + v * 24)) : jarW * (const [.04, .5, .27, .05, .52, .28][i % 6]),
+                              bottom: on ? jarH * (.05 + .3 * ((i * .31 + v * 2) % 1)) : jarH * (.02 + .155 * (i - i % 3) / 3 * 1.5 + (i % 3 == 2 ? .15 : 0)),
+                              width: f,
+                              height: f,
+                              child: TweenAnimationBuilder<double>(
+                                tween: Tween(begin: 1, end: 0),
+                                duration: const Duration(milliseconds: 460),
+                                curve: Curves.bounceOut,
+                                builder: (_, d, ch) => Transform.translate(
+                                  offset: Offset(0, -jarH * .8 * d),
+                                  child: Transform.rotate(
+                                    angle: on ? v * 20 + i : (i % 3 - 1) * .25,
+                                    child: Transform.scale(scale: on ? (1 - v * 1.25).clamp(.1, 1) : 1, child: ch),
+                                  ),
+                                ),
+                                child: Image.asset(img(x)),
+                              ),
+                            ),
+                        // a shine on the glass
+                        Positioned(
+                          right: jarW * .1,
+                          top: jarH * .08,
+                          width: jarW * .07,
+                          height: jarH * .55,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(color: const Color(0xAAFFFFFF), borderRadius: BorderRadius.circular(9)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                // the lid
+                AnimatedPositioned(
+                  duration: const Duration(milliseconds: 200),
+                  left: left - w * .02,
+                  width: jarW + w * .04,
+                  top: on ? 0 : -h * .06,
+                  height: h * .075,
+                  child: AnimatedOpacity(
+                    duration: const Duration(milliseconds: 200),
+                    opacity: on ? 1 : 0,
+                    child: DecoratedBox(decoration: red(w * .04)),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     ),
   );
 }

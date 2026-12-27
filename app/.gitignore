@@ -49,3 +49,4 @@ app.*.map.json
 
 # copied from ../public by tool/sync_assets.py
 /assets/web/
+look*_test.dart

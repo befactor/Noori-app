@@ -448,11 +448,16 @@ class AppStore extends ChangeNotifier {
 
   bool stepDone(String k) => ((log()['g'] as Json?)?[k]) == 1;
   bool get portionDone => stepDone('w') || ayahsToday >= goal;
-  bool get playOpen => log()['lk'] != 1 && (log()['open'] == 1 || (portionDone && stepDone('h') && stepDone('a')));
+  bool get stepsDone => portionDone && stepDone('h') && stepDone('a');
+
+  /// A parent closed the games after the steps were done. (An earlier version wrote 1 here even before the
+  /// steps were done, and the games then stayed closed the whole day: 1 no longer counts.)
+  bool get closedByParent => log()['lk'] == 2;
+  bool get playOpen => !closedByParent && (log()['open'] == 1 || stepsDone);
   void openToday(bool open) {
     final l = log();
     open ? l['open'] = 1 : l.remove('open');
-    open ? l.remove('lk') : l['lk'] = 1;
+    open || !stepsDone ? l.remove('lk') : l['lk'] = 2;
     _save();
   }
 

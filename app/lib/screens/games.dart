@@ -54,13 +54,16 @@ class _GamesScreenState extends State<GamesScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final app = App.read(context);
-      app.teacher.say([app.store.playOpen ? 'اختر لعبة تحبها' : 'أكمل خطوات اليوم أولا ثم نلعب']);
+      if (!app.store.closedByParent) app.teacher.say([app.store.playOpen ? 'اختر لعبة تحبها' : 'أكمل خطوات اليوم أولا ثم نلعب']);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final app = App.of(context), t = app.t, s = app.store, all = [s.girl ? roomGame : boyRoomGame, ...gameList.take(4), if (!kIsWeb) ...webGames, ...gameList.skip(4)];
+    final app = App.of(context),
+        t = app.t,
+        s = app.store,
+        all = [s.girl ? roomGame : boyRoomGame, ...gameList.take(4), if (!kIsWeb) ...webGames, ...gameList.skip(4)];
     return Timed(
       child: Scaffold(
         body: Sky(
@@ -146,7 +149,9 @@ class _GamesScreenState extends State<GamesScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 10),
             child: Text(
-              t(s.bg('أكمل خطوات اليوم أولا ثم نلعب', 'أكملي خطوات اليوم أولا ثم نلعب'), 'Finish today\'s steps, then we play'),
+              s.closedByParent
+                  ? t('أغلق والداك الألعاب اليوم، ونلعب غدا إن شاء الله', 'Your parents closed the games today. We play tomorrow')
+                  : t(s.bg('أكمل خطوات اليوم أولا ثم نلعب', 'أكملي خطوات اليوم أولا ثم نلعب'), 'Finish today\'s steps, then we play'),
               textAlign: TextAlign.center,
               style: disp(24),
             ),
@@ -177,7 +182,12 @@ class _GamesScreenState extends State<GamesScreen> {
             ],
           ),
           const SizedBox(height: 16),
-          BigButton(text: t('هيا نكملها', 'Let\'s finish them'), picture: 'r/ui-play', height: isShort(context) ? 62 : 82, onTap: () => Navigator.pop(context)),
+          BigButton(
+            text: s.closedByParent ? t('رجوع', 'Back') : t('هيا نكملها', 'Let\'s finish them'),
+            picture: 'r/ui-play',
+            height: isShort(context) ? 62 : 82,
+            onTap: () => Navigator.pop(context),
+          ),
         ],
       ),
     );
