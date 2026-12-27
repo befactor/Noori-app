@@ -1,7 +1,7 @@
 import {LEVELS} from './levels.js';import {sfx,mute,audioOn} from './audio.js';
 const Q=new URLSearchParams(location.search),AR=Q.get('l')!=='en',$=i=>document.getElementById(i),PROF=(Q.get('p')||'me').slice(0,40),SK='river-save:'+PROF;
 const X=AR?{title:'نهر فنك',go:'هيا بنا',next:'المرحلة التالية',again:'مرة أخرى',map:'الخريطة',pause:'استراحة',cont:'متابعة',hint:'اسحب إصبعك يمينا ويسارا',lvl:'المرحلة',done:['أحسنت!','رائع جدا!','ممتاز! كل النجوم!'],apples:'تفاحة',ring:'يا سلام!',load:'نجهز النهر...',lock:'أكمل المرحلة السابقة أولا',snd:'الصوت'}:{title:"Funk's River",go:"Let's go",next:'Next level',again:'Again',map:'Map',pause:'Paused',cont:'Continue',hint:'Slide your finger left and right',lvl:'Level',done:['Well done!','Wonderful!','Amazing! All stars!'],apples:'apples',ring:'Wow!',load:'Getting the river ready...',lock:'Finish the level before this one',snd:'Sound'};
-const num=n=>AR?Number(n).toLocaleString('ar-EG'):String(n);
+const num=n=>AR?Number(n).toLocaleString('en-US'):String(n);
 export let SV;try{SV=JSON.parse(localStorage.getItem(SK))}catch(e){}if(!SV||!SV.lv)SV={lv:{}};
 const got=i=>SV.lv[LEVELS[i].id],openN=()=>{let i=0;while(i<LEVELS.length-1&&got(i))i++;return i};
 const star=on=>`<svg viewBox="0 0 24 24" class="st ${on?'on':''}"><path d="M12 1.8l3 6.6 7.1.8-5.3 4.8 1.5 7L12 17.4 5.7 21l1.5-7L1.900 9.200 9 8.400z"/></svg>`;
