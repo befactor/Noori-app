@@ -56,6 +56,8 @@ SC.pl=async(f,k,stop)=>{await SC.go(f,...k.split('/'));const [n]=k.split('/'),st
  if(stop==null){await zz(300);fin(f,n)}};
 SC.pr=async(f,ty,i)=>{f.ev("V={v:'print'};P.sh=1;P.type='"+ty+"';P.i="+(i||0)+";render();1");await zz(900);const e=f.q('#sheet');if(!e||!e.src){bad++;log(f.n,'no sheet',ty)}if(q.get('big')){f.q('#sheet').scrollIntoView()}};
 SC.gal=async(f,ty,a,b)=>{W.style.display='none';const G=document.createElement('div');G.style.cssText='display:flex;flex-wrap:wrap;gap:6px';document.body.appendChild(G);for(let k=+a;k<=+b;k++){f.ev("V={v:'print'};P.sh=1;P.type='"+ty+"';P.i="+k+";render();1");for(let j=0;j<30&&!(f.q('#sheet')||{}).src;j++)await zz(100);const e=document.createElement('img');e.src=f.q('#sheet').src;e.style.height='430px';G.appendChild(e)}};
+SC.st=async(f,sub,si,pg)=>{f.ev("V={v:'home',sub:'"+sub+"',si:"+(si||0)+",h:"+(si||0)+",pg:"+(pg||0)+"};render();1");await zz(700)};
+SC.sal=async(f,p,n)=>{f.ev("SALAH.start('pr',"+p+");1");await zz(200);for(let k=0;k<+n;k++){await f.tap('[data-a=shS]',1);await zz(150)}f.ov()};
 SC.v=async(f,j)=>{f.ev('V='+decodeURIComponent(j)+';render();1');await zz(400);f.ov()};
 (async()=>{const s=q.get('s')||'repro',g=q.get('g')||'girl',L=[];for(const p of(q.get('f')||'390x664.ar').split(',')){const f=await frame(p,g,q.get('seed')?JSON.parse(q.get('seed')):null);f.ev("V={v:'games'};render();1");L.push([f,p])}
 await zz(300);await Promise.all(L.map(async([f,p])=>{try{for(const x of (p.split('.')[2]||s).split(/[+ ]/)){const[n,...a]=x.split(':');await SC[n](f,...a)}}catch(e){bad++;log(f.n,'THROW',e.stack)}}));
