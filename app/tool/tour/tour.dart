@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rabee/core/app.dart';
 import 'package:rabee/core/content.dart';
 import 'package:rabee/core/room.dart';
 import 'package:rabee/core/sound.dart';
@@ -102,7 +101,7 @@ Future<void> main() async {
     final all = <(String, AppStore, Widget Function(), int)>[
       ('home', boy, () => HomeScreen(onNewChild: () {}), 4),
       ('map', boy, () => const MapScreen(), 4),
-      ('lesson', boy, () => const LessonScreen(surah: 112), 5),
+      ('lesson', boy, () => LessonScreen(surah: content.surahs.firstWhere((x) => x.id == 112)), 5),
       ('hadith', girl, () => const HadithsScreen(), 4),
       ('adhkar', girl, () => const AdhkarScreen(), 4),
       ('stories', girl, () => const StoriesScreen(), 4),
