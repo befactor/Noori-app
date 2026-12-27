@@ -31,6 +31,11 @@ android {
         versionName = flutter.versionName
     }
 
+    lint {
+        // Android's lint itself crashes on the webview plugin (not a finding about this app); our checks are flutter analyze and the tests
+        checkReleaseBuilds = false
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
