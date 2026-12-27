@@ -78,6 +78,6 @@ act('rmSim',v=>{sim(v);closeModal();render();scrollTo(0,0)});
 act('rmSimX',()=>{simOff();render();scrollTo(0,0)});
 const _r=render;render=function(){if(SIM&&!(V.v==='home'&&(V.sub==='ramadan')))simOff();_r()};
 window.addEventListener('pagehide',simOff,true);
-window.RMD={DAYS,RD,ES};
+window.RMD={DAYS,RD,ES,start};
 if($('splash').hidden)render();
 })();
