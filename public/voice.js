@@ -16,7 +16,7 @@ const RV={takbir:'الله أكبر',tasmi:'سمع الله لمن حمده',
  gift0:'نختار هدية لجدتي',gift1:'نضع الهدية في العلبة',gift2:'نختار ورق التغليف',tea:'نصب الشاي لجدتي',rab:'نطعم الأرنب ونسقيه',deco:'نزين الغرفة',box:'نختار هدية هذا الأسبوع',
  wake:'طلع الصباح، هيا نستيقظ',soap:'نضع الصابون على الوجه',dry:'نجفف الوجه بالمنشفة',bag:'نجهز حقيبة المدرسة',dua:'نقول بسم الله توكلت على الله',school:'نمشي إلى المدرسة',ball:'ندفع الكرة إلى المرمى'};
 /* which line belongs to what is on the screen */
-const line=m=>{const s=m.s||0;if(m.end)return 'أحسنت';switch(m.k){
+const line=m=>{const s=m.s||0;if(m.end)return(m.k==='meal'?RV.meal3+' ':'')+'أحسنت';switch(m.k){
  case'meal':return s===0?(m.w?RV.meal0b:RV.meal0):s===1?RV.meal1:RV.meal2;
  case'bwake':return s>1?RV.meal3:RV.wake;case'bwash':return[ 'أغسل وجهي',RV.soap,'أغسل وجهي',RV.dry,RV.comb][s];case'bdress':return RV.dress;case'bbag':return RV.bag;case'bschool':return s?RV.school:RV.dua;case'bball':return RV.ball;
  case'comb':return s?'':RV.comb;case'cook':case'plant':case'pray':case'teeth':case'sleep':case'wash':case'gift':return RV[m.k+s]||'';default:return RV[m.k]||''}};
