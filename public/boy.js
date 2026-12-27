@@ -36,6 +36,8 @@ const _r=render;render=function(){_r();if(V.v==='games'&&V.sub==='room'&&!RM.m&&
 /* after a step: straight on to the next one */
 const end=m=>{const tm=RM.tm,n=nx(tm),b=n?btn(n,'btn bo-nx',n[3]+'<span>'+t(n[4],n[5])+'</span>'):tm<4?'<button class="btn bo-nx" data-a="grT" data-v="'+(tm+1)+'">'+im('pr-'+(tm+1))+'<span>'+t(RM.TMS[tm+1][1],RM.TMS[tm+1][2])+'</span></button>':'';
   return '<div class="dy-end"><h2>'+t('أحسنت'+nm0(),'Well done'+nm0())+'!</h2><p>'+(m.msg||'')+'</p>'+b+'<div>'+(m.k==='pray'||m.k==='bwake'?'':'<button class="btn ghost" data-a="'+(m.v==null&&X[m.k]&&!INIT[m.k]&&['cook','plant','swim'].includes(m.k)?'dyHob':m.k==='closet'?'grC':'dyGo')+'" data-v="'+m.k+(m.v==null?'':':'+m.v)+'">'+t('مرة أخرى','Again')+'</button>')+'<button class="btn ghost" data-a="dyBack">'+t('يومي','My day')+'</button></div></div>'};
+/* nobody goes out in pyjamas */
+const out=n=>{const o=st().on;return o.t&&!'17'.includes(o.t)?o:{t:n,b:n,s:n,h:'1'}};
 const nm0=()=>window._nm0();
 const later=(m,ms,f)=>setTimeout(()=>{if(RM.m===m&&!m.end)f()},ms);
 /* a picture of fixed shape that always covers the scene, so things keep their place in it */
@@ -47,7 +49,8 @@ X.bwake={view(m){const L=t('أستيقظ','Wake up');if(m.s>1||m.end)return head
 act('boUp',()=>win('bwake',t('استيقظ البطل نشيطا وحمد الله.','He woke up full of energy and thanked Allah.')));
 /* ================= washing ================= */
 const WS=[['w','br-tap','الماء','Water',['نفتح الصنبور ونبلل الوجه بالماء.','Open the tap and wet his face.']],['s','dy-soap','الصابون','Soap',['حرك الصابون على وجهه.','Move the soap over his face.']],['w','br-tap','الماء','Water',['نغسل الصابون بالماء.','Rinse the soap with water.']],['t','dy-towel','المنشفة','Towel',['جفف وجهه بالمنشفة.','Dry his face with the towel.']],['c','br-comb','المشط','Comb',['مشط شعره برفق.','Comb his hair gently.']]];
-X.bwash={init:0,view(m){const L=t('أغسل وجهي','I wash my face');if(m.end)return head(L)+scene(big(null,'joy')+say(t('وجهي نظيف وشعري مرتب!','My face is clean and my hair is tidy!'))+end(m));const w=WS[m.s],rb=m.s===1||m.s>2;
+INIT.bwash=()=>({s:0});
+X.bwash={view(m){const L=t('أغسل وجهي','I wash my face');if(m.end)return head(L)+scene(big(null,'joy')+say(t('وجهي نظيف وشعري مرتب!','My face is clean and my hair is tidy!'))+end(m));const w=WS[m.s],rb=m.s===1||m.s>2;
   return head(L)+scene(big(null,'')+say(t(w[4][0],w[4][1]))+(m.s===2?[...Array(12)].map((_,i)=>'<i class="dy-f" style="left:'+(38+(i*7)%25)+'%;top:'+(38+(i*11)%26)+'%"></i>').join(''):'')+(rb?'<span class="dy-tool wh'+(m.s===4?' cb':'')+'" id="dyTool"><img src="'+R+w[1]+'.webp" alt=""></span>':''))+
    (rb?tray(bar):tray([['w','br-tap','الماء','Water'],['s','dy-soap','الصابون','Soap'],['t','dy-towel','المنشفة','Towel'],['c','br-comb','المشط','Comb']].map(x=>it(x[0],'<img src="'+R+x[1]+'.webp" alt="" draggable="false">',t(x[2],x[3]),x[0]===w[0]?'nx':'off')).join('')))},
  mount(m){if(m.end)return;const at=()=>{const p=mouth(),c=m.s===4;return{x:p.x,y:p.y-(c?p.r*2.1:p.r*.6),r:p.r*2}};
@@ -81,7 +84,7 @@ X.bbag={view(m){const L=t('أجهز حقيبتي','I pack my bag');if(m.end)retu
 const PH=[[0,52,97,58],[.35,56,80,36],[.65,51,64,21],[.85,42,54,14],[1,32,48,10]],pos=p=>{let i=0;while(i<PH.length-2&&p>PH[i+1][0])i++;const a=PH[i],b=PH[i+1],k=(p-a[0])/(b[0]-a[0]);return[1,2,3].map(j=>a[j]+(b[j]-a[j])*k)};
 const SS=[.22,.42,.6,.78];
 const put=p=>{const q=pos(p);return 'left:'+q[0]+'%!important;top:'+(q[1]-q[2])+'%;height:'+q[2]+'%!important'};
-X.bschool={view(m){const L=t('إلى المدرسة','To school'),o=st().on,f='<div class="gr-g bo wlk" id="grG" style="'+put(m.end?.12:m.p||0)+'">'+lays(o)+'<img class="bo-bk" src="'+R+'hb-bag.webp" alt=""></div>';
+X.bschool={view(m){const L=t('إلى المدرسة','To school'),o=out('3'),f='<div class="gr-g bo wlk" id="grG" style="'+put(m.end?.12:m.p||0)+'">'+lays(o)+'<img class="bo-bk" src="'+R+'hb-bag.webp" alt=""></div>';
   if(m.end)return head(L)+stage('br-street','',f.replace('class="gr-g','class="gr-g sx')+say(t('وصلت في الموعد!','I arrived on time!'))+end(m));
   return head(L)+stage('br-street',SS.map((x,i)=>{const q=pos(x);return '<img class="bo-sr'+((m.p||0)>x?' got':'')+'" data-i="'+i+'" src="'+R+'ui-star.webp" alt="" style="left:'+q[0]+'%;top:'+(q[1]-q[2]*.35)+'%;width:'+(4+q[2]*.16)+'%">'}).join('')+f,say(m.s?t('اسحب البطل على الطريق إلى المدرسة.','Drag him along the path to school.'):t('ماذا نقول عندما نخرج من البيت؟','What do we say when we leave home?'))+(m.s?'':bigB('boDu','',t('بسم الله، توكلت على الله','Bismillah, tawakkaltu ala Allah'))))},
  mount(m){if(m.end||!m.s)return;const s=$('boI'),G=$('grG');m.p=m.p||0;K.hand(()=>$('grG'),()=>{const r=s.getBoundingClientRect(),q=pos(.6);return{x:r.left+r.width*q[0]/100,y:r.top+r.height*q[1]/100}},900);
@@ -90,8 +93,8 @@ X.bschool={view(m){const L=t('إلى المدرسة','To school'),o=st().on,f='<
   S0.onpointerdown=e=>{if(e.target.closest('button'))return;dn=1;try{S0.setPointerCapture(e.pointerId)}catch(x){}go(e)};S0.onpointermove=e=>{if(dn)go(e)};S0.onpointerup=S0.onpointercancel=()=>{dn=0}}};
 act('boDu',()=>{const m=RM.m;m.s=1;sfx('ok');render();RM.spark()});
 /* ================= football ================= */
-X.bball={view(m){const L=t('كرة القدم','Football'),f='<div class="gr-g bo" id="grG" style="left:21%!important;top:47%;height:46%!important">'+lays(st().on)+'</div>';m.n=m.n||0;
-  if(m.end)return head(L)+stage('br-pitch','',girl('',null,'joy')+say(t('خمسة أهداف! لعبة رائعة.','Five goals! What a game.'))+end(m));
+X.bball={view(m){const L=t('كرة القدم','Football'),f='<div class="gr-g bo" id="grG" style="left:21%!important;top:47%;height:46%!important">'+lays(out('4'))+'</div>';m.n=m.n||0;
+  if(m.end)return head(L)+stage('br-pitch','',girl('',out('4'),'joy')+say(t('خمسة أهداف! لعبة رائعة.','Five goals! What a game.'))+end(m));
   return head(L,'<i class="sw-n" id="boN">'+num(m.n)+' / '+num(5)+'</i>')+stage('br-pitch','<img class="bo-tg" id="boT" src="'+R+'ui-star.webp" alt="">'+f+'<img class="bo-ba" id="boK" src="'+R+'hb-ball.webp" alt="" draggable="false">',say(t('ادفع الكرة بإصبعك إلى المرمى.','Flick the ball into the goal.')))},
  mount(m){if(m.end)return;const s=$('boI'),S0=$('grS'),B=$('boK'),G=$('grG');K.hand(()=>$('boK'),()=>{const r=s.getBoundingClientRect();return{x:r.left+r.width*.5,y:r.top+r.height*.42}},1200);let a=0;
   const kick=x=>{if(m.fly)return;m.fly=1;const inn=x>33&&x<67,near=Math.abs(x-tx())<9;sfx('whoosh');B.style.cssText='left:'+Math.max(6,Math.min(94,x))+'%;top:'+(inn?41:30)+'%;width:5.5%;rotate:900deg';setTimeout(()=>{if(RM.m!==m)return;if(inn){m.n++;sfx(near?'win':'ok');G.classList.add('joy');setTimeout(()=>G.classList.remove('joy'),1500);const r=B.getBoundingClientRect();RM.spark(r.left,r.top);const n=$('boN');if(n)n.textContent=num(m.n)+' / '+num(5);talk(near?t('هدف رائع، أصبت النجمة!','Great goal, right on the star!'):t('هدف!','Goal!'))}else{sfx('no');talk(t('قريبة! حاول مرة أخرى.','So close! Try again.'))}

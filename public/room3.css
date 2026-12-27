@@ -58,10 +58,10 @@
 .bo-s .gr-go{inset-inline-end:auto;inset-inline-start:8px}
 .bo-w{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:#fff;border-radius:22px;padding:8px}
 .bo-w button{position:relative;border:0;border-radius:16px;background:var(--n-bg1);color:var(--n-ink);font:inherit;display:grid;justify-items:center;align-content:center;gap:2px;padding:6px 1px;min-width:0;height:clamp(84px,14svh,112px);cursor:pointer}
-.bo-w :is(img,.gr-th){width:clamp(38px,7.2svh,60px)!important;height:clamp(38px,7.2svh,60px)!important;object-fit:contain}.bo-w .gr-th img{width:auto;height:auto!important}
+.bo-w button>:is(img,.gr-th){width:clamp(38px,7.2svh,60px)!important;height:clamp(38px,7.2svh,60px)!important;object-fit:contain}
 .bo-w b{font:700 13px/1.3 var(--body)}.bo-w em{position:absolute;top:4px;inset-inline-start:5px;width:20px;height:20px;border-radius:50%;background:#1F6F8B;color:#fff;font:800 12px/20px var(--body);font-style:normal;text-align:center}
 .bo-w .ok{background:#DFF7E4}.bo-w .ok em{background:#3FB56B}.bo-w .nx{background:#FFF0C4;box-shadow:inset 0 0 0 3px #F2A41F;animation:dyp 1.2s infinite}
-.btn.bo-nx{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;font-size:20px;width:100%}.bo-nx :is(img,.gr-th){width:42px!important;height:42px!important;object-fit:contain;flex:none;background:#fff;border-radius:12px}.bo-nx .gr-th img{width:auto;height:auto!important}
+.btn.bo-nx{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;font-size:20px;width:100%}.bo-nx>:is(img,.gr-th){width:42px!important;height:42px!important;object-fit:contain;flex:none;background:#fff;border-radius:12px}
 .bo-st{container-type:size;background:none!important}.bo-in{position:absolute;left:50%;bottom:0;--w:max(100cqw,75cqh);width:var(--w);height:calc(var(--w)*4/3);transform:translateX(-50%);background:center/100% 100%}
 .bo-win{position:absolute;left:69%;top:4%;width:28%;height:26%;border-radius:20px;box-shadow:0 0 0 4px #FFD35A,0 0 26px 8px #FFE27A88;animation:dyp 1.2s infinite}
 .dy-tool.wh{width:min(30%,130px);left:56%;top:40%;transform:translate(-50%,-50%)}.dy-tool.wh.cb{top:26%}
