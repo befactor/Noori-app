@@ -335,12 +335,12 @@ void main() {
           await work();
           final sheet = t.getRect(find.byKey(const ValueKey('sheet')));
           for (final (i, p) in const [Offset(.5, .45), Offset(.3, .3), Offset(.7, .3), Offset(.2, .8), Offset(.8, .8), Offset(.05, .5)].indexed) {
-            await t.tap(find.bySemanticsLabel(lang == 'ar' ? 'لون ${arabicDigits('${i * 2 + 1}')}' : 'Colour ${i * 2 + 1}'));
+            await t.tap(find.bySemanticsLabel(lang == 'ar' ? 'لون ${i * 2 + 1}' : 'Colour ${i * 2 + 1}'));
             await t.pump();
             await t.tapAt(sheet.topLeft + Offset(p.dx * sheet.width, p.dy * sheet.height));
             await work();
           }
-          await t.tap(find.bySemanticsLabel(lang == 'ar' ? 'لون ٧' : 'Colour 7'));
+          await t.tap(find.bySemanticsLabel(lang == 'ar' ? 'لون 7' : 'Colour 7'));
           await t.tap(find.bySemanticsLabel(lang == 'ar' ? 'فرشاة' : 'Brush'));
           await t.pump();
           await t.timedDragFrom(sheet.topLeft + Offset(sheet.width * .35, sheet.height * .93), Offset(sheet.width * .3, -14), const Duration(milliseconds: 300));
@@ -393,7 +393,7 @@ void main() {
           await t.tap(find.byType(Arrow).first);
           await t.pump(const Duration(milliseconds: 500));
           final before = s.stickerAt(0)!;
-          await t.drag(find.bySemanticsLabel(lang == 'ar' ? 'ملصق ١' : 'Sticker 1'), const Offset(60, 60));
+          await t.drag(find.bySemanticsLabel(lang == 'ar' ? 'ملصق 1' : 'Sticker 1'), const Offset(60, 60));
           await t.pump(const Duration(milliseconds: 500));
           expect(s.stickerAt(0)!.$1, greaterThan(before.$1));
           final page = t.getRect(find.byType(DragTarget<int>));
@@ -656,7 +656,7 @@ void main() {
             }
           }
           await open(t, size, busy(lang: lang), RamadanScreen(key: UniqueKey(), preview: Season.fasting));
-          await t.tap(find.bySemanticsLabel(lang == 'ar' ? 'يوم ٣' : 'Day 3'));
+          await t.tap(find.bySemanticsLabel(lang == 'ar' ? 'يوم 3' : 'Day 3'));
           await t.pump(const Duration(seconds: 1));
           fits(t);
           await picture(t, n('62-day'));
@@ -727,13 +727,13 @@ void main() {
     expect(find.text('أدخلوا الرمز السري'), findsOneWidget);
     await picture(t, 'phone-ar-12-code');
     Finder key(String k) => find.descendant(of: find.byType(PinPad), matching: find.text(k));
-    for (final k in ['١', '١', '١', '١']) {
+    for (final k in ['1', '1', '1', '1']) {
       await t.tap(key(k));
       await t.pump(const Duration(milliseconds: 400));
     }
     expect(find.byType(LessonScreen), findsOneWidget);
     expect(find.text('ليس صحيحا، جرب مرة أخرى'), findsOneWidget);
-    for (final k in ['١', '٢', '٣', '٤']) {
+    for (final k in ['1', '2', '3', '4']) {
       await t.tap(key(k));
       await t.pump(const Duration(milliseconds: 400));
     }
@@ -760,7 +760,7 @@ void main() {
     await t.tap(find.text('التالي'));
     await t.pump(const Duration(seconds: 1));
     for (var i = 0; i < 2; i++) {
-      for (final k in ['١', '٢', '٣', '٤']) {
+      for (final k in ['1', '2', '3', '4']) {
         await t.tap(find.text(k).first);
         await t.pump(const Duration(milliseconds: 400));
       }

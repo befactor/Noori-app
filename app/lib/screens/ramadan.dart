@@ -286,7 +286,7 @@ class _RamadanScreenState extends State<RamadanScreen> {
                     ),
                     const SizedBox(height: 12),
                     if (i >= r.length)
-                      Text(t('قد يكون رمضان ٢٩ يوما أو ٣٠ حسب رؤية الهلال', 'Ramadan has 29 or 30 days, by the new moon'), style: txt(15, color: mute))
+                      Text(t('قد يكون رمضان 29 يوما أو 30 حسب رؤية الهلال', 'Ramadan has 29 or 30 days, by the new moon'), style: txt(15, color: mute))
                     else ...[
                       Text(t(s.bg('كم صمت في هذا اليوم؟', 'كم صمت في هذا اليوم؟'), 'How long did you fast?'), style: disp(20)),
                       const SizedBox(height: 8),

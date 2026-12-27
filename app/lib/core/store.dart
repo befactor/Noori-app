@@ -107,11 +107,8 @@ class AppStore extends ChangeNotifier {
     _save();
   }
 
-  String num(Object n) {
-    final s = '$n';
-    if (!isAr) return s;
-    return arabicDigits(s);
-  }
+  /// Digits are always 0123456789, in Arabic too; only the ayah ends of the Quran text keep theirs.
+  String num(Object n) => '$n';
 
   // ---- children ----
   int get currentId => (_g['cur'] as int?) ?? 1;
@@ -545,4 +542,5 @@ class AppStore extends ChangeNotifier {
   }
 }
 
+/// Only for the numbers at the end of an ayah.
 String arabicDigits(String s) => s.replaceAllMapped(RegExp('[0-9]'), (m) => String.fromCharCode(0x0660 + int.parse(m[0]!)));

@@ -264,7 +264,7 @@ void main() {
     await touch(t, pieceName('d1', true));
     expect(room.on['d'], isNull);
     await touch(t, 'ألبوم الصور');
-    await touch(t, 'صورة ١');
+    await touch(t, 'صورة 1');
     expect(room.on['d'], '1');
     // there is no apron to put on before cooking
     await touch(t, 'بلايز');
@@ -662,7 +662,7 @@ void main() {
       await draw(t, [const Offset(.5, .84), Offset(i == 0 ? .95 : .5, .5)]);
       await t.pump(const Duration(milliseconds: 700));
       await t.pump(const Duration(milliseconds: 900));
-      if (i == 0) expect(find.text('٠ / ٥'), findsOneWidget);
+      if (i == 0) expect(find.text('0 / 5'), findsOneWidget);
     }
     expect(room.did('bball'), isTrue);
     expect(said('ball'), isTrue);
