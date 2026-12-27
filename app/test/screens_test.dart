@@ -16,8 +16,11 @@ import 'package:rabee/screens/day.dart';
 import 'package:rabee/screens/draw.dart';
 import 'package:rabee/core/app.dart';
 import 'package:rabee/core/ramadan.dart';
+import 'package:rabee/core/room.dart';
 import 'package:rabee/screens/games.dart';
 import 'package:rabee/screens/ramadan.dart';
+import 'package:rabee/screens/room.dart';
+import 'package:rabee/screens/room_play.dart';
 import 'package:rabee/screens/salah.dart';
 import 'package:rabee/screens/hadith.dart';
 import 'package:rabee/screens/home.dart';
@@ -44,7 +47,7 @@ void fits(WidgetTester t) {
   for (final s in t.stateList<ScrollableState>(find.byWidgetPredicate((w) => w is Scrollable))) {
     if (s.context.findAncestorWidgetOfExactType<PageView>() != null && s.context.findAncestorWidgetOfExactType<SingleChildScrollView>() == null) continue;
     if (s.context.findAncestorWidgetOfExactType<TextField>() != null) continue;
-    expect(s.position.maxScrollExtent, lessThan(1), reason: 'something on this screen has to be scrolled');
+    expect(s.position.maxScrollExtent, lessThan(1), reason: 'something on this screen has to be scrolled: ${s.context.findAncestorWidgetOfExactType<FitText>()?.text}');
   }
 }
 
@@ -365,6 +368,48 @@ void main() {
             fits(t);
             await picture(t, n('42-$i-${g.$1}'));
           }
+          await close(t);
+        });
+        testWidgets('room', (t) async {
+          gameRandom = () => Random(7);
+          final s = busy(lang: lang, girl: true), room = Room(s);
+          room.on = {'d': '2', 'h': '4', 's': '2', 'n': '1'};
+          Future<void> look(String name, Widget w) async {
+            await open(t, size, s, KeyedSubtree(key: UniqueKey(), child: w));
+            await t.pump(const Duration(milliseconds: 700));
+            fits(t);
+            await picture(t, n('45-$name'));
+          }
+
+          s.openToday(true);
+          await look('games', const GamesScreen());
+          await look('album-0', const AlbumScreen());
+          room
+            ..photo(1)
+            ..photo(4);
+          for (final i in [0, 1, 4]) {
+            await look('room-$i', RoomScreen(time: i));
+          }
+          await look('album', const AlbumScreen());
+          await look('plays', const PlaysScreen());
+          for (final p in [...roomPlays, ...roomHobbies]) {
+            await look('play-${p.$1}', roomPlay(p.$1));
+          }
+          await look('meal', const MealScreen(1));
+          await look('pray', const PrayTogether(1));
+          await look('teeth', const TeethScreen(0));
+          await look('tidy', const TidyScreen());
+          await look('sleep', const SleepScreen());
+          await look('box', const GiftBoxScreen());
+          // the happy end of an activity, with the gift of the day
+          await open(t, size, s, RabbitScreen(key: UniqueKey()));
+          for (final x in lang == 'ar' ? ['الجزرة', 'الماء', 'الفرشاة', 'الخس', 'السرير'] : ['Carrot', 'Water', 'Brush', 'Lettuce', 'Bed']) {
+            await t.tap(find.bySemanticsLabel(x).last);
+            await t.pump(const Duration(milliseconds: 1800));
+          }
+          await t.pump(const Duration(milliseconds: 600));
+          fits(t);
+          await picture(t, n('45-end'));
           await close(t);
         });
         testWidgets('Ramadan', (t) async {

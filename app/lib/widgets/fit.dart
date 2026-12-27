@@ -142,9 +142,25 @@ class Dots extends StatelessWidget {
 
 /// Many pictures without scrolling: as many as fit are shown, the rest are behind big arrows.
 class Pages extends StatefulWidget {
-  const Pages({super.key, required this.count, required this.item, required this.tile, this.first = 0, this.gap = 10, this.maxCols = 6});
+  const Pages({
+    super.key,
+    required this.count,
+    required this.item,
+    required this.tile,
+    this.first = 0,
+    this.gap = 10,
+    this.maxCols = 6,
+    this.slim = false,
+    this.tall = 9,
+  });
   final int count, first, maxCols;
   final double gap;
+
+  /// Smaller arrows, where the room is short.
+  final bool slim;
+
+  /// The greatest height of one picture for its width.
+  final double tall;
 
   /// The smallest size of one picture.
   final Size tile;
@@ -169,10 +185,14 @@ class _PagesState extends State<Pages> {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (_, box) {
       final g = widget.gap, w = box.maxWidth - 2 * g;
-      final cols = ((w + g) / (widget.tile.width + g)).floor().clamp(1, widget.maxCols);
+      final cols = ((w + g) / (widget.tile.width + g)).floor().clamp(1, min<int>(widget.maxCols, max<int>(1, widget.count)));
       int rowsIn(double h) => ((h - g) / (widget.tile.height + g)).floor().clamp(1, 9);
       final one = rowsIn(box.maxHeight) * cols >= widget.count;
-      final bar = one ? 0.0 : (isShort(context) ? 56.0 : 72.0);
+      final bar = one
+          ? 0.0
+          : widget.slim
+          ? 46.0
+          : (isShort(context) ? 56.0 : 72.0);
       final rows = one ? (widget.count / cols).ceil() : rowsIn(box.maxHeight - bar), per = rows * cols;
       final pages = (widget.count / per).ceil();
       if (per != _per) {
@@ -193,24 +213,28 @@ class _PagesState extends State<Pages> {
               onPageChanged: (p) => setState(() => _at = p),
               itemBuilder: (c, p) => Padding(
                 padding: EdgeInsets.fromLTRB(g, g / 2, g, g / 2),
-                child: Column(
-                  children: [
-                    for (var r = 0; r < rows; r++)
-                      Expanded(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (var k = 0; k < cols; k++)
-                              Expanded(
-                                child: Padding(
-                                  padding: EdgeInsets.all(g / 2),
-                                  child: p * per + r * cols + k < widget.count ? widget.item(c, p * per + r * cols + k) : null,
+                child: LayoutBuilder(
+                  builder: (_, c2) => Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (var r = 0; r < rows; r++)
+                        SizedBox(
+                          height: min((c2.maxHeight / rows).floorToDouble(), w / cols * widget.tall),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (var k = 0; k < cols; k++)
+                                Expanded(
+                                  child: Padding(
+                                    padding: EdgeInsets.all(g / 2),
+                                    child: p * per + r * cols + k < widget.count ? widget.item(c, p * per + r * cols + k) : null,
+                                  ),
                                 ),
-                              ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

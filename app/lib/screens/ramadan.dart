@@ -403,7 +403,7 @@ class _RamadanScreenState extends State<RamadanScreen> {
                         if (more != null)
                           Expanded(
                             flex: 4,
-                            child: FitText(more, max: 22, min: 11, style: (z) => disp(z, w: FontWeight.w500, h: 1.5)),
+                            child: FitText(more, max: 22, min: 9, style: (z) => disp(z, w: FontWeight.w500, h: 1.5)),
                           ),
                         if (x.source.isNotEmpty)
                           SizedBox(

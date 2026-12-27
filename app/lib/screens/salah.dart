@@ -288,7 +288,10 @@ List<Watch> wuduAll(App app) {
 }
 
 class WatchScreen extends StatefulWidget {
-  const WatchScreen({super.key, required this.title, required this.steps});
+  const WatchScreen({super.key, required this.title, required this.steps, this.onEnd});
+
+  /// Called when the last step is reached; then there is a button to go on.
+  final VoidCallback? onEnd;
   final String title;
   final List<Watch> steps;
   @override
@@ -323,6 +326,7 @@ class _WatchState extends State<WatchScreen> {
     _next = Timer(Duration(milliseconds: ms), () {
       if (!mounted) return;
       setState(() => _i < widget.steps.length - 1 ? _i++ : _on = false);
+      if (_i == widget.steps.length - 1) widget.onEnd?.call();
       _run();
     });
   }
@@ -330,6 +334,7 @@ class _WatchState extends State<WatchScreen> {
   void _go(int to) {
     _app.sound.stop();
     setState(() => _i = to);
+    if (to == widget.steps.length - 1) widget.onEnd?.call();
     _run();
   }
 
@@ -388,6 +393,11 @@ class _WatchState extends State<WatchScreen> {
                     ),
                   ),
                 ),
+                if (last && widget.onEnd != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 0, 18, 6),
+                    child: BigButton(text: t('تم', 'Done'), picture: 'r/ui-check', height: short ? 54 : 66, onTap: () => Navigator.pop(context)),
+                  ),
                 Padding(
                   padding: EdgeInsets.fromLTRB(14, 4, 14, short ? 10 : 18),
                   child: Row(

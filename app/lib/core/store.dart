@@ -224,7 +224,7 @@ class AppStore extends ChangeNotifier {
     for (var i = 0; i < count; i++) {
       if (!hadithKnown(i)) return i;
     }
-    return DateTime.utc(_now().year, _now().month, _now().day).millisecondsSinceEpoch ~/ 86400000 % count;
+    return dayNumber % count;
   }
 
   void hadithLearned(int i) {
@@ -385,6 +385,11 @@ class AppStore extends ChangeNotifier {
     _c['sl'] = 1;
     _save();
   }
+
+  // ---- the girls' room (rules in room.dart) ----
+  Json get roomData => _map(_c, 'room');
+  void saveRoom() => _save();
+  int get dayNumber => DateTime.utc(_now().year, _now().month, _now().day).millisecondsSinceEpoch ~/ 86400000;
 
   // ---- time for play and stories ----
   /// Minutes a day for games, drawing and stories; 0 is no limit. Quran, hadith, adhkar and habits never count.

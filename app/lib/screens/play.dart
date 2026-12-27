@@ -9,6 +9,7 @@ import '../core/sound.dart';
 import '../core/theme.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
+import 'room_play.dart' show hueShift;
 
 /// Tests give their own [Random] here, so that a game always has the same questions.
 Random Function() gameRandom = Random.new;
@@ -667,17 +668,6 @@ class _BalloonsState extends GameState<BalloonsScreen> with SingleTickerProvider
     super.dispose();
   }
 
-  /// Turns the colour of the one balloon picture into others.
-  static ColorFilter _hue(double deg) {
-    final a = deg * pi / 180, c = cos(a), s = sin(a);
-    return ColorFilter.matrix([
-      .213 + c * .787 - s * .213, .715 - c * .715 - s * .715, .072 - c * .072 + s * .928, 0, 0, //
-      .213 - c * .213 + s * .143, .715 + c * .285 + s * .140, .072 - c * .072 - s * .283, 0, 0,
-      .213 - c * .213 - s * .787, .715 - c * .715 + s * .715, .072 + c * .928 + s * .072, 0, 0,
-      0, 0, 0, 1, 0,
-    ]);
-  }
-
   static const _hues = [0.0, 145.0, 224.0, 67.0];
 
   @override
@@ -752,7 +742,7 @@ class _BalloonsState extends GameState<BalloonsScreen> with SingleTickerProvider
           fit: StackFit.expand,
           children: [
             ColorFiltered(
-              colorFilter: _hue(hue),
+              colorFilter: hueShift(hue),
               child: Image.asset(img('g/balloon'), fit: BoxFit.fill),
             ),
             Align(
