@@ -3,7 +3,8 @@ import 'dart:io';
 import 'package:rabee/core/content.dart';
 import 'package:rabee/core/store.dart';
 
-Content readContent() => Content.parse(File('assets/data/content.json').readAsStringSync());
+String contentSource() => File('assets/data/content.json').readAsStringSync();
+Content readContent() => Content.parse(contentSource());
 
 final day1 = DateTime(2027, 1, 5, 10);
 

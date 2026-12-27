@@ -352,9 +352,7 @@ class _PrayTogetherState extends PlayState<PrayTogether> {
           title: wudu ? t('الوضوء كاملا', 'The whole wudu') : title,
           steps: wudu ? wuduAll(app) : prayerSteps(app, _p.$3),
           onEnd: () => end = true,
-          moving: wudu
-              ? null
-              : (to) => to == 0 ? ('الله أكبر', 'Allahu akbar') : prayerWord(app.content.prayers[_p.$3]![to - 1].pose, app.content.prayers[_p.$3]![to].pose),
+          moving: wudu ? null : prayerMoving(app, _p.$3),
         ),
       ),
     );

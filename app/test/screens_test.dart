@@ -29,6 +29,7 @@ import 'package:rabee/core/play.dart';
 import 'package:rabee/screens/lesson.dart';
 import 'package:rabee/screens/levels.dart';
 import 'package:rabee/screens/map.dart';
+import 'package:rabee/screens/meanings.dart';
 import 'package:rabee/screens/own.dart';
 import 'package:rabee/screens/parents.dart';
 import 'package:rabee/screens/play.dart';
@@ -767,6 +768,39 @@ void main() {
             await close(t);
           });
         }
+        testWidgets('meanings', (t) async {
+          final s = busy(lang: lang);
+          await open(t, size, s, const MeaningsScreen());
+          fits(t);
+          await picture(t, n('60-meanings'));
+          for (final id in [79, 112]) {
+            await open(t, size, s, MeaningScreen(key: ValueKey(id), surah: content.surah(id)));
+            fits(t);
+            await picture(t, n('61-meaning-$id'));
+            for (var k = 0; k < 9; k++) {
+              final next = t.widgetList<Arrow>(find.byType(Arrow)).last.onTap;
+              if (next == null) break;
+              next();
+              await t.pump();
+              await t.pump(const Duration(seconds: 1));
+              for (final w
+                  in find
+                      .byWidgetPredicate((w) => w.key is ValueKey && '${(w.key! as ValueKey).value}'.startsWith('word'))
+                      .hitTestable()
+                      .evaluate()
+                      .toList()
+                      .skip(1)) {
+                await t.tap(find.byWidget(w.widget));
+              }
+              await t.pump(const Duration(seconds: 1));
+              fits(t);
+              if (k == 0) await picture(t, n('62-words-$id'));
+            }
+            expect(find.text(lang == 'ar' ? 'فهمت' : 'I got it'), findsOneWidget);
+            expect(s.meaningRead(id), true);
+          }
+          await close(t);
+        });
         testWidgets('Ramadan', (t) async {
           await open(t, size, busy(lang: lang), const RamadanScreen());
           fits(t);
@@ -804,8 +838,11 @@ void main() {
               busy(lang: lang),
               Builder(
                 key: UniqueKey(),
-                builder: (c) =>
-                    WatchScreen(title: lang == 'ar' ? 'صلاة الفجر' : 'Fajr prayer', steps: i == 0 ? prayerSteps(App.read(c), 2) : wuduAll(App.read(c))),
+                builder: (c) => WatchScreen(
+                  title: lang == 'ar' ? 'صلاة الفجر' : 'Fajr prayer',
+                  steps: i == 0 ? prayerSteps(App.read(c), 2) : wuduAll(App.read(c)),
+                  moving: i == 0 ? prayerMoving(App.read(c), 2) : null,
+                ),
               ),
             );
             for (var k = 0; k < 40; k++) {
@@ -814,7 +851,7 @@ void main() {
               final next = find.bySemanticsLabel(lang == 'ar' ? 'التالي' : 'Next');
               if (t.widget<Arrow>(find.byType(Arrow).last).onTap == null) break;
               await t.tap(next.last);
-              await t.pump(const Duration(milliseconds: 500));
+              await t.pump(const Duration(milliseconds: 2600));
             }
           }
           await close(t);

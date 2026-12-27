@@ -22,6 +22,10 @@ class Teacher {
     }
   }
 
+  /// Whether a line is recorded and will be heard now.
+  bool hears(String line, {bool always = false}) =>
+      !store.muted && (store.isAr || always) && (content.sara.containsKey(line) || content.teacher.containsKey(line));
+
   int _n = 0;
   Future<void> praise() {
     final l = ['أحسنت', 'ممتاز', 'رائع', 'ما شاء الله', 'بارك الله فيك', store.bg('أنت بطل', 'أنت بطلة')];

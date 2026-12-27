@@ -31,6 +31,10 @@ an answer (sound, motion) to every touch; no more than two touches from opening 
 | Letter games (runner, football, basketball) | after | pictures |
 | My room, hers (`RoomScreen`): clothes and ready sets, meals, prayer, a new activity every day, one gift a week | done | clothes, rooms, recordings 155-201 |
 | My room, his (`BoyRoomScreen`): his day step by step, kept apart from hers (`broom` in the saved record) | done | clothes, rooms, recordings |
+| Topic and level map before a game (`levels.dart`): ten levels, stars per child (`glv`), what to learn (`topic`) | done | glevels.js, numbers of each level |
+| Listening race for children who do not read (`rmode`) | done | rabee.js LRace |
+| Surah meanings (`meanings.dart`, `tf`), from the lesson and the surah map | done | tafsir.js |
+| Own things in the day (`custom`), goal with the parents' prize (`fg`, prize in `prize`), weekly reward (`rewards`, `rewW`, `rewP`, `pending`): `own.dart` | done | rabee2.js, index.html |
 | Stickers, certificate, weekly report, screen time, reminders | after | |
 | Subscriptions: one free week, 5 JD monthly, 25 JD yearly, 50 JD once | after | |
 

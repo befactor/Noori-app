@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/app.dart';
 import '../core/content.dart';
 import '../core/play.dart';
+import '../core/room.dart' show prayerWord;
 import '../core/theme.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
@@ -61,7 +62,7 @@ class SalahScreen extends StatelessWidget {
                           'r/pr-$i',
                           t(p.$1, p.$2),
                           short,
-                          () => open(WatchScreen(title: t('صلاة ${p.$1}', '${p.$2} prayer'), steps: prayerSteps(app, p.$3))),
+                          () => open(WatchScreen(title: t('صلاة ${p.$1}', '${p.$2} prayer'), steps: prayerSteps(app, p.$3), moving: prayerMoving(app, p.$3))),
                         ),
                       _door('g/drop', t('الوضوء', 'Wudu'), short, () => open(WatchScreen(title: t('الوضوء كاملا', 'The whole wudu'), steps: wuduAll(app)))),
                     ],
@@ -266,17 +267,26 @@ class _PrayOrderState extends GameState<PrayOrderScreen> {
   }
 }
 
-/// A step to watch: picture, title, text, how many times, and the recording when there is one.
-typedef Watch = ({String picture, String title, String text, int times, String? line});
+/// A step to watch: picture, title, text, how many times, and the line that the teacher says when it is recorded.
+/// The words of the [prayer] are said in Arabic also when the app is in English, as many times as they are in the prayer.
+typedef Watch = ({String picture, String title, String text, int times, String? line, bool prayer});
 
 List<Watch> prayerSteps(App app, int rakahs) => [
-  for (final x in app.content.prayers[rakahs]!) (picture: x.picture(app.store.girl), title: app.t(x.ar, x.en), text: x.say, times: x.times, line: null),
+  for (final x in app.content.prayers[rakahs]!)
+    (picture: x.picture(app.store.girl), title: app.t(x.ar, x.en), text: x.say, times: x.times, line: x.say, prayer: true),
 ];
 
 List<Watch> wuduAll(App app) {
   final t = app.t, girl = app.store.girl;
   return [
-    (picture: 'g/hands', title: t('النية', 'Intention'), text: t('أنوي بقلبي وأقول بسم الله', 'I make the intention and say Bismillah'), times: 1, line: null),
+    (
+      picture: 'g/hands',
+      title: t('النية', 'Intention'),
+      text: t('أنوي بقلبي وأقول بسم الله', 'I make the intention and say Bismillah'),
+      times: 1,
+      line: 'أنوي بقلبي وأقول بسم الله',
+      prayer: false,
+    ),
     for (final (i, x) in wuduSteps.indexed)
       (
         picture: girl && (i == 3 || i == 5) ? '${x.$1}-girl' : x.$1,
@@ -284,6 +294,7 @@ List<Watch> wuduAll(App app) {
         text: t(x.$3, x.$4),
         times: i == 5 || i == 6 ? 1 : 3,
         line: x.$3,
+        prayer: false,
       ),
     (
       picture: 'g/hands',
@@ -293,9 +304,17 @@ List<Watch> wuduAll(App app) {
         'I bear witness that there is no god but Allah alone, and that Muhammad is His servant and messenger',
       ),
       times: 1,
-      line: null,
+      line: 'أشهد أن لا إله إلا الله وحده لا شريك له، وأشهد أن محمدا عبده ورسوله',
+      prayer: false,
     ),
   ];
+}
+
+/// The words between the steps of a prayer: the takbir, or that Allah hears.
+(String, String)? Function(int) prayerMoving(App app, int rakahs) {
+  final l = app.content.prayers[rakahs]!;
+  // the first step is the opening takbir itself
+  return (to) => to == 0 ? null : prayerWord(l[to - 1].pose, l[to].pose);
 }
 
 class WatchScreen extends StatefulWidget {
@@ -322,62 +341,77 @@ class _WatchState extends State<WatchScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _run();
-      _move(0);
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _begin(0));
   }
 
-  /// Shows and says the words between two steps, and how long they take.
-  int _move(int to) {
-    final w = widget.moving?.call(to);
-    if (!mounted) return 0;
-    setState(() => _word = w);
-    if (w == null) return 0;
-    _app.teacher.say([w.$1], always: true);
-    return w.$1.length < 12 ? 1700 : 2500;
-  }
+  /// Every new step or repeat ends what was going on.
+  int _turn = 0;
 
   @override
   void dispose() {
+    _turn++;
     _next?.cancel();
     _app.sound.stop();
     super.dispose();
   }
 
-  void _run() {
+  void _after(int ms, VoidCallback f) {
+    final my = _turn;
     _next?.cancel();
-    if (!mounted || !_on) return;
-    final s = widget.steps[_i];
-    if (s.line != null && _app.store.isAr) _app.teacher.say([s.line!]);
-    final ms = (2200 + s.text.length * 85 * (s.times > 1 ? 1.5 : 1)).clamp(3600, 30000).round();
-    void on() {
-      if (!mounted) return;
-      setState(() {
-        _word = null;
-        _i < widget.steps.length - 1 ? _i++ : _on = false;
-      });
-      if (_i == widget.steps.length - 1) widget.onEnd?.call();
-      _run();
-    }
-
     _next = Timer(Duration(milliseconds: ms), () {
-      if (!mounted) return;
-      final wait = _i < widget.steps.length - 1 ? _move(_i + 1) : 0;
-      wait == 0 ? on() : _next = Timer(Duration(milliseconds: wait), on);
+      if (mounted && my == _turn) f();
     });
+  }
+
+  /// First the words that are said while moving to the step, large over the picture, then the step.
+  void _begin(int to, {bool words = true, bool again = false}) {
+    if (!mounted) return;
+    _turn++;
+    final w = words ? widget.moving?.call(to) : null;
+    if (w == null) return _enter(to, again);
+    setState(() => _word = w);
+    _app.teacher.say([w.$1], always: true);
+    _after(w.$1.length < 12 ? 1700 : 2500, () => _enter(to, again));
+  }
+
+  void _enter(int to, bool again) {
+    setState(() {
+      _i = to;
+      _word = null;
+      if (to == widget.steps.length - 1) _on = _on && _heard(widget.steps[to]);
+    });
+    if (to == widget.steps.length - 1) widget.onEnd?.call();
+    _run(again: again);
+  }
+
+  bool _heard(Watch s) => s.line != null && _app.teacher.hears(s.line!, always: s.prayer);
+
+  /// Says the step and waits for the end of the recording; without a recording it waits as long as reading takes.
+  Future<void> _run({bool again = false}) async {
+    final my = ++_turn, s = widget.steps[_i], last = _i == widget.steps.length - 1;
+    _next?.cancel();
+    if (!mounted || !(_on || again)) return;
+    if (!_heard(s)) {
+      if (last || !_on) return;
+      return _after((2200 + s.text.length * 85 * (s.times > 1 ? 1.5 : 1)).clamp(3600, 30000).round(), () => _begin(_i + 1));
+    }
+    final since = DateTime.now();
+    for (var k = 0; k < (s.prayer ? s.times : 1); k++) {
+      await _app.teacher.say([s.line!], always: s.prayer);
+      if (!mounted || my != _turn) return;
+    }
+    if (last && _on) setState(() => _on = false);
+    // a very short line still leaves time to look at the picture
+    if (_on) _after((3200 - DateTime.now().difference(since).inMilliseconds).clamp(900, 3200), () => _begin(_i + 1));
   }
 
   void _go(int to) {
     _app.sound.stop();
     final forward = to > _i;
-    setState(() {
-      _i = to;
-      _word = null;
-    });
-    if (to == widget.steps.length - 1) widget.onEnd?.call();
-    _run();
-    if (forward) _move(to);
+    _turn++;
+    setState(() => _i = to);
+    // an arrow is a wish to hear the step, also when the prayer does not go on by itself
+    _begin(to, words: forward, again: true);
   }
 
   @override
@@ -424,17 +458,22 @@ class _WatchState extends State<WatchScreen> {
                             child: FitText(s.text, max: 28, min: 11, style: (z) => disp(z, w: FontWeight.w600, h: 1.5)),
                           ),
                           SizedBox(
-                            height: 34,
-                            child: s.times < 2
-                                ? null
-                                : Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      for (var i = 0; i < s.times; i++) Image.asset(img('r/ui-star'), width: 24),
-                                      const SizedBox(width: 8),
-                                      Text(t(s.times == 2 ? 'مرتان' : 'ثلاث مرات', '${s.times} times'), style: disp(18, w: FontWeight.w600)),
-                                    ],
-                                  ),
+                            height: short ? 44 : 54,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (_heard(s)) _hearAgain(app, short),
+                                  if (s.times > 1) ...[
+                                    const SizedBox(width: 14),
+                                    for (var i = 0; i < s.times; i++) Image.asset(img('r/ui-star'), width: 24),
+                                    const SizedBox(width: 8),
+                                    Text(t(s.times == 2 ? 'مرتان' : 'ثلاث مرات', '${s.times} times'), style: disp(18, w: FontWeight.w600)),
+                                  ],
+                                ],
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -464,10 +503,11 @@ class _WatchState extends State<WatchScreen> {
                         onTap: () {
                           setState(() {
                             _on = !_on;
-                            if (_on && last) _i = 0;
                           });
-                          _on ? _run() : _next?.cancel();
-                          if (!_on) _app.sound.stop();
+                          _turn++;
+                          _next?.cancel();
+                          _app.sound.stop();
+                          if (_on) last ? _begin(0) : _run();
                         },
                       ),
                       const SizedBox(width: 24),
@@ -482,6 +522,31 @@ class _WatchState extends State<WatchScreen> {
       ),
     );
   }
+
+  Widget _hearAgain(App app, bool short) => Press(
+    label: app.t('اسمع مرة أخرى', 'Hear it again'),
+    onTap: () {
+      _app.sound.stop();
+      _run(again: true);
+    },
+    child: Container(
+      height: short ? 44 : 54,
+      padding: const EdgeInsetsDirectional.fromSTEB(6, 4, 16, 4),
+      decoration: BoxDecoration(color: app.world.acc, borderRadius: BorderRadius.circular(99)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CircleAvatar(
+            radius: short ? 18 : 23,
+            backgroundColor: Colors.white,
+            child: Padding(padding: const EdgeInsets.all(5), child: Image.asset(img('r/ui-ear'))),
+          ),
+          const SizedBox(width: 8),
+          Text(app.t('اسمع مرة أخرى', 'Hear it again'), style: disp(19, h: 1.2)),
+        ],
+      ),
+    ),
+  );
 }
 
 /// The words between two steps of the prayer, large over the picture; they go away by themselves.
