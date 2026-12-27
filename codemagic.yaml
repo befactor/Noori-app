@@ -18,6 +18,29 @@ workflows:
     artifacts:
       - app/build/app/outputs/flutter-apk/app-release.apk
 
+  # The signed file for Google Play (internal testing). It only builds the file; uploading is done by hand.
+  # The key is the owner's own upload key, kept in Codemagic (Code signing identities > Android keystores).
+  rabee-android-play:
+    name: Rabee Android for Google Play (signed)
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      flutter: 3.50.4
+      java: 17
+      android_signing:
+        - ammandeal_upload
+    scripts:
+      - name: Pictures and sounds
+        script: python3 app/tool/sync_assets.py
+      - name: Packages
+        script: cd app && flutter pub get
+      - name: Checks before the build
+        script: cd app && flutter analyze && flutter test
+      - name: The signed bundle
+        script: cd app && flutter build appbundle --release && bash tool/check_bundle.sh
+    artifacts:
+      - app/build/app/outputs/bundle/release/app-release.aab
+
   # The signed iPhone build. It goes to TestFlight for the owner alone: no review, no store.
   # Needs first: the app record of com.rabeeapp.rabee in App Store Connect, and a distribution profile for
   # that id fetched into Codemagic (Code signing identities).

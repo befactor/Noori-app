@@ -36,11 +36,21 @@ android {
         checkReleaseBuilds = false
     }
 
+    // The upload key lives in Codemagic and reaches the build as these variables; it is never in this repository.
+    val uploadKey = System.getenv("CM_KEYSTORE_PATH")
+    signingConfigs {
+        if (uploadKey != null) create("upload") {
+            storeFile = file(uploadKey)
+            storePassword = System.getenv("CM_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("CM_KEY_ALIAS")
+            keyPassword = System.getenv("CM_KEY_PASSWORD")
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the upload key (trial builds) the debug key signs, and Google Play refuses such a file.
+            signingConfig = signingConfigs.getByName(if (uploadKey != null) "upload" else "debug")
         }
     }
 }
