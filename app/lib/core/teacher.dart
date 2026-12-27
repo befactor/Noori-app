@@ -9,11 +9,14 @@ class Teacher {
   final Sound sound;
   final AppStore store;
 
+  /// The number of the recording of a line; a full stop at its end is not part of it.
+  int? _file(String l) => content.sara[l] ?? content.sara[l.replaceFirst(RegExp(r'\.$'), '')];
+
   /// [always]: also when the app is in English, for the words of the prayer.
   Future<void> say(List<String> lines, {bool always = false}) async {
     if (store.muted || !(store.isAr || always)) return;
     for (final l in lines) {
-      final file = content.sara[l], part = content.teacher[l];
+      final file = _file(l), part = content.teacher[l];
       if (file != null) {
         if (!await sound.voice('assets/web/sara/$file.mp3')) return;
       } else if (part != null) {
@@ -23,8 +26,7 @@ class Teacher {
   }
 
   /// Whether a line is recorded and will be heard now.
-  bool hears(String line, {bool always = false}) =>
-      !store.muted && (store.isAr || always) && (content.sara.containsKey(line) || content.teacher.containsKey(line));
+  bool hears(String line, {bool always = false}) => !store.muted && (store.isAr || always) && (_file(line) != null || content.teacher.containsKey(line));
 
   int _n = 0;
   Future<void> praise() {

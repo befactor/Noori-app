@@ -398,8 +398,11 @@ class NameSky extends StatelessWidget {
 
 /// The names of Allah: the name of the day first, all of them behind one button.
 class NamesScreen extends StatefulWidget {
-  const NamesScreen({super.key, this.all = false});
+  const NamesScreen({super.key, this.all = false, this.first});
   final bool all;
+
+  /// The name to open at, instead of the name of the day.
+  final int? first;
   @override
   State<NamesScreen> createState() => _NamesState();
 }
@@ -408,7 +411,7 @@ class _NamesState extends State<NamesScreen> {
   late final App _app = App.read(context);
   late final _names = _app.content.names;
   late final int _today = _app.store.dayNumber % _names.length;
-  late int _i = _today;
+  late int _i = widget.first ?? _today;
   late bool _all = widget.all;
 
   @override
@@ -435,15 +438,10 @@ class _NamesState extends State<NamesScreen> {
     _say();
   }
 
-  /// Heard as soon as a recording of the name is there.
+  /// The name, then what it means where that is recorded. In English the name only: its meaning is written.
   void _say() {
     final x = _names[_i];
-    for (final l in ['${x.ar} ${x.mean}', x.ar]) {
-      if (_app.teacher.hears(l, always: true)) {
-        _app.teacher.say([l], always: true);
-        return;
-      }
-    }
+    _app.teacher.say([x.ar, if (_app.store.isAr) x.mean], always: true);
   }
 
   @override
@@ -512,6 +510,12 @@ class _NamesState extends State<NamesScreen> {
                               top: 8,
                               start: 12,
                               child: Text(t('اسم اليوم', 'Name of the day'), style: disp(short ? 14 : 17, color: Colors.white, h: 1.3)),
+                            ),
+                          if (app.teacher.hears(x.ar, always: true))
+                            PositionedDirectional(
+                              top: 6,
+                              end: 6,
+                              child: RoundPic(picture: 'r/ui-ear', size: short ? 48 : 60, label: t('استمع', 'Listen'), onTap: _say),
                             ),
                           if (!app.store.isAr)
                             Positioned(

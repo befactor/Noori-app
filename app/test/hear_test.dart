@@ -7,6 +7,7 @@ import 'package:rabee/core/content.dart';
 import 'package:rabee/core/sound.dart';
 import 'package:rabee/core/store.dart';
 import 'package:rabee/main.dart';
+import 'package:rabee/screens/after.dart';
 import 'package:rabee/screens/day.dart';
 import 'package:rabee/screens/own.dart';
 import 'package:rabee/screens/salah.dart';
@@ -107,6 +108,25 @@ void main() {
     }
     expect(find.text(second.ar), findsNothing);
     await close(t);
+  });
+
+  testWidgets('a name of Allah is heard, then what it means where that is recorded; in English the name only', (t) async {
+    for (final (lang, i, more) in [('ar', 0, true), ('ar', 60, false), ('en', 0, false)]) {
+      final s = newStore(lang: lang), c = readContent(), x = c.names[i];
+      await open(
+        t,
+        s,
+        NamesScreen(key: UniqueKey(), first: i),
+        content: c,
+      );
+      await t.pump(const Duration(seconds: 20));
+      sound.said.clear();
+      await t.tap(find.bySemanticsLabel(lang == 'ar' ? 'استمع' : 'Listen'));
+      await t.pump(const Duration(seconds: 7));
+      await t.pump(const Duration(seconds: 7));
+      expect(sound.said, ['assets/web/sara/${c.sara[x.ar]}.mp3', if (more) 'assets/web/sara/${c.sara[x.mean.replaceAll('.', '')]}.mp3']);
+      await close(t);
+    }
   });
 
   testWidgets('something of the child\'s own goes into the day and is ticked', (t) async {

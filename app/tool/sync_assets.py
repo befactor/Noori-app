@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Copies the pictures and sounds the app uses from ../public (one source for the web app and this app)
 into assets/web, which git ignores. Run it before every build: python3 tool/sync_assets.py"""
-import pathlib, re, shutil, sys
+import json, pathlib, re, shutil, sys
 
 app = pathlib.Path(__file__).resolve().parent.parent
 src, out = app.parent / 'public', app / 'assets' / 'web'
@@ -24,7 +24,10 @@ files += [str(p.relative_to(src)) for p in sorted((src / 'img/r').glob('tf-[0-9]
 for g in ('img/h[0-9]*.webp', 'img/s[0-9]*_[0-9]*.webp', 'img/r/sh-*.webp', 'img/r/cs-*.webp', 'img/r/cp-*.webp', 'img/r/rd-*.webp', 'hs/*.mp3', 'nm/*.mp3', 'st/*.mp3', 'af_*.mp3'):
     files += [str(p.relative_to(src)) for p in sorted(src.glob(g))]
 files += [str(p.relative_to(src)) for d in ('funk', 'river') for p in sorted((src / d).rglob('*')) if p.is_file() and p.suffix != '.txt']
-files += ['dua.mp3', 'teacher.mp3'] + [f'sara/{i}.mp3' for i in range(214)]
+lines = len(json.loads((app / 'assets/data/content.json').read_text())['sara'])  # the lines of sara.js, as exported
+if lines != len(list((src / 'sara').glob('[0-9]*.mp3'))):
+    sys.exit(f'sara.js has {lines} lines but there are other recordings: run tool/export_content.mjs again')
+files += ['dua.mp3', 'teacher.mp3'] + [f'sara/{i}.mp3' for i in range(lines)]
 
 # every picture named in the code must be in the list above
 used = set()
