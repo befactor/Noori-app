@@ -18,8 +18,8 @@ import 'web_game.dart';
 
 /// The 3D games run in a web view, so they are only on phones, not in the browser copy.
 final webGames = <(String, String, String, String, Widget Function())>[
-  ('funk', 'فنك', 'Funk', 'r/ui-funk', () => const WebGameScreen.funk()),
-  ('river', 'نهر فنك', 'Funk\'s River', 'river', () => const WebGameScreen.river()),
+  ('funk', 'فنك', 'Funk', 'r/cv-funk', () => const WebGameScreen.funk()),
+  ('river', 'نهر فنك', 'Funk\'s River', 'r/cv-river', () => const WebGameScreen.river()),
 ];
 
 final roomGame = ('room', 'غرفتي', 'My room', 'r/gr-closet', () => const RoomScreen() as Widget);
@@ -108,12 +108,12 @@ class _GamesScreenState extends State<GamesScreen> {
   static const _tints = [Color(0xFFFFE7A8), Color(0xFFFFD6E5), Color(0xFFD8F5DC), Color(0xFFCDEBFF), Color(0xFFE7DBFF), Color(0xFFD2F4F0)];
 
   Widget _tile(BuildContext context, App app, (String, String, String, String, Widget Function()) g, int i) {
-    final name = app.t(g.$2, g.$3);
+    final name = app.t(g.$2, g.$3), cover = g.$4.contains('/cv-');
     return Press(
       label: name,
       onTap: () => Navigator.push(context, rise<void>(gameDoor(g))),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(6, 8, 6, 4),
+        padding: cover ? EdgeInsets.zero : const EdgeInsets.fromLTRB(6, 8, 6, 4),
         decoration: BoxDecoration(
           color: _tints[i % _tints.length],
           borderRadius: BorderRadius.circular(28),
@@ -123,17 +123,18 @@ class _GamesScreenState extends State<GamesScreen> {
         child: Column(
           children: [
             Expanded(
-              child: Floaty(
-                amount: 2,
-                tilt: .03,
-                period: Duration(milliseconds: 2600 + 170 * i),
-                child: g.$4 == 'river'
-                    ? ClipRRect(
-                        borderRadius: BorderRadius.circular(20),
-                        child: Image.asset('assets/web/river/tex/lv-jungle.webp', fit: BoxFit.cover, width: 200, height: 200),
-                      )
-                    : Image.asset(img(g.$4)),
-              ),
+              child: cover
+                  // a picture of the game itself fills the tile
+                  ? ClipRRect(
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(24), bottom: Radius.circular(12)),
+                      child: Image.asset(img(g.$4), fit: BoxFit.cover, width: double.infinity),
+                    )
+                  : Floaty(
+                      amount: 2,
+                      tilt: .03,
+                      period: Duration(milliseconds: 2600 + 170 * i),
+                      child: Image.asset(img(g.$4)),
+                    ),
             ),
             SizedBox(
               height: isShort(context) ? 36 : 44,

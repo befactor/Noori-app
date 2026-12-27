@@ -69,6 +69,12 @@ act('nmGo',()=>{NP=0;open('names')});act('nmP',v=>{NP=Math.max(0,Math.min(Math.c
 const nmShow=i=>{NI=i;see(i);modal('<div class="mo-day">'+nmBody(i)+'</div><div class="row mo-nv"><button class="btn ghost sm" data-a="nmS" data-v="-1" '+(i?'':'disabled')+'>'+t('السابق','Previous')+'</button><button class="btn sm" data-a="nmX">'+t('تم','Done')+'</button><button class="btn ghost sm" data-a="nmS" data-v="1" '+(i<NM.length-1?'':'disabled')+'>'+t('التالي','Next')+'</button></div>')};
 act('nmO',v=>{sfx('ok');nmShow(+v)});act('nmS',v=>{hush();const i=NI+ +v;if(NM[i]){sfx('tap');NP=Math.floor(i/PG);nmShow(i)}});act('nmX',()=>{hush();closeModal();keep()});
 
+/* ================= parents: the sound of the river game ================= */
+const RV=()=>Object.assign({m:'water',su:112,r:recNow()[0]},S.rv);
+const rvCard=()=>{const x=RV(),su=x.m==='surah';return '<div class="card" id="rvCard"><h2>'+t('صوت لعبة نهر فنك','The sound of Funk\'s River')+'</h2><p class="mute">'+t('تختارونه أنتم، ولا يغيره الطفل من اللعبة.','You choose it; the child cannot change it in the game.')+'</p><div class="chips">'+[['water','صوت الماء','Water'],['surah','تلاوة سورة','A surah']].map(y=>'<button class="chip '+(x.m===y[0]?'on':'')+'" data-a="rvM" data-v="'+y[0]+'" aria-pressed="'+(x.m===y[0])+'">'+t(y[1],y[2])+'</button>').join('')+'</div>'+(su?'<label class="field">'+t('السورة','Surah')+'<select id="rvS">'+Q.slice().sort((a,b)=>a.id-b.id).map(q=>'<option value="'+q.id+'"'+(q.id===+x.su?' selected':'')+'>'+t(q.ar,q.en)+'</option>').join('')+'</select></label><label class="field">'+t('القارئ','Reciter')+'<select id="rvR">'+RECS.map(r=>'<option value="'+r[0]+'"'+(r[0]===x.r?' selected':'')+'>'+t(r[2],r[3])+'</option>').join('')+'</select></label><p class="mute">'+t('تتكرر السورة أثناء اللعب، وتحتاج إلى اتصال بالإنترنت.','The surah repeats during the game and needs the internet.')+'</p>':'')+'</div>'};
+const rvSet=o=>{S.rv=Object.assign(RV(),o);save();sfx('ok');const c=$('rvCard');if(c)c.outerHTML=rvCard()};
+act('rvM',v=>rvSet({m:v}));document.addEventListener('change',e=>{if(e.target.id==='rvS')rvSet({su:+e.target.value});if(e.target.id==='rvR')rvSet({r:e.target.value})});
+
 /* ================= places in the app ================= */
 const MY=['aft','fri','names'];
 const _tip=tip;tip=function(){return V.v==='home'&&MY.includes(V.sub)?null:_tip()};
@@ -78,6 +84,7 @@ const _r=render;render=function(){if(!at('aft')){apStop();clearTimeout(ATM);ATM=
   if(V.v==='home'&&!V.sub){const tl=a.querySelector('.tiles.tl2');if(tl&&!tl.querySelector('[data-a="nmGo"]')){const g=tl.querySelector('[data-v="tafsir"]')||tl.lastElementChild,h='<button class="tile kid" style="--c:#6FB7EE" data-a="nmGo"><span class="tk"><span class="mo-tk" lang="ar">الله</span></span><b>'+t('أسماء الله','Names of Allah')+'</b><span class="mute">'+t('اسم اليوم: ','Today: ')+t(NM[nmDay()].ar,NM[nmDay()].en)+'</span></button>';if(g)g.insertAdjacentHTML('afterend',h)}
     if(isFri()&&!a.querySelector('#frCard')){const j=$('jcard2')||a.querySelector('.card');if(j)j.insertAdjacentHTML('beforebegin',frCard())}}
   if(V.v==='habits'){const c=$('rbAdh');if(c&&!$('apCard'))c.insertAdjacentHTML('afterend',apCard()+frCard())}
+  if(V.v==='parent'&&ptab==='set'&&!$('rvCard')){const c=$('rbSc')||a.querySelector('.card');if(c)c.insertAdjacentHTML('afterend',rvCard())}
   if(V.v==='games'&&V.sub==='salah'){const b=[...a.children].find(x=>x.dataset.a==='slGo');if(b&&!a.querySelector('[data-a=apGo]')&&a.querySelector('.sl-c.sh'))b.insertAdjacentHTML('beforebegin','<button class="btn" data-a="apGo">'+t('أذكار بعد الصلاة','Adhkar after the prayer')+'</button>')}};
 if($('splash').hidden)render();
 })();

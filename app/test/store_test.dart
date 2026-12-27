@@ -263,4 +263,13 @@ void main() {
     now = DateTime(2026, 12, 26, 10);
     expect((s.fridayDone('ghusl'), s.daysToFriday, s.afterRounds), (false, 6, 0));
   });
+
+  test('the parents choose what is heard in the river game: the water or one surah', () {
+    final c = readContent(), s = newStore();
+    expect(s.riverSound(c), {'snd': 'water'});
+    s.setRiver(surah: true, su: 112, reciter: c.reciters[1].key);
+    expect(s.riverSound(c), {'snd': 'surah', 'su': '112', 'n': '4', 'rb': 'https://everyayah.com/data/${c.reciters[1].folder}/'});
+    s.setRiver(surah: false);
+    expect(s.riverSound(c), {'snd': 'water'});
+  });
 }

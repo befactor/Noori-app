@@ -137,7 +137,9 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
               Expanded(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Row(children: [for (var i = 0; i < AppStore.adhkarADay; i++) WinStar(on: i < five, size: short ? 34 : 44)]),
+                  child: Row(
+                    children: [for (var i = 0; i < AppStore.adhkarADay; i++) WinStar(on: i < five, size: short ? 34 : 44)],
+                  ),
                 ),
               ),
               _side('r/pr-1', t('سنن الجمعة', 'Friday'), short, const FridayScreen()),

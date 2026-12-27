@@ -35,6 +35,10 @@ an answer (sound, motion) to every touch; no more than two touches from opening 
 | Listening race for children who do not read (`rmode`) | done | rabee.js LRace |
 | Surah meanings (`meanings.dart`, `tf`), from the lesson and the surah map | done | tafsir.js |
 | Own things in the day (`custom`), goal with the parents' prize (`fg`, prize in `prize`), weekly reward (`rewards`, `rewW`, `rewP`, `pending`): `own.dart` | done | rabee2.js, index.html |
+| Decoration sets of the room (`widgets/decor.dart`): fixed places, one touch (`dec`, `ds`) | done | day.js |
+| Pages to print and three tables (`printables.dart`, pictures by `tool/make_sheets.mjs`), behind the parents' code | done | sheets.js |
+| Adhkar after the prayer (`log.ap`), Friday (`log.fr`), names of Allah (`nms`): `after.dart` | done | additions.js, more.js |
+| Parents' profile (`rabee.app` `parent`), sound of the river game (`rv`): parents.dart | done | more.js |
 | Stickers, certificate, weekly report, screen time, reminders | after | |
 | Subscriptions: one free week, 5 JD monthly, 25 JD yearly, 50 JD once | after | |
 

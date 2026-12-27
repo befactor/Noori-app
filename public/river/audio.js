@@ -1,9 +1,10 @@
 // all sound is synthesised here: water, wind and short effects. no music.
-let A=null,M=null,wn=null,wg=null,wf=null;export let muted=false;
-export function mute(v){muted=v;if(M)M.gain.value=v?0:.8}
-export function audioOn(){if(A){if(A.state==='suspended')A.resume();return}try{A=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}M=A.createGain();M.gain.value=muted?0:.8;M.connect(A.destination);const n=A.sampleRate*3,b=A.createBuffer(1,n,A.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;l=(l+.04*w)/1.04;d[i]=l*4+w*.12}const f=2000;for(let i=0;i<f;i++)d[i]=d[i]*(i/f)+d[n-f+i]*(1-i/f);
+let A=null,M=null,wn=null,wg=null,wf=null;export let muted=false;import {SURAH} from './surah.js';const LV=SURAH?.26:.8; // effects stay soft under the recitation
+
+export function mute(v){muted=v;if(M)M.gain.value=v?0:LV}
+export function audioOn(){if(A){if(A.state==='suspended')A.resume();return}try{A=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}M=A.createGain();M.gain.value=muted?0:LV;M.connect(A.destination);const n=A.sampleRate*3,b=A.createBuffer(1,n,A.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;l=(l+.04*w)/1.04;d[i]=l*4+w*.12}const f=2000;for(let i=0;i<f;i++)d[i]=d[i]*(i/f)+d[n-f+i]*(1-i/f);
   wn=A.createBufferSource();wn.buffer=b;wn.loop=true;wn.loopEnd=(n-2000)/A.sampleRate;wf=A.createBiquadFilter();wf.type='bandpass';wf.frequency.value=700;wf.Q.value=.4;wg=A.createGain();wg.gain.value=0;wn.connect(wf);wf.connect(wg);wg.connect(M);wn.start();chirp()}
-export function audioWater(k,v=15){if(!A)return;const t=A.currentTime;wg.gain.setTargetAtTime(k*.30,t,.12);wf.frequency.setTargetAtTime(420+v*26*k,t,.15)}
+export function audioWater(k,v=15){if(!A||SURAH)return;const t=A.currentTime;wg.gain.setTargetAtTime(k*.30,t,.12);wf.frequency.setTargetAtTime(420+v*26*k,t,.15)}
 function tone(f0,f1,d,g,type='sine',dl=0){if(!A)return;const t=A.currentTime+dl,o=A.createOscillator(),q=A.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);q.gain.setValueAtTime(.0001,t);q.gain.exponentialRampToValueAtTime(g,t+.012);q.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(q);q.connect(M);o.start(t);o.stop(t+d+.05)}
 function noise(d,f0,f1,g,dl=0){if(!A)return;const t=A.currentTime+dl,s=A.createBufferSource(),f=A.createBiquadFilter(),q=A.createGain();s.buffer=wn.buffer;f.type='bandpass';f.Q.value=.6;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);q.gain.setValueAtTime(.0001,t);q.gain.exponentialRampToValueAtTime(g,t+.03);q.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(q);q.connect(M);s.start(t,Math.random());s.stop(t+d+.05)}
 const claps=n=>{for(let i=0;i<n;i++){const d=i*.09+Math.random()*.05;noise(.06,1500,1100,.3+Math.random()*.25,d);noise(.05,2400,1400,.2,d+.012)}};

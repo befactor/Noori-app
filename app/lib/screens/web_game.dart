@@ -35,9 +35,13 @@ class _WebGameState extends State<WebGameScreen> {
   }
 
   Future<void> _open() async {
-    final s = App.read(context).store;
+    final app = App.read(context), s = app.store;
     try {
-      final url = await _files.open('${widget.game}/index.html', {'l': s.lang, 'p': s.name.isEmpty ? 'me' : s.name});
+      final url = await _files.open('${widget.game}/index.html', {
+        'l': s.lang,
+        'p': s.name.isEmpty ? 'me' : s.name,
+        if (widget.game == 'river') ...s.riverSound(app.content),
+      });
       final c = WebViewController.fromPlatformCreationParams(
         WebViewPlatform.instance is WebKitWebViewPlatform
             ? WebKitWebViewControllerCreationParams(allowsInlineMediaPlayback: true, mediaTypesRequiringUserAction: const {})
@@ -88,7 +92,9 @@ class _WebGameState extends State<WebGameScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Floaty(child: Image.asset(img('r/ui-funk'), width: 190)),
+                      Floaty(
+                        child: ClipRRect(borderRadius: BorderRadius.circular(34), child: Image.asset(img('r/cv-${widget.game}'), width: 230)),
+                      ),
                       const SizedBox(height: 14),
                       Text(
                         _failed ? t('لم تفتح اللعبة. جرب مرة أخرى', 'The game did not open. Try again') : t('فنك قادم...', 'Funk is coming...'),

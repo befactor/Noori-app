@@ -924,6 +924,11 @@ void main() {
           await open(t, size, all, const ParentsScreen(key: ValueKey('me'), tab: 0));
           fits(t);
           await picture(t, n('11-parents-me'));
+          all.setRiver(surah: true, su: 78);
+          await open(t, size, all, const ParentsScreen(key: ValueKey('river'), tab: 4));
+          expect(find.byType(DropdownButton<int>), findsOneWidget);
+          fits(t);
+          await picture(t, n('11-parents-river'));
           await open(t, size, all, const ParentsScreen(key: ValueKey('all')));
           fits(t);
           final s = busy(lang: lang)
