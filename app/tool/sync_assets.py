@@ -15,7 +15,7 @@ pics = """mascot n/bg-home n/map-tile n/ic-quran n/ic-hadith n/ic-adhkar n/ic-ga
  r/rt-nap r/rt-school r/rt-draw r/rt-kind r/rt-family r/rt-play r/rt-walk r/rt-swim r/rt-cook r/rt-sew r/rt-screen""".split()
 pics += [f'n/ic-game-{g}' for g in 'abask afoot arun balloons count ice juice next odd pairs seq wudu'.split()] + ['r/sk-star', 'r/sk-moon', 'r/sk-sun', 'r/sk-flower']
 pics += [f'r/{p}' for p in '''rm-dates rm-dua rm-iftar rm-m0 rm-m1 rm-m2 rm-m3 rm-night rm-suhoor rm-taraweeh ed-clothes ed-gift ed-takbir ed-visit tm-night'''.split()]
-pics += [f'r/{p.stem}' for k in ('gr', 'dy', 'ho') for p in sorted((src / 'img/r').glob(k + '-*.webp'))] + ['r/rt-garden', 'mapbg'] + [f'r/hb-{x}-bg' for x in 'sew read cook garden pool'.split()]
+pics += [f'r/{p.stem}' for k in ('gr', 'dy', 'ho', 'bo', 'br', 'ty') for p in sorted((src / 'img/r').glob(k + '-*.webp'))] + ['r/gd-sun', 'r/rt-garden', 'mapbg'] + [f'r/hb-{x}-bg' for x in 'sew read cook garden pool'.split()]
 pics += [f'r/ps-{i}-{g}' for i in range(1, 9) for g in 'bg']
 pics += [f'g/{p.stem}' for p in sorted((src / 'img/g').glob('*.webp')) if p.stem not in ('lamp', 'night')]
 pics += [f'r/ch-{g}{i}{h}' for g in 'bg' for i in range(1, 5) for h in ('', '-h')]
@@ -24,7 +24,7 @@ files += [str(p.relative_to(src)) for p in sorted((src / 'img/r').glob('tf-[0-9]
 for g in ('img/h[0-9]*.webp', 'img/s[0-9]*_[0-9]*.webp', 'img/r/sh-*.webp', 'img/r/cs-*.webp', 'img/r/cp-*.webp', 'img/r/rd-*.webp', 'hs/*.mp3', 'nm/*.mp3', 'st/*.mp3', 'af_*.mp3'):
     files += [str(p.relative_to(src)) for p in sorted(src.glob(g))]
 files += [str(p.relative_to(src)) for d in ('funk', 'river') for p in sorted((src / d).rglob('*')) if p.is_file() and p.suffix != '.txt']
-files += ['dua.mp3', 'teacher.mp3'] + [f'sara/{i}.mp3' for i in range(155)]
+files += ['dua.mp3', 'teacher.mp3'] + [f'sara/{i}.mp3' for i in range(202)]
 
 # every picture named in the code must be in the list above
 used = set()
