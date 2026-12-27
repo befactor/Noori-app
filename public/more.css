@@ -28,3 +28,4 @@
 .mo-tk{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#3B9FE0,#1B5FA8);color:#FFE39A;font:800 25px/1 var(--disp);box-shadow:inset 0 0 0 4px #FFD76A}
 @media(max-width:350px){.mo-sky b{font-size:42px}.mo-n b{font-size:17px}.mo-tx{font-size:26px}.mo-tx.lg{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.mo-ring{transition:none}}
+.mo-end .btn{min-width:200px}.mo-of>*{margin:0}.mo-of .btn{width:100%}

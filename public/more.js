@@ -23,8 +23,9 @@ const apStop=()=>{if(APL){APL.pause();APL=null}};
 const cur=()=>{if(AI!=null)return AI;const i=AP.findIndex(x=>got(x)<x.n);return i<0?0:i};
 const beads=(n,k)=>{const r=n>9?88:84,b=n>9?7.4:13;return '<svg viewBox="0 0 200 200" aria-hidden="true">'+(n>1?'<circle cx="100" cy="100" r="'+r+'" class="mo-st"/>':'')+[...Array(n)].map((_,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return '<circle cx="'+(100+r*Math.cos(a)).toFixed(1)+'" cy="'+(100+r*Math.sin(a)).toFixed(1)+'" r="'+b+'" class="mo-b'+(i<k?' on':'')+'"/>'}).join('')+'</svg>'};
 const apDone=()=>ap().d;
-function aftPage(){const i=cur(),x=AP[i],k=got(x),d=apDone(),rec=x.k==='kursi'||qr(x);
+function aftPage(){const d=apDone();
   if(AI===-1)return bar('أذكار بعد الصلاة','Adhkar after the prayer')+'<div class="card mo-end"><div class="rb-big">'+pic('rt-adhkar','📿')+'</div><h2>'+t('تقبل الله منك'+nm(),'May Allah accept from you'+nm())+'</h2><p>'+t('أكملت أذكار الصلاة.','You finished the adhkar of the prayer.')+'</p>'+fives(d)+'<button class="btn" data-a="moBack">'+t('تم','Done')+'</button><button class="btn ghost" data-a="apAg">'+t('أقولها من جديد','Say them again')+'</button></div>';
+  const i=cur(),x=AP[i],k=got(x),rec=qr(x);
   return bar('أذكار بعد الصلاة','Adhkar after the prayer','<span class="pill go">'+num(i+1)+'/'+num(AP.length)+'</span>')+
   '<div class="mo-steps">'+AP.map((y,j)=>'<button class="'+(got(y)>=y.n?'on':'')+(j===i?' cur':'')+'" data-a="apI" data-v="'+j+'" aria-label="'+num(j+1)+'"></button>').join('')+'</div>'+
   '<div class="card mo-ap"><div class="mo-tx '+(rec?'q':x.ar.length>60?'lg':'')+(x.k==='kursi'?' k':'')+'" lang="ar" dir="rtl">'+(rec?'<small>'+t({kursi:'آية الكرسي',q112:'سورة الإخلاص',q113:'سورة الفلق',q114:'سورة الناس'}[x.k],x.en)+'</small>':'')+apText(x)+'</div>'+
@@ -42,7 +43,7 @@ act('apAu',()=>{if(APL){apStop();render();return}hush();const x=AP[cur()],a=APL=
 const apCard=()=>'<button class="card rm-g" id="apCard" data-a="apGo">'+pic('rt-pray','🕌','rm-i')+'<span><b>'+t('أذكار بعد الصلاة','Adhkar after the prayer')+'</b><small>'+t('قلتها اليوم بعد ','Said today after ')+num(apDone())+t(' من 5 صلوات',' of 5 prayers')+'</small></span></button>';
 /* offered when a prayer of today is ticked; when several are ticked one after the other, once */
 const sumP=()=>{const l=S.log[day()];return l&&l.p?l.p.filter(Boolean).length:0};let PS=null,PT=0;
-const offer=()=>{if(Date.now()-PT<12e5||$('modal').innerHTML||!$('splash').hidden||!(V.v==='habits'||V.v==='home'&&!V.sub))return;PT=Date.now();modal('<div class="rb-big">'+pic('rt-adhkar','📿')+'</div><h2>'+t('تقبل الله صلاتك'+nm(),'May Allah accept your prayer'+nm())+'</h2><p>'+t('هيا نقول أذكار بعد الصلاة.','Let us say the adhkar after the prayer.')+'</p><button class="btn" data-a="apGo">'+t('هيا','Let us go')+'</button><button class="btn ghost" data-a="close">'+t('لاحقا','Later')+'</button>')};
+const offer=()=>{if(Date.now()-PT<12e5||$('modal').innerHTML||!$('splash').hidden||!(V.v==='habits'||V.v==='home'&&!V.sub))return;PT=Date.now();modal('<div class="mo-day mo-of"><div class="rb-big">'+pic('rt-adhkar','📿')+'</div><h2>'+t('تقبل الله صلاتك'+nm(),'May Allah accept your prayer'+nm())+'</h2><p>'+t('هيا نقول أذكار بعد الصلاة.','Let us say the adhkar after the prayer.')+'</p><button class="btn" data-a="apGo">'+t('هيا','Let us go')+'</button><button class="btn ghost" data-a="close">'+t('لاحقا','Later')+'</button></div>')};
 
 /* ================= Friday ================= */
 const wd=()=>new Date(UT(day())).getUTCDay(),isFri=()=>wd()===5,left=()=>(5-wd()+7)%7,frL=()=>(S.log[day()]||{}).fr||{},frN=()=>FR.filter(x=>frL()[x.k]).length;
