@@ -38,7 +38,7 @@ const TX=[['احفري حفرة: حركي المجرفة على التراب.','
 const spot=m=>{const k=m.p||0;return [ '<b class="h" style="--k:'+k+'">'+ho('hole')+'</b>',
    '<b class="h" style="--k:1">'+ho('hole')+'</b>'+[...Array(4)].map((_,i)=>i<k*4?'<i class="sd" style="left:'+(38+i*8)+'%"></i>':'').join(''),
    '<b class="h" style="--k:'+(1-k*.6)+'">'+ho('hole')+'</b><b class="md" style="--k:'+k+'">'+ho('mound')+'</b>',
-   '<b class="md" style="--k:1">'+ho('mound')+'</b><b class="wt" style="--k:'+k+'"></b><b class="sp" style="--k:'+Math.max(0,(k-.35)/.65)+'">'+ho('sprout')+'</b>',
+   '<b class="md" style="--k:'+(1-Math.max(0,(k-.35)/.65))+'">'+ho('mound')+'</b><b class="wt" style="--k:'+k+'"></b><b class="sp" style="--k:'+Math.max(0,(k-.35)/.65)+'">'+ho('sprout')+'</b>',
    '<b class="sp" style="--k:'+(1-k)+'">'+ho('sprout')+'</b><b class="bd" style="--k:'+(k<.6?k/.6:0)+'">'+ho('bud')+'</b><b class="fw" style="--k:'+Math.max(0,(k-.5)*2)+'">'+flw(m.n%6)+'</b>'][m.s]};
 X.plant={init:()=>({p:0}),view(m){const L=ti('plant'),gd=(st().garden||[]);
   if(m.end)return head(L)+scene('<div class="pn-gd">'+gd.slice(-12).map(flw).join('')+'</div>'+say(t('ما أجمل حديقتي!','My garden is so lovely!'))+endCard(m),'pn');

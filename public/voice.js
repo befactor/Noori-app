@@ -3,7 +3,7 @@
    hand shows the same step. To record: every text in RV, in this order, then add them to LINES in sara.js. */
 (function(){
 'use strict';
-const RM=window.ROOM,K=window.DAY&&DAY.K;if(!RM||!K)return;
+const HAVE=new Set((window.RB_HAVE||'').split(' ')),RM=window.ROOM,K=window.DAY&&DAY.K;if(!RM||!K)return;
 const RV={takbir:'الله أكبر',tasmi:'سمع الله لمن حمده',
  pray0:'حان وقت الصلاة، هيا نتوضأ',pray1:'نلبس ثوب الصلاة',pray2:'هيا نصلي',
  meal0:'نغسل اليدين بالصابون',meal0b:'نجفف اليدين بالمنشفة',meal1:'نقول بسم الله',meal2:'نأكل لقمة لقمة',meal3:'الحمد لله',
