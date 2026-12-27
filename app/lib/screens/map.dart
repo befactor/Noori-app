@@ -7,6 +7,7 @@ import '../core/content.dart';
 import '../core/theme.dart';
 import '../widgets/kid.dart';
 import 'lesson.dart';
+import 'meanings.dart';
 
 /// The surahs as stops on a garden road. The child's character stands on the next stop.
 class MapScreen extends StatefulWidget {
@@ -87,7 +88,32 @@ class _MapScreenState extends State<MapScreen> {
               child: Row(
                 children: [
                   RoundPic(picture: 'r/ui-back', flip: s.isAr, label: app.t('رجوع', 'Back'), onTap: () => Navigator.pop(context)),
-                  const Spacer(),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Press(
+                          label: app.t('معاني السور', 'Meanings of the surahs'),
+                          onTap: () => Navigator.push(context, rise<void>(const MeaningsScreen())),
+                          child: Container(
+                            height: 56,
+                            padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 14, 4),
+                            decoration: BoxDecoration(color: Colors.white.withValues(alpha: .94), borderRadius: BorderRadius.circular(99)),
+                            child: Row(
+                              children: [
+                                Image.asset(img('r/ui-bulb'), width: 34),
+                                const SizedBox(width: 4),
+                                Text(app.t('المعاني', 'Meanings'), style: disp(19, h: 1.2)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 16, 4),
                     decoration: BoxDecoration(color: Colors.white.withValues(alpha: .94), borderRadius: BorderRadius.circular(99)),

@@ -10,6 +10,7 @@ import '../core/store.dart' show arabicDigits;
 import '../core/theme.dart';
 import '../widgets/kid.dart';
 import '../widgets/pin.dart';
+import 'meanings.dart';
 import 'race.dart';
 
 class LessonScreen extends StatefulWidget {
@@ -399,55 +400,11 @@ class _LessonScreenState extends State<LessonScreen> {
     return const _Waves();
   }
 
-  void _meaning(App app, Lesson l) {
+  /// The lesson waits while the child reads what the surah means.
+  Future<void> _meaning(App app, Lesson l) async {
     if (!l.paused) l.togglePause();
-    final s = widget.surah, words = s.words.where((w) => w.$1 == l.cur + 1).toList();
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (c) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Panel(
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
-                    child: Image.asset(img('r/tf-${s.id}'), height: MediaQuery.sizeOf(c).height * .24, errorBuilder: (_, _, _) => const SizedBox()),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(app.t(s.sumAr ?? '', s.sumEn ?? ''), textAlign: TextAlign.center, style: txt(18, h: 1.7)),
-                  for (final w in words)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(
-                              text: '${w.$2}: ',
-                              style: disp(20, color: app.world.pri),
-                            ),
-                            TextSpan(text: w.$3, style: txt(18)),
-                          ],
-                        ),
-                        textDirection: TextDirection.rtl,
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  const SizedBox(height: 14),
-                  BigButton(text: app.t('فهمت', 'Got it'), picture: 'r/ui-check', height: 66, onTap: () => Navigator.pop(c)),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    ).whenComplete(() {
-      if (mounted && l.paused) l.togglePause();
-    });
+    await Navigator.push(context, rise<void>(MeaningScreen(surah: widget.surah)));
+    if (mounted && l.paused) l.togglePause();
   }
 }
 

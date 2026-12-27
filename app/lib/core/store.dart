@@ -250,6 +250,12 @@ class AppStore extends ChangeNotifier {
   }
 
   bool storyRead(int i) => _map(_c, 'st')['$i'] == 1;
+  bool meaningRead(int surah) => _map(_c, 'tf')['$surah'] == 1;
+  void readMeaning(int surah) {
+    _map(_c, 'tf')['$surah'] = 1;
+    _save();
+  }
+
   bool companionRead(int i) => _map(_c, 'cs')['$i'] == 1;
   void readStory(int i) {
     _map(_c, 'st')['$i'] = 1;
