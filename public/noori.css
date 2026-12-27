@@ -330,3 +330,11 @@ body:has(#modal .card) :is(.cheer,.conf){display:none}
 #app .bkd i.on{background:var(--n-pri);border-color:var(--n-pri)}
 /* Keep important story objects visible */
 .scn img:is([src$="/s0_0.webp"],[src$="/s3_0.webp"]) + .sav{inset:12px auto auto 12px}
+
+/* the child's age: a field to type in, and quick numbers */
+.age-r{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.age-r button{min-height:44px;padding:0;border:2px solid var(--n-line);border-radius:14px;background:#fff;color:var(--n-ink);font:800 18px var(--disp);cursor:pointer}
+.age-r button.on{background:var(--n-pri);border-color:var(--n-pri);color:#fff}
+.age-m{margin:0;font-weight:700;color:#B3261E}.age-m:empty{display:none}
+#cAge,#kidAge{text-align:center;font-size:20px!important;font-weight:800}
+#cAge[aria-invalid=true],#kidAge[aria-invalid=true]{border-color:#B3261E!important}

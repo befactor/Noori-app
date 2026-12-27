@@ -15,7 +15,7 @@
 .dy-pk{position:absolute;inset:20% 3% 8%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:center}.dy-pk button{border:0;border-radius:22px;background:radial-gradient(#fffef2,#ffeec0);box-shadow:0 5px 0 #E3B9A0;padding:10px 4px;display:grid;justify-items:center;gap:6px;font:inherit;color:#3B2140;cursor:pointer;animation:dypop .5s backwards}.dy-pk .gr-th{width:min(25vw,130px);height:min(25vw,130px);border-radius:0}.dy-pk b{font:700 14.5px/1.35 var(--body);min-height:2.7em;display:grid;place-items:center}
 /* cooking */
 .dy-s.pk{background-image:url(img/r/hb-cook-bg.webp)!important;background-size:cover;background-position:center 0}
-.pk-bowl{position:absolute;z-index:3;left:50%;bottom:1%;width:min(44%,190px);transform:translateX(-50%);display:block}.pk-bowl img{width:100%;display:block;filter:drop-shadow(0 6px 5px #0003)}
+.pk-bowl{position:absolute;z-index:3;left:50%;bottom:1%;width:min(54%,230px);transform:translateX(-50%);display:block}.pk-bowl img{width:100%;display:block;filter:drop-shadow(0 6px 5px #0003)}
 .fl{position:absolute;left:15%;top:16%;width:70%;height:22%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#FFF4CF,#F6D487 70%);transform:scale(var(--f,0));transition:transform .4s;opacity:calc(var(--f)*2);--m:0}
 .pk-bowl .fl::after{content:"";position:absolute;inset:12% 18%;border-radius:50%;border:3px solid #E9BD67;border-inline-start-color:#0000;transform:rotate(calc(var(--m)*1800deg))}
 .dy-tool.wk{width:min(40%,170px);left:56%;top:58%;transform:translate(-22%,-84%)}
@@ -91,3 +91,35 @@
 .hd-en{background:var(--n-bg1);border-radius:16px;padding:10px 14px;margin:0}.sh-tk{position:absolute;inset:auto 4% 6%;z-index:5;background:#0B6B5EF2;color:#fff;border-radius:22px;padding:10px 12px;font:800 clamp(26px,8vw,38px)/1.5 var(--disp);text-align:center;animation:shtk 1.5s both;box-shadow:0 8px 18px #0003}.sh-tk small{display:block;font:700 17px/1.4 var(--body)}.sh-v{position:relative}@keyframes shtk{0%{transform:scale(.6);opacity:0}16%{transform:scale(1.06);opacity:1}26%{transform:none}86%{opacity:1}100%{opacity:0}}
 .page.sm-ar{font-size:20px!important;line-height:1.9!important;padding:12px 16px!important}
 .pn-sp>:is(.h,.md){inset:20% 0 -20%}.pn-sp .sd{top:62%}.pn-sp .wt{inset:62% 4% -4%}
+
+.pk-bowl canvas,.pk-cake canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+/* the whisk's class is also the week row's: keep it one block, wires down in the bowl */
+#app .dy-tool.wk{display:block;padding:0;margin:0;transform:translate(-26%,-74%)}#app .dy-tool.wk img{display:block;transform:rotate(180deg)}
+/* hear the words of the prayer again, or stop them */
+#app .sh-au{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;font-size:18px}.sh-au svg{width:28px;height:28px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.sh-au .a,.sh-au .q{fill:currentColor}.sh-au .q,.sh-au.on .w{display:none}.sh-au.on .q{display:block}
+#app .sh-au.on{background:#FFF1C9;border-color:var(--n-gold)}
+/* the watched prayer fills the screen: the picture takes what the words and the buttons leave */
+body.sl-one .sh{display:flex;flex-direction:column;gap:8px;height:calc(100svh - 74px);min-height:0;padding-block:10px 12px}body.sl-one .sh:has(+.btn){height:calc(100svh - 146px)}
+body.sl-one .sh>*{flex:none}body.sl-one .sh .sh-v{flex:1 1 0;height:auto!important;min-height:84px}
+body.sl-one #app .sh .sl-d{margin:0;padding:8px 12px}body.sl-one #app .sh .sl-d.lg{font-size:17px;line-height:1.65}body.sl-one #app .sh .sl-d.xl{font-size:16px!important;line-height:1.6!important}
+.sh-r{display:flex;gap:8px}.sh-r:empty{display:none}#app .sh-r .btn{flex:1;min-width:0;min-height:48px;padding:4px 8px;font-size:15px;line-height:1.35}
+@media(max-height:620px){body.sl-one .sh{gap:5px;height:calc(100svh - 68px);padding-block:6px 8px}body.sl-one .sh-t{display:flex;justify-content:center;align-items:baseline;gap:10px}body.sl-one .sh-t b{font-size:18px}body.sl-one .sh-n{min-height:0}body.sl-one #app .sh .sl-d{padding:4px 8px;font-size:16px;line-height:1.5}body.sl-one #app .sh .sl-d.lg,body.sl-one #app .sh .sl-d.xl{font-size:14px!important;line-height:1.5!important}#app .sh-r .btn{font-size:13.5px;min-height:44px}.sh-r svg{width:22px;height:22px}}
+
+/* decorations stand on the room's picture itself, whatever the size of the scene: .dc-l has the picture's own box (3:4, cover, centre 78%) */
+.dc-w{position:absolute;inset:0;container-type:size;pointer-events:none;z-index:0}.dc-l{--w:max(100cqw,75cqh);position:absolute;width:var(--w);height:calc(var(--w)*4/3);left:calc((100cqw - var(--w))*.5);top:calc((100cqh - var(--w)*4/3)*.78)}
+.dc-p{position:absolute;aspect-ratio:1;transform:translateX(-50%)}.dc-p i{position:absolute;inset:0}.dc-p img{width:100%;height:100%;object-fit:contain;display:block}
+.dc-p:is(.wall,.shelf,.hang) img{filter:drop-shadow(0 3px 3px #4a2a1a55)}.dc-p.onf::before{content:"";position:absolute;left:4%;right:4%;bottom:-3%;height:20%;border-radius:50%;background:radial-gradient(#5a321a80,#5a321a00 70%)}.dc-p:is(.sill,.bed)::before{content:"";position:absolute;left:10%;right:10%;bottom:0;height:12%;border-radius:50%;background:radial-gradient(#5a321a70,#5a321a00 70%)}
+.gr-s.am .dc-l{filter:brightness(1.02)}.gr-s.nt .dc-l{filter:brightness(.8) saturate(.9)}
+.dc-w.nw .dc-p{animation:dcin .5s backwards}.dc-w.nw .dc-p:nth-child(2){animation-delay:.08s}.dc-w.nw .dc-p:nth-child(3){animation-delay:.16s}.dc-w.nw .dc-p:nth-child(4){animation-delay:.24s}.dc-w.nw .dc-p:nth-child(5){animation-delay:.32s}.dc-w.nw .dc-p:nth-child(n+6){animation-delay:.4s}@keyframes dcin{from{opacity:0;translate:0 -18px}}
+.dc-t{flex:1;min-width:0;display:grid;gap:7px}.dc-s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.dc-s button,.dc-o button{border:0;border-radius:14px;background:var(--n-bg1);cursor:pointer;min-width:0;padding:4px;color:#17334B}
+.dc-s button{display:grid;justify-items:center;border-radius:18px}.dc-s span{display:flex;justify-content:center}.dc-s i{width:38px;height:38px;margin-inline:-5px}.dc-s img{width:100%;height:100%;object-fit:contain;display:block}.dc-s b{font:700 14px/1.35 var(--body)}
+.dc-o{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.dc-o button{min-height:44px;display:grid;place-items:center;padding:2px}.dc-o i{width:36px;height:36px}.dc-o img{width:100%;height:100%;object-fit:contain;display:block}.dc-t .nx{box-shadow:inset 0 0 0 3px #3FB56B;background:#DFF7E4}
+#app .dc-t .btn{min-height:46px;padding:4px;font-size:18px}
+.bo-dc{inset-inline-end:auto;inset-inline-start:8px}.bo-dc.hi{bottom:84px}
+@media(max-height:620px){.dc-t{gap:4px}.dc-s i{width:26px;height:26px}.dc-s b{font-size:12.5px}.dc-o i{width:30px;height:30px}#app .dc-t .btn{min-height:44px}}
+/* while decorating, the whole room is seen */
+#app .gr-s.dcv{align-self:center;width:auto;max-width:100%;aspect-ratio:3/4}
+#app .gr-s.dcv .gr-say{top:auto;bottom:6px}
+.dc-p.rugl::before{bottom:10%!important}.dc-p.rugl{margin-bottom:-2%}
+#app .dc-o button,#app .dc-s button{min-width:0!important}
+@media(max-height:560px){#app .gr-s.dcv .gr-say{display:none}#app .dc-o button{min-height:40px}#app .dc-o{gap:4px}}

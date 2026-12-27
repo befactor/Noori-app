@@ -24,7 +24,7 @@ files += [str(p.relative_to(src)) for p in sorted((src / 'img/r').glob('tf-[0-9]
 for g in ('img/h[0-9]*.webp', 'img/s[0-9]*_[0-9]*.webp', 'img/r/sh-*.webp', 'img/r/cs-*.webp', 'img/r/cp-*.webp', 'img/r/rd-*.webp', 'hs/*.mp3', 'nm/*.mp3', 'st/*.mp3', 'af_*.mp3'):
     files += [str(p.relative_to(src)) for p in sorted(src.glob(g))]
 files += [str(p.relative_to(src)) for d in ('funk', 'river') for p in sorted((src / d).rglob('*')) if p.is_file() and p.suffix != '.txt']
-files += ['dua.mp3', 'teacher.mp3'] + [f'sara/{i}.mp3' for i in range(202)]
+files += ['dua.mp3', 'teacher.mp3'] + [f'sara/{i}.mp3' for i in range(214)]
 
 # every picture named in the code must be in the list above
 used = set()
