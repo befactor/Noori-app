@@ -1,0 +1,29 @@
+/* Rabee: the room and the boys' day guided for a child who does not read yet: what to do now, in short lines said in Sara's voice.
+   "We" sentences, so the same recording suits a girl and a boy. A line that has no recording yet is simply not said; the moving
+   hand shows the same step. To record: every text in RV, in this order, then add them to LINES in sara.js. */
+(function(){
+'use strict';
+const RM=window.ROOM,K=window.DAY&&DAY.K;if(!RM||!K)return;
+const RV={takbir:'الله أكبر',tasmi:'سمع الله لمن حمده',
+ pray0:'حان وقت الصلاة، هيا نتوضأ',pray1:'نلبس ثوب الصلاة',pray2:'هيا نصلي',
+ meal0:'نغسل اليدين بالصابون',meal0b:'نجفف اليدين بالمنشفة',meal1:'نقول بسم الله',meal2:'نأكل لقمة لقمة',meal3:'الحمد لله',
+ teeth0:'ننظف الأسنان بالفرشاة',teeth1:'نتمضمض بالماء',
+ sleep0:'نقول دعاء النوم',sleep1:'نطفئ المصباح',sleep2:'تصبحون على خير',
+ cook0:'نضع المقادير في الوعاء',cook1:'نخلط العجين',cook2:'ندخل العجين إلى الفرن',cook4:'نزين الكعكة',
+ plant0:'نحفر حفرة بالمجرفة',plant1:'نضع البذور في الحفرة',plant2:'نغطي البذور بالتراب',plant3:'نسقي البذور بالماء',plant4:'نضع الشمس في السماء',
+ swim:'نسبح إلى نجوم البحر',closet:'نعيد كل شيء إلى مكانه',dress:'هيا نلبس ملابسنا',
+ comb:'نمشط الشعر',wash0:'نضع الملابس في الغسالة',wash1:'نضيف الصابون',wash3:'ننشر الملابس لتجف',wash4:'نكوي الفستان',sky:'ماذا نلبس لهذا الجو',
+ gift0:'نختار هدية لجدتي',gift1:'نضع الهدية في العلبة',gift2:'نختار ورق التغليف',tea:'نصب الشاي لجدتي',rab:'نطعم الأرنب ونسقيه',deco:'نزين الغرفة',box:'نختار هدية هذا الأسبوع',
+ wake:'طلع الصباح، هيا نستيقظ',soap:'نضع الصابون على الوجه',dry:'نجفف الوجه بالمنشفة',bag:'نجهز حقيبة المدرسة',dua:'نقول بسم الله توكلت على الله',school:'نمشي إلى المدرسة',ball:'ندفع الكرة إلى المرمى'};
+/* which line belongs to what is on the screen */
+const line=m=>{const s=m.s||0;if(m.end)return 'أحسنت';switch(m.k){
+ case'meal':return s===0?(m.w?RV.meal0b:RV.meal0):s===1?RV.meal1:RV.meal2;
+ case'bwake':return s>1?RV.meal3:RV.wake;case'bwash':return[ 'أغسل وجهي',RV.soap,'أغسل وجهي',RV.dry,RV.comb][s];case'bdress':return RV.dress;case'bbag':return RV.bag;case'bschool':return s?RV.school:RV.dua;case'bball':return RV.ball;
+ case'comb':return s?'':RV.comb;case'cook':case'plant':case'pray':case'teeth':case'sleep':case'wash':case'gift':return RV[m.k+s]||'';default:return RV[m.k]||''}};
+let LAST='';
+const _r=render;render=function(){_r();if(V.v!=='games'||V.sub!=='room'){LAST='';return}const m=RM.m;if(!m){LAST='';return}
+  const l=line(m),k=m.k+':'+(m.s||0)+(m.w||'')+(m.end||'');if(k===LAST)return;LAST=k;if(S.lang==='ar'&&l&&window.saraHas&&saraHas(l))setTimeout(()=>{if(RM.m===m&&LAST===k)sayL(l,'ar',()=>{})},350);
+  /* steps that are pressed, not dragged: the hand shows the button */
+  if(!document.querySelector('#app .dy-i[data-i],#dyTool'))K.hand(()=>document.querySelector('.dy-st.nx,.dy-ok,.dy-lamp,.dy-gb,.bo-nx,.dy-pk button,.dy-w.go'),null,2600)};
+window.RVOICE={RV,line};
+})();

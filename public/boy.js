@@ -32,7 +32,7 @@ function page(){const tm=RM.tm,T=RM.TMS,n=nx(tm),bg=['am','pm','pm','pm','nt'][t
     '<button class="bo-cl" data-a="dyGo" data-v="bdress:9">'+im('hb-clothes')+'<b>'+t('ملابسي','Clothes')+'</b></button>'+(!n&&tm<4?'<button class="gr-go" data-a="grT" data-v="'+(tm+1)+'">'+t(['الظهر','العصر','المغرب','الليل'][tm],['Noon','Afternoon','Evening','Night'][tm])+'</button>':'')+'</div>';
   return tb+sc+'<div class="bo-w n'+D[tm].length+'">'+D[tm].map((x,i)=>btn(x,(did(x[0])?'ok':'')+(x===n?' nx':''),'<em>'+num(i+1)+'</em>'+x[3]+'<b>'+t(x[4],x[5])+'</b>')).join('')+'</div>'}
 /* a small hand shows the next step to a child who does not read yet */
-const _r=render;render=function(){_r();if(V.v==='games'&&V.sub==='room'&&!RM.m&&avOf(S).g!=='girl')K.hand(()=>document.querySelector('.bo-w .nx'),null,2200)};
+const _r=render;render=function(){_r();if(V.v==='games'&&V.sub==='room'&&!RM.m)K.hand(()=>document.querySelector('.bo-w .nx,.gr-go')||document.querySelector('.gr-hb button:not(.ok)'),null,2600)};
 /* after a step: straight on to the next one */
 const end=m=>{const tm=RM.tm,l=D[tm],key=m.k+(['pray','meal','teeth','bdress'].includes(m.k)?m.v:''),i=l.findIndex(x=>x[0]===key),n=l.slice(i+1).find(x=>!did(x[0]))||nx(tm),
   b=n?btn(n,'btn bo-nx',n[3]+'<span>'+t(n[4],n[5])+'</span>'):tm<4?'<button class="btn bo-nx" data-a="grT" data-v="'+(tm+1)+'">'+im('pr-'+(tm+1))+'<span>'+t(RM.TMS[tm+1][1],RM.TMS[tm+1][2])+'</span></button>':'';
