@@ -12,6 +12,7 @@ import 'package:rabee/core/sound.dart';
 import 'package:rabee/core/store.dart';
 import 'package:rabee/main.dart';
 import 'package:rabee/screens/adhkar.dart';
+import 'package:rabee/screens/after.dart';
 import 'package:rabee/screens/day.dart';
 import 'package:rabee/screens/draw.dart';
 import 'package:rabee/core/app.dart';
@@ -829,6 +830,45 @@ void main() {
           await t.pump(const Duration(seconds: 1));
           fits(t);
           await picture(t, n('62-day'));
+          await close(t);
+        });
+        testWidgets('after the prayer, Friday and the names of Allah', (t) async {
+          final s = busy(lang: lang, girl: true), l = content.after;
+          final from = l.indexWhere((x) => x.id == 'sub');
+          for (final i in [0, from, 5, 6, 8]) {
+            for (final x in l.take(i)) {
+              while (s.afterSaid(x.id) < x.times) {
+                s.sayAfter(x, l);
+              }
+            }
+            for (var k = 0; k < 11 && l[i].times > 9; k++) {
+              s.sayAfter(l[i], l);
+            }
+            await open(t, size, s, AfterScreen(key: UniqueKey()));
+            fits(t);
+            await picture(t, n('61-after-${l[i].id}'));
+          }
+          await open(t, size, s, FridayScreen(key: UniqueKey()));
+          fits(t);
+          final f = AppStore(MemoryKv(), now: () => DateTime(2026, 12, 25, 11))
+            ..lang = lang
+            ..setChild(name: 'سالم', girl: false)
+            ..world = 'noor'
+            ..duaHeard()
+            ..setFriday('ghusl', true);
+          await open(t, size, f, FridayScreen(key: UniqueKey()));
+          fits(t);
+          await picture(t, n('62-friday'));
+          await open(t, size, f, HomeScreen(key: UniqueKey(), onNewChild: () {}));
+          fits(t);
+          await picture(t, n('63-home-friday'));
+          await open(t, size, s, NamesScreen(key: UniqueKey()));
+          await t.pump(const Duration(milliseconds: 500));
+          fits(t);
+          await picture(t, n('64-name'));
+          await open(t, size, s, NamesScreen(key: UniqueKey(), all: true));
+          fits(t);
+          await picture(t, n('65-names'));
           await close(t);
         });
         testWidgets('prayer', (t) async {

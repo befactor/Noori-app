@@ -41,6 +41,13 @@ void main() {
         expect(there(v.$1) && v.$3 > v.$2, true, reason: '${s.title} $p');
       }
     }
+    for (final x in c.after) {
+      if (x.verse) expect(there(x.voice!), true, reason: x.id);
+      expect(x.text, isNotEmpty);
+    }
+    for (final x in [...c.friday, ...c.fridayHers]) {
+      expect(pic(x.picture), true, reason: x.ar);
+    }
     for (final i in [...dayItems.values.map((x) => x.$3), ...daySlots.map((x) => x.$3)]) {
       expect(pic(i), true, reason: i);
     }

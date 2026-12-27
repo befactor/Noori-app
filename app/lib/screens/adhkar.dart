@@ -7,6 +7,7 @@ import '../core/content.dart';
 import '../core/sound.dart';
 import '../core/store.dart';
 import '../core/theme.dart';
+import 'after.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
 
@@ -131,7 +132,16 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
           label: '${s.num(five)} / ${s.num(AppStore.adhkarADay)}',
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: [for (var i = 0; i < AppStore.adhkarADay; i++) WinStar(on: i < five, size: short ? 36 : 46)],
+            children: [
+              _side('r/rt-pray', t('بعد الصلاة', 'After prayer'), short, const AfterScreen()),
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(children: [for (var i = 0; i < AppStore.adhkarADay; i++) WinStar(on: i < five, size: short ? 34 : 44)]),
+                ),
+              ),
+              _side('r/pr-1', t('سنن الجمعة', 'Friday'), short, const FridayScreen()),
+            ],
           ),
         ),
         Expanded(
@@ -200,6 +210,33 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
       ],
     );
   }
+
+  /// A small door at the side to the other adhkar.
+  Widget _side(String pic, String name, bool short, Widget to) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 12),
+    child: Press(
+      label: name,
+      onTap: () {
+        _stop();
+        Navigator.push(context, rise<void>(to));
+      },
+      child: Container(
+        width: short ? 58 : 70,
+        height: short ? 48 : 62,
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+        child: Column(
+          children: [
+            Expanded(child: Image.asset(img(pic))),
+            SizedBox(
+              height: short ? 16 : 20,
+              child: FitText(name, lines: 1, max: 14, min: 7, style: (z) => disp(z, w: FontWeight.w600, h: 1.2)),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 
   /// One bead for each time it is said.
   Widget _beads(App app, int n) => Row(

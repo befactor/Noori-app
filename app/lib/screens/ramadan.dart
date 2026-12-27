@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app.dart';
@@ -31,7 +33,7 @@ class RamadanScreen extends StatefulWidget {
 }
 
 class _RamadanScreenState extends State<RamadanScreen> {
-  int _tab = 0, _card = 0;
+  int _tab = 0;
   final _tried = <String>{};
   final _fast = <String, int>{};
 
@@ -92,15 +94,7 @@ class _RamadanScreenState extends State<RamadanScreen> {
                           Expanded(
                             child: Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 4),
-                              child: PicTab(
-                                picture: x.$1,
-                                text: x.$2,
-                                on: i == at,
-                                onTap: () => setState(() {
-                                  _tab = i;
-                                  _card = 0;
-                                }),
-                              ),
+                              child: PicTab(picture: x.$1, text: x.$2, on: i == at, onTap: () => setState(() => _tab = i)),
                             ),
                           ),
                       ],
@@ -108,8 +102,8 @@ class _RamadanScreenState extends State<RamadanScreen> {
                   ),
                 Expanded(
                   child: switch (tabs[at].$1) {
-                    'r/ed-takbir' => _cards(app, app.content.eid),
-                    'r/ed-gift' => _cards(app, eidCustoms),
+                    'r/ed-takbir' => GoodCards(app.content.eid, key: const ValueKey('eid'), on: (k) => _on(app, k), onTick: (k) => _tick(app, k)),
+                    'r/ed-gift' => GoodCards(eidCustoms, key: const ValueKey('customs'), on: (k) => _on(app, k), onTick: (k) => _tick(app, k)),
                     'r/rm-iftar' => _routine(app),
                     _ => _map(app, r),
                   },
@@ -382,64 +376,6 @@ class _RamadanScreenState extends State<RamadanScreen> {
     );
   }
 
-  /// One good thing at a time, large, with its source.
-  Widget _cards(App app, List<Good> l) {
-    final x = l[_card], t = app.t, on = _on(app, x.key), short = isShort(context), more = x.more == null ? null : t(x.more!, x.moreEn!);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
-      child: Column(
-        children: [
-          Expanded(
-            child: Panel(
-              edge: on ? good : null,
-              child: Column(
-                children: [
-                  Expanded(flex: 4, child: Floaty(amount: 3, child: Image.asset(img(x.picture)))),
-                  Expanded(
-                    flex: more == null ? 2 : 4,
-                    child: Column(
-                      children: [
-                        Expanded(flex: 2, child: FitText(t(x.ar, x.en), lines: 2, max: 28, min: 13, style: (z) => disp(z, h: 1.25))),
-                        if (more != null)
-                          Expanded(
-                            flex: 4,
-                            child: FitText(more, max: 22, min: 9, style: (z) => disp(z, w: FontWeight.w500, h: 1.5)),
-                          ),
-                        if (x.source.isNotEmpty)
-                          SizedBox(
-                            height: 24,
-                            child: FitText(t('المصدر: ${x.source}', 'Source: ${x.source}'), lines: 1, max: 13, min: 6, style: (z) => txt(z, color: mute)),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Arrow(next: false, size: short ? 54 : 64, onTap: _card > 0 ? () => setState(() => _card--) : null),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: BigButton(
-                    text: on ? t('فعلتها', 'Done') : t(app.store.bg('فعلت هذا', 'فعلت هذا'), 'I did this'),
-                    picture: on ? 'r/ui-check' : 'r/ui-star',
-                    height: short ? 58 : 70,
-                    onTap: () => _tick(app, x.key),
-                  ),
-                ),
-              ),
-              Arrow(next: true, size: short ? 54 : 64, onTap: _card < l.length - 1 ? () => setState(() => _card++) : null),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
   Future<void> _parents(App app) async {
     if (!await askParents(context) || !mounted) return;
     await showModalBottomSheet<void>(
@@ -502,6 +438,91 @@ class _RamadanScreenState extends State<RamadanScreen> {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+/// One good thing at a time, large, with its source; the child ticks what was done.
+class GoodCards extends StatefulWidget {
+  const GoodCards(this.list, {super.key, required this.on, required this.onTick, this.wait});
+  final List<Good> list;
+  final bool Function(String key) on;
+  final void Function(String key) onTick;
+
+  /// Said in place of the button when it is not the time to tick.
+  final String? wait;
+  @override
+  State<GoodCards> createState() => _GoodCardsState();
+}
+
+class _GoodCardsState extends State<GoodCards> {
+  late int _card = max(0, widget.wait != null ? 0 : widget.list.indexWhere((x) => !widget.on(x.key)));
+
+  @override
+  Widget build(BuildContext context) {
+    final app = App.of(context), l = widget.list, x = l[_card], t = app.t, on = widget.on(x.key), short = isShort(context);
+    final more = x.more == null ? null : t(x.more!, x.moreEn!), from = t(x.source, x.sourceEn ?? x.source);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
+      child: Column(
+        children: [
+          Expanded(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 260),
+              child: Panel(
+                key: ValueKey(x.key),
+                edge: on ? good : null,
+                child: Column(
+                  children: [
+                    Expanded(flex: 4, child: Floaty(amount: 3, child: Image.asset(img(x.picture)))),
+                    Expanded(
+                      flex: more == null ? 2 : 4,
+                      child: Column(
+                        children: [
+                          Expanded(flex: 2, child: FitText(t(x.ar, x.en), lines: 2, max: 28, min: 13, style: (z) => disp(z, h: 1.25))),
+                          if (more != null)
+                            Expanded(
+                              flex: 4,
+                              child: FitText(more, max: 22, min: 9, style: (z) => disp(z, w: FontWeight.w500, h: 1.5)),
+                            ),
+                          if (from.isNotEmpty)
+                            SizedBox(
+                              height: 24,
+                              child: FitText('${t('المصدر', 'Source')}: $from', lines: 1, max: 13, min: 6, style: (z) => txt(z, color: mute)),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Arrow(next: false, size: short ? 54 : 64, onTap: _card > 0 ? () => setState(() => _card--) : null),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: widget.wait != null
+                      ? SizedBox(
+                          height: short ? 58 : 70,
+                          child: FitText(widget.wait!, lines: 3, max: 17, min: 9, style: (z) => disp(z, w: FontWeight.w600, h: 1.3)),
+                        )
+                      : BigButton(
+                          text: on ? t('فعلتها', 'Done') : t('فعلت هذا', 'I did this'),
+                          picture: on ? 'r/ui-check' : 'r/ui-star',
+                          height: short ? 58 : 70,
+                          onTap: () => widget.onTick(x.key),
+                        ),
+                ),
+              ),
+              Arrow(next: true, size: short ? 54 : 64, onTap: _card < l.length - 1 ? () => setState(() => _card++) : null),
+            ],
+          ),
+        ],
       ),
     );
   }

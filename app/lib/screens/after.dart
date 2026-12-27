@@ -1,0 +1,624 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../core/app.dart';
+import '../core/content.dart';
+import '../core/sound.dart';
+import '../core/theme.dart';
+import '../widgets/fit.dart';
+import '../widgets/kid.dart';
+import 'ramadan.dart';
+
+/// The adhkar after the prayer, one at a time; those that are said 33 times have a ring of beads to touch.
+class AfterScreen extends StatefulWidget {
+  const AfterScreen({super.key});
+  @override
+  State<AfterScreen> createState() => _AfterState();
+}
+
+class _AfterState extends State<AfterScreen> {
+  late final App _app = App.read(context);
+  late final _list = _app.content.after;
+  late int _at = max(0, _list.indexWhere((x) => !_done(x)));
+  bool _playing = false, _win = false, _moving = false;
+  int _turn = 0;
+
+  AfterDhikr get _d => _list[_at];
+  bool _done(AfterDhikr x) => _app.store.afterSaid(x.id) >= x.times;
+  bool get _heard => _d.verse || _app.teacher.hears(_d.text, always: true);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _play());
+  }
+
+  @override
+  void dispose() {
+    _turn++;
+    _app.sound.stop();
+    super.dispose();
+  }
+
+  Future<void> _play() async {
+    if (!mounted || !_heard) return;
+    final my = ++_turn, v = _d.voice;
+    setState(() => _playing = true);
+    v == null ? await _app.teacher.say([_d.text], always: true) : await _app.sound.voice(v);
+    if (mounted && my == _turn) setState(() => _playing = false);
+  }
+
+  void _stop() {
+    _turn++;
+    _app.sound.stop();
+    if (_playing) setState(() => _playing = false);
+  }
+
+  void _go(int to) {
+    _stop();
+    setState(() => _at = to);
+    _play();
+  }
+
+  Future<void> _said() async {
+    if (_moving) return;
+    if (_playing) _stop();
+    final x = _d;
+    if (_done(x)) return _go(_next());
+    final all = _app.store.sayAfter(x, _list);
+    if (!all && !_done(x)) {
+      _app.sound.fx(Fx.tap);
+      return setState(() {});
+    }
+    _app.sound.fx(Fx.ok);
+    setState(() => _moving = true);
+    await Future<void>.delayed(const Duration(milliseconds: 650));
+    if (!mounted) return;
+    setState(() {
+      _moving = false;
+      _win = all;
+    });
+    if (!all) _go(_next());
+  }
+
+  int _next() {
+    for (var k = 1; k <= _list.length; k++) {
+      final i = (_at + k) % _list.length;
+      if (!_done(_list[i])) return i;
+    }
+    return (_at + 1) % _list.length;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final app = App.of(context), t = app.t, s = app.store;
+    return Scaffold(
+      body: Sky(
+        child: SafeArea(
+          child: Column560(
+            child: _win
+                ? WinView(
+                    title: t('تقبل الله منك يا ${s.name}', 'May Allah accept from you, ${s.name}'),
+                    sub: t(
+                      'قلت أذكار الصلاة اليوم: ${s.num(s.afterRounds)} من ${s.num(5)}',
+                      'Adhkar after the prayer today: ${s.num(s.afterRounds)} of ${s.num(5)}',
+                    ),
+                    picture: 'r/rt-adhkar',
+                    lines: const ['ما شاء الله', 'بارك الله فيك'],
+                    button: t('تم', 'Done'),
+                    buttonPicture: 'r/ui-check',
+                    onTap: () => Navigator.pop(context),
+                  )
+                : _one(app),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _one(App app) {
+    final t = app.t, s = app.store, short = isShort(context), d = _d, many = d.times > 1, n = _moving ? d.times : s.afterSaid(d.id);
+    final why = t(d.why, d.whyEn), title = {'kursi': 'آية الكرسي', 'q112': 'سورة الإخلاص', 'q113': 'سورة الفلق', 'q114': 'سورة الناس'}[d.id];
+    return Column(
+      children: [
+        TopBar(
+          title: t('أذكار بعد الصلاة', 'Adhkar after the prayer'),
+          end: Image.asset(img('r/rt-pray'), width: short ? 48 : 56),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          child: Row(
+            children: [
+              for (final (i, x) in _list.indexed)
+                Expanded(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 260),
+                    height: i == _at ? 14 : 10,
+                    margin: const EdgeInsets.symmetric(horizontal: 2),
+                    decoration: BoxDecoration(
+                      color: _done(x) || (i == _at && _moving) ? good : (i == _at ? app.world.acc : Colors.white),
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 320),
+              child: Container(
+                key: ValueKey(d.id),
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+                decoration: BoxDecoration(
+                  color: mushaf,
+                  borderRadius: BorderRadius.circular(34),
+                  border: Border.all(color: _playing ? app.world.acc : Colors.white, width: 5),
+                  boxShadow: [BoxShadow(color: ink.withValues(alpha: .12), blurRadius: 18, offset: const Offset(0, 8))],
+                ),
+                child: Column(
+                  children: [
+                    if (title != null) Text(t(title, d.en), style: disp(short ? 17 : 21, h: 1.3)),
+                    Expanded(
+                      flex: many ? 2 : 6,
+                      child: FitText(
+                        d.text,
+                        dir: TextDirection.rtl,
+                        max: 44,
+                        style: (z) => d.verse ? ayah(z) : disp(z, w: FontWeight.w600, h: 1.7),
+                      ),
+                    ),
+                    if (!s.isAr && !d.verse)
+                      Expanded(
+                        child: FitText(d.en, max: 17, min: 8, style: (z) => txt(z, color: mute, h: 1.3)),
+                      ),
+                    if (many)
+                      Expanded(
+                        flex: 5,
+                        child: Press(
+                          label: t('اضغط مع كل مرة', 'Tap each time'),
+                          onTap: _said,
+                          child: CustomPaint(
+                            painter: _Ring(d.times, n, good),
+                            child: Center(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(s.num(n), style: disp(short ? 40 : 58, h: 1.1)),
+                                  Text(
+                                    t('من ${s.num(d.times)}', 'of ${s.num(d.times)}'),
+                                    style: disp(short ? 15 : 19, color: mute, w: FontWeight.w600, h: 1.2),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (why.isNotEmpty)
+                      Expanded(
+                        flex: 2,
+                        child: Container(
+                          margin: const EdgeInsets.only(top: 6),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                          decoration: BoxDecoration(color: const Color(0xFFD9F8EC), borderRadius: BorderRadius.circular(18)),
+                          child: FitText(why, max: 19, min: 8, style: (z) => disp(z, w: FontWeight.w600, h: 1.4)),
+                        ),
+                      ),
+                    SizedBox(
+                      height: 20,
+                      child: FitText('${t('المصدر', 'Source')}: ${t(d.source, d.sourceEn)}', lines: 1, max: 12, min: 6, style: (z) => txt(z, color: mute)),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (!many)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: Pulse(
+              on: !_playing,
+              child: BigButton(
+                text: d.verse ? t('قرأتها', 'I read it') : t('قلتها', 'I said it'),
+                picture: 'r/ui-check',
+                height: short ? 58 : 78,
+                color: const Color(0xFF2E9E2A),
+                onTap: _said,
+              ),
+            ),
+          ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(12, 0, 12, short ? 8 : 14),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              Arrow(next: false, size: short ? 52 : 62, onTap: _at > 0 ? () => _go(_at - 1) : null),
+              if (_heard)
+                RoundPic(
+                  picture: _playing ? 'r/ui-pause' : 'r/ui-ear',
+                  size: short ? 56 : 70,
+                  label: _playing ? t('توقف', 'Pause') : t('استمع', 'Listen'),
+                  onTap: _playing ? _stop : _play,
+                ),
+              Arrow(next: true, size: short ? 52 : 62, onTap: _at < _list.length - 1 ? () => _go(_at + 1) : null),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A ring of beads, the ones that were said filled.
+class _Ring extends CustomPainter {
+  const _Ring(this.n, this.on, this.color);
+  final int n, on;
+  final Color color;
+  @override
+  void paint(Canvas canvas, Size z) {
+    final b = n > 9 ? .074 : .13, r = min(z.width, z.height) / 2 / (1 + b) - 1, c = z.center(Offset.zero);
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..color = mushafEdge,
+    );
+    for (var i = 0; i < n; i++) {
+      final a = -pi / 2 + i * 2 * pi / n, p = c + Offset(cos(a), sin(a)) * r;
+      canvas.drawCircle(p, r * b, Paint()..color = i < on ? color : Colors.white);
+      canvas.drawCircle(
+        p,
+        r * b,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = i < on ? goodInk.withValues(alpha: .4) : mushafEdge,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Ring old) => old.on != on || old.n != n;
+}
+
+/// The sunnahs of Friday: learned on any day, ticked on Friday.
+class FridayScreen extends StatelessWidget {
+  const FridayScreen({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final app = App.of(context), t = app.t, s = app.store, short = isShort(context), l = s.girl ? app.content.fridayHers : app.content.friday;
+    final left = s.daysToFriday, n = l.where((x) => s.fridayDone(x.key)).length;
+    final days = left == 1
+        ? t('الجمعة غدا إن شاء الله', 'Friday is tomorrow, insha Allah')
+        : t('بقي على الجمعة ${left == 2 ? 'يومان' : '${s.num(left)} أيام'}', 'Friday is in ${s.num(left)} days');
+    return Scaffold(
+      body: Sky(
+        child: SafeArea(
+          child: Column560(
+            max: 760,
+            child: Column(
+              children: [
+                TopBar(
+                  title: t('يوم الجمعة', 'Friday'),
+                  end: Image.asset(img('r/pr-1'), width: short ? 48 : 56),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Container(
+                    width: double.infinity,
+                    height: short ? 74 : 96,
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(colors: [Color(0xFF0B6B5B), Color(0xFF12937A)]),
+                      borderRadius: BorderRadius.circular(26),
+                    ),
+                    child: Column(
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: FitText(
+                            s.isFriday ? t('جمعة مباركة', 'A blessed Friday') : days,
+                            lines: 1,
+                            max: 30,
+                            min: 14,
+                            style: (z) => disp(z, color: Colors.white, h: 1.2),
+                          ),
+                        ),
+                        Expanded(
+                          flex: 2,
+                          child: s.isFriday && n > 0
+                              ? Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [for (var i = 0; i < l.length; i++) WinStar(on: i < n, size: short ? 22 : 28)],
+                                )
+                              : FitText(
+                                  t('خير يوم طلعت عليه الشمس (مسلم 854)', 'The best day the sun has risen on (Muslim 854)'),
+                                  lines: 1,
+                                  max: 17,
+                                  min: 8,
+                                  style: (z) => disp(z, color: const Color(0xFFFFE9A8), w: FontWeight.w600, h: 1.3),
+                                ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: GoodCards(
+                    l,
+                    on: (k) => s.isFriday && s.fridayDone(k),
+                    onTick: (k) {
+                      final on = !s.fridayDone(k);
+                      s.setFriday(k, on);
+                      app.sound.fx(on ? Fx.ok : Fx.tap);
+                      if (on) app.teacher.praise();
+                    },
+                    wait: s.isFriday ? null : t('نتعلمها الآن، ونضع العلامات يوم الجمعة', 'We learn them now and tick them on Friday'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A name of Allah in gold on a night sky. No picture stands for a name.
+class NameSky extends StatelessWidget {
+  const NameSky(this.name, {super.key, this.radius = 16});
+  final String name;
+  final double radius;
+  @override
+  Widget build(BuildContext context) => Container(
+    alignment: Alignment.center,
+    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(radius),
+      gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF17346B), Color(0xFF2F62B5)]),
+    ),
+    child: FittedBox(
+      child: Text(
+        name,
+        textDirection: TextDirection.rtl,
+        style: disp(60, color: const Color(0xFFFFDC7C), h: 1.35),
+      ),
+    ),
+  );
+}
+
+/// The names of Allah: the name of the day first, all of them behind one button.
+class NamesScreen extends StatefulWidget {
+  const NamesScreen({super.key, this.all = false});
+  final bool all;
+  @override
+  State<NamesScreen> createState() => _NamesState();
+}
+
+class _NamesState extends State<NamesScreen> {
+  late final App _app = App.read(context);
+  late final _names = _app.content.names;
+  late final int _today = _app.store.dayNumber % _names.length;
+  late int _i = _today;
+  late bool _all = widget.all;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_all) _show(_i);
+    });
+  }
+
+  @override
+  void dispose() {
+    _app.sound.stop();
+    super.dispose();
+  }
+
+  void _show(int i) {
+    _app.sound.stop();
+    setState(() {
+      _i = i;
+      _all = false;
+    });
+    _app.store.seeName(i);
+    _say();
+  }
+
+  /// Heard as soon as a recording of the name is there.
+  void _say() {
+    final x = _names[_i];
+    for (final l in ['${x.ar} ${x.mean}', x.ar]) {
+      if (_app.teacher.hears(l, always: true)) {
+        _app.teacher.say([l], always: true);
+        return;
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final app = App.of(context), t = app.t, s = app.store, short = isShort(context);
+    return PopScope(
+      canPop: !_all || widget.all,
+      onPopInvokedWithResult: (done, _) {
+        if (!done) setState(() => _all = false);
+      },
+      child: Scaffold(
+        body: Sky(
+          child: SafeArea(
+            child: Column560(
+              max: 800,
+              child: Column(
+                children: [
+                  TopBar(
+                    title: t('أسماء الله الحسنى', 'The names of Allah'),
+                    end: Semantics(
+                      label: '${s.num(s.namesSeen)} / ${s.num(_names.length)}',
+                      child: SizedBox(
+                        width: short ? 48 : 56,
+                        child: Column(
+                          children: [
+                            Image.asset(img('r/ui-star'), width: short ? 24 : 30),
+                            FittedBox(child: Text(s.of(s.namesSeen, _names.length), style: disp(14, h: 1.2))),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(child: _all ? _grid(app, short) : _card(app, short)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _card(App app, bool short) {
+    final t = app.t, x = _names[_i];
+    return Padding(
+      padding: EdgeInsets.fromLTRB(14, 4, 14, short ? 8 : 14),
+      child: Column(
+        children: [
+          Expanded(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              child: Panel(
+                key: ValueKey(_i),
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  children: [
+                    Expanded(
+                      flex: 5,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          NameSky(x.ar, radius: 22),
+                          const ClipRRect(borderRadius: BorderRadius.all(Radius.circular(22)), child: Twinkles(count: 10)),
+                          if (_i == _today)
+                            PositionedDirectional(
+                              top: 8,
+                              start: 12,
+                              child: Text(t('اسم اليوم', 'Name of the day'), style: disp(short ? 14 : 17, color: Colors.white, h: 1.3)),
+                            ),
+                          if (!app.store.isAr)
+                            Positioned(
+                              bottom: 6,
+                              left: 0,
+                              right: 0,
+                              child: Text(
+                                x.en,
+                                textAlign: TextAlign.center,
+                                style: disp(short ? 16 : 20, color: Colors.white, h: 1.3),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Expanded(flex: 3, child: FitText(t(x.mean, x.meanEn), max: 28, min: 12, style: (z) => disp(z, h: 1.4))),
+                    Expanded(
+                      flex: 3,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                        decoration: BoxDecoration(color: const Color(0xFFD9F8EC), borderRadius: BorderRadius.circular(20)),
+                        child: Row(
+                          children: [
+                            Image.asset(img('r/ui-hand'), width: short ? 34 : 46),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: FitText(t(x.act, x.actEn), max: 23, min: 11, style: (z) => disp(z, w: FontWeight.w600, h: 1.4)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      height: 22,
+                      child: FitText('${t('المصدر', 'Source')}: ${t(x.source, x.sourceEn)}', lines: 1, max: 13, min: 7, style: (z) => txt(z, color: mute)),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Arrow(next: false, size: short ? 54 : 66, onTap: () => _show((_i + _names.length - 1) % _names.length)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: BigButton(
+                  text: t('كل الأسماء', 'All the names'),
+                  picture: 'r/ui-star',
+                  height: short ? 58 : 72,
+                  onTap: () => setState(() => _all = true),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Arrow(next: true, size: short ? 54 : 66, onTap: () => _show((_i + 1) % _names.length)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _grid(App app, bool short) {
+    final s = app.store;
+    return Column(
+      children: [
+        Expanded(
+          child: Pages(
+            count: _names.length,
+            first: _i,
+            tile: short ? const Size(84, 62) : const Size(100, 84),
+            maxCols: 6,
+            item: (_, i) {
+              final x = _names[i], seen = s.nameSeen(i);
+              return Press(
+                label: app.t(x.ar, x.en),
+                onTap: () => _show(i),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Opacity(opacity: seen ? 1 : .72, child: NameSky(x.ar, radius: 20)),
+                    if (seen) PositionedDirectional(top: 3, end: 3, child: Image.asset(img('r/ui-star'), width: short ? 18 : 24)),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+        SizedBox(
+          height: short ? 34 : 42,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: FitText(
+              app.t(
+                'أسماء الله لا يحصيها عدد. وهذه 99 اسما جمعها الشيخ ابن عثيمين من القرآن والسنة.',
+                'The names of Allah have no limit. These 99 were gathered by Sheikh Ibn Uthaymeen from the Quran and the Sunnah.',
+              ),
+              lines: 2,
+              max: 14,
+              min: 8,
+              style: (z) => txt(z, color: mute, h: 1.3),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

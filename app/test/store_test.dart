@@ -234,4 +234,33 @@ void main() {
     final again = AppStore(kv, now: () => day1);
     expect((again.parentRole, again.parentName, again.parentPic), ('mom', 'أم سالم', 'sk-moon'));
   });
+
+  test('after the prayer, Friday and the names of Allah are kept in the web app\'s fields', () {
+    final c = readContent(), kv = MemoryKv();
+    var now = DateTime(2026, 12, 24, 10);
+    final s = AppStore(kv, now: () => now)..setChild(name: 'سالم', girl: false);
+    expect((c.names.length, c.after.length, c.friday.length, c.after.where((x) => x.verse).length), (99, 10, 8, 4));
+    expect((s.isFriday, s.daysToFriday), (false, 1));
+    now = DateTime(2026, 12, 25, 10);
+    expect((s.isFriday, s.daysToFriday), (true, 0));
+    var done = 0;
+    for (final x in c.after) {
+      for (var i = 0; i < x.times; i++) {
+        if (s.sayAfter(x, c.after)) done++;
+      }
+    }
+    expect((done, s.afterRounds, s.afterSaid('sub')), (1, 1, 0));
+    s.sayAfter(c.after.first, c.after);
+    s.setFriday('ghusl', true);
+    s.seeName(4);
+    final d = jsonDecode(kv.data['rabee.child.1']!) as Json, log = (d['log'] as Json)[s.today] as Json;
+    expect(log['ap'], {
+      'd': 1,
+      'n': {'ist': 1},
+    });
+    expect((log['fr'], d['nms']).toString(), '({ghusl: 1}, {4: 1})');
+    expect((s.fridayDone('ghusl'), s.nameSeen(4), s.nameSeen(5), s.namesSeen), (true, true, false, 1));
+    now = DateTime(2026, 12, 26, 10);
+    expect((s.fridayDone('ghusl'), s.daysToFriday, s.afterRounds), (false, 6, 0));
+  });
 }

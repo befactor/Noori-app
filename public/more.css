@@ -1,0 +1,31 @@
+/* Rabee: after-prayer adhkar, Friday, names of Allah (more.js) */
+.mo-steps{display:flex;justify-content:center;gap:0;width:100%;min-width:0}#app .mo-steps button{border:0;background:none;box-shadow:none;padding:14px 3px;flex:1 1 0;min-width:0;max-width:40px;cursor:pointer}
+.mo-steps button::before{content:"";display:block;height:12px;border-radius:9px;background:#fff;box-shadow:inset 0 0 0 2px var(--n-line)}
+.mo-steps .on::before{background:#3FB56B;box-shadow:none}.mo-steps .cur::before{box-shadow:0 0 0 3px var(--n-gold)}
+#app .card.mo-ap,#app .mo-end{display:grid;justify-items:center;gap:8px;text-align:center}
+.mo-tx{font:800 30px/1.7 var(--disp);color:var(--n-ink);text-wrap:balance}.mo-tx.lg{font-size:21px;line-height:1.8}
+.mo-tx.q{font:500 25px/2 "Amiri Quran","Amiri",serif;background:#FFF8E6;border-radius:18px;padding:8px 14px;width:100%}.mo-tx.q.k{font-size:20px;line-height:1.95}
+.mo-tx small{display:block;font:700 15px/1.6 var(--body);color:var(--n-mute)}.mo-ay{font-size:.72em;white-space:nowrap}
+.mo-en{margin:0}.mo-why{margin:0;background:var(--n-bg1);border-radius:14px;padding:8px 14px;font:600 15px/1.7 var(--body)}
+.mo-ring{position:relative;width:min(52vw,34vh,230px);aspect-ratio:1;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;transition:transform .08s}
+.mo-ring:active{transform:scale(.96)}.mo-ring svg{width:100%;height:100%;display:block}.mo-st{fill:#fff;stroke:#E2B34A;stroke-width:3}
+.mo-b{fill:#DDE8EC;stroke:#B9CCD3;stroke-width:1.5}.mo-b.on{fill:#1FA79B;stroke:#0E7A71}
+.mo-ring span{position:absolute;inset:0;display:grid;place-content:center;justify-items:center}.mo-ring b{font:800 54px/1.1 var(--disp);color:var(--n-pri)}.mo-ring small{font:700 16px var(--body);color:var(--n-mute)}
+#app .mo-r{justify-content:center;width:100%}#app .mo-r .btn{flex:1;max-width:220px}
+.mo-nv{justify-content:space-between;align-items:center}.mo-day+.mo-nv .btn{min-width:88px}.mo-nv .btn:disabled{opacity:.35}
+.mo-h{display:inline-flex;align-items:center;gap:6px;justify-self:center}
+.mo-fr .rm-n b{font-size:58px;line-height:1.1}.mo-fr .rm-n.eid b{font-size:36px;line-height:1.4}#app .card.mo-fr{padding:12px}
+.mo-f{display:grid;gap:4px}.ed-r:disabled{cursor:default;opacity:1}#app .rm-c.mo-fr{background:linear-gradient(180deg,#0E6E66,#1C9A84)!important}.rm-n small.mo-s{font-size:13px;opacity:.85}
+.mo-day{display:grid;gap:8px;justify-items:center;text-align:center}
+.mo-sky{width:100%;border-radius:22px;padding:14px 12px 20px;display:grid;justify-items:center;background:linear-gradient(#0a4a6a22,#0a4a6a22),url(img/n/bg-home.webp) 50% 92%/cover;color:#fff;text-shadow:0 2px 6px #0b3550}
+.mo-sky small{font:700 15px/1.6 var(--body)}.mo-sky b{font:800 50px/1.6 var(--disp)}.mo-sky.big b{font-size:54px}.mo-sky em{font:700 18px/1.4 var(--body)}
+.mo-m{margin:0;font:800 20px/1.6 var(--disp);color:var(--n-ink)}
+.mo-do{margin:0;justify-self:center;width:auto;display:flex;align-items:center;gap:8px;background:var(--n-bg1);border-radius:99px;padding:6px 16px;font:700 16px/1.6 var(--body)}
+.mo-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mo-n{position:relative;border:0;border-radius:16px;background:var(--n-bg1);min-height:62px;padding:6px 2px;display:grid;place-content:center;justify-items:center;cursor:pointer;color:var(--n-ink);touch-action:manipulation}
+.mo-n b{font:800 20px/1.5 var(--disp)}.mo-n small{font:600 11.5px/1.2 var(--body);overflow-wrap:anywhere}.mo-n.on{background:#FFF3CF;box-shadow:inset 0 0 0 2px #F2C54B}
+.mo-sr{position:absolute;top:3px;inset-inline-start:4px;width:17px;height:17px}
+.mo-tk{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#3B9FE0,#1B5FA8);color:#FFE39A;font:800 25px/1 var(--disp);box-shadow:inset 0 0 0 4px #FFD76A}
+@media(max-width:350px){.mo-sky b{font-size:42px}.mo-n b{font-size:17px}.mo-tx{font-size:26px}.mo-tx.lg{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.mo-ring{transition:none}}
+.mo-end .btn{min-width:200px}.mo-of>*{margin:0}.mo-of .btn{width:100%}

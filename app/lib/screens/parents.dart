@@ -61,7 +61,11 @@ class _ParentsScreenState extends State<ParentsScreen> {
             child: Column560(
               child: Column(
                 children: [
-                  TopBar(title: at == null ? (s.parentName.isEmpty ? t('للوالدين', 'For parents') : t('أهلا ${s.parentName}', 'Hello ${s.parentName}')) : subjects[at].$2),
+                  TopBar(
+                    title: at == null
+                        ? (s.parentName.isEmpty ? t('للوالدين', 'For parents') : t('أهلا ${s.parentName}', 'Hello ${s.parentName}'))
+                        : subjects[at].$2,
+                  ),
                   Expanded(
                     child: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 240),
@@ -138,7 +142,11 @@ class _ParentsScreenState extends State<ParentsScreen> {
         children: [
           Image.asset(img(pic), width: short ? 18 : 24, height: short ? 18 : 24),
           const SizedBox(width: 3),
-          Flexible(child: FittedBox(child: Text(n, style: disp(short ? 14 : 16, w: FontWeight.w600)))),
+          Flexible(
+            child: FittedBox(
+              child: Text(n, style: disp(short ? 14 : 16, w: FontWeight.w600)),
+            ),
+          ),
         ],
       ),
     );
@@ -156,7 +164,9 @@ class _ParentsScreenState extends State<ParentsScreen> {
                     height: 44,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(color: s.parentRole == r.$1 ? app.world.acc : app.world.bg1, borderRadius: BorderRadius.circular(16)),
-                    child: FittedBox(child: Text(t(r.$2, r.$3), style: disp(17, w: FontWeight.w600))),
+                    child: FittedBox(
+                      child: Text(t(r.$2, r.$3), style: disp(17, w: FontWeight.w600)),
+                    ),
                   ),
                 ),
               ),
@@ -213,7 +223,9 @@ class _ParentsScreenState extends State<ParentsScreen> {
                     children: [
                       Row(
                         children: [
-                          Expanded(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: disp(short ? 15 : 18, h: 1.3))),
+                          Expanded(
+                            child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: disp(short ? 15 : 18, h: 1.3)),
+                          ),
                           Text(t('${s.num(w.ayahs)} آية', '${s.num(w.ayahs)} ayahs'), style: disp(short ? 14 : 16, color: app.world.pri, h: 1.3)),
                         ],
                       ),

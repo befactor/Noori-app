@@ -14,6 +14,7 @@ import 'draw.dart';
 import 'games.dart';
 import 'hadith.dart';
 import 'lesson.dart';
+import 'after.dart';
 import 'map.dart';
 import 'own.dart';
 import 'parents.dart';
@@ -330,6 +331,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       ('n/ic-habits', t('يومي', 'My day'), () => _open(const DayScreen())),
       ('n/ic-draw', t('الرسم', 'Drawing'), () => _open(const DrawingsScreen())),
       ('r/ic-ramadan', t('رمضان', 'Ramadan'), () => _open(const RamadanScreen())),
+      ('', t('أسماء الله', 'Allah\'s names'), () => _open(const NamesScreen())),
+      if (app.store.isFriday) ('r/pr-1', t('الجمعة', 'Friday'), () => _open(const FridayScreen())),
     ];
     // all of them are on the screen: nothing is cut at the edge
     return Padding(
@@ -339,7 +342,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           for (final x in d)
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
+                padding: EdgeInsets.symmetric(horizontal: isShort(context) ? 2 : 3),
                 child: Press(
                   label: x.$2,
                   onTap: x.$3,
@@ -353,10 +356,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                     child: Column(
                       children: [
-                        Expanded(child: Image.asset(img(x.$1))),
+                        Expanded(child: x.$1.isEmpty ? const NameSky('الله') : Image.asset(img(x.$1))),
                         SizedBox(
                           height: 26,
-                          child: FitText(x.$2, lines: 1, max: 17, min: 10, style: (z) => disp(z, w: FontWeight.w600, h: 1.3)),
+                          child: FitText(x.$2, lines: 1, max: 17, min: 6, style: (z) => disp(z, w: FontWeight.w600, h: 1.3)),
                         ),
                       ],
                     ),

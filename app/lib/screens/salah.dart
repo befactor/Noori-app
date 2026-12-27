@@ -7,6 +7,7 @@ import '../core/content.dart';
 import '../core/play.dart';
 import '../core/room.dart' show prayerWord;
 import '../core/theme.dart';
+import 'after.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
 import 'play.dart';
@@ -62,7 +63,17 @@ class SalahScreen extends StatelessWidget {
                           'r/pr-$i',
                           t(p.$1, p.$2),
                           short,
-                          () => open(WatchScreen(title: t('صلاة ${p.$1}', '${p.$2} prayer'), steps: prayerSteps(app, p.$3), moving: prayerMoving(app, p.$3))),
+                          () => open(
+                            WatchScreen(
+                              title: t('صلاة ${p.$1}', '${p.$2} prayer'),
+                              steps: prayerSteps(app, p.$3),
+                              moving: prayerMoving(app, p.$3),
+                              then: (
+                                t('أذكار بعد الصلاة', 'Adhkar after the prayer'),
+                                () => Navigator.pushReplacement(context, rise<void>(const AfterScreen())),
+                              ),
+                            ),
+                          ),
                         ),
                       _door('g/drop', t('الوضوء', 'Wudu'), short, () => open(WatchScreen(title: t('الوضوء كاملا', 'The whole wudu'), steps: wuduAll(app)))),
                     ],
@@ -322,7 +333,10 @@ List<Watch> wuduAll(App app) {
 }
 
 class WatchScreen extends StatefulWidget {
-  const WatchScreen({super.key, required this.title, required this.steps, this.onEnd, this.moving});
+  const WatchScreen({super.key, required this.title, required this.steps, this.onEnd, this.moving, this.then});
+
+  /// Where to go after the last step: a name and a way.
+  final (String, VoidCallback)? then;
 
   /// What is said, Arabic and English, while moving to a step; for step 0 at the beginning.
   final (String, String)? Function(int to)? moving;
@@ -484,6 +498,14 @@ class _WatchState extends State<WatchScreen> {
                     ),
                   ),
                 ),
+                if (last && widget.then != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 0, 18, 6),
+                    child: Pulse(
+                      on: !_on,
+                      child: BigButton(text: widget.then!.$1, picture: 'r/rt-adhkar', height: short ? 54 : 66, onTap: widget.then!.$2),
+                    ),
+                  ),
                 if (last && widget.onEnd != null)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(18, 0, 18, 6),

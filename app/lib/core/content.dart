@@ -89,11 +89,29 @@ class Companion {
   (String, double, double)? voice(int p) => p < _nar.length ? ('assets/web/st/c$i.mp3', (_nar[p][0] as num).toDouble(), (_nar[p][1] as num).toDouble()) : null;
 }
 
+/// What is said after the prayer. [quran] is an id of the morning adhkar, for the parts from the Quran.
+class AfterDhikr {
+  const AfterDhikr(this.id, this.text, this.en, this.times, this.why, this.whyEn, this.source, this.sourceEn, {this.audio});
+  final String id, text, en, why, whyEn, source, sourceEn;
+  final int times;
+
+  /// The recitation, for Ayat al-Kursi and the three surahs.
+  final String? audio;
+  bool get verse => audio != null;
+  String? get voice => audio == null ? null : 'assets/web/af_$audio.mp3';
+}
+
+/// One of the names of Allah: its meaning and what a child does with it.
+class DivineName {
+  const DivineName(this.ar, this.en, this.mean, this.meanEn, this.act, this.actEn, this.source, this.sourceEn);
+  final String ar, en, mean, meanEn, act, actEn, source, sourceEn;
+}
+
 /// Something good to know or to do in Ramadan or at Eid, with its source.
 class Good {
-  const Good(this.key, this.ar, this.en, {this.picture = '', this.source = '', this.more, this.moreEn});
+  const Good(this.key, this.ar, this.en, {this.picture = '', this.source = '', this.sourceEn, this.more, this.moreEn});
   final String key, ar, en, picture, source;
-  final String? more, moreEn;
+  final String? sourceEn, more, moreEn;
 }
 
 /// One step of the prayer. [pose] is the number of its picture.
@@ -125,6 +143,10 @@ class Content {
     required this.eid,
     required this.prayer,
     required this.prayers,
+    required this.after,
+    required this.friday,
+    required this.fridayHers,
+    required this.names,
   });
   final String dua;
   final List<Surah> surahs;
@@ -145,6 +167,11 @@ class Content {
   final List<PrayStep> prayer;
   final Map<int, List<PrayStep>> prayers;
 
+  /// Adhkar after the prayer, the sunnahs of Friday (for a boy, for a girl), and the names of Allah.
+  final List<AfterDhikr> after;
+  final List<Good> friday, fridayHers;
+  final List<DivineName> names;
+
   static Future<Content> load(AssetBundle b) async => parse(await b.loadString('assets/data/content.json'));
 
   static Content parse(String source) {
@@ -152,6 +179,16 @@ class Content {
     List<T> list<T>(String k, T Function(int, Json) f) => [for (final (i, x) in (j[k] as List).indexed) f(i, x as Json)];
     final rm = j['ramadan'] as Json;
     List<T> rows<T>(List from, T Function(int, List) f) => [for (final (i, x) in from.indexed) f(i, x as List)];
+    Good friday(Json x, bool her) => Good(
+      x['k'] as String,
+      x['ar'] as String,
+      x['en'] as String,
+      more: (her ? x['txtG'] : null) as String? ?? x['txt'] as String,
+      moreEn: (her ? x['txtGEn'] : null) as String? ?? x['txtEn'] as String,
+      picture: 'r/${x['p']}',
+      source: x['src'] as String,
+      sourceEn: x['srcEn'] as String,
+    );
     PrayStep step(int i, List x) => PrayStep(x[0] as int, x[1] as String, x[2] as String, x[3] as String, x[4] as int, x.length > 5 ? x[5] as int : 0);
     Dhikr dhikr(int i, Json x) => Dhikr(x['id'] as String, x['text'] as String, x['n'] as int, x['audio'] as String?);
     return Content._(
@@ -203,6 +240,35 @@ class Content {
       ),
       prayer: rows(j['salah'] as List, step),
       prayers: {for (final e in (j['salahFull'] as Json).entries) int.parse(e.key): rows(e.value as List, step)},
+      after: list('after', (i, x) {
+        final k = x['k'] as String, m = (j['morning'] as List).cast<Json>().where((d) => d['id'] == k).firstOrNull;
+        return AfterDhikr(
+          k,
+          m?['text'] as String? ?? x['ar'] as String,
+          x['en'] as String,
+          x['n'] as int,
+          x['why'] as String,
+          x['whyEn'] as String,
+          x['src'] as String,
+          x['srcEn'] as String,
+          audio: m?['audio'] as String?,
+        );
+      }),
+      friday: list('friday', (i, x) => friday(x, false)),
+      fridayHers: list('friday', (i, x) => friday(x, true)),
+      names: list(
+        'names',
+        (i, x) => DivineName(
+          x['ar'] as String,
+          x['en'] as String,
+          x['mean'] as String,
+          x['meanEn'] as String,
+          x['act'] as String,
+          x['actEn'] as String,
+          x['src'] as String,
+          x['srcEn'] as String,
+        ),
+      ),
     );
   }
 

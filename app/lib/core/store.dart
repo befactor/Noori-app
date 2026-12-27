@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
@@ -509,6 +510,44 @@ class AppStore extends ChangeNotifier {
   void setRm(String key, bool on) {
     _map(log(), 'rm')[key] = on ? 1 : 0;
     key == 'fajr' ? setPrayed(0, on) : _save();
+  }
+
+  // ---- after the prayer, Friday, the names of Allah: same fields as the web app ----
+  Json get _after => _map(log(), 'ap');
+
+  /// How many times today all of them were said.
+  int get afterRounds => _after['d'] as int? ?? 0;
+  int afterSaid(String id) => _map(_after, 'n')[id] as int? ?? 0;
+
+  /// Says one once more. True when it was the last of [all]: the round is counted and starts anew.
+  bool sayAfter(AfterDhikr d, List<AfterDhikr> all) {
+    final n = _map(_after, 'n');
+    n[d.id] = min(d.times, afterSaid(d.id) + 1);
+    final done = all.every((x) => afterSaid(x.id) >= x.times);
+    if (done) {
+      _after['d'] = min(5, afterRounds + 1);
+      _after['n'] = <String, dynamic>{};
+    }
+    _save();
+    return done;
+  }
+
+  /// Days until Friday; 0 on Friday.
+  int get daysToFriday => (8 - dayNumber % 7) % 7;
+  bool get isFriday => daysToFriday == 0;
+  bool fridayDone(String key) => _map(log(), 'fr')[key] == 1;
+  void setFriday(String key, bool on) {
+    on ? _map(log(), 'fr')[key] = 1 : _map(log(), 'fr').remove(key);
+    _save();
+  }
+
+  /// The names of Allah the child has opened.
+  bool nameSeen(int i) => (_c['nms'] as Map?)?['$i'] == 1;
+  int get namesSeen => (_c['nms'] as Map?)?.length ?? 0;
+  void seeName(int i) {
+    if (nameSeen(i)) return;
+    _map(_c, 'nms')['$i'] = 1;
+    _save();
   }
 
   bool get knowsPrayer => _c['sl'] == 1;

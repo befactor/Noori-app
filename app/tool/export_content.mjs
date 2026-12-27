@@ -29,6 +29,7 @@ const o = await p.evaluate(() => {
     sara: window.SARA && SARA.LINES,
     // fact, English, source / key, Arabic, English, picture, source / title, English, text, English, picture, source
     ramadan: { days: RMD.DAYS, routine: RMD.RD.map(x => [x[0], x[1], x[2], x[4], x[5]]), eid: RMD.ES.map(x => [x[0], x[1], x[2], x[3], x[5], x[6]]) },
+    names: RADD.names, after: RADD.after, friday: RADD.friday,
     // picture 1-8, name, English, what is said, times
     salah: SALAH.ST, salahFull: Object.fromEntries([2, 3, 4].map(n => [n, SALAH.build(n)])),
   };
