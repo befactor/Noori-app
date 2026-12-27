@@ -519,6 +519,13 @@ class AppStore extends ChangeNotifier {
     _save();
   }
 
+  /// Children who do not read yet race by listening; anyone can change it.
+  bool get listens => _c['rmode'] == null ? age < 6 : _c['rmode'] == 'l';
+  set listens(bool v) {
+    _c['rmode'] = v ? 'l' : 'r';
+    _save();
+  }
+
   void raceWon(int id) {
     _map(_map(_c, 'sst'), '$id')['r'] = 1;
     _map(_c, 'rv')[('$id')] = today;

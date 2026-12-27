@@ -226,6 +226,46 @@ void main() {
           await picture(t, n('10-race-end'));
           await close(t);
         });
+        testWidgets('listening race', (t) async {
+          final s = busy(lang: lang)..setChild(age: 5), x = content.surah(112);
+          s.keepPlace(112, heard: true, ayah: 2);
+          await open(t, size, s, ListenRaceScreen(surah: x));
+          fits(t);
+          for (var i = 0; i < 6; i++) {
+            final r = t.state<ListenRaceState>(find.byType(ListenRaceScreen)).race;
+            await t.pump(const Duration(seconds: 3));
+            if (!r.step.find) {
+              if (i == 0) await picture(t, n('11-listen'));
+              fits(t);
+              final hand = await t.startGesture(t.getCenter(find.bySemanticsLabel(lang == 'ar' ? 'اضغط مطولا وكرر الآية' : 'Hold and repeat the ayah').first));
+              await t.pump(const Duration(milliseconds: 600));
+              expect(r.at, i);
+              await t.pump(const Duration(seconds: 2));
+              await hand.up();
+            } else {
+              for (var k = 0; k < 12; k++) {
+                await t.pump(const Duration(seconds: 1));
+              }
+              fits(t);
+              if (i == 1) {
+                await picture(t, n('12-lanterns'));
+                await t.tap(find.byKey(ValueKey('lamp${(r.options.indexOf(r.step.ayah) + 1) % 3}')));
+                expect(r.mistakes, 1);
+                for (var k = 0; k < 14; k++) {
+                  await t.pump(const Duration(seconds: 1));
+                }
+              }
+              await t.tap(find.byKey(ValueKey('lamp${r.options.indexOf(r.step.ayah)}')));
+            }
+            expect(r.at, i + 1);
+            await t.pump(const Duration(milliseconds: 1100));
+          }
+          expect(s.stars(112), 2);
+          fits(t);
+          await t.pump(const Duration(seconds: 1));
+          await picture(t, n('13-listen-end'));
+          await close(t);
+        });
         testWidgets('hadith', (t) async {
           final s = busy(lang: lang);
           await open(t, size, s, HadithScreen(index: lang == 'ar' ? 0 : longest));

@@ -6,7 +6,7 @@ import pathlib, re, shutil, sys
 app = pathlib.Path(__file__).resolve().parent.parent
 src, out = app.parent / 'public', app / 'assets' / 'web'
 pics = """mascot n/bg-home n/map-tile n/ic-quran n/ic-hadith n/ic-adhkar n/ic-games n/ic-stories n/ic-draw n/ic-habits n/ic-parents
- n/badge-star n/badge-trophy n/badge-medal r/pr-0 r/pr-1 r/pr-2 r/pr-3 r/pr-4 r/ic-ramadan r/lr-car r/lr-road r/lr-gate r/sk-butterfly r/sk-heart
+ n/badge-star n/badge-trophy n/badge-medal r/pr-0 r/pr-1 r/pr-2 r/pr-3 r/pr-4 r/ic-ramadan r/lr-car r/lr-road r/lr-gate r/lr-lamp-red r/lr-lamp-blue r/lr-lamp-green r/sk-butterfly r/sk-heart
  r/bg-noor r/bg-space r/bg-football r/bg-garden r/bg-beads r/tch-wave r/tch-listen r/tch-point r/tch-cheer
  r/ui-back r/ui-bulb r/ui-check r/ui-ear r/ui-flag r/ui-flame r/ui-headphones r/ui-lock r/ui-unlock r/ui-pause r/ui-play r/ui-plus
  r/ui-repeat r/ui-spark r/ui-star r/ui-gift r/ui-hand r/ui-funk r/ui-question r/ui-medal r/tf-day r/tm-am r/hb-dua

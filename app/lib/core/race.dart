@@ -73,3 +73,70 @@ class Race extends ChangeNotifier {
     return true;
   }
 }
+
+/// The race for a child who does not read yet: hear an ayah and repeat it, then find the lantern that says the same ayah.
+class ListenRace {
+  ListenRace(this.surah, {required int age, required int known, Random? random}) : _r = random ?? Random() {
+    final n = surah.verses.length, hi = known.clamp(0, n - 1);
+    int len(int i) => wordsOf(surah.verses[i]).length;
+    // up to three short ayahs in a row from what the child already knows
+    final runs = <(int, int)>[];
+    for (var a = 0; a <= hi; a++) {
+      var k = a, c = len(a);
+      while (k < hi && k - a < 2 && c + len(k + 1) <= 26) {
+        c += len(++k);
+      }
+      runs.add((a, k));
+    }
+    final best = runs.map((x) => x.$2 - x.$1).reduce(max), of = runs.where((x) => x.$2 - x.$1 == best).toList(), at = of[_r.nextInt(of.length)];
+    for (var a = at.$1; a <= at.$2; a++) {
+      steps.addAll([(find: false, ayah: a), (find: true, ayah: a)]);
+    }
+    _lamps = min(age >= 5 ? 3 : 2, n);
+    _deal();
+  }
+
+  final Surah surah;
+  final Random _r;
+  late final int _lamps;
+  final steps = <({bool find, int ayah})>[];
+
+  /// The ayahs that the lanterns say.
+  List<int> options = [];
+  int at = 0, mistakes = 0;
+
+  bool get over => at >= steps.length;
+  ({bool find, int ayah}) get step => steps[min(at, steps.length - 1)];
+  double get progress => at / steps.length;
+  bool get won => over && mistakes <= 2;
+  int get medal => mistakes <= 2
+      ? 3
+      : mistakes <= 5
+      ? 2
+      : 1;
+
+  void _deal() {
+    if (over || !step.find) return;
+    final v = surah.verses, a = step.ayah;
+    // the shortest others, so that a small child does not wait long
+    final others = [
+      for (var i = 0; i < v.length; i++)
+        if (v[i] != v[a]) i,
+    ]..sort((x, y) => v[x].length - v[y].length);
+    options = [a, ...(others.take(6).toList()..shuffle(_r)).take(_lamps - 1)]..shuffle(_r);
+  }
+
+  void next() {
+    at++;
+    _deal();
+  }
+
+  bool pick(int i) {
+    if (surah.verses[options[i]] != surah.verses[step.ayah]) {
+      mistakes++;
+      return false;
+    }
+    next();
+    return true;
+  }
+}

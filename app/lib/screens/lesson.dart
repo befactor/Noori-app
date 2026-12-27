@@ -557,7 +557,7 @@ class _DoneState extends State<_Done> {
               text: t('سباق الآيات', 'Verse race'),
               sub: t(s.bg('اربح النجمة الثالثة', 'اربحي النجمة الثالثة'), 'Win the third star'),
               picture: 'r/ui-flag',
-              onTap: () => Navigator.pushReplacement(context, rise<void>(RaceScreen(surah: widget.surah))),
+              onTap: () => Navigator.pushReplacement(context, rise<void>(raceOf(app, widget.surah))),
             ),
           ),
         ],
