@@ -58,6 +58,10 @@ SC.pr=async(f,ty,i)=>{f.ev("V={v:'print'};P.sh=1;P.type='"+ty+"';P.i="+(i||0)+";
 SC.gal=async(f,ty,a,b)=>{W.style.display='none';const G=document.createElement('div');G.style.cssText='display:flex;flex-wrap:wrap;gap:6px';document.body.appendChild(G);for(let k=+a;k<=+b;k++){f.ev("V={v:'print'};P.sh=1;P.type='"+ty+"';P.i="+k+";render();1");for(let j=0;j<30&&!(f.q('#sheet')||{}).src;j++)await zz(100);const e=document.createElement('img');e.src=f.q('#sheet').src;e.style.height='430px';G.appendChild(e)}};
 SC.st=async(f,sub,si,pg)=>{f.ev("V={v:'home',sub:'"+sub+"',si:"+(si||0)+",h:"+(si||0)+",pg:"+(pg||0)+"};render();1");await zz(700)};
 SC.sal=async(f,p,n)=>{f.ev("SALAH.start('pr',"+p+");1");await zz(200);for(let k=0;k<+n;k++){await f.tap('[data-a=shS]',1);await zz(150)}f.ov()};
+SC.rew=async(f,mode)=>{f.ev("V={v:'home'};render();1");
+ if(mode==='old')f.ev("S.pending=S.rewards[0];delete S.rewW;1");
+ f.ev("reward('T1');1");await zz(300);const n1=f.qa('[data-a=pick]').length;if(n1){if(mode==='first')return;await f.tap('[data-a=pick]',1)}await zz(200);log(f.n,'rew',mode,'choices',n1,'pending',f.ev('S.pending'),'W',f.ev('S.rewW'));f.ev("closeModal();reward('T2');1");await zz(300);log(f.n,'second choices',f.qa('[data-a=pick]').length);
+ if(mode==='next'){f.ev("closeModal();S.rewW='2026-1';S.pending=null;reward('T3');1");await zz(300);log(f.n,'next week choices',f.qa('[data-a=pick]').length)}};
 SC.v=async(f,j)=>{f.ev('V='+decodeURIComponent(j)+';render();1');await zz(400);f.ov()};
 (async()=>{const s=q.get('s')||'repro',g=q.get('g')||'girl',L=[];for(const p of(q.get('f')||'390x664.ar').split(',')){const f=await frame(p,g,q.get('seed')?JSON.parse(q.get('seed')):null);f.ev("V={v:'games'};render();1");L.push([f,p])}
 await zz(300);await Promise.all(L.map(async([f,p])=>{try{for(const x of (p.split('.')[2]||s).split(/[+ ]/)){const[n,...a]=x.split(':');await SC[n](f,...a)}}catch(e){bad++;log(f.n,'THROW',e.stack)}}));
