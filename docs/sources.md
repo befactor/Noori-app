@@ -12,3 +12,9 @@ Numbers follow the common editions (Bukhari: Fath al-Bari numbering, Muslim: Abd
 
 # Added on Dec 27 (fourth set)
 - Morning and evening adhkar, two added (`index.html`, `SHD`): "Allahumma inni asbahtu ushhiduk" four times, Hisn al-Muslim 80 (sunnah.com/hisn:80, Abu Dawud 4/317, chain graded good by Ibn Baz); "Allahumma ma asbaha bi min ni'mah", Hisn al-Muslim 81 (sunnah.com/hisn:81, Abu Dawud 4/318, graded good by Ibn Baz). In the evening "amsaytu" and "ma amsa bi". Compared word by word with the page on Dec 27.
+
+# Added on Dec 27 (additions: `public/additions.js`)
+The source stands beside every item in the app. Hadith wording and numbers were looked up in the Arabic texts of the six books (sunnah.com numbering, github.com/fawazahmed0/hadith-api) on Dec 27; the Quran references were checked by script: every verse named contains the name or its indefinite form.
+- Adhkar after the prayer: Muslim 591 and 592 (with "ya dhal-jalal"), Muslim 597; Ayat al-Kursi: an-Nasa'i, al-Kubra 9928, graded sahih by Ibn Hibban (dorar.net/hadith/sharh/111295, Hisn al-Muslim 71); al-Ikhlas, al-Falaq, an-Nas: Abu Dawud 1523, an-Nasa'i 1336 (sahih, al-Albani).
+- Friday sunnahs: al-Bukhari 877, 880, 881, 934; Muslim 846, 850, 851; Abu Dawud 343 (hasan), 1047, 1048 (sahih); an-Nasa'i 1389; Surat al-Kahf: al-Hakim 3392, al-Bayhaqi 6209, Sahih al-Jami 6470 (sahih, al-Albani; dorar.net/hadith/sharh/146478).
+- Names of Allah: the list of Ibn Uthaymeen in al-Qawaid al-Muthla, 81 from the Quran and 18 from the Sunnah (compared with ittibaa.com/wp-content/uploads/2018/02/the-99-names-of-allaah-kt.pdf). The list is his ijtihad; the names of Allah are not limited to these. Al-Jawad: Sahih al-Jami 1744 (islamqa.info/ar/89763); al-Muhsin: Sahih al-Jami 1824 (islamqa.info/ar/155382). The meanings are our own simple wording, after as-Sadi and al-Muyassar.
