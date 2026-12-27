@@ -12,13 +12,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&
 let AK={i:null,all:false};
 const said=m=>(todayLog().adh[m[0]]||0)>=adhNeed(m);
 function dhRow(a){const L=todayLog(),n=L.adh[a[0]]||0,on=DH&&DH.id===a[0];
-  return '<div class="item dh"><div class="g"><div class="dhikr" lang="ar" dir="rtl">'+a[1]+'</div><div class="row"><button class="btn ghost sm" data-a="'+(on?'dhStop':'dhL')+'" data-v="'+a[0]+'">'+(on?t('أوقف','Stop'):t('استمع','Listen'))+'</button><button class="btn sm rb-said" data-a="adh" data-v="'+a[0]+'">✓ '+t('قلتها','I said it')+'</button></div></div><span class="pill '+(n>=a[2]?'ok':'')+'">'+num(Math.min(n,a[2]))+' / '+num(a[2])+'</span></div>'}
+  return '<div class="item dh"><div class="g"><div class="dhikr" lang="ar" dir="rtl">'+a[1]+'</div><div class="row"><button class="btn ghost sm" data-a="'+(on?'dhStop':'dhL')+'" data-v="'+a[0]+'">'+(on?t('أوقف','Stop'):t('استمع','Listen'))+'</button><button class="btn sm rb-said" data-a="adh" data-v="'+a[0]+'">✓ '+t('قلتها','I said it')+'</button></div></div><span class="pill '+(n>=a[2]?'ok':'')+'">'+num(Math.min(n,a[2]))+'/'+num(a[2])+'</span></div>'}
 function adhCard(){const list=adhSync(),n=Math.min(ADN,adhCount()),done=n>=ADN;
   let i=DH?list.findIndex(m=>m[0]===DH.id):-1;if(i<0)i=AK.i!=null?AK.i:list.findIndex(m=>!said(m));if(i<0||i>=list.length)i=0;
-  const dots='<div class="rb-five" role="img" aria-label="'+num(n)+' / '+num(ADN)+'">'+[0,1,2,3,4].map(k=>'<i class="'+(k<n?'on':'')+'">'+(k<n?rIcon(thKey(),k):num(k+1))+'</i>').join('')+'</div>';
+  const dots='<div class="rb-five" role="img" aria-label="'+num(n)+'/'+num(ADN)+'">'+[0,1,2,3,4].map(k=>'<i class="'+(k<n?'on':'')+'">'+(k<n?rIcon(thKey(),k):num(k+1))+'</i>').join('')+'</div>';
   const g=jState(),left=[g.w?'':t('الحفظ','memorizing'),g.h?'':t('الحديث','the hadith')].filter(Boolean);
   const end=done?'<div class="rb-done"><b>'+t('اكتمل ذكرك اليومي','Your daily dhikr is complete')+'</b><span>'+(unlocked()?t('الألعاب مفتوحة الآن.','The games are open now.'):todayLog().lk===2?t('الألعاب مغلقة من الوالدين اليوم.','Your parents locked the games today.'):t('بقي لفتح الألعاب: ','Left to open the games: ')+left.join(t(' و',' and ')))+'</span>'+(unlocked()?'<button class="btn" data-a="go" data-v="games">'+t('هيا نلعب','Let us play')+'</button>':'')+'</div>':'';
-  return '<div class="card" id="rbAdh"><div class="row"><h2 style="flex:1">'+(isEve()?t('أذكار المساء','Evening adhkar'):t('أذكار الصباح','Morning adhkar'))+'</h2><span class="pill '+(done?'ok':'go')+'">'+num(n)+' / '+num(ADN)+'</span></div>'+dots+end+
+  return '<div class="card" id="rbAdh"><div class="row"><h2 style="flex:1">'+(isEve()?t('أذكار المساء','Evening adhkar'):t('أذكار الصباح','Morning adhkar'))+'</h2><span class="pill '+(done?'ok':'go')+'">'+num(n)+'/'+num(ADN)+'</span></div>'+dots+end+
    (AK.all?'<div class="list">'+list.map(dhRow).join('')+'</div><h3>'+t('التسبيح','Tasbeeh')+'</h3><div class="list">'+ADH.map(dhRow).join('')+'</div>':
     '<div class="rb-one">'+dhRow(list[i])+'<div class="row rb-nav"><button class="btn ghost sm" data-a="rbAk" data-v="'+((i+list.length-1)%list.length)+'">'+t('السابق','Previous')+'</button><span class="mute">'+num(i+1)+t(' من ',' of ')+num(list.length)+'</span><button class="btn ghost sm" data-a="rbAk" data-v="'+((i+1)%list.length)+'">'+t('التالي','Next')+'</button></div></div>')+
    '<button class="btn ghost sm" data-a="rbAll">'+(AK.all?t('اعرض ذكرا واحدا','Show one at a time'):t('كل الأذكار والتسبيح','All adhkar and tasbeeh'))+'</button></div>'}
@@ -50,7 +50,7 @@ function weekCard(){const ds=week(WK),now=day(),r=rowsOf();
   const line=x=>{let c=0;const cs=ds.map((d,i)=>{const k=day(d),l=S.log[k],on=!!(l&&x.f(l)),fu=k>now;if(on)c++;return '<button class="wc c'+i+(on?' on':'')+(k===now?' td':'')+'" '+(fu?'disabled':'data-a="wk" data-v="'+esc(x.k)+'|'+k+'"')+' aria-label="'+esc(x.n)+' '+t(DN[i][0],DN[i][1])+'" aria-pressed="'+on+'">'+(on?rIcon(thKey(),i%4):'')+'</button>'}).join('');
     return '<div class="wr"><span class="wn">'+x.ic+'<b>'+esc(x.n)+'</b></span>'+cs+'<span class="wp">'+num(c)+'</span></div>'};
   const head=(cls,ic,n)=>'<div class="wg '+cls+'">'+ic+'<b>'+n+'</b></div>';
-  const tot=total(ds),go=goalN(),rng=num(ds[0].getDate())+' / '+num(ds[0].getMonth()+1)+' – '+num(ds[6].getDate())+' / '+num(ds[6].getMonth()+1);
+  const tot=total(ds),go=goalN(),rng=num(ds[0].getDate())+'/'+num(ds[0].getMonth()+1)+' – '+num(ds[6].getDate())+'/'+num(ds[6].getMonth()+1);
   return '<div class="card" id="rbWeek"><h2 class="wt">'+t('جدولي الأسبوعي','My weekly chart')+'</h2><div class="row wk-nav"><button class="btn ghost sm" data-a="wkGo" data-v="-1" aria-label="'+t('الأسبوع السابق','Previous week')+'">'+t('السابق','Previous')+'</button><b dir="rtl">'+(WK===0?t('هذا الأسبوع','This week'):rng)+'</b><button class="btn ghost sm" data-a="wkGo" data-v="1" '+(WK>=0?'disabled':'')+' aria-label="'+t('الأسبوع التالي','Next week')+'">'+t('التالي','Next')+'</button></div>'+
    '<div class="wtb"><div class="wr wh"><span class="wn"><b>'+esc(S.child.name||t('عاداتي','My habits'))+'</b></span>'+ds.map((d,i)=>'<span class="wd c'+i+(day(d)===now?' td':'')+'">'+t(DN[i][0],DN[i][1])+'<i>'+num(d.getDate())+'</i></span>').join('')+'<span class="wp">'+t('نقاط','Pts')+'</span></div>'+
    head('pr',ico('pr-1','🕌'),t('صلواتي وصيامي','Prayers and fasting'))+r.pr.map(line).join('')+
@@ -153,7 +153,7 @@ const UT=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10)),D1=864e5;
 window.ramadan=function(today){const n=UT(today||window.RSIM||day());for(const [s,len] of RT){const adj=(S.rm||{})[s]||{s:0,l:0},a=UT(s)+adj.s*D1,m=Math.max(29,Math.min(30,len+(adj.l||0))),e=a+m*D1;
   if(n<a)return{k:'before',left:(a-n)/D1,key:s,date:a};if(n<e)return{k:'in',d:(n-a)/D1+1,left:(e-n)/D1,key:s,len:m};if(n<e+3*D1)return{k:'eid',d:(n-e)/D1+1,key:s}}return{k:'none'}};
 const dy=n=>S.lang==='ar'?(n===1?'يوم واحد':n===2?'يومان':n<=10?num(n)+' أيام':num(n)+' يوما'):n+(n===1?' day':' days');
-const dfmt=ms=>new Date(ms).toLocaleDateString(S.lang==='ar'?'ar-EG':'en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+const dfmt=ms=>new Date(ms).toLocaleDateString(S.lang==='ar'?'ar-EG-u-nu-latn':'en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
 function rmTile(){const r=ramadan();return r.k==='in'?t('اليوم ','Day ')+num(r.d):r.k==='eid'?t('عيد مبارك','Eid Mubarak'):r.k==='before'?t('بعد ','In ')+dy(r.left):''}
 function rmHtml(){const r=ramadan();let c='';
   if(r.k==='in')c='<div class="rm-n"><small>'+t('اليوم','Today is day')+'</small><b>'+num(r.d)+'</b><small>'+t('من رمضان','of Ramadan')+'</small></div><div class="rm-e">'+(r.left===1?t('العيد المتوقع غدا إن شاء الله','Eid is expected tomorrow, insha Allah'):t('العيد المتوقع بعد ','Eid is expected in ')+dy(r.left))+'</div><div class="rm-days">'+[...Array(r.len)].map((_,i)=>'<i class="'+(i+1<r.d?'p':i+1===r.d?'n':'')+'">'+num(i+1)+'</i>').join('')+'</div>';
