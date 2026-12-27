@@ -22,7 +22,7 @@ enum _Stage { read, ask, done }
 
 class _HadithScreenState extends State<HadithScreen> {
   late final App _app = App.read(context);
-  late final Hadith _h = _app.content.hadiths[widget.index ?? _app.store.hadithNow(_app.content.hadiths.length)];
+  late final Hadith _h = _app.content.hadithsIn(_app.store.isAr)[widget.index ?? _app.store.hadithNow(_app.content.hadiths.length)];
   _Stage _stage = _Stage.read;
 
   /// 1 while the hadith is read, 2 while its meaning is told, 0 in silence.
@@ -51,9 +51,9 @@ class _HadithScreenState extends State<HadithScreen> {
       if (!mounted || my != _turn) return;
       if (!ok) return setState(() => _part = 0);
     }
-    if (whole) {
+    if (whole && _h.meaningVoice != null) {
       setState(() => _part = 2);
-      await _app.sound.voice(_h.meaningVoice);
+      await _app.sound.voice(_h.meaningVoice!);
       if (!mounted || my != _turn) return;
     }
     setState(() {
@@ -120,7 +120,7 @@ class _HadithScreenState extends State<HadithScreen> {
   }
 
   Widget _reading(App app) {
-    final t = app.t, short = isShort(context);
+    final t = app.t, short = isShort(context), simple = _h.english ?? '';
     Widget words(String x, int part, double max, {bool strong = false}) => AnimatedContainer(
       duration: const Duration(milliseconds: 260),
       width: double.infinity,
@@ -138,7 +138,24 @@ class _HadithScreenState extends State<HadithScreen> {
         ),
         boxShadow: [BoxShadow(color: ink.withValues(alpha: .09), blurRadius: 14, offset: const Offset(0, 5))],
       ),
-      child: FitText(x, dir: TextDirection.rtl, max: max, style: (s) => strong ? disp(s, h: 1.6) : txt(s, h: 1.5)),
+      child: strong
+          ? FitText(x, dir: TextDirection.rtl, max: max, min: simple.isEmpty ? 15 : 12, style: (s) => disp(s, h: 1.6))
+          : FitText(
+              '$simple $x',
+              max: max,
+              min: 11,
+              style: (s) => txt(s, h: simple.isEmpty ? 1.5 : 1.35),
+              // in English: the hadith in simple words, then what we do
+              spans: simple.isEmpty
+                  ? null
+                  : [
+                      TextSpan(text: '$simple\n'),
+                      TextSpan(
+                        text: x,
+                        style: TextStyle(color: app.world.pri, fontWeight: FontWeight.w600),
+                      ),
+                    ],
+            ),
     );
     return Column(
       children: [
@@ -152,31 +169,34 @@ class _HadithScreenState extends State<HadithScreen> {
           ),
         ),
         Expanded(
-          flex: 10,
+          flex: simple.isEmpty ? 10 : 8,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Center(child: Framed(_h.picture, ratio: 800 / 520)),
           ),
         ),
+        if (_h.text.isNotEmpty)
+          Expanded(
+            flex: simple.isEmpty ? 7 : 6,
+            child: Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 0), child: words(_h.text, 1, 34, strong: true)),
+          ),
         Expanded(
-          flex: 7,
-          child: Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 0), child: words(_h.text, 1, 34, strong: true)),
-        ),
-        Expanded(
-          flex: 5,
+          flex: simple.isEmpty ? 5 : 8,
           child: Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 0), child: words(_h.meaning, 2, 24)),
         ),
         Padding(
           padding: EdgeInsets.fromLTRB(12, 12, 12, short ? 8 : 16),
           child: Row(
             children: [
-              RoundPic(
-                picture: _part == 0 ? 'r/ui-ear' : 'r/ui-pause',
-                size: short ? 60 : 74,
-                label: _part == 0 ? t('أسمعه مرة أخرى', 'Hear it again') : t('توقف', 'Pause'),
-                onTap: _part == 0 ? _read : _quiet,
-              ),
-              const SizedBox(width: 12),
+              if (_h.voice != null || _h.meaningVoice != null) ...[
+                RoundPic(
+                  picture: _part == 0 ? 'r/ui-ear' : 'r/ui-pause',
+                  size: short ? 60 : 74,
+                  label: _part == 0 ? t('أسمعه مرة أخرى', 'Hear it again') : t('توقف', 'Pause'),
+                  onTap: _part == 0 ? _read : _quiet,
+                ),
+                const SizedBox(width: 12),
+              ],
               Expanded(
                 child: Pulse(
                   on: _heard,
@@ -191,7 +211,7 @@ class _HadithScreenState extends State<HadithScreen> {
   }
 
   Widget _question(App app) {
-    final t = app.t, all = app.content.hadiths, j = (_h.i * 7 + 3) % all.length;
+    final t = app.t, all = app.content.hadithsIn(app.store.isAr), j = (_h.i * 7 + 3) % all.length;
     final other = all[j == _h.i ? (_h.i + 1) % all.length : j], options = _h.i.isOdd ? [_h, other] : [other, _h];
     return Column(
       children: [
@@ -223,24 +243,20 @@ class _HadithScreenState extends State<HadithScreen> {
                           flex: isShort(context) ? 2 : 1,
                           child: Row(
                             children: [
-                              RoundPic(
-                                picture: 'r/ui-ear',
-                                size: 48,
-                                label: t('اسمع', 'Listen'),
-                                onTap: () {
-                                  _turn++;
-                                  app.sound.voice(x.meaningVoice);
-                                },
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: FitText(
-                                  x.meaning,
-                                  dir: TextDirection.rtl,
-                                  max: 24,
-                                  min: 13,
-                                  style: (s) => disp(s, w: FontWeight.w600, h: 1.4),
+                              if (x.meaningVoice != null) ...[
+                                RoundPic(
+                                  picture: 'r/ui-ear',
+                                  size: 48,
+                                  label: t('اسمع', 'Listen'),
+                                  onTap: () {
+                                    _turn++;
+                                    app.sound.voice(x.meaningVoice!);
+                                  },
                                 ),
+                                const SizedBox(width: 8),
+                              ],
+                              Expanded(
+                                child: FitText(x.meaning, max: 24, min: 13, style: (s) => disp(s, w: FontWeight.w600, h: 1.4)),
                               ),
                             ],
                           ),
@@ -262,7 +278,7 @@ class HadithsScreen extends StatelessWidget {
   const HadithsScreen({super.key});
   @override
   Widget build(BuildContext context) {
-    final app = App.of(context), all = app.content.hadiths, s = app.store;
+    final app = App.of(context), s = app.store, all = app.content.hadithsIn(s.isAr);
     return Scaffold(
       body: Sky(
         child: SafeArea(

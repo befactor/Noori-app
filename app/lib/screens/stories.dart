@@ -19,7 +19,7 @@ class _StoriesScreenState extends State<StoriesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final app = App.of(context), t = app.t, s = app.store, st = app.content.stories, co = app.content.companions;
+    final app = App.of(context), t = app.t, s = app.store, st = app.content.storiesIn(s.isAr), co = app.content.companionsIn(s.isAr);
     int firstNew(int n, bool Function(int) read) {
       for (var i = 0; i < n; i++) {
         if (!read(i)) return i;
@@ -56,7 +56,7 @@ class _StoriesScreenState extends State<StoriesScreen> {
                       tile: isShort(context) ? const Size(130, 120) : const Size(160, 160),
                       maxCols: 4,
                       item: (_, i) => _comp
-                          ? Cover(picture: co[i].picture(0), title: t(co[i].title, co[i].en), done: s.companionRead(i), onTap: () => open(i))
+                          ? Cover(picture: co[i].picture(0), title: co[i].title, done: s.companionRead(i), onTap: () => open(i))
                           : Cover(picture: st[i].picture(0, s.girl), title: st[i].title, done: s.storyRead(i), onTap: () => open(i)),
                     ),
                   ),
@@ -90,8 +90,8 @@ class BookScreen extends StatefulWidget {
 class _BookScreenState extends State<BookScreen> {
   late final App _app = App.read(context);
   late final _girl = _app.store.girl;
-  late final _s = widget.companion ? null : _app.content.stories[widget.index];
-  late final _c = widget.companion ? _app.content.companions[widget.index] : null;
+  late final _s = widget.companion ? null : _app.content.storiesIn(_app.store.isAr)[widget.index];
+  late final _c = widget.companion ? _app.content.companionsIn(_app.store.isAr)[widget.index] : null;
   int _p = 0, _turn = 0;
   bool _on = false, _end = false;
 
@@ -172,7 +172,7 @@ class _BookScreenState extends State<BookScreen> {
     final t = app.t, short = isShort(context), last = _p == _n - 1;
     return Column(
       children: [
-        TopBar(title: _s?.title ?? t(_c!.title, _c.en)),
+        TopBar(title: _s?.title ?? _c!.title),
         Expanded(
           child: GestureDetector(
             onHorizontalDragEnd: (d) {
@@ -206,9 +206,7 @@ class _BookScreenState extends State<BookScreen> {
                         ),
                         child: Column(
                           children: [
-                            Expanded(
-                              child: FitText(_s?.page(_p, _girl) ?? _c!.pages[_p], dir: TextDirection.rtl, max: 27, style: (z) => txt(z, h: 1.65)),
-                            ),
+                            Expanded(child: FitText(_s?.page(_p, _girl) ?? _c!.pages[_p], max: 27, style: (z) => txt(z, h: 1.65))),
                             if (last && _c != null)
                               Text(
                                 '${t('المصدر', 'Source')}: ${_c.source}',

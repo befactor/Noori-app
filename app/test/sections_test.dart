@@ -17,7 +17,7 @@ void main() {
   test('every hadith, dhikr, story and picture of the day has its files', () {
     for (final h in c.hadiths) {
       expect(pic(h.picture), true, reason: h.title);
-      expect(there(h.meaningVoice), true, reason: h.title);
+      expect(there(h.meaningVoice!), true, reason: h.title);
       if (h.voice != null) expect(there(h.voice!), true, reason: h.title);
     }
     for (final d in [...c.morning, ...c.evening, ...c.tasbih]) {
@@ -52,6 +52,40 @@ void main() {
       expect(pic(i), true, reason: i);
     }
     expect(readyDay.expand((s) => s).where((k) => !dayItems.containsKey(k)), isEmpty);
+  });
+
+  test('in English: every text is there, and only English recordings are heard with the stories', () {
+    final arabic = RegExp('[\u0621-\u064A]');
+    var heard = 0;
+    for (final (i, s) in c.storiesEn.indexed) {
+      expect(s.length, c.stories[i].length);
+      for (final girl in [false, true]) {
+        for (var p = 0; p < s.length; p++) {
+          expect(s.page(p, girl), isNot(contains(RegExp(r'[\[\]{}|]'))));
+          expect(s.page(p, girl), isNot(contains(arabic)));
+          final v = s.voice(p, girl);
+          if (v == null) continue;
+          heard++;
+          expect(v.$1, endsWith('${i}e_${girl ? 'g' : 'b'}.mp3'));
+          expect(there(v.$1) && v.$3 > v.$2, true, reason: '$i $p');
+        }
+        expect('${s.title}${s.lesson(girl)}', isNot(contains(arabic)));
+      }
+    }
+    expect(heard, greaterThan(50));
+    expect(c.storiesEn[0].page(0, true), allOf(contains('Amal'), contains('She could')));
+    for (final (i, s) in c.companionsEn.indexed) {
+      expect('${s.title}${s.pages.join()}${s.lesson}${s.source}', isNot(contains(arabic)));
+      expect(s.pages.length, c.companions[i].pages.length);
+      for (var p = 0; p < s.pages.length; p++) {
+        expect(s.voice(p)!.$1, endsWith('st/ce$i.mp3'));
+        expect(there(s.voice(p)!.$1), true);
+      }
+    }
+    for (final (i, h) in c.hadithsEn.indexed) {
+      expect((h.text, h.voice, h.meaningVoice), (c.hadiths[i].text, c.hadiths[i].voice, null));
+      expect('${h.title}${h.english}${h.meaning}', isNot(contains(arabic)));
+    }
   });
 
   test('a girl hears the page of the story she sees', () {

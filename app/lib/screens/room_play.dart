@@ -1622,7 +1622,7 @@ class _ReadState extends PlayState<ReadScreen> {
   }
 
   @override
-  String get says => over ? app.content.stories[_story].title : t('ماذا حدث أولا؟ ثم ماذا؟', 'What came first? And then?');
+  String get says => over ? app.content.storiesIn(app.store.isAr)[_story].title : t('ماذا حدث أولا؟ ثم ماذا؟', 'What came first? And then?');
   @override
   String get praise => t('رتبت القصة كما حدثت', 'You put the story in order');
   @override

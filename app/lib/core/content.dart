@@ -19,13 +19,20 @@ class Reciter {
 }
 
 class Hadith {
-  const Hadith(this.i, this.title, this.text, this.meaning);
+  const Hadith(this.i, this.title, this.text, this.meaning, {this.english});
   final int i;
+
+  /// [text] is the hadith itself, always in Arabic, as it is recited; two hadiths are told by their meaning only.
   final String title, text, meaning;
+
+  /// The hadith in simple English words, when this is the English page.
+  final String? english;
 
   /// Two hadiths have no recording of their text, only of their meaning.
   String? get voice => i == 7 || i == 13 ? null : 'assets/web/hs/${i + 1}.mp3';
-  String get meaningVoice => 'assets/web/nm/${i + 1}.mp3';
+
+  /// The meaning is recorded in Arabic only.
+  String? get meaningVoice => english != null ? null : 'assets/web/nm/${i + 1}.mp3';
   String get picture => 'h$i';
 }
 
@@ -42,15 +49,24 @@ class Dhikr {
 
 /// A story in pages. The child reads it as the hero, so texts and pictures have a boy's and a girl's version.
 class Story {
-  Story(this.i, this.title, this.value, this._pages, this._lesson, this.boy, this.forGirl, this._nar);
+  Story(this.i, this.title, this.value, this._pages, this._lesson, this.boy, this.forGirl, this._nar, {this.english = false});
+  final bool english;
   final int i;
   final String title, value, _lesson, boy, forGirl;
   final List<String> _pages;
   final Json _nar;
 
   int get length => _pages.length;
-  String _fill(String x, bool girl) =>
-      x.replaceAllMapped(RegExp(r'\[([^|\]]*)\|([^\]]*)\]'), (m) => girl ? m[2]! : m[1]!).replaceAll('{N}', girl ? forGirl : boy);
+  String _fill(String x, bool girl) => x
+      .replaceAllMapped(RegExp(r'\[([^|\]]*)\|([^\]]*)\]'), (m) => girl ? m[2]! : m[1]!)
+      .replaceAllMapped(RegExp(r'\{(\w+)\}'), (m) => m[1] == 'N' ? (girl ? forGirl : boy) : _words[m[1]]![girl ? 1 : 0]);
+  static const _words = {
+    'he': ['he', 'she'],
+    'He': ['He', 'She'],
+    'his': ['his', 'her'],
+    'him': ['him', 'her'],
+    'himself': ['himself', 'herself'],
+  };
   String page(int p, bool girl) => _fill(_pages[p], girl);
   String lesson(bool girl) => _fill(_lesson, girl);
 
@@ -60,8 +76,9 @@ class Story {
       .toSet();
   String picture(int p, bool girl) => _own.contains('${i}_$p') ? 'r/sh-${i}_$p-${girl ? 'g' : 'b'}' : 's${i}_$p';
 
-  /// The recording of a page: (file, from, to).
+  /// The recording of a page: (file, from, to). An English page that has none stays silent.
   (String, double, double)? voice(int p, bool girl) {
+    if (english) return _part(girl ? 'g' : 'b', p);
     if (girl) {
       final at = (_nar['gi'] as List?)?.indexOf(p) ?? -1;
       if (at >= 0) return _part('g', at);
@@ -72,13 +89,14 @@ class Story {
   (String, double, double)? _part(String who, int k) {
     final l = _nar[who] as List?;
     if (l == null || k >= l.length) return null;
-    return ('assets/web/st/${i}_$who.mp3', (l[k][0] as num).toDouble(), (l[k][1] as num).toDouble());
+    return ('assets/web/st/$i${english ? 'e' : ''}_$who.mp3', (l[k][0] as num).toDouble(), (l[k][1] as num).toDouble());
   }
 }
 
 /// A true story of a Companion, with its source. Its pictures show places and things only.
 class Companion {
-  Companion(this.i, this.title, this.en, this.value, this.pages, this.lesson, this.source, [this._nar = const []]);
+  Companion(this.i, this.title, this.en, this.value, this.pages, this.lesson, this.source, this._nar, {this.english = false});
+  final bool english;
   final int i;
   final String title, en, value, lesson, source;
   final List<String> pages;
@@ -86,7 +104,8 @@ class Companion {
   String picture(int p) => 'r/cs-${i}_${p > 1 ? 1 : 0}';
 
   /// The recording of a page: (file, from, to).
-  (String, double, double)? voice(int p) => p < _nar.length ? ('assets/web/st/c$i.mp3', (_nar[p][0] as num).toDouble(), (_nar[p][1] as num).toDouble()) : null;
+  (String, double, double)? voice(int p) =>
+      p < _nar.length ? ('assets/web/st/c${english ? 'e' : ''}$i.mp3', (_nar[p][0] as num).toDouble(), (_nar[p][1] as num).toDouble()) : null;
 }
 
 /// What is said after the prayer. [quran] is an id of the morning adhkar, for the parts from the Quran.
@@ -138,6 +157,9 @@ class Content {
     required this.tasbih,
     required this.stories,
     required this.companions,
+    required this.hadithsEn,
+    required this.storiesEn,
+    required this.companionsEn,
     required this.ramadanDays,
     required this.ramadanRoutine,
     required this.eid,
@@ -161,6 +183,14 @@ class Content {
   final List<Dhikr> morning, evening, tasbih;
   final List<Story> stories;
   final List<Companion> companions;
+
+  /// The same texts for a child who uses the app in English, in the same order.
+  final List<Hadith> hadithsEn;
+  final List<Story> storiesEn;
+  final List<Companion> companionsEn;
+  List<Hadith> hadithsIn(bool ar) => ar ? hadiths : hadithsEn;
+  List<Story> storiesIn(bool ar) => ar ? stories : storiesEn;
+  List<Companion> companionsIn(bool ar) => ar ? companions : companionsEn;
   final List<Good> ramadanDays, ramadanRoutine, eid;
 
   /// The nine steps to learn, and the whole prayer for two, three and four rak'ahs.
@@ -191,6 +221,28 @@ class Content {
     );
     PrayStep step(int i, List x) => PrayStep(x[0] as int, x[1] as String, x[2] as String, x[3] as String, x[4] as int, x.length > 5 ? x[5] as int : 0);
     Dhikr dhikr(int i, Json x) => Dhikr(x['id'] as String, x['text'] as String, x['n'] as int, x['audio'] as String?);
+    Story story(int i, Json x, bool english) => Story(
+      i,
+      x['title'] as String,
+      x['value'] as String,
+      (x['text'] as String).split('\n'),
+      x['lesson'] as String,
+      x['hero'][0] as String,
+      x['hero'][1] as String,
+      x['nar'] as Json,
+      english: english,
+    );
+    Companion companion(int i, Json x, bool english) => Companion(
+      i,
+      x['title'] as String,
+      x['en'] as String,
+      x['value'] as String,
+      (x['pages'] as List).cast<String>(),
+      x['lesson'] as String,
+      x['source'] as String,
+      x['nar'] as List? ?? const [],
+      english: english,
+    );
     return Content._(
       j['dua'] as String,
       [
@@ -206,32 +258,14 @@ class Content {
       morning: _ordered(list('morning', dhikr)),
       evening: _ordered(list('evening', dhikr)),
       tasbih: list('tasbih', dhikr),
-      stories: list(
-        'stories',
-        (i, x) => Story(
-          i,
-          x['title'] as String,
-          x['value'] as String,
-          (x['text'] as String).split('\n'),
-          x['lesson'] as String,
-          x['hero'][0] as String,
-          x['hero'][1] as String,
-          x['nar'] as Json,
-        ),
+      hadithsEn: list(
+        'hadithsEn',
+        (i, x) => Hadith(i, x['title'] as String, j['hadiths'][i]['text'] as String, x['meaning'] as String, english: x['text'] as String),
       ),
-      companions: list(
-        'companions',
-        (i, x) => Companion(
-          i,
-          x['title'] as String,
-          x['en'] as String,
-          x['value'] as String,
-          (x['pages'] as List).cast<String>(),
-          x['lesson'] as String,
-          x['source'] as String,
-          x['nar'] as List? ?? const [],
-        ),
-      ),
+      stories: list('stories', (i, x) => story(i, x, false)),
+      storiesEn: list('storiesEn', (i, x) => story(i, x, true)),
+      companions: list('companions', (i, x) => companion(i, x, false)),
+      companionsEn: list('companionsEn', (i, x) => companion(i, x, true)),
       ramadanDays: rows(rm['days'] as List, (i, x) => Good('$i', x[0] as String, x[1] as String, source: x[2] as String)),
       ramadanRoutine: rows(rm['routine'] as List, (i, x) => Good(x[0] as String, x[1] as String, x[2] as String, picture: 'r/${x[3]}', source: x[4] as String)),
       eid: rows(

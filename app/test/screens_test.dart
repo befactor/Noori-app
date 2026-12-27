@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rabee/core/art.dart';
+import 'package:rabee/core/content.dart';
 import 'package:rabee/core/race.dart';
 import 'package:rabee/core/sound.dart';
 import 'package:rabee/core/store.dart';
@@ -65,7 +66,8 @@ void fits(WidgetTester t) {
 
 void main() {
   final content = readContent();
-  final longest = content.hadiths.reduce((a, b) => a.text.length + a.meaning.length > b.text.length + b.meaning.length ? a : b).i;
+  int long(Hadith h) => h.text.length + h.meaning.length + (h.english?.length ?? 0);
+  final longest = content.hadithsEn.reduce((a, b) => long(a) > long(b) ? a : b).i;
 
   setUpAll(() async {
     for (final (family, files) in [
@@ -275,13 +277,18 @@ void main() {
           await open(t, size, s, HadithScreen(index: lang == 'ar' ? 0 : longest));
           fits(t);
           await picture(t, n('20-hadith'));
+          // one that is told by its meaning only
+          await open(t, size, s, HadithScreen(key: UniqueKey(), index: 7));
+          fits(t);
+          expect(find.bySemanticsLabel(lang == 'ar' ? 'توقف' : 'Hear it again').evaluate().length, lang == 'ar' ? 1 : 0);
+          await open(t, size, s, HadithScreen(key: UniqueKey(), index: lang == 'ar' ? 0 : longest));
           await t.pump(const Duration(seconds: 5));
           await t.tap(find.text(lang == 'ar' ? 'فهمت' : 'I got it'));
           await t.pump();
           await t.pump(const Duration(seconds: 1));
           fits(t);
           await picture(t, n('21-hadith-ask'));
-          final h = content.hadiths[lang == 'ar' ? 0 : longest];
+          final h = content.hadithsIn(lang == 'ar')[lang == 'ar' ? 0 : longest];
           await t.tap(find.text(h.meaning));
           await t.pump();
           await t.pump(const Duration(seconds: 2));
@@ -319,10 +326,10 @@ void main() {
           await open(t, size, s, StoriesScreen(key: UniqueKey(), companions: true));
           fits(t);
           await picture(t, n('28-companions'));
-          for (final b in [const BookScreen.story(10), const BookScreen.companion(1)]) {
+          for (final b in [const BookScreen.story(0), const BookScreen.story(10), const BookScreen.companion(1)]) {
             await open(t, size, s, KeyedSubtree(key: UniqueKey(), child: b));
             fits(t);
-            await picture(t, n('29-book-${b.companion ? 'c' : 's'}'));
+            await picture(t, n('29-book-${b.companion ? 'c' : b.index}'));
             while (find.bySemanticsLabel(lang == 'ar' ? 'التالي' : 'Next').evaluate().isNotEmpty) {
               await t.tap(find.bySemanticsLabel(lang == 'ar' ? 'التالي' : 'Next'));
               await t.pump();

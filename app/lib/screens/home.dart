@@ -185,7 +185,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final (text, sub, pic, f) = switch (now) {
       1 => (
         t('حديث اليوم', 'Today\'s hadith'),
-        app.content.hadiths[s.hadithNow(app.content.hadiths.length)].title,
+        app.content.hadithsIn(s.isAr)[s.hadithNow(app.content.hadiths.length)].title,
         'n/ic-hadith',
         () => _open(const HadithScreen()),
       ),
