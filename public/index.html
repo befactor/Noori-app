@@ -399,7 +399,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
     S.child={name:$('cName').value.trim(),age:+$('cAge').value,gender:$('cGen').value,traits:$('cTr').value.trim()};S.plan={unit:$('cUnit').value,n:Math.max(1,Math.min(60,+$('cCnt').value||1))};S.goal=S.plan.n*({ayah:1,hizb:282,juz:564}[S.plan.unit]);S.limit=+$('cLim').value;S.pin=pin;save();render();$('setMsg').textContent=t('تم الحفظ.','Saved.')}
   else if(a==='rewAdd'){const n=$('rewIn').value.trim();if(n){S.rewards.push(n);save();render()}}
   else if(a==='rewDel'){if(S.rewards.length>1){S.rewards.splice(+v,1);save();render()}}
-  else if(a==='rewDone'){S.pending=null;save();render()}
+  else if(a==='rewDone'){S.rewP=S.rewP||S.pending;S.rewW=S.rewW||weekOf();S.pending=null;save();render()}
   else if(a==='avGo'){if(caps.sample&&!av.busy)drawAvatar()}
   else if(a==='sImg'){story.img=!story.img;render()}
   else if(a==='sMode'){story.mode=v;render()}else if(a==='sTop'){story.topic=+v;story.custom='';render()}
