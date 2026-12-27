@@ -59,10 +59,13 @@ SC.pr=async(f,ty,i)=>{f.ev("V={v:'print'};P.sh=1;P.type='"+ty+"';P.i="+(i||0)+";
 SC.gal=async(f,ty,a,b)=>{W.style.display='none';const G=document.createElement('div');G.style.cssText='display:flex;flex-wrap:wrap;gap:6px';document.body.appendChild(G);for(let k=+a;k<=+b;k++){f.ev("V={v:'print'};P.sh=1;P.type='"+ty+"';P.i="+k+";render();1");for(let j=0;j<30&&!(f.q('#sheet')||{}).src;j++)await zz(100);const e=document.createElement('img');e.src=f.q('#sheet').src;e.style.height='430px';G.appendChild(e)}};
 SC.st=async(f,sub,si,pg)=>{f.ev("V={v:'home',sub:'"+sub+"',si:"+(si||0)+",h:"+(si||0)+",pg:"+(pg||0)+"};render();1");await zz(700)};
 SC.sal=async(f,p,n)=>{f.ev("SALAH.start('pr',"+p+");1");await zz(200);for(let k=0;k<+n;k++){await f.tap('[data-a=shS]',1);await zz(150)}f.ov()};
-SC.rew=async(f,mode)=>{f.ev("V={v:'home'};render();1");
+SC.rew=async(f,mode)=>{const go=async x=>{f.ev("closeModal();reward('"+x+"');1");await zz(200);await f.tap('[data-a=mgPick]');await zz(2300)};f.ev("V={v:'home'};render();1");
  if(mode==='old')f.ev("S.pending=S.rewards[0];delete S.rewW;1");
- f.ev("reward('T1');1");await zz(300);const n1=f.qa('[data-a=pick]').length;if(n1){if(mode==='first')return;await f.tap('[data-a=pick]',1)}await zz(200);log(f.n,'rew',mode,'choices',n1,'pending',f.ev('S.pending'),'W',f.ev('S.rewW'));f.ev("closeModal();reward('T2');1");await zz(300);log(f.n,'second choices',f.qa('[data-a=pick]').length);
- if(mode==='next'){f.ev("closeModal();S.rewW='2026-1';S.pending=null;reward('T3');1");await zz(300);log(f.n,'next week choices',f.qa('[data-a=pick]').length)}};
+ await go('أتممت هدف اليوم');const n1=f.qa('[data-a=pick]').length;if(n1){if(mode==='first')return;await f.tap('[data-a=pick]',1)}await zz(200);log(f.n,'rew',mode,'choices',n1,'pending',f.ev('S.pending'),'W',f.ev('S.rewW'));await go('أتممت حفظ الناس');log(f.n,'second choices',f.qa('[data-a=pick]').length);
+ if(mode==='next'){f.ev("S.rewW='2026-1';S.pending=null;1");await go('T3');log(f.n,'next week choices',f.qa('[data-a=pick]').length)}};
+/* a child whose data is from before today's change: opened pieces, outfits, flowers, stickers stay */
+SC.old=async f=>{f.ev("S.room={on:{t:'3',s:'6',c:'2'},stars:{},garden:[{k:0,d:'2026-12-20'}],gf:4,did:{d:ROOM.day(),l:{}},pic:[]};S.stickers=9;S.pending=S.rewards[1];V={v:'games',sub:'room'};render();1");await zz(400);log(f.n,'old gf',f.ev('ROOM.st().gf'),JSON.stringify(f.ev('ROOM.st().on')),f.ev('ROOM.st().garden.length'));f.ov()};
+SC.two=async f=>{f.ev("S.room={on:{t:'3',s:'6'},stars:{},garden:[]};S.broom=undefined;S.av.g='boy';V={v:'games',sub:'room'};render();ROOM.st().on={t:'5'};S.av.g='girl';render();1");await zz(300);log(f.n,'girl keeps',JSON.stringify(f.ev('S.room.on')),'boy',JSON.stringify(f.ev('S.broom&&S.broom.on')))};
 SC.room=async f=>{f.ev("V={v:'games',sub:'room'};render();1");await zz(500);f.ov()};
 SC.pg=async(f,v,sub,x)=>{f.ev("V={v:'"+v+"'"+(sub?",sub:'"+sub+"'":'')+"};"+(x||'')+";render();1");await zz(600);f.ov()};
 SC.v=async(f,j)=>{f.ev('V='+decodeURIComponent(j)+';render();1');await zz(400);f.ov()};

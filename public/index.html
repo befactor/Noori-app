@@ -1190,7 +1190,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 /* ---------- v18: bright illustrated look, mascot, levels, streak, confetti ---------- */
 {
 const IM=n=>'img/'+n+'.webp';
-TH.noor={n:['عالم ربيع','Rabee World'],v:{'--night':'#FFF6E6','--sky':'#FFFFFF','--sky2':'#EEF4FF','--ink':'#2E2A5C','--mute':'#7B7899','--light':'#FFC23D'},light:1,hj:'#FFC23D',path:'#FFC23D',dash:'2 12',rw:['نجومي','My stars'],got:['ربحت نجمة جديدة','You earned a new star'],mg:['أوصل الصاروخ: اضغط على الكوكب','Land the rocket: tap the planet'],win:['وصل الصاروخ','The rocket landed']};
+TH.noor={n:['عالم ربيع','Rabee World'],v:{'--night':'#FFF6E6','--sky':'#FFFFFF','--sky2':'#EEF4FF','--ink':'#2E2A5C','--mute':'#7B7899','--light':'#FFC23D'},light:1,hj:'#FFC23D',path:'#FFC23D',dash:'2 12',rw:['نجومي','My stars'],got:['ربحت نجمة جديدة','You earned a new star'],mg:['اضغط على الفراشة لتصل إلى الزهرة','Tap the butterfly to reach the flower'],win:['وصلت الفراشة','The butterfly arrived']};
 {const o={};for(const k in TH)if(k!=='noor'){o[k]=TH[k];delete TH[k]}for(const k in o)TH[k]=o[k]}
 document.head.insertAdjacentHTML('beforeend','<style>'+
 '[data-th=noor] body{background:linear-gradient(180deg,#CFEFFF 0,#FFF6E6 420px,#FFF6E6 100%) fixed;background-image:radial-gradient(circle at 12% 18%,rgba(255,194,61,.25) 0 60px,transparent 61px),radial-gradient(circle at 92% 40%,rgba(95,214,181,.22) 0 80px,transparent 81px),radial-gradient(circle at 8% 78%,rgba(255,143,184,.2) 0 70px,transparent 71px),linear-gradient(180deg,#CFEFFF 0,#FFF6E6 420px,#FFF6E6 100%)}'+
