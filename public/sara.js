@@ -22,7 +22,7 @@ if(typeof TK!=='undefined')TK.forEach(k=>{const n=norm(k[0]);if(!KEY.has(n)&&!n.
 const FEM={[P0+5]:P0+8,[P0+6]:P0+9,[P0+7]:P0+10};
 /* the whole text as recorded pieces, or null when a part of it has no recording. The child's name is skipped. */
 function parse(txt){const n=norm(S.child.name||''),w=norm(' '+txt).replace(n?new RegExp('(^| )يا '+n+'(?= |$)','g'):/$^/,' ').split(' ').filter(Boolean),out=[],girl=S.child.gender==='girl';
-  for(let i=0;i<w.length;){let j=Math.min(w.length,i+18),f=null;for(;j>i;j--){const k=w.slice(i,j).join(' ');if(KEY.has(k)){f=KEY.get(k);break}}if(f==null)return null;out.push(girl&&FEM[f]!=null?FEM[f]:f);i=j}
+  for(let i=0;i<w.length;){let j=Math.min(w.length,i+60),f=null;for(;j>i;j--){const k=w.slice(i,j).join(' ');if(KEY.has(k)){f=KEY.get(k);break}}if(f==null)return null;out.push(girl&&FEM[f]!=null?FEM[f]:f);i=j}
   return out.length?out:null}
 const BUF={};let tok=0,on=[];
 const load=i=>BUF[i]||(BUF[i]=fetch('sara/'+i+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>{const p=VC.decodeAudioData(b,y,n);p&&p.catch&&p.catch(n)})).catch(e=>{delete BUF[i];throw e}));

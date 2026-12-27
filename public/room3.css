@@ -95,3 +95,12 @@
 .pk-bowl canvas,.pk-cake canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
 /* the whisk's class is also the week row's: keep it one block, wires down in the bowl */
 #app .dy-tool.wk{display:block;padding:0;margin:0;transform:translate(-26%,-74%)}#app .dy-tool.wk img{display:block;transform:rotate(180deg)}
+/* hear the words of the prayer again, or stop them */
+#app .sh-au{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;font-size:18px}.sh-au svg{width:28px;height:28px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.sh-au .a,.sh-au .q{fill:currentColor}.sh-au .q,.sh-au.on .w{display:none}.sh-au.on .q{display:block}
+#app .sh-au.on{background:#FFF1C9;border-color:var(--n-gold)}
+/* the watched prayer fills the screen: the picture takes what the words and the buttons leave */
+body.sl-one .sh{display:flex;flex-direction:column;gap:8px;height:calc(100svh - 74px);min-height:0;padding-block:10px 12px}body.sl-one .sh:has(+.btn){height:calc(100svh - 146px)}
+body.sl-one .sh>*{flex:none}body.sl-one .sh .sh-v{flex:1 1 0;height:auto!important;min-height:84px}
+body.sl-one #app .sh .sl-d{margin:0;padding:8px 12px}body.sl-one #app .sh .sl-d.lg{font-size:17px;line-height:1.65}body.sl-one #app .sh .sl-d.xl{font-size:16px!important;line-height:1.6!important}
+.sh-r{display:flex;gap:8px}.sh-r:empty{display:none}#app .sh-r .btn{flex:1;min-width:0;min-height:48px;padding:4px 8px;font-size:15px;line-height:1.35}
+@media(max-height:620px){body.sl-one .sh{gap:5px;height:calc(100svh - 68px);padding-block:6px 8px}body.sl-one .sh-t{display:flex;justify-content:center;align-items:baseline;gap:10px}body.sl-one .sh-t b{font-size:18px}body.sl-one .sh-n{min-height:0}body.sl-one #app .sh .sl-d{padding:4px 8px;font-size:16px;line-height:1.5}body.sl-one #app .sh .sl-d.lg,body.sl-one #app .sh .sl-d.xl{font-size:14px!important;line-height:1.5!important}#app .sh-r .btn{font-size:13.5px;min-height:44px}.sh-r svg{width:22px;height:22px}}
