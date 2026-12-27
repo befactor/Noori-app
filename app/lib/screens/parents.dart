@@ -10,13 +10,14 @@ import '../widgets/fit.dart';
 import '../widgets/kid.dart';
 import '../widgets/pin.dart';
 import 'draw.dart' show artFiles;
+import 'own.dart' show fieldLook, rewardPicture;
 import 'setup.dart';
 
-/// Settings behind the parents' code: twelve pictures on one screen, each opens one subject.
+/// Settings behind the parents' code: pictures on one screen, each opens one subject.
 class ParentsScreen extends StatefulWidget {
   const ParentsScreen({super.key, this.tab});
   final int? tab;
-  static const count = 12;
+  static const count = 13;
   @override
   State<ParentsScreen> createState() => _ParentsScreenState();
 }
@@ -36,6 +37,7 @@ class _ParentsScreenState extends State<ParentsScreen> {
       ('r/ui-headphones', t('القارئ', 'Reciter'), () => _reciter(app)),
       ('n/ic-games', t('الألعاب', 'Games'), () => _games(app)),
       ('r/tm-am', t('وقت الشاشة', 'Screen time'), () => _time(app)),
+      ('r/ed-gift', t('المكافآت', 'Rewards'), () => _rewards(app)),
       ('r/ui-flag', t('التذكير', 'Reminder'), () => _reminder(app)),
       ('r/ch-${s.look}-h', t('الأطفال', 'Children'), () => _children(app)),
       ('r/ui-spark', t('العالم', 'World'), () => _world(app)),
@@ -163,10 +165,10 @@ class _ParentsScreenState extends State<ParentsScreen> {
         ),
       ),
       const Divider(height: 18),
-      line('n/ic-quran', t('أيام أتم فيها الورد', 'Days with the whole portion'), '${s.num(w.portions)} / ${s.num(7)}'),
-      line('n/ic-hadith', t('أيام الحديث', 'Days with a hadith'), '${s.num(w.hadiths)} / ${s.num(7)}'),
-      line('n/ic-adhkar', t('أيام الأذكار', 'Days with adhkar'), '${s.num(w.adhkar)} / ${s.num(7)}'),
-      line('r/rt-pray', t('الصلوات المسجلة', 'Prayers recorded'), '${s.num(w.prayers)} / ${s.num(35)}'),
+      line('n/ic-quran', t('أيام أتم فيها الورد', 'Days with the whole portion'), s.of(w.portions, 7)),
+      line('n/ic-hadith', t('أيام الحديث', 'Days with a hadith'), s.of(w.hadiths, 7)),
+      line('n/ic-adhkar', t('أيام الأذكار', 'Days with adhkar'), s.of(w.adhkar, 7)),
+      line('r/rt-pray', t('الصلوات المسجلة', 'Prayers recorded'), s.of(w.prayers, 35)),
       line('n/badge-trophy', t('سور حفظها كلها', 'Surahs memorized'), s.num(s.memorizedCount(app.content))),
     ];
   }
@@ -239,6 +241,85 @@ class _ParentsScreenState extends State<ParentsScreen> {
       ),
       _note(t('القرآن والحديث والأذكار والعادات لا تحسب، وتبقى مفتوحة.', 'Quran, hadith, adhkar and habits do not count and stay open.')),
       if (s.limit > 0) _note(t('استعمل اليوم ${s.num(s.usedToday ~/ 60)} دقيقة.', 'Used today: ${s.usedToday ~/ 60} min.')),
+    ];
+  }
+
+  final _reward = TextEditingController();
+
+  @override
+  void dispose() {
+    _reward.dispose();
+    super.dispose();
+  }
+
+  List<Widget> _rewards(App app) {
+    final s = app.store, t = app.t, list = s.rewards, waits = s.rewardWaits;
+    void add() {
+      final x = _reward.text.trim();
+      if (x.isEmpty || list.contains(x)) return;
+      s.rewards = [...list, x];
+      _reward.clear();
+      FocusManager.instance.primaryFocus?.unfocus();
+    }
+
+    return [
+      Text(
+        t('يختار ${s.name} واحدة كل أسبوع بعد أن ينجز خطوة من يومه', '${s.name} chooses one every week after a finished step'),
+        textAlign: TextAlign.center,
+        style: disp(18, w: FontWeight.w600),
+      ),
+      if (waits != null)
+        Container(
+          margin: const EdgeInsets.only(top: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          decoration: BoxDecoration(color: const Color(0xFFFFF1C9), borderRadius: BorderRadius.circular(20)),
+          child: Row(
+            children: [
+              Expanded(child: Text(t('اختار: $waits', 'Chosen: $waits'), style: disp(18))),
+              TextButton(
+                onPressed: s.rewardGiven,
+                child: Text(t('أعطيناها', 'Given'), style: disp(18, color: app.world.pri)),
+              ),
+            ],
+          ),
+        ),
+      const SizedBox(height: 6),
+      for (final r in list)
+        SizedBox(
+          height: isShort(context) ? 38 : 48,
+          child: Row(
+            children: [
+              Image.asset(img(rewardPicture(app, r)), width: 32),
+              const SizedBox(width: 10),
+              Expanded(child: FitText(r, lines: 1, max: 19, min: 10, style: (z) => txt(z, h: 1.4))),
+              if (list.length > 1)
+                TextButton(
+                  onPressed: () => s.rewards = [
+                    for (final x in list)
+                      if (x != r) x,
+                  ],
+                  child: Text(t('حذف', 'Remove'), style: disp(16, color: const Color(0xFFB3261E))),
+                ),
+            ],
+          ),
+        ),
+      if (list.length < 6)
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _reward,
+                maxLength: 40,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => add(),
+                style: disp(18),
+                decoration: fieldLook(app, t('مكافأة جديدة', 'A new reward'), pad: 6),
+              ),
+            ),
+            const SizedBox(width: 8),
+            _round(Icons.add, t('أضف', 'Add'), add),
+          ],
+        ),
     ];
   }
 

@@ -445,7 +445,7 @@ abstract class PlayState<T extends StatefulWidget> extends State<T> {
     alignment: Alignment.center,
     padding: const EdgeInsets.symmetric(horizontal: 12),
     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
-    child: Text('${app.store.num(n)} / ${app.store.num(of)}', style: disp(18, h: 1.2)),
+    child: Text(app.store.of(n, of), style: disp(18, h: 1.2)),
   );
 
   Widget _view(Rub? rb, bool short) => LayoutBuilder(

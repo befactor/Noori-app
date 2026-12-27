@@ -146,7 +146,7 @@ class Dots extends StatelessWidget {
       ? Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
           decoration: BoxDecoration(color: Colors.white.withValues(alpha: .9), borderRadius: BorderRadius.circular(99)),
-          child: Text('${App.of(context).store.num(at + 1)} / ${App.of(context).store.num(count)}', style: disp(20, h: 1.3)),
+          child: Text(App.of(context).store.of(at + 1, count), style: disp(20, h: 1.3)),
         )
       : Row(
           mainAxisSize: MainAxisSize.min,

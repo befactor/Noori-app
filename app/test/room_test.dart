@@ -670,7 +670,7 @@ void main() {
       await draw(t, [const Offset(.5, .84), Offset(i == 0 ? .95 : .5, .5)]);
       await t.pump(const Duration(milliseconds: 700));
       await t.pump(const Duration(milliseconds: 900));
-      if (i == 0) expect(find.text('0 / 5'), findsOneWidget);
+      if (i == 0) expect(find.textContaining('0 / 5'), findsOneWidget);
     }
     expect(room.did('bball'), isTrue);
     expect(said('ball'), isTrue);

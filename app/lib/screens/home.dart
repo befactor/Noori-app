@@ -15,6 +15,7 @@ import 'games.dart';
 import 'hadith.dart';
 import 'lesson.dart';
 import 'map.dart';
+import 'own.dart';
 import 'parents.dart';
 import 'ramadan.dart';
 import 'stickers.dart';
@@ -127,6 +128,21 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             },
                           ),
                         ),
+                        if (s.rewardDue)
+                          PositionedDirectional(
+                            top: 0,
+                            end: 10,
+                            child: Pulse(
+                              child: RoundPic(
+                                key: const ValueKey('reward'),
+                                picture: 'r/ui-gift',
+                                size: isShort(context) ? 64 : 92,
+                                showLabel: true,
+                                label: t('مكافأتي', 'My reward'),
+                                onTap: () => _open(const RewardScreen()),
+                              ),
+                            ),
+                          ),
                       ],
                     ),
                   ),

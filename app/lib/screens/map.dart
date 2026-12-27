@@ -95,7 +95,7 @@ class _MapScreenState extends State<MapScreen> {
                       children: [
                         Image.asset(img('r/ui-star'), width: 36, height: 36),
                         const SizedBox(width: 6),
-                        Text('${s.num(s.allStars(app.content))} / ${s.num(list.length * 3)}', style: disp(21, h: 1.2)),
+                        Text(s.of(s.allStars(app.content), list.length * 3), style: disp(21, h: 1.2)),
                       ],
                     ),
                   ),

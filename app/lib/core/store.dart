@@ -110,6 +110,9 @@ class AppStore extends ChangeNotifier {
   /// Digits are always 0123456789, in Arabic too; only the ayah ends of the Quran text keep theirs.
   String num(Object n) => '$n';
 
+  /// "3 / 10", in this order also inside Arabic text.
+  String of(int a, int b) => isAr ? '\u2066$a / $b\u2069' : '$a / $b';
+
   // ---- children ----
   int get currentId => (_g['cur'] as int?) ?? 1;
   List<int> get childIds => (_g['ids'] as List).cast<int>();
@@ -336,8 +339,108 @@ class AppStore extends ChangeNotifier {
     _save();
   }
 
-  /// Things the child or a parent added in the web app: id -> name.
-  String? ownName(String id) => ((_c['custom'] as List?) ?? const []).cast<Json>().where((h) => h['id'] == id).firstOrNull?['name'] as String?;
+  // ---- things of the child's own: a name and a picture, `p:hb-story` or `sk:star`, or any emoji ----
+  List<Json> get _custom => ((_c['custom'] ??= <dynamic>[]) as List).cast<Json>();
+  static const _known = {'d0', 'd1', 'd2', 'd3', 'd4'};
+  Json? _own(String id) => _custom.where((h) => h['id'] == id).firstOrNull;
+  String? ownName(String id) => _own(id)?['name'] as String?;
+  String ownPicture(String id) => _own(id)?['e'] as String? ?? 'sk:star';
+
+  /// Own things, without the habits that the app knows.
+  List<String> get ownIds => [
+    for (final h in _custom)
+      if (!_known.contains(h['id']) && !'${h['id']}'.startsWith('k_')) '${h['id']}',
+  ];
+  String addOwn(String name, String picture, {int slot = 0}) {
+    final id = _newId('h', [for (final h in _custom) h['id']]);
+    _custom.add({
+      'id': id,
+      'name': name.trim(),
+      'e': picture,
+      't': const ['am', 'am', 'pm', 'pm', 'nt', 'nt'][slot],
+    });
+    _save();
+    return id;
+  }
+
+  String _newId(String letter, List<Object?> taken) {
+    var n = _now().millisecondsSinceEpoch;
+    while (taken.contains('$letter$n')) {
+      n++;
+    }
+    return '$letter$n';
+  }
+
+  // ---- a goal to keep for some days ----
+  List<Json> get _goals => ((_c['fg'] ??= <dynamic>[]) as List).cast<Json>();
+
+  /// The goals that go on now, at most three.
+  static const maxGoals = 3;
+  List<Goal> get goals => [
+    for (final g in _goals)
+      if (g['x'] != 1) Goal._(g, today),
+  ];
+  void addGoal(String name, String picture, int days) {
+    if (goals.length >= maxGoals) return;
+    _goals.add({
+      'id': _newId('g', [for (final g in _goals) g['id']]),
+      'n': name.trim(),
+      'e': picture,
+      'd': days,
+      's': today,
+      'k': <String, dynamic>{},
+    });
+    _save();
+  }
+
+  /// Marks a day of a goal, today or one that was forgotten. True when it completes the goal.
+  bool markGoal(Goal g, int day) {
+    if (day > g.at) return false;
+    final k = _map(g._g, 'k'), d = g.dateOf(day);
+    k.containsKey(d) ? k.remove(d) : k[d] = 1;
+    _save();
+    return k.containsKey(d) && g.complete;
+  }
+
+  void setPrize(Goal g, String prize) {
+    prize.trim().isEmpty ? g._g.remove('prize') : g._g['prize'] = prize.trim();
+    _save();
+  }
+
+  void endGoal(Goal g, {bool again = false}) {
+    g._g['x'] = 1;
+    if (again) {
+      addGoal(g.name, g.picture, g.days);
+      if (g.prize != null) _goals.last['prize'] = g.prize;
+    }
+    _save();
+  }
+
+  // ---- one reward a week, chosen by the child from the parents' list ----
+  List<String> get rewards =>
+      (_c['rewards'] as List?)?.cast<String>() ??
+      [t('نزهة مع الوالدين', 'A trip with my parents'), t('لعبة من اختيارك', 'A game of your choice'), t('قصة قبل النوم', 'A bedtime story')];
+  set rewards(List<String> l) {
+    _c['rewards'] = [...l];
+    _save();
+  }
+
+  /// The reward of this week, once it is chosen.
+  String? get reward => _c['rewW'] == week.first ? _c['rewP'] as String? : null;
+
+  /// Chosen, and the parents did not give it yet.
+  String? get rewardWaits => _c['pending'] as String?;
+  bool get rewardDue => age > 4 && _c['rewW'] != week.first && rewards.isNotEmpty && (portionDone || stepDone('h') || stepDone('a'));
+  void chooseReward(String r) {
+    _c['pending'] = _c['rewP'] = r;
+    _c['rewW'] = week.first;
+    _save();
+  }
+
+  void rewardGiven() {
+    _c['pending'] = null;
+    _save();
+  }
 
   /// The days of this week, from Sunday.
   List<String> get week {
@@ -569,6 +672,32 @@ class AppStore extends ChangeNotifier {
     final x = allStars(c) * 10 + stickers * 5 + days * 5, i = (x ~/ 60).clamp(0, _levels.length - 1);
     return (t(_levels[i].$1, _levels[i].$2), (x % 60) / 60);
   }
+}
+
+/// One thing to keep doing for 7, 14, 21 or 30 days. The record has the fields of the web app: id, n(ame), e (picture),
+/// d(ays), s(tart), k (the days that were done), and the prize from the parents.
+class Goal {
+  Goal._(this._g, this._today);
+  final Json _g;
+  final String _today;
+  static DateTime _utc(String d) => DateTime.parse('${d}T00:00:00Z');
+
+  String get id => '${_g['id']}';
+  String get name => _g['n'] as String? ?? '';
+  String get picture => _g['e'] as String? ?? 'sk:star';
+  int get days => (_g['d'] as int?) ?? 7;
+  String? get prize => _g['prize'] as String?;
+
+  /// Today among the days of the goal, from 0. After its end it is more than the last one.
+  int get at => _utc(_today).difference(_utc(_g['s'] as String)).inDays;
+  String dateOf(int day) => AppStore.dayKey(_utc(_g['s'] as String).add(Duration(days: day)));
+  bool did(int day) => ((_g['k'] as Json?) ?? const {}).containsKey(dateOf(day));
+  int get done => [
+    for (var i = 0; i < days; i++)
+      if (did(i)) i,
+  ].length;
+  bool get complete => done >= days;
+  bool get ended => at >= days;
 }
 
 /// Only for the numbers at the end of an ayah.

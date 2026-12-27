@@ -29,6 +29,7 @@ import 'package:rabee/core/play.dart';
 import 'package:rabee/screens/lesson.dart';
 import 'package:rabee/screens/levels.dart';
 import 'package:rabee/screens/map.dart';
+import 'package:rabee/screens/own.dart';
 import 'package:rabee/screens/parents.dart';
 import 'package:rabee/screens/play.dart';
 import 'package:rabee/screens/race.dart';
@@ -360,6 +361,61 @@ void main() {
           await t.pump(const Duration(seconds: 1));
           fits(t);
           await picture(t, n('35-week'));
+          final own = s.addOwn('أساعد جدتي في المطبخ', 'p:rt-cook', slot: 2);
+          s
+            ..plan = [
+              ...[
+                for (final x in s.plan!) [...x],
+              ],
+            ]
+            ..setHabit(own, true);
+          await t.tap(find.text(lang == 'ar' ? 'عاداتي' : 'My habits'));
+          await t.pump();
+          await t.pump(const Duration(seconds: 1));
+          fits(t);
+          await picture(t, n('35-week-habits'));
+          await close(t);
+        });
+        testWidgets('own things, goals and rewards', (t) async {
+          final s = busy(lang: lang)..setChild(age: 7);
+          await open(t, size, s, const OwnForm(title: 'شيء جديد في يومي', hint: 'ماذا أفعل؟'));
+          fits(t);
+          await picture(t, n('36-own'));
+          await open(t, size, s, const GoalsScreen());
+          fits(t);
+          await picture(t, n('37-goals'));
+          await t.tap(find.bySemanticsLabel(lang == 'ar' ? 'أتكلم بلطف ولا أصرخ' : 'Speak gently'));
+          await t.pump();
+          await t.pump(const Duration(seconds: 1));
+          fits(t);
+          await picture(t, n('38-goal-days'));
+          await t.tap(find.text('30'));
+          await t.pump();
+          await t.pump(const Duration(seconds: 1));
+          fits(t);
+          s.setPrize(s.goals.first, 'رحلة إلى البحر مع العائلة');
+          s.addGoal('أصلي الفجر في وقته', 'p:pr-0', 14);
+          await t.pump(const Duration(seconds: 1));
+          fits(t);
+          await picture(t, n('39-goal'));
+          await open(t, size, s, const PrizeScreen());
+          fits(t);
+          await picture(t, n('39-prize'));
+          s.log()['g'] = {'h': 1};
+          expect(s.rewardDue, true);
+          await open(t, size, s, HomeScreen(key: UniqueKey(), onNewChild: () {}));
+          fits(t);
+          await picture(t, n('39-home-gift'));
+          await t.tap(find.byKey(const ValueKey('reward')));
+          await t.pump();
+          await t.pump(const Duration(seconds: 1));
+          fits(t);
+          await picture(t, n('39-reward'));
+          await t.tap(find.bySemanticsLabel(s.rewards[1]));
+          await t.pump();
+          await t.pump(const Duration(seconds: 1));
+          fits(t);
+          expect((s.reward, s.rewardDue), (s.rewards[1], false));
           await close(t);
         });
         testWidgets('drawing', (t) async {
@@ -825,8 +881,14 @@ void main() {
       await t.pump(const Duration(milliseconds: 200));
     }
     expect(find.byType(SetupScreen), findsOneWidget);
-    await t.enterText(find.byType(TextField), 'سالم');
+    await t.enterText(find.byType(TextField).first, 'سالم');
+    await t.enterText(find.byKey(const ValueKey('age')), '12');
+    expect(s.age, 12);
+    await t.enterText(find.byKey(const ValueKey('age')), '1');
+    expect(s.age, 12);
+    await t.tap(find.text('6'));
     await t.pump();
+    expect(s.age, 6);
     await t.tap(find.text('التالي'));
     await t.pump(const Duration(seconds: 1));
     for (var i = 0; i < 2; i++) {
