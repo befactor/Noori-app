@@ -11,6 +11,7 @@ import '../core/theme.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
 import '../widgets/pin.dart';
+import 'certificate.dart';
 
 /// The race that suits the child: by reading, or by listening.
 Widget raceOf(App app, Surah surah) => app.store.listens ? ListenRaceScreen(surah: surah) : RaceScreen(surah: surah);
@@ -157,7 +158,16 @@ class _RaceScreenState extends State<RaceScreen> {
                           ),
                         ),
                       ),
-                      if (r.over) RaceEnd(won: r.won, medal: r.medal, onMap: _leave, onAgain: () => setState(() => _race = _new())) else _choices(app, r),
+                      if (r.over)
+                        RaceEnd(
+                          won: r.won,
+                          medal: r.medal,
+                          onMap: _leave,
+                          onAgain: () => setState(() => _race = _new()),
+                          onPaper: paperOf(context, widget.surah),
+                        )
+                      else
+                        _choices(app, r),
                     ],
                   ),
                 ),
@@ -263,10 +273,13 @@ class RaceRoad extends StatelessWidget {
 
 /// Stars, and what to do after the race.
 class RaceEnd extends StatelessWidget {
-  const RaceEnd({super.key, required this.won, required this.medal, required this.onMap, required this.onAgain});
+  const RaceEnd({super.key, required this.won, required this.medal, required this.onMap, required this.onAgain, this.onPaper});
   final bool won;
   final int medal;
   final VoidCallback onMap, onAgain;
+
+  /// Opens the certificate of a surah that was memorized.
+  final VoidCallback? onPaper;
   @override
   Widget build(BuildContext context) {
     final app = App.of(context), t = app.t;
@@ -295,6 +308,10 @@ class RaceEnd extends StatelessWidget {
               ),
             ],
           ),
+          if (onPaper != null) ...[
+            const SizedBox(height: 10),
+            BigButton(text: t('شهادتي', 'My certificate'), picture: 'r/ui-medal', height: 60, color: const Color(0xFFB3862A), onTap: onPaper),
+          ],
         ],
       ),
     );
@@ -455,6 +472,7 @@ class ListenRaceState extends State<ListenRaceScreen> with SingleTickerProviderS
                               RaceEnd(
                                 won: race.won,
                                 medal: race.medal,
+                                onPaper: paperOf(context, widget.surah),
                                 onMap: _leave,
                                 onAgain: () {
                                   setState(() => race = _new());

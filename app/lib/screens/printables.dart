@@ -362,7 +362,8 @@ class _Week extends StatelessWidget {
     final days = s.isAr ? ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     final rows = <(Widget, String)>[
       for (var i = 1; i < 6; i++) (Image.asset(img(daySlots[i].$3)), t('صلاة ${daySlots[i].$1}', '${daySlots[i].$2} prayer')),
-      for (final r in weekHabits) (Image.asset(img(r.$2)), t(r.$3, r.$4)),
+      for (final r in weekHabits)
+        if (!app.store.habitHidden(r.$1)) (Image.asset(img(r.$2)), t(r.$3, r.$4)),
       for (final id in s.ownIds.where((id) => plan.any((x) => x.contains('@$id'))).take(4)) (OwnPic(s.ownPicture(id)), s.ownName(id) ?? ''),
       // room to write one's own
       (const SizedBox(), ''),

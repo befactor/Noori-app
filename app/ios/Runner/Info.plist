@@ -36,6 +36,10 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>يستعمل ربيع الميكروفون عندما يضغط الطفل زر «اسمع تلاوتي» فقط، ليتأكد من حفظه للآيات. لا نحفظ التسجيل. The microphone is used only when the child presses “Hear me recite”, to check the ayahs. The app keeps no recording.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>يحول الهاتف تلاوة الطفل إلى كلمات ليقارنها ربيع بالآيات. قد ترسل Apple الصوت إلى خادمها إن لم يستطع الهاتف ذلك وحده. The phone turns the recitation into words to compare them with the ayahs. Apple may process the sound on its servers if the phone cannot do it alone.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

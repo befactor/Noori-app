@@ -29,6 +29,7 @@ class _StoriesScreenState extends State<StoriesScreen> {
 
     void open(int i) => Navigator.push(context, rise<void>(_comp ? BookScreen.companion(i) : BookScreen.story(i)));
     return Timed(
+      'stories',
       child: Scaffold(
         body: Sky(
           child: SafeArea(

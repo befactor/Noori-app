@@ -67,6 +67,7 @@ class _DrawingsScreenState extends State<DrawingsScreen> {
   Widget build(BuildContext context) {
     final app = App.of(context), t = app.t, keys = drawPages.keys.toList(), short = isShort(context);
     return Timed(
+      'draw',
       child: Scaffold(
         body: Sky(
           child: SafeArea(
@@ -145,7 +146,9 @@ class _Stroke {
   _Stroke(this.color, this.width, Offset p) : path = Path()..addOval(Rect.fromCircle(center: p, radius: .01)), points = [p] {
     path.moveTo(p.dx, p.dy);
   }
-  final Color color;
+
+  /// None for the eraser.
+  final Color? color;
   final double width;
   final Path path;
   final List<Offset> points;
@@ -155,6 +158,8 @@ class _Stroke {
     points.add(p);
   }
 }
+
+enum _Tool { fill, brush, eraser }
 
 /// One picture: touch a part and it fills with the colour, or draw with a finger. Nothing is wrong here.
 class ColorScreen extends StatefulWidget {
@@ -169,14 +174,17 @@ class ColorScreen extends StatefulWidget {
 
 class _ColorScreenState extends State<ColorScreen> {
   late final App _app = App.read(context);
-  late bool _brush = widget.page == 'free';
+  late _Tool _with = widget.page == 'free' ? _Tool.brush : _Tool.fill;
+  bool get _brush => _with != _Tool.fill;
+  int _size = 1;
+  static const _widths = [16.0, 34.0, 66.0];
   int _color = 0;
   Coloring? _c;
   ui.Image? _lines, _fills, _old;
   final _strokes = <_Stroke>[];
 
-  /// What can be taken back: a stroke (null) or a part with the colour it had.
-  final _undo = <(int, int, int)?>[];
+  /// How to take back each thing that was done.
+  final _undo = <VoidCallback>[];
   bool _busy = false, _win = false;
 
   bool get _free => widget.page == 'free';
@@ -232,7 +240,10 @@ class _ColorScreenState extends State<ColorScreen> {
     final x = (p.dx * c.w / 1000).round(), y = (p.dy * c.h / 1000).round();
     final was = c.fill(x, y, _colors[_color].toARGB32());
     if (was == null) return;
-    _undo.add((x, y, was));
+    _undo.add(() {
+      c.fill(x, y, was);
+      _paint();
+    });
     _app.sound.fx(Fx.drop);
     HapticFeedback.lightImpact();
     _paint();
@@ -240,14 +251,34 @@ class _ColorScreenState extends State<ColorScreen> {
 
   void _back() {
     if (_undo.isEmpty) return;
-    final u = _undo.removeLast();
-    if (u == null) {
-      setState(_strokes.removeLast);
-    } else {
-      _c!.fill(u.$1, u.$2, u.$3);
+    setState(() => _undo.removeLast()());
+  }
+
+  /// A white page again. It can be taken back, so nothing is asked.
+  void _clear() {
+    final strokes = [..._strokes], old = _old, was = _c == null ? null : Uint8List.fromList(_c!.rgba);
+    _app.sound.fx(Fx.drop);
+    setState(() {
+      _strokes.clear();
+      _old = null;
+      _undo.add(() {
+        _strokes
+          ..clear()
+          ..addAll(strokes);
+        _old = old;
+        if (was != null) {
+          _c!.rgba.setAll(0, was);
+          _paint();
+        }
+      });
+    });
+    if (_c != null) {
+      _c!.clear();
       _paint();
     }
   }
+
+  bool get _blank => _strokes.isEmpty && _old == null && _undo.isEmpty;
 
   Future<void> _finish() async {
     if (_busy) return;
@@ -335,9 +366,12 @@ class _ColorScreenState extends State<ColorScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      if (!_free) _tool(app, false, 'g/drop', t('تعبئة', 'Fill')),
-                      _tool(app, true, 'r/rt-draw', t('فرشاة', 'Brush')),
-                      RoundPic(picture: 'r/ui-repeat', flip: true, size: short ? 54 : 66, label: t('تراجع', 'Undo'), onTap: _undo.isEmpty ? null : _back),
+                      if (!_free) _tool(app, _Tool.fill, 'g/drop', t('تعبئة', 'Fill')),
+                      _tool(app, _Tool.brush, 'r/rt-draw', t('فرشاة', 'Brush')),
+                      _tool(app, _Tool.eraser, 'r/ui-eraser', t('ممحاة', 'Eraser')),
+                      _thick(app),
+                      RoundPic(picture: 'r/ui-repeat', flip: true, size: short ? 48 : 58, label: t('تراجع', 'Undo'), onTap: _undo.isEmpty ? null : _back),
+                      RoundPic(picture: 'r/ui-sheet', size: short ? 48 : 58, label: t('ورقة جديدة', 'New page'), onTap: _blank ? null : _clear),
                     ],
                   ),
                 ),
@@ -350,8 +384,9 @@ class _ColorScreenState extends State<ColorScreen> {
   }
 
   void _dot(Offset p) => setState(() {
-    _strokes.add(_Stroke(_colors[_color], 34, p));
-    _undo.add(null);
+    final wide = _widths[_size], rubber = _with == _Tool.eraser;
+    _strokes.add(_Stroke(rubber ? null : _colors[_color], rubber ? wide * 1.6 : wide, p));
+    _undo.add(_strokes.removeLast);
   });
 
   Widget _palette(App app, bool short) => Padding(
@@ -396,29 +431,46 @@ class _ColorScreenState extends State<ColorScreen> {
     ),
   );
 
-  Widget _tool(App app, bool brush, String pic, String name) {
-    final on = _brush == brush, short = isShort(context);
+  Widget _tool(App app, _Tool tool, String pic, String name) {
+    final on = _with == tool, z = isShort(context) ? 50.0 : 62.0;
     return Press(
       label: name,
-      onTap: () => setState(() => _brush = brush),
+      onTap: () => setState(() => _with = tool),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        width: short ? 96 : 116,
-        height: short ? 54 : 66,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        width: z,
+        height: z,
+        padding: const EdgeInsets.all(5),
         decoration: BoxDecoration(
           color: on ? app.world.acc : Colors.white,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(color: Colors.white, width: 4),
+          boxShadow: on ? [BoxShadow(color: ink.withValues(alpha: .25), blurRadius: 8, offset: const Offset(0, 3))] : null,
         ),
-        child: Row(
-          children: [
-            Image.asset(img(pic), width: short ? 32 : 40),
-            const SizedBox(width: 4),
-            Expanded(
-              child: FitText(name, lines: 1, max: 20, min: 10, style: (z) => disp(z, w: FontWeight.w600, h: 1.2)),
-            ),
-          ],
+        child: Image.asset(img(pic)),
+      ),
+    );
+  }
+
+  /// Thin, middle, thick: each touch takes the next one.
+  Widget _thick(App app) {
+    final z = isShort(context) ? 50.0 : 62.0, d = [8.0, 18.0, 32.0][_size];
+    return Press(
+      label: app.t('سمك الخط ${app.store.num(_size + 1)}', 'Thickness ${_size + 1}'),
+      onTap: _brush ? () => setState(() => _size = (_size + 1) % 3) : null,
+      child: Opacity(
+        opacity: _brush ? 1 : .4,
+        child: Container(
+          width: z,
+          height: z,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            width: d,
+            height: d,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: _with == _Tool.eraser ? const Color(0xFFB9C7D3) : _colors[_color]),
+          ),
         ),
       ),
     );
@@ -440,19 +492,23 @@ class _Sheet extends CustomPainter {
       if (i != null) canvas.drawImageRect(i, Rect.fromLTWH(0, 0, i.width.toDouble(), i.height.toDouble()), all, Paint()..filterQuality = FilterQuality.medium);
     }
 
+    // what the eraser takes away shows the white page
+    canvas.saveLayer(all, Paint());
     image(s._old);
     image(s._fills);
     for (final x in s._strokes) {
       canvas.drawPath(
         x.path,
         Paint()
-          ..color = x.color
+          ..color = x.color ?? const Color(0xFF000000)
+          ..blendMode = x.color == null ? BlendMode.clear : BlendMode.srcOver
           ..style = PaintingStyle.stroke
           ..strokeWidth = x.width
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round,
       );
     }
+    canvas.restore();
     image(s._lines);
     canvas.restore();
   }

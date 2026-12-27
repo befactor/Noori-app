@@ -29,7 +29,8 @@ adb shell pidof $id > /dev/null || { say app "closed by itself"; exit 1; }
 # the tour: a picture of every screen, and every kind of recording played once
 mkdir -p "$out"; cp /tmp/start.png "$out/real-start.png"
 adb uninstall $id > /dev/null; adb install "$tour" || { say install "the tour failed"; exit 1; }
-adb logcat -c
+adb shell pm grant $id android.permission.RECORD_AUDIO; adb logcat -c
+say speech "$(adb shell cmd package query-services -a android.speech.RecognitionService 2>/dev/null | grep -E 'packageName|name=' | sort -u | head -6)"
 timeout 1200 python3 "$(dirname "$0")/tour/camera.py" android emulator-5554 "$out" & cam=$!
 sleep 3; adb shell am start -W -n $id/.MainActivity > /dev/null
 wait $cam || say tour "did not reach its end"

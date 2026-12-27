@@ -88,6 +88,13 @@ class AppStore extends ChangeNotifier {
     _save();
   }
 
+  /// A parent agreed to the microphone for checking a recitation.
+  bool get mic => _g['mic'] == true;
+  set mic(bool v) {
+    _g['mic'] = v;
+    _save();
+  }
+
   /// The parent who uses the app: role (father, mother or guardian), name and a picture from the app's own drawings.
   /// It stays on the phone like everything else.
   String? get parentRole => _map(_g, 'parent')['role'] as String?;
@@ -475,9 +482,39 @@ class AppStore extends ChangeNotifier {
   }
 
   /// The days of this week, from Sunday.
-  List<String> get week {
+  List<String> get week => weekAt(0);
+
+  /// The days of the week that many weeks ago.
+  List<String> weekAt(int ago) {
     final n = _now(), from = n.weekday % 7;
-    return [for (var i = 0; i < 7; i++) dayKey(DateTime(n.year, n.month, n.day - from + i))];
+    return [for (var i = 0; i < 7; i++) dayKey(DateTime(n.year, n.month, n.day - from + i - 7 * ago))];
+  }
+
+  // ---- the weekly chart ----
+  /// How many circles of the weekly chart bring the reward.
+  int get weekGoal => (_c['wg'] as int?) ?? 40;
+  set weekGoal(int v) {
+    _c['wg'] = v;
+    _save();
+  }
+
+  /// The goal is celebrated once a week, and the reward then waits for the parents.
+  bool weekWon() {
+    if (_map(_c, 'wd')[week.first] == 1) return false;
+    _map(_c, 'wd')[week.first] = 1;
+    if (reward == null && rewards.isNotEmpty) {
+      chooseReward(rewards.first);
+    } else {
+      _save();
+    }
+    return true;
+  }
+
+  /// Rows of the weekly chart that the parents hid; what was done stays saved.
+  bool habitHidden(String id) => (_c['hh'] as List?)?.contains(id) ?? false;
+  void hideHabit(String id, bool hide) {
+    _c['hh'] = [...?(_c['hh'] as List?)?.where((x) => x != id), if (hide) id];
+    _save();
   }
 
   // ---- Ramadan, Eid and the prayer ----
@@ -618,6 +655,23 @@ class AppStore extends ChangeNotifier {
     _c['limit'] = v;
     _save();
   }
+
+  /// Which sections count as screen time: 'games', 'draw' and 'stories' unless a parent took one out.
+  bool counts(String section) => !((_c['sc'] as List?)?.contains(section) ?? false);
+  void setCounts(String section, bool on) {
+    _c['sc'] = [...?(_c['sc'] as List?)?.where((x) => x != section), if (!on) section];
+    _save();
+  }
+
+  /// Seconds with the app open, and with each surah's lesson. Kept without redrawing the screen.
+  void spent(int seconds, {int? surah}) {
+    final m = surah == null ? _map(_c, 'us') : _map(_c, 'ms'), k = surah == null ? today : '$surah';
+    m[k] = ((m[k] as int?) ?? 0) + seconds;
+    _kv.write('rabee.child.$currentId', jsonEncode(_c));
+  }
+
+  int spentOn(String day) => (_map(_c, 'us')[day] as int?) ?? 0;
+  int spentWith(int surah) => (_map(_c, 'ms')['$surah'] as int?) ?? 0;
 
   int get usedToday => (_map(_c, 'cu')[today] as int?) ?? 0;
   bool get timeUp => limit > 0 && usedToday >= (limit + ((_map(_c, 'extra')[today] as int?) ?? 0)) * 60;

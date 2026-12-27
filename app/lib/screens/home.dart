@@ -18,6 +18,7 @@ import 'after.dart';
 import 'map.dart';
 import 'own.dart';
 import 'parents.dart';
+import 'printables.dart';
 import 'ramadan.dart';
 import 'stickers.dart';
 import 'stories.dart';
@@ -330,42 +331,56 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       ('n/ic-stories', t('القصص', 'Stories'), () => _open(const StoriesScreen())),
       ('n/ic-habits', t('يومي', 'My day'), () => _open(const DayScreen())),
       ('n/ic-draw', t('الرسم', 'Drawing'), () => _open(const DrawingsScreen())),
+      ('n/ic-print', t('المطبوعات', 'Printables'), () => _open(const PrintablesScreen())),
+      ('n/ic-stickers', t('ملصقاتي', 'Stickers'), () => _open(const StickersScreen())),
       ('r/ic-ramadan', t('رمضان', 'Ramadan'), () => _open(const RamadanScreen())),
       ('', t('أسماء الله', 'Allah\'s names'), () => _open(const NamesScreen())),
       if (app.store.isFriday) ('r/pr-1', t('الجمعة', 'Friday'), () => _open(const FridayScreen())),
     ];
-    // all of them are on the screen: nothing is cut at the edge
+    // all of them are on the screen, four in a row: nothing is cut at the edge
+    final short = isShort(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
-      child: Row(
+      padding: EdgeInsets.fromLTRB(8, short ? 4 : 8, 8, short ? 4 : 8),
+      child: Column(
         children: [
-          for (final x in d)
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: isShort(context) ? 2 : 3),
-                child: Press(
-                  label: x.$2,
-                  onTap: x.$3,
-                  child: Container(
-                    height: isShort(context) ? 80 : 108,
-                    padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: .94),
-                      borderRadius: BorderRadius.circular(24),
-                      boxShadow: [BoxShadow(color: ink.withValues(alpha: .10), blurRadius: 10, offset: const Offset(0, 4))],
-                    ),
-                    child: Column(
-                      children: [
-                        Expanded(child: x.$1.isEmpty ? const NameSky('الله') : Image.asset(img(x.$1))),
-                        SizedBox(
-                          height: 26,
-                          child: FitText(x.$2, lines: 1, max: 17, min: 6, style: (z) => disp(z, w: FontWeight.w600, h: 1.3)),
+          for (final row in [d.sublist(0, 4), d.sublist(4)])
+            Row(
+              children: [
+                for (final x in row)
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.all(short ? 2 : 3),
+                      child: Press(
+                        label: x.$2,
+                        onTap: x.$3,
+                        child: Container(
+                          height: short ? 60 : 82,
+                          padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: .94),
+                            borderRadius: BorderRadius.circular(short ? 18 : 22),
+                            boxShadow: [BoxShadow(color: ink.withValues(alpha: .10), blurRadius: 10, offset: const Offset(0, 4))],
+                          ),
+                          child: Column(
+                            children: [
+                              Expanded(child: x.$1.isEmpty ? const NameSky('الله') : Image.asset(img(x.$1))),
+                              SizedBox(
+                                height: short ? 21 : 26,
+                                child: FitText(
+                                  x.$2,
+                                  lines: 1,
+                                  max: short ? 14 : 17,
+                                  min: 8,
+                                  style: (z) => disp(z, w: FontWeight.w600, h: 1.3),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
-              ),
+              ],
             ),
         ],
       ),

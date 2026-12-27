@@ -12,6 +12,7 @@ import 'core/theme.dart';
 import 'screens/home.dart';
 import 'screens/setup.dart';
 import 'screens/start.dart';
+import 'widgets/timed.dart';
 
 class _Prefs implements Kv {
   _Prefs(this._p);
@@ -111,6 +112,8 @@ class _GateState extends State<Gate> {
       _setup = true;
       return SetupScreen(key: ValueKey(s.currentId), onDone: () => setState(() => _setup = false));
     }
-    return HomeScreen(key: ValueKey(s.currentId), onNewChild: () => setState(() => _setup = true));
+    return Clock(
+      child: HomeScreen(key: ValueKey(s.currentId), onNewChild: () => setState(() => _setup = true)),
+    );
   }
 }

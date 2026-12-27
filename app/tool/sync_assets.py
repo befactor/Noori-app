@@ -5,7 +5,7 @@ import json, pathlib, re, shutil, sys
 
 app = pathlib.Path(__file__).resolve().parent.parent
 src, out = app.parent / 'public', app / 'assets' / 'web'
-pics = """mascot n/bg-home n/map-tile n/ic-quran n/ic-hadith n/ic-adhkar n/ic-games n/ic-stories n/ic-draw n/ic-habits n/ic-parents n/ic-print r/cv-funk r/cv-river
+pics = """mascot n/bg-home n/map-tile n/ic-quran n/ic-hadith n/ic-adhkar n/ic-games n/ic-stories n/ic-draw n/ic-habits n/ic-parents n/ic-print n/ic-stickers r/cv-funk r/cv-river
  n/badge-star n/badge-trophy n/badge-medal r/pr-0 r/pr-1 r/pr-2 r/pr-3 r/pr-4 r/ic-ramadan r/lr-car r/lr-road r/lr-gate r/tf-goal r/rt-gym r/rt-garden r/lr-lamp-red r/lr-lamp-blue r/lr-lamp-green r/sk-butterfly r/sk-heart
  r/bg-noor r/bg-space r/bg-football r/bg-garden r/bg-beads r/tch-wave r/tch-listen r/tch-point r/tch-cheer
  r/ui-back r/ui-bulb r/ui-check r/ui-ear r/ui-flag r/ui-flame r/ui-headphones r/ui-lock r/ui-unlock r/ui-pause r/ui-play r/ui-plus
@@ -33,7 +33,8 @@ files += ['dua.mp3', 'teacher.mp3'] + [f'sara/{i}.mp3' for i in range(lines)]
 used = set()
 for d in (app / 'lib').rglob('*.dart'):
     used |= {m for m in re.findall(r"'((?:n|r|g)/[a-z][\w-]*)'", d.read_text())}
-missing = sorted(u for u in used if u not in pics and not u.endswith('-'))
+own = {f'r/{p.stem}': p for p in (app / 'tool/pics').glob('*.webp')}  # pictures that only this app has
+missing = sorted(u for u in used if u not in pics and u not in own and not u.endswith('-'))
 if missing:
     sys.exit('add to sync_assets.py: ' + ' '.join(missing))
 
@@ -44,4 +45,6 @@ for f in files:
     (out / f).parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(src / f, out / f)
     total += (src / f).stat().st_size
+for name, p in own.items():
+    shutil.copy2(p, out / 'img' / f'{name}.webp')
 print(f'{len(files)} files, {total / 1e6:.1f} MB')

@@ -120,7 +120,8 @@ class TopBar extends StatelessWidget {
 
 /// A large arrow to the next or the previous page.
 class Arrow extends StatelessWidget {
-  const Arrow({super.key, required this.next, required this.onTap, this.size = 64});
+  const Arrow({super.key, required this.next, required this.onTap, this.size = 64, this.label});
+  final String? label;
   final bool next;
   final VoidCallback? onTap;
   final double size;
@@ -131,7 +132,7 @@ class Arrow extends StatelessWidget {
       picture: 'r/ui-back',
       flip: next != app.store.isAr,
       size: size,
-      label: next ? app.t('التالي', 'Next') : app.t('السابق', 'Previous'),
+      label: label ?? (next ? app.t('التالي', 'Next') : app.t('السابق', 'Previous')),
       onTap: onTap,
     );
   }

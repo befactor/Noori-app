@@ -9,7 +9,10 @@ import 'pin.dart';
 
 /// Counts the minutes of games, drawing and stories, and closes them kindly when the day's time is over.
 class Timed extends StatefulWidget {
-  const Timed({super.key, required this.child});
+  const Timed(this.section, {super.key, required this.child});
+
+  /// 'games', 'draw' or 'stories'; a parent can take one out of the count.
+  final String section;
   final Widget child;
   @override
   State<Timed> createState() => _TimedState();
@@ -27,7 +30,7 @@ class _TimedState extends State<Timed> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _t.isActive;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _app.store.timeUp) _app.teacher.say(['انتهى وقت الشاشة اليوم']);
+      if (mounted && _app.store.counts(widget.section) && _app.store.timeUp) _app.teacher.say(['انتهى وقت الشاشة اليوم']);
     });
   }
 
@@ -43,7 +46,7 @@ class _TimedState extends State<Timed> with WidgetsBindingObserver {
 
   void _tick() {
     final s = _app.store;
-    if (!_awake || !mounted || s.limit == 0 || s.timeUp) return;
+    if (!_awake || !mounted || !s.counts(widget.section) || (s.limit > 0 && s.timeUp)) return;
     s.used(_step);
     if (!s.timeUp) return;
     // a game may be open above this screen
@@ -55,7 +58,7 @@ class _TimedState extends State<Timed> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final app = App.of(context), t = app.t, s = app.store;
-    if (!s.timeUp) return widget.child;
+    if (!s.timeUp || !s.counts(widget.section)) return widget.child;
     return Scaffold(
       body: Sky(
         scene: true,
@@ -92,4 +95,41 @@ class _TimedState extends State<Timed> with WidgetsBindingObserver {
       ),
     );
   }
+}
+
+/// Counts the minutes with the app open, for the parents' report.
+class Clock extends StatefulWidget {
+  const Clock({super.key, required this.child});
+  final Widget child;
+  @override
+  State<Clock> createState() => _ClockState();
+}
+
+class _ClockState extends State<Clock> with WidgetsBindingObserver {
+  static const _step = 20;
+  late final App _app = App.read(context);
+  late final Timer _t;
+  bool _awake = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _t = Timer.periodic(const Duration(seconds: _step), (_) {
+      if (_awake && mounted) _app.store.spent(_step);
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) => _awake = state == AppLifecycleState.resumed;
+
+  @override
+  void dispose() {
+    _t.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

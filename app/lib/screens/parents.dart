@@ -6,6 +6,7 @@ import '../core/content.dart';
 import '../core/reminders.dart';
 import '../core/sound.dart';
 import '../core/theme.dart';
+import 'day.dart' show weekHabits;
 import 'printables.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
@@ -15,10 +16,15 @@ import 'own.dart' show fieldLook, rewardPicture;
 import 'setup.dart';
 
 /// Settings behind the parents' code: pictures on one screen, each opens one subject.
+/// The page of plans shows prices that cannot be paid yet, and the stores refuse that. It comes back with the
+/// payment itself, or in a trial build with --dart-define=PLANS=true.
+const _showPlans = bool.fromEnvironment('PLANS');
+const _policy = 'noori-my-light.vercel.app/privacy.html';
+
 class ParentsScreen extends StatefulWidget {
   const ParentsScreen({super.key, this.tab});
   final int? tab;
-  static const count = 14;
+  static const count = 16;
   @override
   State<ParentsScreen> createState() => _ParentsScreenState();
 }
@@ -40,12 +46,14 @@ class _ParentsScreenState extends State<ParentsScreen> {
       ('n/ic-games', t('الألعاب', 'Games'), () => _games(app)),
       ('r/tm-am', t('وقت الشاشة', 'Screen time'), () => _time(app)),
       ('r/ed-gift', t('المكافآت', 'Rewards'), () => _rewards(app)),
+      ('n/ic-habits', t('جدول الأسبوع', 'Weekly chart'), () => _chart(app)),
       ('r/ui-flag', t('التذكير', 'Reminder'), () => _reminder(app)),
       ('r/ch-${s.look}-h', t('الأطفال', 'Children'), () => _children(app)),
       ('r/ui-spark', t('العالم', 'World'), () => _world(app)),
       ('r/ui-ear', t('الصوت واللغة', 'Sound and language'), () => _sound(app)),
       ('r/ui-lock', t('الرمز السري', 'The code'), () => _code(app)),
-      ('r/ui-gift', t('الاشتراك', 'Plans'), () => _plans(app)),
+      if (_showPlans) ('r/ui-gift', t('الاشتراك', 'Plans'), () => _plans(app)),
+      ('r/ui-mic', t('الميكروفون', 'Microphone'), () => _microphone(app)),
       ('n/ic-parents', t('الخصوصية', 'Privacy'), () => _privacy(app)),
       ('n/ic-print', t('المطبوعات', 'Printables'), () => const []),
     ];
@@ -251,11 +259,13 @@ class _ParentsScreenState extends State<ParentsScreen> {
   List<Widget> _report(App app) {
     final s = app.store, t = app.t, w = s.weekReport, days = s.week, most = days.map(s.ayahsOn).fold(s.goal, (a, b) => a > b ? a : b);
     final names = s.isAr ? ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    final long = [...app.content.surahs]..sort((a, b) => s.spentWith(b.id) - s.spentWith(a.id));
+    String minutes(int seconds) => t('${s.num((seconds / 60).ceil())} د', '${(seconds / 60).ceil()} min');
     Widget line(String pic, String text, String n) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: EdgeInsets.symmetric(vertical: isShort(context) ? 1 : 4),
       child: Row(
         children: [
-          Image.asset(img(pic), width: 34, height: 34),
+          Image.asset(img(pic), width: isShort(context) ? 28 : 34, height: isShort(context) ? 28 : 34),
           const SizedBox(width: 10),
           Expanded(child: Text(text, style: txt(17))),
           Text(n, style: disp(20)),
@@ -266,7 +276,7 @@ class _ParentsScreenState extends State<ParentsScreen> {
       Text(t('آيات ${s.name} هذا الأسبوع', '${s.name}\'s ayahs this week'), style: disp(20)),
       const SizedBox(height: 8),
       SizedBox(
-        height: 130,
+        height: isShort(context) ? 84 : 130,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
@@ -277,7 +287,7 @@ class _ParentsScreenState extends State<ParentsScreen> {
                   children: [
                     Text(s.num(s.ayahsOn(d)), style: disp(15, w: FontWeight.w600)),
                     Container(
-                      height: 6 + 74 * s.ayahsOn(d) / most,
+                      height: 6 + (isShort(context) ? 28 : 74) * s.ayahsOn(d) / most,
                       margin: const EdgeInsets.symmetric(horizontal: 6),
                       decoration: BoxDecoration(color: s.ayahsOn(d) >= s.goal ? good : app.world.acc, borderRadius: BorderRadius.circular(9)),
                     ),
@@ -299,6 +309,14 @@ class _ParentsScreenState extends State<ParentsScreen> {
       line('n/ic-adhkar', t('أيام الأذكار', 'Days with adhkar'), s.of(w.adhkar, 7)),
       line('r/rt-pray', t('الصلوات المسجلة', 'Prayers recorded'), s.of(w.prayers, 35)),
       line('n/badge-trophy', t('سور حفظها كلها', 'Surahs memorized'), s.num(s.memorizedCount(app.content))),
+      line('r/tm-am', t('وقت التطبيق هذا الأسبوع', 'Time in the app this week'), minutes(days.fold(0, (a, d) => a + s.spentOn(d)))),
+      if (s.spentWith(long.first.id) > 0)
+        _note(
+          t(
+            'وقت الحفظ: ${[for (final x in long.take(3).where((x) => s.spentWith(x.id) > 0)) '${x.ar} ${minutes(s.spentWith(x.id))}'].join('، ')}',
+            'Memorizing: ${[for (final x in long.take(3).where((x) => s.spentWith(x.id) > 0)) '${x.en} ${minutes(s.spentWith(x.id))}'].join(', ')}',
+          ),
+        ),
     ];
   }
 
@@ -409,7 +427,7 @@ class _ParentsScreenState extends State<ParentsScreen> {
   List<Widget> _time(App app) {
     final s = app.store, t = app.t;
     return [
-      Text(t('كم دقيقة للألعاب والرسم والقصص في اليوم؟', 'Minutes a day for games, drawing and stories'), style: disp(19)),
+      Text(t('كم دقيقة للعب في اليوم؟', 'Minutes a day for play'), style: disp(19)),
       const SizedBox(height: 10),
       Wrap(
         spacing: 8,
@@ -419,8 +437,56 @@ class _ParentsScreenState extends State<ParentsScreen> {
             _choice(app, m == 0 ? t('بلا حد', 'No limit') : t('${s.num(m)} دقيقة', '$m min'), s.limit == m, () => s.limit = m),
         ],
       ),
+      const SizedBox(height: 8),
+      Text(t('ما الذي يحسب؟', 'What counts?'), style: disp(19)),
+      Wrap(
+        spacing: 8,
+        children: [
+          for (final (k, ar, en) in const [('games', 'الألعاب', 'Games'), ('draw', 'الرسم', 'Drawing'), ('stories', 'القصص', 'Stories')])
+            _choice(app, t(ar, en), s.counts(k), () => s.setCounts(k, !s.counts(k))),
+        ],
+      ),
       _note(t('القرآن والحديث والأذكار والعادات لا تحسب، وتبقى مفتوحة.', 'Quran, hadith, adhkar and habits do not count and stay open.')),
-      if (s.limit > 0) _note(t('استعمل اليوم ${s.num(s.usedToday ~/ 60)} دقيقة.', 'Used today: ${s.usedToday ~/ 60} min.')),
+      if (s.usedToday >= 60) _note(t('استعمل اليوم ${s.num(s.usedToday ~/ 60)} دقيقة.', 'Used today: ${s.usedToday ~/ 60} min.')),
+    ];
+  }
+
+  /// The goal of the weekly chart, and which habits are in it.
+  List<Widget> _chart(App app) {
+    final s = app.store, t = app.t;
+    return [
+      Text(t('كم دائرة في الأسبوع تكفي للمكافأة؟', 'How many circles a week bring the reward?'), style: disp(19)),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        children: [
+          for (final n in const [20, 30, 40, 50]) _choice(app, s.num(n), s.weekGoal == n, () => s.weekGoal = n),
+        ],
+      ),
+      const Divider(height: 18),
+      Text(t('العادات في الجدول', 'Habits in the chart'), style: disp(19)),
+      for (final h in weekHabits) _row(context, on: !s.habitHidden(h.$1), text: t(h.$3, h.$4), onTap: () => s.hideHabit(h.$1, !s.habitHidden(h.$1))),
+      _note(t('ما أنجزه الطفل يبقى محفوظا عند إخفاء العادة.', 'What the child has done stays saved when a habit is hidden.')),
+    ];
+  }
+
+  List<Widget> _microphone(App app) {
+    final s = app.store, t = app.t;
+    return [
+      _row(context, on: s.mic, text: t('نسمح بالميكروفون لفحص التلاوة', 'Allow the microphone to check recitation'), onTap: () => s.mic = !s.mic),
+      _note(
+        t(
+          'يعمل فقط عند الضغط على «اسمع تلاوتي»، ولا نحفظ التسجيل ولا يصل إلينا.',
+          'It works only after “Hear me recite” is pressed. We keep no recording and none reaches us.',
+        ),
+      ),
+      _note(
+        t(
+          'إن لم يستطع الهاتف فهم الصوت وحده، ترسله خدمة الكلام فيه إلى Apple أو Google لتحويله إلى كلمات.',
+          'If the phone cannot do this alone, its speech service sends the sound to Apple or Google to turn it into words.',
+        ),
+      ),
     ];
   }
 
@@ -686,8 +752,8 @@ class _ParentsScreenState extends State<ParentsScreen> {
         ('r/ui-check', 'لا حسابات ولا إعلانات ولا تتبع.', 'No accounts, no ads and no tracking.'),
         (
           'r/ui-headphones',
-          'يستعمل التطبيق الإنترنت لتنزيل تلاوة القارئ فقط، ولا يرسل معها شيئا عن الطفل.',
-          'The internet is used only to download the reciter\'s voice, and nothing about the child is sent.',
+          'يستعمل ربيع الإنترنت لتنزيل تلاوة القارئ فقط، ولا يرسل معها شيئا عن الطفل.',
+          'Rabee uses the internet only to download the reciter\'s voice, and sends nothing about the child.',
         ),
         ('r/ui-flag', 'التذكير يصنعه الهاتف نفسه إذا اخترتموه.', 'The reminder is made by the phone itself, if you choose it.'),
       ])
@@ -702,6 +768,7 @@ class _ParentsScreenState extends State<ParentsScreen> {
             ],
           ),
         ),
+      FitText(t('السياسة كاملة: $_policy', 'Full policy: $_policy'), lines: 1, max: 16, min: 9, style: (z) => txt(z)),
     ];
   }
 

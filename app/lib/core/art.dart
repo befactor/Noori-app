@@ -20,6 +20,8 @@ class Coloring {
 
   int _at(int i) => rgba[i * 4 + 3] == 0 ? 0 : 0xFF000000 | rgba[i * 4] << 16 | rgba[i * 4 + 1] << 8 | rgba[i * 4 + 2];
 
+  void clear() => rgba.fillRange(0, rgba.length, 0);
+
   /// The nearest white place to a finger that landed on a line, or -1.
   int _free(int x, int y) {
     for (var r = 0; r < 14; r++) {

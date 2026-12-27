@@ -78,6 +78,7 @@ class _GamesScreenState extends State<GamesScreen> {
         s = app.store,
         all = [s.girl ? roomGame : boyRoomGame, ...gameList.take(4), if (!kIsWeb) ...webGames, ...gameList.skip(4)];
     return Timed(
+      'games',
       child: Scaffold(
         body: Sky(
           child: SafeArea(

@@ -39,7 +39,10 @@ an answer (sound, motion) to every touch; no more than two touches from opening 
 | Pages to print and three tables (`printables.dart`, pictures by `tool/make_sheets.mjs`), behind the parents' code | done | sheets.js |
 | Adhkar after the prayer (`log.ap`), Friday (`log.fr`), names of Allah (`nms`): `after.dart` | done | additions.js, more.js |
 | Parents' profile (`rabee.app` `parent`), sound of the river game (`rv`): parents.dart | done | more.js |
-| Stickers, certificate, weekly report, screen time, reminders | after | |
+| Recitation check (`core/recite.dart`, `screens/recite.dart`): the phone's own speech recognition, on the phone itself where it can; a parent agrees first (`rabee.app` `mic`) | done | norm, lev, compare in index.html |
+| Certificate (`certificate.dart`) after the race of a memorized surah, printed behind the parents' code | done | certSvg |
+| Weekly chart: goal (`wg`), won weeks (`wd`), hidden habits (`hh`), fasting, twelve weeks back | done | rabee.js |
+| Stickers, weekly report, times (`us`, `ms`), screen time with its sections (`sc`), reminders | done | |
 | Subscriptions: one free week, 5 JD monthly, 25 JD yearly, 50 JD once | after | |
 
 ## Embedded at first

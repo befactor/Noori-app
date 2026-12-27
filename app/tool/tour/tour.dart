@@ -4,12 +4,14 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rabee/core/content.dart';
+import 'package:rabee/core/recite.dart';
 import 'package:rabee/core/room.dart';
 import 'package:rabee/core/sound.dart';
 import 'package:rabee/core/store.dart';
 import 'package:rabee/main.dart';
 import 'package:rabee/screens/adhkar.dart';
 import 'package:rabee/screens/after.dart';
+import 'package:rabee/screens/certificate.dart';
 import 'package:rabee/screens/day.dart';
 import 'package:rabee/screens/draw.dart';
 import 'package:rabee/screens/games.dart';
@@ -24,6 +26,7 @@ import 'package:rabee/screens/parents.dart';
 import 'package:rabee/screens/play.dart';
 import 'package:rabee/screens/printables.dart';
 import 'package:rabee/screens/ramadan.dart';
+import 'package:rabee/screens/recite.dart';
 import 'package:rabee/screens/room.dart';
 import 'package:rabee/screens/room_boy.dart';
 import 'package:rabee/screens/room_play.dart';
@@ -105,12 +108,29 @@ Future<void> main() async {
     }
   }
 
+  // the phone's speech recognition: Android only with the permission given before, the simulator would stop at a question
+  if (Platform.isIOS) {
+    await _say('MIC alone: ${await const MethodChannel('rabee/speech').invokeMethod<bool>('local', 'ar-SA').onError((e, _) => null)}');
+  } else {
+    final r = Recital(content.surah(112).verses);
+    r.addListener(() => unawaited(_say('MIC ${r.state.name}')));
+    await r.start();
+    await Future<void>.delayed(const Duration(seconds: 14));
+    if (r.state == Hearing.listening) await r.stop();
+    await Future<void>.delayed(const Duration(seconds: 3));
+    await _say('MIC end: ${r.state.name}');
+    r.dispose();
+  }
+
   for (final lang in ['ar', 'en']) {
     final girl = store(lang, true), boy = store(lang, false)..addGoal(lang == 'ar' ? 'أصلي الفجر' : 'Pray Fajr', 'p:rt-pray', 7);
     final all = <(String, AppStore, Widget Function(), int)>[
       ('home', boy, () => HomeScreen(onNewChild: () {}), 4),
       ('map', boy, () => const MapScreen(), 4),
       ('lesson', boy, () => LessonScreen(surah: content.surahs.firstWhere((x) => x.id == 112)), 5),
+      ('recite', girl, () => ReciteScreen(surah: content.surah(112)), 4),
+      ('certificate', girl, () => CertificateScreen(surah: content.surah(114)), 5),
+      ('colour', boy, () => const ColorScreen(page: 'cp-butterfly'), 4),
       ('hadith', girl, () => const HadithsScreen(), 4),
       ('adhkar', girl, () => const AdhkarScreen(), 4),
       ('stories', girl, () => const StoriesScreen(), 4),

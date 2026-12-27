@@ -404,9 +404,47 @@ class _DayScreenState extends State<DayScreen> {
 
   bool _habits = false;
 
+  /// How many weeks ago the chart is.
+  int _ago = 0;
+
+  Future<void> _weekWon(App app) async {
+    final t = app.t, s = app.store;
+    app.sound.fx(Fx.clap);
+    app.teacher.say(['ما شاء الله', 'بارك الله فيك']);
+    await showDialog<void>(
+      context: context,
+      barrierColor: ink.withValues(alpha: .5),
+      builder: (c) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.all(20),
+        child: Column560(
+          max: 380,
+          child: Panel(
+            edge: star,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Floaty(child: Image.asset(img('r/ed-gift'), width: 120, height: 120)),
+                Text(t('وصلت إلى هدف الأسبوع يا ${s.name}', 'You reached the weekly goal, ${s.name}'), textAlign: TextAlign.center, style: disp(24)),
+                if (s.reward != null)
+                  Text(
+                    t('مكافأتك: ${s.reward}', 'Your reward: ${s.reward}'),
+                    textAlign: TextAlign.center,
+                    style: disp(20, color: app.world.pri),
+                  ),
+                const SizedBox(height: 12),
+                BigButton(text: t('الحمد لله', 'Alhamdulillah'), height: 60, onTap: () => Navigator.pop(c)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   /// The week: a band for each prayer or habit with its name, and a circle to touch for each day.
   Widget _weekView(App app) {
-    final t = app.t, s = app.store, week = s.week, now = week.indexOf(s.today), short = isShort(context), plan = s.plan ?? const [];
+    final t = app.t, s = app.store, week = s.weekAt(_ago), now = _ago == 0 ? week.indexOf(s.today) : 6, short = isShort(context), plan = s.plan ?? const [];
     const ar = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'], en = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     final prayers = <_Row>[
       for (var i = 0; i < 5; i++)
@@ -419,18 +457,21 @@ class _DayScreenState extends State<DayScreen> {
             if (v && d == s.today) offerAfterPrayer(context);
           },
         ),
+      (picture: Image.asset(img('r/tm-night')), name: t('الصيام', 'Fasting'), on: (d) => s.fasted(d) == 3, set: (d, v) => s.setFasted(d, v ? 3 : 0)),
     ];
     final habits = <_Row>[
-      for (final r in weekHabits) (picture: Image.asset(img(r.$2)), name: t(r.$3, r.$4), on: (d) => s.habitOn(r.$1, d), set: (d, v) => s.setHabit(r.$1, v, d)),
+      for (final r in weekHabits)
+        if (!s.habitHidden(r.$1)) (picture: Image.asset(img(r.$2)), name: t(r.$3, r.$4), on: (d) => s.habitOn(r.$1, d), set: (d, v) => s.setHabit(r.$1, v, d)),
       // own things that are planned now or were done this week
       for (final id in s.ownIds)
         if (plan.any((x) => x.contains('@$id')) || week.any((d) => s.habitOn(id, d)))
           (picture: OwnPic(s.ownPicture(id)), name: s.ownName(id) ?? '', on: (d) => s.habitOn(id, d), set: (d, v) => s.setHabit(id, v, d)),
     ];
     final rows = _habits ? habits : prayers;
-    final count = [
+    int sum() => [
       for (final d in week.take(now + 1)) [...prayers, ...habits].where((r) => r.on(d)).length,
     ].fold(0, (a, b) => a + b);
+    final count = sum(), goal = s.weekGoal;
 
     Widget band(_Row r) => LayoutBuilder(
       builder: (_, c) {
@@ -466,10 +507,13 @@ class _DayScreenState extends State<DayScreen> {
                             : Press(
                                 label: '${r.name} ${t(ar[d], en[d])}',
                                 fx: r.on(week[d]) ? Fx.tap : Fx.ok,
-                                onTap: () => r.set(week[d], !r.on(week[d])),
+                                onTap: () {
+                                  r.set(week[d], !r.on(week[d]));
+                                  if (_ago == 0 && sum() >= goal && s.weekWon()) _weekWon(app);
+                                },
                                 child: Pulse(
-                                  on: d == now && !r.on(week[d]),
-                                  child: _Cell(on: r.on(week[d]), today: d == now),
+                                  on: _ago == 0 && d == now && !r.on(week[d]),
+                                  child: _Cell(on: r.on(week[d]), today: _ago == 0 && d == now),
                                 ),
                               ),
                       ),
@@ -486,7 +530,10 @@ class _DayScreenState extends State<DayScreen> {
       children: [
         TopBar(
           title: t('أسبوعي', 'My week'),
-          onBack: () => setState(() => _week = false),
+          onBack: () => setState(() {
+            _week = false;
+            _ago = 0;
+          }),
           end: Container(
             padding: const EdgeInsetsDirectional.fromSTEB(6, 3, 12, 3),
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99)),
@@ -494,18 +541,51 @@ class _DayScreenState extends State<DayScreen> {
               children: [
                 Image.asset(img('r/ui-star'), width: 30, height: 30),
                 const SizedBox(width: 4),
-                Text(s.num(count), style: disp(20, h: 1.2)),
+                Text(s.of(count, goal), style: disp(18, h: 1.2)),
               ],
             ),
           ),
         ),
-        SizedBox(
-          height: short ? 28 : 38,
-          child: FitText(
-            t(s.bg('اضغط الدائرة عندما تنجز', 'اضغطي الدائرة عندما تنجزين'), 'Touch the circle when you do it'),
-            lines: 1,
-            max: 24,
-            style: (z) => disp(z, color: app.world.pri, h: 1.3),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: Row(
+            children: [
+              Arrow(next: false, label: t('الأسبوع السابق', 'The week before'), size: short ? 40 : 48, onTap: _ago < 12 ? () => setState(() => _ago++) : null),
+              Expanded(
+                child: Column(
+                  children: [
+                    SizedBox(
+                      height: short ? 26 : 32,
+                      child: FitText(
+                        switch (_ago) {
+                          0 when count >= goal => t('وصلت إلى هدف الأسبوع', 'You reached the weekly goal'),
+                          0 => t(s.bg('اضغط الدائرة عندما تنجز', 'اضغطي الدائرة عندما تنجزين'), 'Touch the circle when you do it'),
+                          1 => t('الأسبوع الماضي', 'Last week'),
+                          _ => t('قبل ${s.num(_ago)} أسابيع', '$_ago weeks ago'),
+                        },
+                        lines: 1,
+                        max: 22,
+                        style: (z) => disp(z, color: app.world.pri, h: 1.3),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(9),
+                        child: LinearProgressIndicator(
+                          value: (count / goal).clamp(0, 1),
+                          minHeight: short ? 8 : 12,
+                          backgroundColor: Colors.white,
+                          color: count >= goal ? good : app.world.acc,
+                          semanticsLabel: t('هدف الأسبوع', 'Weekly goal'),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Arrow(next: true, label: t('الأسبوع التالي', 'The week after'), size: short ? 40 : 48, onTap: _ago > 0 ? () => setState(() => _ago--) : null),
+            ],
           ),
         ),
         Padding(
@@ -543,7 +623,7 @@ class _DayScreenState extends State<DayScreen> {
                               height: 28,
                               margin: const EdgeInsets.symmetric(horizontal: 1),
                               padding: const EdgeInsets.symmetric(horizontal: 2),
-                              decoration: BoxDecoration(color: d == now ? app.world.acc : null, borderRadius: BorderRadius.circular(12)),
+                              decoration: BoxDecoration(color: _ago == 0 && d == now ? app.world.acc : null, borderRadius: BorderRadius.circular(12)),
                               child: FitText(t(ar[d], en[d]), lines: 1, max: 16, min: 8, style: (z) => disp(z, w: FontWeight.w600, h: 1.3)),
                             ),
                           ),
