@@ -31,6 +31,7 @@ import 'package:rabee/screens/play.dart';
 import 'package:rabee/screens/race.dart';
 import 'package:rabee/screens/setup.dart';
 import 'package:rabee/screens/start.dart';
+import 'package:rabee/screens/stickers.dart';
 import 'package:rabee/screens/stories.dart';
 import 'package:rabee/widgets/fit.dart';
 import 'package:rabee/widgets/pin.dart';
@@ -368,6 +369,42 @@ void main() {
             fits(t);
             await picture(t, n('42-$i-${g.$1}'));
           }
+          await close(t);
+        });
+        testWidgets('stickers', (t) async {
+          final s = newStore(lang: lang);
+          await open(t, size, s, const StickersScreen());
+          fits(t);
+          await picture(t, n('46-stickers-0'));
+          for (var i = 0; i < 13; i++) {
+            s.finishSurah(114 - i);
+          }
+          for (var i = 0; i < 7; i++) {
+            s.placeSticker(i, .2 + (i % 3) * .3, .2 + (i ~/ 3) * .25);
+          }
+          await open(t, size, s, StickersScreen(key: UniqueKey()));
+          fits(t);
+          await picture(t, n('46-stickers-2'));
+          // touching one puts it on the page; dragging moves it
+          await t.tap(find.bySemanticsLabel(RegExp(lang == 'ar' ? 'ملصق جديد' : 'New sticker')).first);
+          await t.pump(const Duration(milliseconds: 500));
+          expect(s.stickerAt(10), isNotNull);
+          await t.tap(find.byType(Arrow).first);
+          await t.pump(const Duration(milliseconds: 500));
+          final before = s.stickerAt(0)!;
+          await t.drag(find.bySemanticsLabel(lang == 'ar' ? 'ملصق ١' : 'Sticker 1'), const Offset(60, 60));
+          await t.pump(const Duration(milliseconds: 500));
+          expect(s.stickerAt(0)!.$1, greaterThan(before.$1));
+          final page = t.getRect(find.byType(DragTarget<int>));
+          await t.timedDragFrom(
+            t.getCenter(find.byType(Draggable<int>).first),
+            page.center - t.getCenter(find.byType(Draggable<int>).first),
+            const Duration(milliseconds: 400),
+          );
+          await t.pump(const Duration(milliseconds: 500));
+          expect([7, 8, 9].where((i) => s.stickerAt(i) != null).length, 1);
+          fits(t);
+          await picture(t, n('46-stickers-1'));
           await close(t);
         });
         testWidgets('room', (t) async {

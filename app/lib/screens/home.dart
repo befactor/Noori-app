@@ -17,6 +17,7 @@ import 'lesson.dart';
 import 'map.dart';
 import 'parents.dart';
 import 'ramadan.dart';
+import 'stickers.dart';
 import 'stories.dart';
 
 /// The child's own place: the character, one big button for the next step, and picture doors.
@@ -212,7 +213,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
           ),
           const SizedBox(width: 8),
-          chip('r/ui-star', s.num(s.allStars(app.content)), t('نجومي', 'My stars')),
+          Press(
+            label: t('ملصقاتي', 'My stickers'),
+            onTap: () => _open(const StickersScreen()),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                chip('r/ui-star', s.num(s.allStars(app.content)), t('نجومي', 'My stars')),
+                if (s.stickersWait) PositionedDirectional(top: -8, start: -8, child: Floaty(amount: 2, child: Image.asset(img('r/ui-gift'), width: 26))),
+              ],
+            ),
+          ),
           if (s.streak > 0) ...[const SizedBox(width: 6), chip('r/ui-flame', s.num(s.streak), t('أيام متتالية', 'Days in a row'))],
           const Spacer(),
           RoundPic(

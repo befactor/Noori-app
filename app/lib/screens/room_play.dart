@@ -1572,6 +1572,8 @@ class _SewState extends PlayState<SewScreen> {
   }
 
   @override
+  Widget get background => Image.asset(img('r/hb-sew-bg'), fit: BoxFit.cover);
+  @override
   List<Widget> stage(Size z) {
     final s = min(z.width * .92, z.height * (over ? .6 : .84)), l = _shapes[_n];
     return [
@@ -1702,6 +1704,8 @@ class _ReadState extends PlayState<ReadScreen> {
   @override
   String get praise => t('رتبت القصة كما حدثت', 'You put the story in order');
   @override
+  Widget get background => Image.asset(img('r/hb-read-bg'), fit: BoxFit.cover);
+  @override
   List<Widget> stage(Size z) => [
     Positioned(
       left: 14,
@@ -1797,6 +1801,8 @@ class _CookState extends PlayState<CookScreen> {
   @override
   String get praise => t('خبزت كعكة لأهلك بيديك', 'You baked a cake for your family');
 
+  @override
+  Widget get background => Image.asset(img('r/hb-cook-bg'), fit: BoxFit.cover);
   @override
   List<Widget> stage(Size z) {
     final s = min(z.width, z.height) * .62;
@@ -1997,21 +2003,11 @@ class _PlantState extends PlayState<PlantScreen> {
   String get praise => t('من يزرع خيرا يحصد خيرا', 'Who plants good will harvest good');
   Widget _flower(int kind) => ColorFiltered(colorFilter: hueShift(_hues[kind % 6]), child: Image.asset(img('r/ho-flower')));
   @override
+  Widget get background => Image.asset(img('r/hb-garden-bg'), fit: BoxFit.cover);
+  @override
   List<Widget> stage(Size z) {
     final s = min(z.width, z.height) * .6, garden = room.garden;
     return [
-      Positioned.fill(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [step == 4 || over ? const Color(0xFFFFE9A6) : const Color(0xFFA9E2FF), const Color(0xFFE6F8FF), const Color(0xFF8FD67B), const Color(0xFF5DB95A)],
-              stops: const [0, .55, .56, 1],
-            ),
-          ),
-        ),
-      ),
       if (over)
         Positioned(
           left: 10,
@@ -2158,7 +2154,7 @@ class _SwimState extends PlayState<SwimScreen> with SingleTickerProviderStateMix
   @override
   String get praise => t('جمعت كل نجوم البحر', 'You collected all the starfish');
   @override
-  Widget get background => const CustomPaint(painter: _Water(), child: SizedBox.expand());
+  Widget get background => Image.asset(img('r/hb-pool-bg'), fit: BoxFit.fill);
   @override
   List<Widget> stage(Size z) {
     final s = min(z.width * .26, z.height * .2);
@@ -2195,39 +2191,6 @@ class _SwimState extends PlayState<SwimScreen> with SingleTickerProviderStateMix
         ),
     ],
   );
-}
-
-class _Water extends CustomPainter {
-  const _Water();
-  @override
-  void paint(Canvas canvas, Size z) {
-    final all = Offset.zero & z;
-    canvas.drawRect(
-      all,
-      Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF7BE3F2), Color(0xFF2BA6DE)]).createShader(all),
-    );
-    final line = Paint()
-      ..color = Colors.white.withValues(alpha: .55)
-      ..strokeWidth = 6
-      ..strokeCap = StrokeCap.round;
-    for (var i = 1; i < 3; i++) {
-      for (var y = 0.0; y < z.height; y += 34) {
-        canvas.drawLine(Offset(z.width / 3 * i, y), Offset(z.width / 3 * i, y + 14), line);
-      }
-    }
-    final wave = Paint()
-      ..color = Colors.white.withValues(alpha: .25)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 4
-      ..strokeCap = StrokeCap.round;
-    for (var i = 0; i < 14; i++) {
-      final o = Offset((i * 83.0) % z.width, z.height * ((i * .37) % 1));
-      canvas.drawArc(Rect.fromCenter(center: o, width: 34, height: 14), .3, 2.5, false, wave);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Water old) => false;
 }
 
 // ---------------------------------------------------------------- tidying, the album, the gift

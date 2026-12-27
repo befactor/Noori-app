@@ -431,6 +431,20 @@ class AppStore extends ChangeNotifier {
 
   int get stickers => (_c['stickers'] as int?) ?? 0;
 
+  /// Where the child put a sticker in the book, in parts of the page.
+  (double, double)? stickerAt(int n) {
+    final p = _map(_c, 'stBook')['$n'] as List?;
+    double at(int i) => double.parse('${p![i]}');
+    return p == null ? null : (at(0), at(1));
+  }
+
+  void placeSticker(int n, double x, double y) {
+    _map(_c, 'stBook')['$n'] = [(x * 1000).round() / 1000, (y * 1000).round() / 1000];
+    _save();
+  }
+
+  bool get stickersWait => [for (var n = 0; n < stickers; n++) stickerAt(n)].contains(null);
+
   bool stepDone(String k) => ((log()['g'] as Json?)?[k]) == 1;
   bool get portionDone => stepDone('w') || ayahsToday >= goal;
   bool get playOpen => log()['lk'] != 1 && (log()['open'] == 1 || (portionDone && stepDone('h') && stepDone('a')));
