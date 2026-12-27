@@ -8,6 +8,7 @@ import '../core/app.dart';
 import '../core/art.dart';
 import '../core/sound.dart';
 import '../core/theme.dart';
+import 'printables.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
 import '../widgets/timed.dart';
@@ -73,7 +74,15 @@ class _DrawingsScreenState extends State<DrawingsScreen> {
               max: 900,
               child: Column(
                 children: [
-                  TopBar(title: t('الرسم والتلوين', 'Drawing and colouring')),
+                  TopBar(
+                    title: t('الرسم والتلوين', 'Drawing and colouring'),
+                    end: RoundPic(
+                      picture: 'n/ic-print',
+                      size: short ? 48 : 56,
+                      label: t('المطبوعات', 'Printables'),
+                      onTap: () => Navigator.push(context, rise<void>(const PrintablesScreen())),
+                    ),
+                  ),
                   Expanded(
                     child: Pages(
                       count: keys.length,

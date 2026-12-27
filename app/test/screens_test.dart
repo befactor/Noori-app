@@ -33,6 +33,7 @@ import 'package:rabee/screens/meanings.dart';
 import 'package:rabee/screens/own.dart';
 import 'package:rabee/screens/parents.dart';
 import 'package:rabee/screens/play.dart';
+import 'package:rabee/screens/printables.dart';
 import 'package:rabee/screens/race.dart';
 import 'package:rabee/screens/setup.dart';
 import 'package:rabee/screens/start.dart';
@@ -459,6 +460,15 @@ void main() {
           await t.pump(const Duration(seconds: 1));
           expect(find.byType(WinView), findsOneWidget);
           expect(File('${dir.path}/art/1/cp-butterfly.png').lengthSync(), greaterThan(5000));
+          await close(t);
+        });
+        testWidgets('printables', (t) async {
+          final s = busy(lang: lang, girl: true);
+          for (final (k, p) in [(null, null), ('pc', null), ('en', null), ('tab', null), ('pg', 0), ('num', 3), for (var i = 0; i < 3; i++) ('tab', i)]) {
+            await open(t, size, s, PrintablesScreen(key: UniqueKey(), kind: k, page: p));
+            fits(t);
+            await picture(t, n('60-print-$k-$p'));
+          }
           await close(t);
         });
         testWidgets('games', (t) async {

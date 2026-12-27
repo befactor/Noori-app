@@ -22,6 +22,8 @@ dependencies:
   webview_flutter_wkwebview: ^3.27.2
   flutter_local_notifications: ^23.2.0
   timezone: ^0.11.2
+  pdf: ^3.14.0
+  printing: ^6.0.0
 
 dev_dependencies:
   flutter_test:
@@ -35,7 +37,9 @@ flutter:
   assets:
     - assets/data/content.json
     - assets/fx/
+    # pages to print: tool/make_sheets.mjs, tool/pack_sheets.py
     # copied by tool/sync_assets.py
+    - assets/sheets/
     - assets/web/
     - assets/web/sara/
     - assets/web/hs/

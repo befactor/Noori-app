@@ -6,6 +6,7 @@ import '../core/content.dart';
 import '../core/reminders.dart';
 import '../core/sound.dart';
 import '../core/theme.dart';
+import 'printables.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
 import '../widgets/pin.dart';
@@ -45,6 +46,7 @@ class _ParentsScreenState extends State<ParentsScreen> {
       ('r/ui-lock', t('الرمز السري', 'The code'), () => _code(app)),
       ('r/ui-gift', t('الاشتراك', 'Plans'), () => _plans(app)),
       ('n/ic-parents', t('الخصوصية', 'Privacy'), () => _privacy(app)),
+      ('n/ic-print', t('المطبوعات', 'Printables'), () => const []),
     ];
     final at = _tab;
     return PopScope(
@@ -69,7 +71,9 @@ class _ParentsScreenState extends State<ParentsScreen> {
                               maxCols: 4,
                               item: (_, i) => Press(
                                 label: subjects[i].$2,
-                                onTap: () => setState(() => _tab = i),
+                                onTap: () => subjects[i].$1 == 'n/ic-print'
+                                    ? Navigator.push(context, rise<void>(const PrintablesScreen(parents: true)))
+                                    : setState(() => _tab = i),
                                 child: Panel(
                                   padding: const EdgeInsets.fromLTRB(6, 10, 6, 4),
                                   child: Column(

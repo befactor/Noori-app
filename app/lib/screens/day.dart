@@ -73,6 +73,14 @@ const readyDay = [
   ['pray', 'teeth', 'story', 'sdua', 'sleep'],
 ];
 
+/// The habits of the weekly chart: id, picture, Arabic, English.
+const weekHabits = [
+  ('d0', 'r/hb-quran', 'القرآن', 'Quran'),
+  ('d1', 'r/hb-help', 'أساعد والدي', 'Helping'),
+  ('d3', 'r/hb-teeth', 'أسناني', 'Teeth'),
+  ('d4', 'r/hb-story', 'قصة', 'A story'),
+];
+
 /// The child's day in pictures: choose the time, touch what was done.
 class DayScreen extends StatefulWidget {
   const DayScreen({super.key, this.edit = false, this.slot});
@@ -392,13 +400,6 @@ class _DayScreenState extends State<DayScreen> {
     return x == null ? app.store.ownName(k.substring(1)) ?? '' : app.t(x.$1, x.$2);
   }
 
-  static const _rows = [
-    ('d0', 'r/hb-quran', 'القرآن', 'Quran'),
-    ('d1', 'r/hb-help', 'أساعد والدي', 'Helping'),
-    ('d3', 'r/hb-teeth', 'أسناني', 'Teeth'),
-    ('d4', 'r/hb-story', 'قصة', 'A story'),
-  ];
-
   bool _habits = false;
 
   /// The week: a band for each prayer or habit with its name, and a circle to touch for each day.
@@ -415,7 +416,7 @@ class _DayScreenState extends State<DayScreen> {
         ),
     ];
     final habits = <_Row>[
-      for (final r in _rows) (picture: Image.asset(img(r.$2)), name: t(r.$3, r.$4), on: (d) => s.habitOn(r.$1, d), set: (d, v) => s.setHabit(r.$1, v, d)),
+      for (final r in weekHabits) (picture: Image.asset(img(r.$2)), name: t(r.$3, r.$4), on: (d) => s.habitOn(r.$1, d), set: (d, v) => s.setHabit(r.$1, v, d)),
       // own things that are planned now or were done this week
       for (final id in s.ownIds)
         if (plan.any((x) => x.contains('@$id')) || week.any((d) => s.habitOn(id, d)))
