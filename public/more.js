@@ -75,6 +75,19 @@ const rvCard=()=>{const x=RV(),su=x.m==='surah';return '<div class="card" id="rv
 const rvSet=o=>{S.rv=Object.assign(RV(),o);save();sfx('ok');const c=$('rvCard');if(c)c.outerHTML=rvCard()};
 act('rvM',v=>rvSet({m:v}));document.addEventListener('change',e=>{if(e.target.id==='rvS')rvSet({su:+e.target.value});if(e.target.id==='rvR')rvSet({r:e.target.value})});
 
+/* ================= the parents' own profile =================
+   Kept beside the list of children (localStorage noori.pm), so all the children share it: PM.par={r:'mother|father|guardian',n:name,p:picture} */
+const RO=[['mother','الأم','Mother'],['father','الأب','Father'],['guardian','ولي الأمر','Guardian']],PP=['tch-wave','rt-family','hb-quran','rt-adhkar','ho-flower','dy-plant','dy-lantern','tm-am'];let PE=false;
+const par=()=>Object.assign({r:'',n:'',p:'rt-family'},PM.par),pPic=p=>'<img src="img/r/'+(PP.includes(p)?p:PP[1])+'.webp" alt="" draggable="false">';
+const kid=i=>{const s=i===PM.cur?S:lsGet(PSK(i))||{},w=new Date();w.setHours(12,0,0,0);w.setDate(w.getDate()-w.getDay());const ds=[...Array(7)].map((_,k)=>{const d=new Date(w);d.setDate(d.getDate()+k);return day(d)}).filter(d=>d<=day()),L=ds.map(d=>(s.log||{})[d]||{});
+  const ay=ds.reduce((n,d)=>n+((s.ay||{})[d]||0),0),pr=L.reduce((n,l)=>n+(l.p||[]).filter(Boolean).length,0),ad=L.reduce((n,l)=>n+Object.values(l.adh||{}).filter(v=>v>0).length+(l.ap&&l.ap.d||0)*AP.length,0),g=(s.fg||[]).filter(x=>!x.x).pop();let pic='';try{pic='img/r/'+window.RB.chOf(avOf(s))+'.webp'}catch(e){}
+  return '<div class="mo-kid"><span class="mo-kp">'+(pic&&s.child?'<img src="'+pic+'" alt="">':'')+'</span><div><b>'+esc(pfName(i))+'</b><p><span>'+t('الآيات ','Ayahs ')+num(ay)+'</span><span>'+t('الصلوات ','Prayers ')+num(pr)+t(' من ',' of ')+num(ds.length*5)+'</span><span>'+t('الأذكار ','Adhkar ')+num(ad)+'</span></p><small>'+(g?t('الهدف: ','Goal: ')+'<bdi>'+esc(g.n)+'</bdi> '+num(Object.keys(g.k||{}).length)+'/'+num(g.d)+(g.pr?t('، والجائزة: ',', prize: ')+'<bdi>'+esc(g.pr)+'</bdi>':t('، بلا جائزة',', no prize')):t('لا هدف الآن','No goal now'))+'</small></div></div>'};
+const parCard=()=>{const p=par(),ed=PE||!p.r;return '<div class="card" id="parCard"><h2>'+t('ملف الوالدين','Parents\' profile')+'</h2>'+(ed?'<div class="chips">'+RO.map(x=>'<button class="chip '+(p.r===x[0]?'on':'')+'" data-a="paR" data-v="'+x[0]+'" aria-pressed="'+(p.r===x[0])+'">'+t(x[1],x[2])+'</button>').join('')+'</div><label class="field">'+t('الاسم','Name')+'<input id="paN" maxlength="24" value="'+esc(p.n)+'"></label><div class="mo-pp">'+PP.map((k,i)=>'<button class="'+(p.p===k?'on':'')+'" data-a="paP" data-v="'+k+'" aria-pressed="'+(p.p===k)+'" aria-label="'+t('صورة ','Picture ')+num(i+1)+'">'+pPic(k)+'</button>').join('')+'</div><button class="btn" data-a="paS">'+t('احفظ','Save')+'</button>':
+  '<div class="mo-par">'+pPic(p.p)+'<div><b>'+esc(p.n||t(...RO.find(x=>x[0]===p.r).slice(1)))+'</b><small>'+(p.n?t(...RO.find(x=>x[0]===p.r).slice(1)):'')+'</small></div><button class="btn ghost sm" data-a="paE">'+t('تعديل','Edit')+'</button></div>')+
+  '<h3>'+t('أطفالي هذا الأسبوع','My children this week')+'</h3><div class="mo-kids">'+PM.ids.map(kid).join('')+'</div></div>'};
+const paPut=o=>{const i=$('paN');PM.par=Object.assign(par(),i?{n:i.value.trim()}:{},o);lsSet(PMK,PM);const c=$('parCard');if(c)c.outerHTML=parCard()};
+act('paR',v=>{PE=true;sfx('tap');paPut({r:v})});act('paP',v=>{PE=true;sfx('tap');paPut({p:v})});act('paE',()=>{PE=true;paPut({})});act('paS',()=>{PE=false;sfx('ok');paPut(par().r?{}:{r:'guardian'})});
+
 /* ================= places in the app ================= */
 const MY=['aft','fri','names'];
 const _tip=tip;tip=function(){return V.v==='home'&&MY.includes(V.sub)?null:_tip()};
@@ -84,6 +97,7 @@ const _r=render;render=function(){if(!at('aft')){apStop();clearTimeout(ATM);ATM=
   if(V.v==='home'&&!V.sub){const tl=a.querySelector('.tiles.tl2');if(tl&&!tl.querySelector('[data-a="nmGo"]')){const g=tl.querySelector('[data-v="tafsir"]')||tl.lastElementChild,h='<button class="tile kid" style="--c:#6FB7EE" data-a="nmGo"><span class="tk"><span class="mo-tk" lang="ar">الله</span></span><b>'+t('أسماء الله','Names of Allah')+'</b><span class="mute">'+t('اسم اليوم: ','Today: ')+t(NM[nmDay()].ar,NM[nmDay()].en)+'</span></button>';if(g)g.insertAdjacentHTML('afterend',h)}
     if(isFri()&&!a.querySelector('#frCard')){const j=$('jcard2')||a.querySelector('.card');if(j)j.insertAdjacentHTML('beforebegin',frCard())}}
   if(V.v==='habits'){const c=$('rbAdh');if(c&&!$('apCard'))c.insertAdjacentHTML('afterend',apCard()+frCard())}
+  if(V.v!=='parent')PE=false;else if(ptab==='set'&&!$('parCard')){const c=$('rbLock')||a.querySelector('.card');if(c)c.insertAdjacentHTML('beforebegin',parCard())}
   if(V.v==='parent'&&ptab==='set'&&!$('rvCard')){const c=$('rbSc')||a.querySelector('.card');if(c)c.insertAdjacentHTML('afterend',rvCard())}
   if(V.v==='games'&&V.sub==='salah'){const b=[...a.children].find(x=>x.dataset.a==='slGo');if(b&&!a.querySelector('[data-a=apGo]')&&a.querySelector('.sl-c.sh'))b.insertAdjacentHTML('beforebegin','<button class="btn" data-a="apGo">'+t('أذكار بعد الصلاة','Adhkar after the prayer')+'</button>')}};
 if($('splash').hidden)render();
