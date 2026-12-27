@@ -20,7 +20,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}:focus-visible{outline:3px solid var(--light);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="noori.css?v=20261227w"><link rel="stylesheet" href="rabee.css?v=20261227w"><link rel="stylesheet" href="rabee-look.css?v=20261227w"><link rel="stylesheet" href="room3.css?v=20261227w"><link rel="stylesheet" href="rabee2.css?v=20261227w"></head>
+<link rel="stylesheet" href="noori.css?v=20261227x"><link rel="stylesheet" href="rabee.css?v=20261227x"><link rel="stylesheet" href="rabee-look.css?v=20261227x"><link rel="stylesheet" href="room3.css?v=20261227x"><link rel="stylesheet" href="rabee2.css?v=20261227x"></head>
 <body>
 
 <style>
@@ -877,14 +877,14 @@ function stAdh(){return adhCount()>=ADN}
 function stHab(){const L=todayLog();return L.p.some(Boolean)||S.custom.some(h=>L.c[h.id])}
 function jState(){const L=todayLog(),g=L.g||(L.g={});let ch=false;if(!g.w&&stWird()){g.w=1;ch=true}if(!g.h&&L.hd){g.h=1;ch=true}if(!g.a&&stAdh()){g.a=1;ch=true}if(ch)save();return g}
 function stepsDone(){const g=jState();return !!(g.w&&g.h&&g.a)}
-function unlocked(){const L=todayLog();return !L.lk&&!!(L.open||stepsDone())}
+function unlocked(){const L=todayLog();return L.lk!==2&&!!(L.open||stepsDone())}
 function jRows(btn){const L=todayLog(),g=jState(),open=unlocked(),eve=isEve(),cur=Q.find(s=>S.surahs[s.id]&&S.surahs[s.id].stage!=='done'),nA=Math.min(ADN,adhCount()),first=!g.w?0:!g.h?1:!g.a?2:3;
   const R=[[g.w,t('نحفظ ورد اليوم','Memorize today\'s portion'),num(Math.min(S.ay[day()]||0,S.goal))+' / '+num(S.goal)+' '+t('آيات','ayahs'),cur?'data-a="lesson" data-v="'+cur.id+'"':'data-a="go" data-v="surahs"'],
     [g.h,t('نسمع حديثا واحدا','Listen to one hadith'),t('من الأربعين النووية','From the Forty Nawawi'),'data-a="sub" data-v="naw"'],
     [g.a,eve?t('نقول خمسة من أذكار المساء','Say five evening adhkar'):t('نقول خمسة من أذكار الصباح','Say five morning adhkar'),t('الأذكار: ','Adhkar: ')+num(nA)+' / '+num(ADN),'data-a="go" data-v="habits"'],
     [open,t('نلعب ونفتح المطبوعات','Play and open the printables'),open?t('مفتوحة الآن','Open now'):t('تفتح بعد الخطوات الثلاث','Opens after the three steps'),'data-a="go" data-v="games"']];
   return R.map((r,i)=>'<'+(btn?'button':'div')+' class="item'+(btn&&i===first&&!open?' cur':'')+'" style="background:var(--sky2)" '+(btn?r[3]:'')+'><span class="jn '+(r[0]?'ok':'')+'">'+(r[0]?'✓':i===3?(open?'🔓':'🔒'):num(i+1))+'</span><span class="g"><b>'+r[1]+'</b><span class="mute">'+r[2]+'</span></span></'+(btn?'button':'div')+'>').join('')}
-function lockMsg(){if(todayLog().lk){modal('<h2>🔒 '+t('الألعاب مغلقة الآن','Games are locked now')+'</h2><p>'+t('أغلق الوالدان الألعاب لهذا اليوم.','Your parents locked the games for today.')+'</p><div class="row"><button class="btn" data-a="close">'+t('حسنا','OK')+'</button><button class="btn ghost sm" data-a="jOpen">'+t('للوالدين: فتح الألعاب','Parents: open the games')+'</button></div>');return}modal('<h2>🔒 '+t('أكمل خطوات اليوم أولا','Finish today\'s steps first')+'</h2><p class="mute">'+t('الألعاب والمطبوعات تفتح بعد هذه الخطوات.','Games and printables open after these steps.')+'</p><div class="list jr">'+jRows(false)+'</div><div class="row"><button class="btn" data-a="close">'+t('حسنا','OK')+'</button><button class="btn ghost sm" data-a="jOpen">'+t('للوالدين: فتح اليوم','Parents: open today')+'</button></div>');say(t('أكمل خطوات اليوم أولا'+nm()+'، ثم نلعب.','Finish today\'s steps first'+nm()+', then we play.'))}
+function lockMsg(){if(todayLog().lk===2){modal('<h2>🔒 '+t('الألعاب مغلقة الآن','Games are locked now')+'</h2><p>'+t('أغلق الوالدان الألعاب لهذا اليوم.','Your parents locked the games for today.')+'</p><div class="row"><button class="btn" data-a="close">'+t('حسنا','OK')+'</button><button class="btn ghost sm" data-a="jOpen">'+t('للوالدين: فتح الألعاب','Parents: open the games')+'</button></div>');return}modal('<h2>🔒 '+t('أكمل خطوات اليوم أولا','Finish today\'s steps first')+'</h2><p class="mute">'+t('الألعاب والمطبوعات تفتح بعد هذه الخطوات.','Games and printables open after these steps.')+'</p><div class="list jr">'+jRows(false)+'</div><div class="row"><button class="btn" data-a="close">'+t('حسنا','OK')+'</button><button class="btn ghost sm" data-a="jOpen">'+t('للوالدين: فتح اليوم','Parents: open today')+'</button></div>');say(t('أكمل خطوات اليوم أولا'+nm()+'، ثم نلعب.','Finish today\'s steps first'+nm()+', then we play.'))}
 const _go11=go;go=function(v,o){if((v==='games'||v==='print'||v==='game')&&!unlocked()){lockMsg();return}DR.on=false;_go11(v,o)};
 nwRead=function(i){const got=()=>{todayLog().hd=1;save()};if(inClaude){got();return _nwr(i)}nwStop();const my=++nwTok;nwOn=true;render();const hh=!HSX[i],mm=i<NMN;if(!hh&&!mm){nwOn=false;got();return _nwr(i)}
   const a=NWA=new Audio(hh?'hs/'+(i+1)+'.mp3':'nm/'+(i+1)+'.mp3');let ph=hh?0:1;
@@ -918,7 +918,7 @@ const _r11=render;render=function(){adhSync();_r11();const open=unlocked(),L=tod
   if(open&&!L.cel&&!L.open&&$('splash').hidden&&!$('modal').firstChild){L.cel=1;save();setTimeout(()=>cheer(t('أحسنت'+nm()+'، فتحت الألعاب والمطبوعات','Well done'+nm()+', games and printables are open'),true),500)}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
   if(a==='jOpen')askPin(()=>{closeModal();const d=todayLog();d.open=1;delete d.lk;save();render()});
-  else if(a==='jLock')askPin(()=>{closeModal();const d=todayLog();d.lk=1;delete d.open;save();if(V.v==='parent')render();else{V={v:'home'};G=null;render();window.scrollTo(0,0)}})
+  else if(a==='jLock')askPin(()=>{closeModal();const d=todayLog();/* a lock made before the steps are done must not outlive them */if(stepsDone())d.lk=2;else delete d.lk;delete d.open;save();if(V.v==='parent')render();else{V={v:'home'};G=null;render();window.scrollTo(0,0)}})
   else if(a==='pfGo'){if(+v!==PM.cur&&PM.ids.includes(+v)){closeModal();pfLoad(+v)}}
   else if(a==='pfMan')askPin(()=>{closeModal();pfModal()});
   else if(a==='pfAdd'){closeModal();pfAdd()}
@@ -1001,7 +1001,7 @@ function heroHtml(){const done=Q.filter(s=>S.surahs[s.id]&&S.surahs[s.id].stage=
 function pathHtml(){const L=todayLog(),g=jState(),open=unlocked(),eve=isEve(),cur=Q.find(s=>S.surahs[s.id]&&S.surahs[s.id].stage!=='done'),nA=Math.min(ADN,adhCount()),first=open?3:!g.w?0:!g.h?1:!g.a?2:3;
   const A=[cur?'data-a="lesson" data-v="'+cur.id+'"':'data-a="go" data-v="surahs"','data-a="sub" data-v="naw"','data-a="go" data-v="habits"','data-a="go" data-v="games"'],
    N=[['📖',t('الحفظ','Memorize'),g.w],['💬',t('الحديث','Hadith'),g.h],['🌟',t('الأذكار','Adhkar'),g.a],[open?'🎮':'🔒',t('اللعب','Play'),open]],
-   C=[[t('نحفظ ورد اليوم','Memorize today\'s portion'),num(Math.min(S.ay[day()]||0,S.goal))+' / '+num(S.goal)+' '+t('آيات','ayahs')],[t('نسمع حديثا واحدا','Listen to one hadith'),t('من الأربعين النووية','From the Forty Nawawi')],[eve?t('أذكار المساء','Evening adhkar'):t('أذكار الصباح','Morning adhkar'),t('الأذكار: ','Adhkar: ')+num(nA)+' / '+num(ADN)],L.lk?[t('الألعاب مغلقة الآن','Games are locked now'),t('أغلقها الوالدان','Locked by the parents')]:[t('هيا نلعب','Let us play'),t('الألعاب والمطبوعات مفتوحة','Games and printables are open')]];
+   C=[[t('نحفظ ورد اليوم','Memorize today\'s portion'),num(Math.min(S.ay[day()]||0,S.goal))+' / '+num(S.goal)+' '+t('آيات','ayahs')],[t('نسمع حديثا واحدا','Listen to one hadith'),t('من الأربعين النووية','From the Forty Nawawi')],[eve?t('أذكار المساء','Evening adhkar'):t('أذكار الصباح','Morning adhkar'),t('الأذكار: ','Adhkar: ')+num(nA)+' / '+num(ADN)],L.lk===2?[t('الألعاب مغلقة الآن','Games are locked now'),t('أغلقها الوالدان','Locked by the parents')]:[t('هيا نلعب','Let us play'),t('الألعاب والمطبوعات مفتوحة','Games and printables are open')]];
   return '<div class="card jp" id="jcard2"><h2>'+t('خطوات اليوم','Today\'s steps')+'</h2><div class="jpath">'+N.map((n,i)=>'<button class="jst '+(n[2]?'ok':i===first?'cur':'')+'" '+A[i]+'><span class="jb">'+(n[2]&&i<3?'✓':n[0])+'</span>'+n[1]+'</button>').join('')+'</div><button class="btn jgo" '+A[first]+'>'+C[first][0]+'<small>'+C[first][1]+'</small></button></div>'}
 const _go13=go;go=function(v,o){stStop();_go13(v,o)};
 const _r13=render;render=function(){_r13();const app=$('app');
@@ -1447,6 +1447,6 @@ if($('splash')&&$('splash').hidden)render();
 window.addEventListener('pagehide',save);
 render();
 </script>
-<script src="draw.js?v=20261227w"></script><script src="noori.js?v=20261227w"></script><script src="games2.js?v=20261227w"></script><script src="joy.js?v=3"></script><script src="rabee.js?v=20261227w"></script><script src="have.js?v=20261227w"></script><script src="rabee2.js?v=20261227w"></script><script src="ramadan.js?v=20261227w"></script><script src="room.js?v=20261227w"></script><script src="day.js?v=20261227w"></script><script src="play.js?v=20261227w"></script><script src="boy.js?v=20261227w"></script><script src="sheets.js?v=20261227w"></script><script src="en.js?v=20261227w"></script><script src="voice.js?v=20261227w"></script><script src="tafsir.js?v=20261227w"></script><script src="prayer.js?v=20261227w"></script><script src="companions.js?v=20261227w"></script>
-<script src="uipics.js?v=20261227w"></script><script src="sara.js?v=20261227w"></script></body>
+<script src="draw.js?v=20261227x"></script><script src="noori.js?v=20261227x"></script><script src="games2.js?v=20261227x"></script><script src="joy.js?v=3"></script><script src="rabee.js?v=20261227x"></script><script src="have.js?v=20261227x"></script><script src="rabee2.js?v=20261227x"></script><script src="ramadan.js?v=20261227x"></script><script src="room.js?v=20261227x"></script><script src="day.js?v=20261227x"></script><script src="play.js?v=20261227x"></script><script src="boy.js?v=20261227x"></script><script src="sheets.js?v=20261227x"></script><script src="en.js?v=20261227x"></script><script src="voice.js?v=20261227x"></script><script src="tafsir.js?v=20261227x"></script><script src="prayer.js?v=20261227x"></script><script src="companions.js?v=20261227x"></script>
+<script src="uipics.js?v=20261227x"></script><script src="sara.js?v=20261227x"></script></body>
 </html>
