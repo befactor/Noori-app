@@ -1,15 +1,17 @@
-# Trial builds of the native app in app/. Runs only when the branch native-apk is pushed, free on GitHub
+# Trial builds of the native app in app/. Runs only when the branch native-apk (both) or native-ios (iPhone only)
+# is pushed, free on GitHub
 # because this repository is public. Nothing is signed for a store and nothing is sent to one.
 # The Android file and pictures of the real screens are put on the branches native-try-android and
 # native-try-ios, which can be deleted at any time.
 name: native-apk
 on:
   push:
-    branches: [native-apk]
+    branches: [native-apk, native-ios]
 permissions:
   contents: write
 jobs:
   android:
+    if: github.ref_name == 'native-apk'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -49,7 +51,7 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
   ios:
-    runs-on: macos-latest
+    runs-on: macos-26
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
