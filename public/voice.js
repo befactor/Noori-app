@@ -1,6 +1,6 @@
 /* Rabee: the room and the boys' day guided for a child who does not read yet: what to do now, in short lines said in Sara's voice.
-   "We" sentences, so the same recording suits a girl and a boy. A line that has no recording yet is simply not said; the moving
-   hand shows the same step. To record: every text in RV, in this order, then add them to LINES in sara.js. */
+   "We" sentences, so the same recording suits a girl and a boy. The moving hand shows the
+   same step. The recordings are sara/155-201.mp3; a line added here without a recording is simply not said. */
 (function(){
 'use strict';
 const HAVE=new Set((window.RB_HAVE||'').split(' ')),RM=window.ROOM,K=window.DAY&&DAY.K;if(!RM||!K)return;
@@ -16,7 +16,7 @@ const RV={takbir:'الله أكبر',tasmi:'سمع الله لمن حمده',
  gift0:'نختار هدية لجدتي',gift1:'نضع الهدية في العلبة',gift2:'نختار ورق التغليف',tea:'نصب الشاي لجدتي',rab:'نطعم الأرنب ونسقيه',deco:'نزين الغرفة',box:'نختار هدية هذا الأسبوع',
  wake:'طلع الصباح، هيا نستيقظ',soap:'نضع الصابون على الوجه',dry:'نجفف الوجه بالمنشفة',bag:'نجهز حقيبة المدرسة',dua:'نقول بسم الله توكلت على الله',school:'نمشي إلى المدرسة',ball:'ندفع الكرة إلى المرمى'};
 /* which line belongs to what is on the screen */
-const line=m=>{const s=m.s||0;if(m.end)return 'أحسنت';switch(m.k){
+const line=m=>{const s=m.s||0;if(m.end)return(m.k==='meal'?RV.meal3+' ':'')+'أحسنت';switch(m.k){
  case'meal':return s===0?(m.w?RV.meal0b:RV.meal0):s===1?RV.meal1:RV.meal2;
  case'bwake':return s>1?RV.meal3:RV.wake;case'bwash':return[ 'أغسل وجهي',RV.soap,'أغسل وجهي',RV.dry,RV.comb][s];case'bdress':return RV.dress;case'bbag':return RV.bag;case'bschool':return s?RV.school:RV.dua;case'bball':return RV.ball;
  case'comb':return s?'':RV.comb;case'cook':case'plant':case'pray':case'teeth':case'sleep':case'wash':case'gift':return RV[m.k+s]||'';default:return RV[m.k]||''}};
@@ -26,6 +26,7 @@ let LAST='';
 const _r=render;render=function(){_r();if(V.v!=='games'||V.sub!=='room'){LAST='';return}const m=RM.m;if(!m){LAST='';return}
   if(PRE[m.k]&&!GOT[m.k]){GOT[m.k]=PRE[m.k].filter(x=>HAVE.has(x)||x.startsWith('ho-')).map(x=>{const i=new Image();i.src='img/r/'+x+'.webp';return i})}
   const l=line(m),k=m.k+':'+(m.s||0)+(m.w||'')+(m.end||'');if(k===LAST)return;LAST=k;if(S.lang==='ar'&&l&&window.saraHas&&saraHas(l))setTimeout(()=>{if(RM.m===m&&LAST===k)sayL(l,'ar',()=>{})},350);
+  if(S.lang==='ar'&&l&&window.SARA)[l,line({k:m.k,s:(m.s||0)+1}),'أحسنت'].forEach(x=>x&&SARA.pre(x));
   /* steps that are pressed, not dragged: the hand shows the button */
   if(!document.querySelector('#app .dy-i[data-i],#dyTool'))K.hand(()=>document.querySelector('.dy-st.nx,.dy-ok,.dy-lamp,.dy-gb,.bo-nx,.dy-pk button,.dy-w.go'),null,2600)};
 window.RVOICE={RV,line};
