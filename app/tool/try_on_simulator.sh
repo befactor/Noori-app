@@ -5,7 +5,7 @@ set -u
 app=$1; tour=$2; out=$3; id=com.rabeeapp.rabee
 say() { echo "::notice title=$1::$(echo "$2" | tr '\n' '|' | cut -c1-3500)"; }
 xcrun simctl list devicetypes | grep -E "iPhone|iPad" | tail -30
-pick() { xcrun simctl list devicetypes -j | python3 -c "import json,sys,re; l=[d for d in json.load(sys.stdin)['devicetypes'] if re.search(sys.argv[1], d['name'])]; print(l[-1]['identifier'])" "$1"; }
+pick() { xcrun simctl list devicetypes -j | python3 -c "import json,sys,re; l=[d for d in json.load(sys.stdin)['devicetypes'] if re.search(sys.argv[1], d['name'])]; print(max(l, key=lambda d: [int(x) for x in re.findall(r'\d+', d['name'])])['identifier'])" "$1"; }
 runtime=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; print([r['identifier'] for r in json.load(sys.stdin)['runtimes'] if r['platform']=='iOS' and r['isAvailable']][-1])")
 for kind in iphone:'iPhone .*Pro Max' ipad:'iPad Pro 13'; do
   name=${kind%%:*}; type=$(pick "${kind#*:}")
@@ -19,8 +19,9 @@ for kind in iphone:'iPhone .*Pro Max' ipad:'iPad Pro 13'; do
     xcrun simctl spawn "$dev" launchctl list | grep -q $id && say start "the app is running after 25 seconds" || say start "the app closed by itself"
     xcrun simctl terminate "$dev" $id; xcrun simctl uninstall "$dev" $id
   fi
-  xcrun simctl install "$dev" "$tour"; xcrun simctl launch "$dev" $id
+  # the camera first: the tour does not wait for it
   python3 "$(dirname "$0")/tour/camera.py" ios "$dev" "$out/$name" & cam=$!
+  sleep 3; xcrun simctl install "$dev" "$tour"; xcrun simctl launch "$dev" $id
   for i in $(seq 90); do kill -0 $cam 2> /dev/null || break; sleep 10; done
   kill $cam 2> /dev/null && say "tour $name" "did not reach its end"
   say "tour $name" "$(grep -v ^shot "$out/$name/log.txt")"
