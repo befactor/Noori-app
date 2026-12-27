@@ -8,6 +8,7 @@ import '../core/theme.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
 import 'adhkar.dart';
+import 'after.dart';
 import 'own.dart';
 
 /// The six times of a day. They follow the prayers, not the clock.
@@ -149,6 +150,7 @@ class _DayScreenState extends State<DayScreen> {
       return;
     }
     k == 'pray' ? _app.teacher.say(['تقبل الله صلاتك']) : _app.teacher.praise();
+    if (k == 'pray' && _slot > 0) offerAfterPrayer(context);
     if (_left(p, _slot) == 0) {
       await Future<void>.delayed(const Duration(milliseconds: 1300));
       if (mounted && _left(p, _slot) == 0) setState(() => _slot = _firstOpen());
@@ -412,7 +414,10 @@ class _DayScreenState extends State<DayScreen> {
           picture: Image.asset(img(daySlots[i + 1].$3)),
           name: t('صلاة ${daySlots[i + 1].$1}', '${daySlots[i + 1].$2} prayer'),
           on: (d) => s.prayed(i, d),
-          set: (d, v) => s.setPrayed(i, v, d),
+          set: (d, v) {
+            s.setPrayed(i, v, d);
+            if (v && d == s.today) offerAfterPrayer(context);
+          },
         ),
     ];
     final habits = <_Row>[

@@ -532,6 +532,16 @@ class AppStore extends ChangeNotifier {
     return done;
   }
 
+  /// Whether to offer them now that a prayer was ticked: when several are ticked one after the other, once.
+  bool offerAfter() {
+    final n = _now();
+    if (_offered != null && n.difference(_offered!).inMinutes < 20) return false;
+    _offered = n;
+    return true;
+  }
+
+  DateTime? _offered;
+
   /// What is heard in the river game, as the parents chose: the water, or one surah by a reciter.
   bool get riverSurah => (_c['rv'] as Map?)?['m'] == 'surah';
   int get riverSura => (_c['rv'] as Map?)?['su'] as int? ?? 112;

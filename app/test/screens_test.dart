@@ -855,6 +855,27 @@ void main() {
             fits(t);
             await picture(t, n('61-after-${l[i].id}'));
           }
+          await open(
+            t,
+            size,
+            s
+              ..plan = [
+                const [],
+                ['pray', 'wudu'],
+                const [],
+                const [],
+                const [],
+                const [],
+              ],
+            DayScreen(key: UniqueKey(), slot: 1),
+          );
+          await t.tap(find.text(lang == 'ar' ? 'أصلي الفجر' : 'Pray Fajr'));
+          await t.pump();
+          await t.pump(const Duration(milliseconds: 700));
+          await t.pump(const Duration(milliseconds: 700));
+          expect(find.text(lang == 'ar' ? 'لاحقا' : 'Later'), findsOneWidget);
+          fits(t);
+          await picture(t, n('60-offer'));
           await open(t, size, s, FridayScreen(key: UniqueKey()));
           fits(t);
           final f = AppStore(MemoryKv(), now: () => DateTime(2026, 12, 25, 11))

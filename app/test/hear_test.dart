@@ -129,6 +129,48 @@ void main() {
     }
   });
 
+  testWidgets('a ticked prayer offers the adhkar after it, once in twenty minutes, and never for another day', (t) async {
+    var now = DateTime(2026, 12, 24, 13);
+    final s = newStore(now: () => now)
+      ..plan = [
+        const [],
+        ['pray', 'wudu'],
+        ['pray', 'wudu'],
+        const [],
+        const [],
+        const [],
+      ];
+    await open(t, s, const DayScreen(slot: 1));
+    final offer = find.text('هيا نقول أذكار بعد الصلاة');
+    Future<void> tick(String what) async {
+      await t.tap(find.text(what));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 700));
+      await t.pump(const Duration(milliseconds: 700));
+    }
+
+    await tick('أتوضأ');
+    expect(offer, findsNothing);
+    await tick('أصلي الفجر');
+    expect(offer, findsOneWidget);
+    await t.tapAt(const Offset(195, 30)); // beside it
+    await t.pump(const Duration(seconds: 2));
+    await t.pump(const Duration(seconds: 1));
+    expect(offer, findsNothing);
+    await open(t, s, DayScreen(key: UniqueKey(), slot: 2));
+    await tick('أصلي الظهر');
+    expect((s.prayed(1), offer.evaluate().length), (true, 0));
+    s.setPrayed(1, false);
+    now = now.add(const Duration(minutes: 21));
+    await open(t, s, DayScreen(key: UniqueKey(), slot: 2));
+    await tick('أصلي الظهر');
+    await t.tap(find.text('هيا'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(find.byType(AfterScreen), findsOneWidget);
+    await close(t);
+  });
+
   testWidgets('something of the child\'s own goes into the day and is ticked', (t) async {
     final s = newStore()..plan = readyDay;
     await open(t, s, const DayScreen(edit: true, slot: 0));

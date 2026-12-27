@@ -11,6 +11,51 @@ import '../widgets/fit.dart';
 import '../widgets/kid.dart';
 import 'ramadan.dart';
 
+/// Offers the adhkar when a prayer of today is ticked, at most once in twenty minutes. A touch beside it closes it.
+Future<void> offerAfterPrayer(BuildContext context) async {
+  final app = App.read(context), t = app.t;
+  await Future<void>.delayed(const Duration(milliseconds: 500));
+  if (!context.mounted || ModalRoute.of(context)?.isCurrent != true || !app.store.offerAfter()) return;
+  final go = await showModalBottomSheet<bool>(
+    context: context,
+    backgroundColor: Colors.transparent,
+    isScrollControlled: true,
+    builder: (c) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Panel(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset(img('r/rt-adhkar'), height: isShort(c) ? 110 : 150),
+              const SizedBox(height: 6),
+              Text(
+                t('تقبل الله صلاتك يا ${app.store.name}', 'May Allah accept your prayer, ${app.store.name}'),
+                textAlign: TextAlign.center,
+                style: disp(24, h: 1.35),
+              ),
+              const SizedBox(height: 4),
+              Text(t('هيا نقول أذكار بعد الصلاة', 'Let us say the adhkar after the prayer'), textAlign: TextAlign.center, style: txt(18, h: 1.4)),
+              const SizedBox(height: 14),
+              BigButton(text: t('هيا', 'Let us go'), picture: 'r/ui-check', height: 68, onTap: () => Navigator.pop(c, true)),
+              const SizedBox(height: 4),
+              Press(
+                label: t('لاحقا', 'Later'),
+                onTap: () => Navigator.pop(c),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 12),
+                  child: Text(t('لاحقا', 'Later'), style: disp(19, color: mute)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+  if (go == true && context.mounted) Navigator.push(context, rise<void>(const AfterScreen()));
+}
+
 /// The adhkar after the prayer, one at a time; those that are said 33 times have a ring of beads to touch.
 class AfterScreen extends StatefulWidget {
   const AfterScreen({super.key});
