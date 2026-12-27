@@ -27,6 +27,7 @@ class _Prefs implements Kv {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final prefs = await SharedPreferencesWithCache.create(cacheOptions: const SharedPreferencesWithCacheOptions());
   final content = await Content.load(rootBundle);
   final store = AppStore(_Prefs(prefs));
@@ -63,6 +64,19 @@ class RabeeApp extends StatelessWidget {
             fontFamily: body,
             colorScheme: ColorScheme.fromSeed(seedColor: app.world.pri, primary: app.world.pri),
             scaffoldBackgroundColor: app.world.bg2,
+          ),
+          // the pictures reach behind the phone's own bars
+          builder: (_, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+            value: const SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarIconBrightness: Brightness.dark,
+              statusBarBrightness: Brightness.light,
+              systemStatusBarContrastEnforced: false,
+              systemNavigationBarColor: Colors.transparent,
+              systemNavigationBarIconBrightness: Brightness.dark,
+              systemNavigationBarContrastEnforced: false,
+            ),
+            child: child!,
           ),
           home: home ?? const Gate(),
         );

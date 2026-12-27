@@ -21,6 +21,7 @@ import 'package:rabee/screens/ramadan.dart';
 import 'package:rabee/screens/room.dart';
 import 'package:rabee/screens/room_play.dart';
 import 'package:rabee/screens/salah.dart';
+import 'package:rabee/screens/stickers.dart';
 import 'package:rabee/screens/stories.dart';
 import 'package:rabee/screens/web_game.dart';
 
@@ -57,6 +58,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   FlutterError.onError = (d) => unawaited(_say('ERROR ${d.exceptionAsString().split('\n').first}'));
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final content = await Content.load(rootBundle), sound = DeviceSound();
   await _say('started');
 
@@ -116,6 +118,7 @@ Future<void> main() async {
       ('parents', boy, () => const ParentsScreen(), 4),
       for (final (i, g) in gameList.indexed)
         if (lang == 'ar' || i < 3) ('play-${g.$1}', boy, g.$5, 5),
+      if (lang == 'ar') ('stickers', girl, () => const StickersScreen(), 4),
       if (lang == 'ar') ('swim', girl, () => const SwimScreen(), 6),
       if (lang == 'ar') ('funk', boy, () => const WebGameScreen.funk(), 40),
       if (lang == 'ar') ('river', boy, () => const WebGameScreen.river(), 40),
