@@ -159,7 +159,19 @@ class _Stroke {
   }
 }
 
-enum _Tool { fill, brush, eraser }
+/// A small picture put on the page. Stickers lie above the lines.
+typedef _Stamp = ({int kind, Offset at, double size});
+
+const _stamps = [
+  ('r/sk-star', 'نجمة', 'Star'),
+  ('r/sk-moon', 'هلال', 'Crescent'),
+  ('r/sk-heart', 'قلب', 'Heart'),
+  ('r/sk-flower', 'زهرة', 'Flower'),
+  ('r/sk-sun', 'شمس', 'Sun'),
+  ('r/sk-butterfly', 'فراشة', 'Butterfly'),
+];
+
+enum _Tool { fill, brush, eraser, stamp }
 
 /// One picture: touch a part and it fills with the colour, or draw with a finger. Nothing is wrong here.
 class ColorScreen extends StatefulWidget {
@@ -182,6 +194,9 @@ class _ColorScreenState extends State<ColorScreen> {
   Coloring? _c;
   ui.Image? _lines, _fills, _old;
   final _strokes = <_Stroke>[];
+  final _stuck = <_Stamp>[];
+  int _stamp = 0;
+  Map<int, ui.Image> _pics = {};
 
   /// How to take back each thing that was done.
   final _undo = <VoidCallback>[];
@@ -200,7 +215,16 @@ class _ColorScreenState extends State<ColorScreen> {
 
   Future<ui.Image> _decode(Uint8List b) async => (await (await ui.instantiateImageCodec(b)).getNextFrame()).image;
 
+  Future<void> _loadStamps() async {
+    final m = <int, ui.Image>{};
+    for (var i = 0; i < _stamps.length; i++) {
+      m[i] = await _decode((await rootBundle.load(img(_stamps[i].$1))).buffer.asUint8List());
+    }
+    if (mounted) setState(() => _pics = m);
+  }
+
   Future<void> _load() async {
+    _loadStamps();
     if (_free) return;
     final data = await rootBundle.load(img('r/${widget.page}'));
     final im = await _decode(data.buffer.asUint8List()), px = await im.toByteData();
@@ -219,6 +243,9 @@ class _ColorScreenState extends State<ColorScreen> {
     _lines?.dispose();
     _fills?.dispose();
     _old?.dispose();
+    for (final i in _pics.values) {
+      i.dispose();
+    }
     super.dispose();
   }
 
@@ -256,15 +283,19 @@ class _ColorScreenState extends State<ColorScreen> {
 
   /// A white page again. It can be taken back, so nothing is asked.
   void _clear() {
-    final strokes = [..._strokes], old = _old, was = _c == null ? null : Uint8List.fromList(_c!.rgba);
+    final strokes = [..._strokes], stuck = [..._stuck], old = _old, was = _c == null ? null : Uint8List.fromList(_c!.rgba);
     _app.sound.fx(Fx.drop);
     setState(() {
       _strokes.clear();
+      _stuck.clear();
       _old = null;
       _undo.add(() {
         _strokes
           ..clear()
           ..addAll(strokes);
+        _stuck
+          ..clear()
+          ..addAll(stuck);
         _old = old;
         if (was != null) {
           _c!.rgba.setAll(0, was);
@@ -278,7 +309,7 @@ class _ColorScreenState extends State<ColorScreen> {
     }
   }
 
-  bool get _blank => _strokes.isEmpty && _old == null && _undo.isEmpty;
+  bool get _blank => _strokes.isEmpty && _stuck.isEmpty && _old == null && _undo.isEmpty;
 
   Future<void> _finish() async {
     if (_busy) return;
@@ -338,9 +369,13 @@ class _ColorScreenState extends State<ColorScreen> {
                           builder: (_, c) {
                             final k = 1000 / c.maxWidth;
                             return GestureDetector(
-                              onTapUp: (d) => _brush ? _dot(d.localPosition * k) : _tap(d.localPosition * k),
-                              onPanStart: _brush ? (d) => _dot(d.localPosition * k) : null,
-                              onPanUpdate: _brush ? (d) => setState(() => _strokes.last.to(d.localPosition * k)) : null,
+                              onTapUp: (d) => switch (_with) {
+                                _Tool.fill => _tap(d.localPosition * k),
+                                _Tool.stamp => _stick(d.localPosition * k),
+                                _ => _dot(d.localPosition * k),
+                              },
+                              onPanStart: _brush && _with != _Tool.stamp ? (d) => _dot(d.localPosition * k) : null,
+                              onPanUpdate: _brush && _with != _Tool.stamp ? (d) => setState(() => _strokes.last.to(d.localPosition * k)) : null,
                               child: Container(
                                 clipBehavior: Clip.antiAlias,
                                 decoration: BoxDecoration(
@@ -368,10 +403,11 @@ class _ColorScreenState extends State<ColorScreen> {
                     children: [
                       if (!_free) _tool(app, _Tool.fill, 'g/drop', t('تعبئة', 'Fill')),
                       _tool(app, _Tool.brush, 'r/rt-draw', t('فرشاة', 'Brush')),
+                      _tool(app, _Tool.stamp, _stamps[_stamp].$1, t('ملصقات', 'Stickers')),
                       _tool(app, _Tool.eraser, 'r/ui-eraser', t('ممحاة', 'Eraser')),
                       _thick(app),
-                      RoundPic(picture: 'r/ui-repeat', flip: true, size: short ? 48 : 58, label: t('تراجع', 'Undo'), onTap: _undo.isEmpty ? null : _back),
-                      RoundPic(picture: 'r/ui-sheet', size: short ? 48 : 58, label: t('ورقة جديدة', 'New page'), onTap: _blank ? null : _clear),
+                      RoundPic(picture: 'r/ui-repeat', flip: true, size: _toolSize(context), label: t('تراجع', 'Undo'), onTap: _undo.isEmpty ? null : _back),
+                      RoundPic(picture: 'r/ui-sheet', size: _toolSize(context), label: t('ورقة جديدة', 'New page'), onTap: _blank ? null : _clear),
                     ],
                   ),
                 ),
@@ -383,7 +419,25 @@ class _ColorScreenState extends State<ColorScreen> {
     );
   }
 
+  /// A sticker is taken off with the eraser, as the web app does.
+  void _stick(Offset p) {
+    if (_pics.isEmpty) return;
+    _app.sound.fx(Fx.pop);
+    setState(() {
+      _stuck.add((kind: _stamp, at: p, size: [120.0, 180.0, 260.0][_size]));
+      _undo.add(_stuck.removeLast);
+    });
+  }
+
   void _dot(Offset p) => setState(() {
+    if (_with == _Tool.eraser) {
+      final i = _stuck.lastIndexWhere((x) => (x.at - p).distance < x.size * .45);
+      if (i >= 0) {
+        final x = _stuck.removeAt(i);
+        _undo.add(() => _stuck.insert(i, x));
+        return;
+      }
+    }
     final wide = _widths[_size], rubber = _with == _Tool.eraser;
     _strokes.add(_Stroke(rubber ? null : _colors[_color], rubber ? wide * 1.6 : wide, p));
     _undo.add(_strokes.removeLast);
@@ -393,46 +447,82 @@ class _ColorScreenState extends State<ColorScreen> {
     padding: const EdgeInsets.symmetric(horizontal: 10),
     child: Column(
       children: [
-        for (final from in [0, 6])
-          Row(
-            children: [
-              for (var i = from; i < from + 6; i++)
-                Expanded(
-                  child: Press(
-                    label: app.t('لون ${app.store.num(i + 1)}', 'Colour ${i + 1}'),
-                    onTap: () => setState(() => _color = i),
-                    child: SizedBox(
-                      height: short ? 46 : 60,
-                      child: Center(
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 180),
-                          width: i == _color ? (short ? 46 : 58) : (short ? 36 : 44),
-                          height: i == _color ? (short ? 46 : 58) : (short ? 36 : 44),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: _colors[i],
-                            border: Border.all(color: Colors.white, width: i == _color ? 6 : 4),
-                            boxShadow: [
-                              BoxShadow(
-                                color: ink.withValues(alpha: i == _color ? .35 : .15),
-                                blurRadius: 8,
-                                offset: const Offset(0, 3),
-                              ),
-                            ],
+        if (_with == _Tool.stamp)
+          _stampRow(app, short)
+        else
+          for (final from in [0, 6])
+            Row(
+              children: [
+                for (var i = from; i < from + 6; i++)
+                  Expanded(
+                    child: Press(
+                      label: app.t('لون ${app.store.num(i + 1)}', 'Colour ${i + 1}'),
+                      onTap: () => setState(() => _color = i),
+                      child: SizedBox(
+                        height: short ? 46 : 60,
+                        child: Center(
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            width: i == _color ? (short ? 46 : 58) : (short ? 36 : 44),
+                            height: i == _color ? (short ? 46 : 58) : (short ? 36 : 44),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: _colors[i],
+                              border: Border.all(color: Colors.white, width: i == _color ? 6 : 4),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: ink.withValues(alpha: i == _color ? .35 : .15),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
+              ],
+            ),
+      ],
+    ),
+  );
+
+  /// The stickers take the place of the colours, so nothing moves.
+  Widget _stampRow(App app, bool short) => SizedBox(
+    height: short ? 92 : 120,
+    child: Row(
+      children: [
+        for (var i = 0; i < _stamps.length; i++)
+          Expanded(
+            child: Press(
+              label: app.t(_stamps[i].$2, _stamps[i].$3),
+              onTap: () => setState(() => _stamp = i),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                margin: const EdgeInsets.all(3),
+                padding: EdgeInsets.all(i == _stamp ? 2 : 7),
+                decoration: BoxDecoration(
+                  color: i == _stamp ? Colors.white : Colors.white.withValues(alpha: .55),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: i == _stamp ? app.world.acc : Colors.transparent, width: 4),
                 ),
-            ],
+                child: AspectRatio(aspectRatio: 1, child: Image.asset(img(_stamps[i].$1))),
+              ),
+            ),
           ),
       ],
     ),
   );
 
+  /// All tools stand in one row, also on a narrow phone.
+  double _toolSize(BuildContext c) {
+    final n = _free ? 6 : 7, w = MediaQuery.sizeOf(c).width.clamp(0.0, 760.0);
+    return ((w - 24) / n - 4).clamp(38.0, isShort(c) ? 50.0 : 62.0);
+  }
+
   Widget _tool(App app, _Tool tool, String pic, String name) {
-    final on = _with == tool, z = isShort(context) ? 50.0 : 62.0;
+    final on = _with == tool, z = _toolSize(context);
     return Press(
       label: name,
       onTap: () => setState(() => _with = tool),
@@ -454,7 +544,7 @@ class _ColorScreenState extends State<ColorScreen> {
 
   /// Thin, middle, thick: each touch takes the next one.
   Widget _thick(App app) {
-    final z = isShort(context) ? 50.0 : 62.0, d = [8.0, 18.0, 32.0][_size];
+    final z = _toolSize(context), d = [8.0, 18.0, 32.0][_size];
     return Press(
       label: app.t('سمك الخط ${app.store.num(_size + 1)}', 'Thickness ${_size + 1}'),
       onTap: _brush ? () => setState(() => _size = (_size + 1) % 3) : null,
@@ -478,7 +568,8 @@ class _ColorScreenState extends State<ColorScreen> {
 }
 
 class _Sheet extends CustomPainter {
-  _Sheet(this.s) : _n = (s._fills, s._lines, s._old, s._strokes.length, s._strokes.isEmpty ? 0 : s._strokes.last.points.length);
+  _Sheet(this.s)
+    : _n = (s._fills, s._lines, s._old, s._stuck.length, s._pics.length, s._strokes.length, s._strokes.isEmpty ? 0 : s._strokes.last.points.length);
   final _ColorScreenState s;
   final Object _n;
 
@@ -510,6 +601,15 @@ class _Sheet extends CustomPainter {
     }
     canvas.restore();
     image(s._lines);
+    for (final x in s._stuck) {
+      final i = s._pics[x.kind]!;
+      canvas.drawImageRect(
+        i,
+        Rect.fromLTWH(0, 0, i.width.toDouble(), i.height.toDouble()),
+        Rect.fromCenter(center: x.at, width: x.size, height: x.size * i.height / i.width),
+        Paint()..filterQuality = FilterQuality.medium,
+      );
+    }
     canvas.restore();
   }
 

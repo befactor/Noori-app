@@ -158,6 +158,28 @@ void main() {
         await t.tap(tool('تراجع', 'Undo'));
         await work();
         expect(await colour(at), red);
+        // stickers: one touch puts one, the eraser takes it off again
+        const spot = Offset(.12, .12);
+        final empty = await colour(spot);
+        await t.tap(tool('ملصقات', 'Stickers'));
+        await t.pump(const Duration(milliseconds: 300));
+        await t.tap(tool('قلب', 'Heart'));
+        await t.pump(const Duration(milliseconds: 300));
+        await t.tapAt(r.topLeft + Offset(spot.dx * r.width, spot.dy * r.height));
+        await work();
+        fits(t);
+        await picture(t, n('5-stickers'));
+        expect(await colour(spot), isNot(empty));
+        await t.tap(tool('ممحاة', 'Eraser'));
+        await t.tapAt(r.topLeft + Offset(spot.dx * r.width, spot.dy * r.height));
+        await work();
+        expect(await colour(spot), empty);
+        await t.tap(tool('تراجع', 'Undo'));
+        await work();
+        expect(await colour(spot), isNot(empty));
+        await t.tap(tool('تراجع', 'Undo'));
+        await work();
+        expect(await colour(spot), empty);
         await t.tap(tool('ورقة جديدة', 'New page'));
         await work();
         expect(await colour(at), 0xFFFFFF);

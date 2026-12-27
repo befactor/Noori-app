@@ -1,18 +1,19 @@
-# Trial builds of the native app in app/. Runs only when the branch native-apk (both), native-ios (iPhone only)
+# Trial builds of the native app in app/. Runs only when the branch native-apk (both), native-android (Android only),
+# native-ios (iPhone only)
 # or native-mac / native-aab (only what the signed iPhone / Google Play build does, before starting one) is pushed,
 # free on GitHub
 # because this repository is public. Nothing is signed for a store and nothing is sent to one.
-# The Android file and pictures of the real screens are put on the branches native-try-android and
-# native-try-ios, which can be deleted at any time.
+# The Android file and pictures of the real screens are put on the branches native-try-android2 and
+# native-try-ios (native-try-android holds a file whose address is in use, so nothing writes there), which can be deleted at any time.
 name: native-apk
 on:
   push:
-    branches: [native-apk, native-ios, native-mac, native-aab]
+    branches: [native-apk, native-android, native-ios, native-mac, native-aab]
 permissions:
   contents: write
 jobs:
   android:
-    if: github.ref_name == 'native-apk'
+    if: github.ref_name == 'native-apk' || github.ref_name == 'native-android'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -48,7 +49,7 @@ jobs:
           bash tool/try_on_emulator.sh /tmp/real.apk /tmp/tour.apk "$RUNNER_TEMP/out/pictures"
       - name: Keep the file and the pictures
         if: always()
-        run: bash app/tool/keep.sh "$RUNNER_TEMP/out" native-try-android
+        run: bash app/tool/keep.sh "$RUNNER_TEMP/out" native-try-android2
         env:
           TOKEN: ${{ github.token }}
   ios:

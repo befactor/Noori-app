@@ -54,3 +54,38 @@ const sheetPages = <String, List<(String, String, String, String)>>{
 
 /// Letters and numbers to trace.
 const sheetLetters = <String, String>{'ar': 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي', 'en': 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'num': '0123456789'};
+
+/// How Sara says each letter and number of [sheetLetters]. The English letters have no recording of their own.
+const sheetNames = <String, List<String>>{
+  'ar': [
+    'ألف',
+    'باء',
+    'تاء',
+    'ثاء',
+    'جيم',
+    'حاء',
+    'خاء',
+    'دال',
+    'ذال',
+    'راء',
+    'زاي',
+    'سين',
+    'شين',
+    'صاد',
+    'ضاد',
+    'طاء',
+    'ظاء',
+    'عين',
+    'غين',
+    'فاء',
+    'قاف',
+    'كاف',
+    'لام',
+    'ميم',
+    'نون',
+    'هاء',
+    'واو',
+    'ياء',
+  ],
+  'num': ['صفر', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة'],
+};

@@ -16,6 +16,7 @@ import '../widgets/kid.dart';
 import '../widgets/pin.dart';
 import 'day.dart';
 import 'own.dart';
+import 'write.dart';
 
 /// Opens the phone's own print window with one A4 page that is this picture. Tests put their own in its place.
 Future<bool> Function(Uint8List png, String name) printPage = _systemPrint;
@@ -121,6 +122,10 @@ class _PrintablesState extends State<PrintablesScreen> {
                         : p == null
                         ? _kindName(app, k)
                         : _name(app, k, p),
+                    // on a letter the child writes, so printing is the smaller button
+                    end: p != null && sheetLetters.containsKey(k)
+                        ? RoundPic(picture: 'n/ic-print', size: isShort(context) ? 48 : 56, label: t('اطبع', 'Print'), onTap: () => _print(app))
+                        : null,
                   ),
                   Expanded(
                     child: AnimatedSwitcher(
@@ -236,6 +241,18 @@ class _PrintablesState extends State<PrintablesScreen> {
 
   Widget _preview(App app, String k, int p) {
     final short = isShort(context), n = _count(k);
+    if (sheetLetters.containsKey(k)) {
+      return WriteBoard(
+        key: ValueKey('$k$p'),
+        kind: k,
+        page: p,
+        onPage: (i) => setState(() => _page = i),
+        under: RepaintBoundary(
+          key: _sheet,
+          child: SheetPage(kind: k, page: p),
+        ),
+      );
+    }
     return Column(
       children: [
         Expanded(
