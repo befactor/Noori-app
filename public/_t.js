@@ -29,6 +29,7 @@ SC.cookold=async f=>{f.ev("S.room={on:{d:'2',a:'1'},stars:{},garden:[]};V={v:'ga
 SC.tm=async(f,n)=>{f.ev('(()=>{ROOM.st().on=ROOM.st().on||{};V={v:"games",sub:"room"};render()})()');await f.tap('[data-a=grT]',+(n||0));await zz(150);f.ov()};
 SC.done=async(f,...k)=>{f.ev('(()=>{const s=ROOM.st(),d=new Date();s.did={d:ROOM.day(),l:{}};'+JSON.stringify(k)+'.forEach(x=>s.did.l[x]=1);save();render()})()');await zz(100)};
 SC.go=async(f,k,v)=>{f.ev('(()=>{V={v:"games",sub:"room"};render()})()');const hb=['cook','plant','swim','closet','sew','read'].includes(k);const b=f.d.createElement('button');b.dataset.a=hb?'dyHob':'dyGo';b.dataset.v=k+(v?':'+v:'');f.q('#app').appendChild(b);b.click();await zz(400);f.ov();if(!f.ev('ROOM.m')){bad++;log(f.n,'not opened',k)}};
+SC.set=async(f,n)=>{f.ev('V={v:"games",sub:"room"};render();1');await f.tap('[data-a=grQ][data-v="'+n+'"]');await zz(500)};
 SC.on=async(f,j)=>{f.ev('Object.assign(ROOM.st().on,'+(j||'{}')+');render()')};
 SC.wait=async(f,ms)=>{await zz(+ms)};
 SC.tap=async(f,s,i)=>{await f.tap(s,+(i||0));await zz(200)};
@@ -38,7 +39,7 @@ const fin=(f,k)=>{const m=M(f);if(!m||!m.end){bad++;log(f.n,'NOT FINISHED',k,m&&
 SC.pl=async(f,k,stop)=>{await SC.go(f,...k.split('/'));const [n]=k.split('/'),st=stop==null?99:+stop;const at=()=>st<=((M(f)||{}).s||0);
  if(n==='cook'){for(const i of[0,0,1,2,3]){if(st===0&&i===2)return;await dr(f,i,'#pkB')}await zz(600);if(at())return;await f.rub('#pkB',50,40);await zz(500);if(at())return;await dr(f,'p','#pkO');if(at())return;await zz(3700);for(const[i,x,y]of[[0,-40,-25],[1,20,-30],[4,45,-10],[5,0,-35]]){const c=f.c('#pkC');await dr(f,i,[c[0]+x,c[1]+y])}if(at())return;await f.tap('[data-a=pkE]')}
  if(n==='plant'){const T=[0,1,0,2,3];for(let s=0;s<5;s++){if(at())return;const e=f.q('.dy-i[data-i="'+T[s]+'"]'),c=f.c('#pnS'),a=f.c(e);const P=(t,x,y)=>e.dispatchEvent(new f.w.PointerEvent(t,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:1}));P('pointerdown',...a);if(s===4){const r=f.q('#grS').getBoundingClientRect();P('pointermove',r.right-60,r.top+90);await zz(60);P('pointerup',r.right-60,r.top+90);await zz(2600);break}
-    for(let i=0;i<60;i++){P('pointermove',c[0]+(i%2?28:-28),c[1]+(i%3)*6);await zz(20);if(stop==='h'+s&&i===(s===1?6:18))return;if((M(f)||{}).go)break}P('pointerup',...c);await zz(900)}}
+    for(let i=0;i<60;i++){P('pointermove',c[0]+(i%2?28:-28),c[1]+(i%3)*6);await zz(20);if(stop==='h'+s&&(M(f)||{}).p>.45)return;if((M(f)||{}).go)break}P('pointerup',...c);await zz(900)}}
  if(n==='swim'){if(st<99){await zz(st);return}for(let i=0;i<140&&!M(f).end;i++){const r=f.q('#grS').getBoundingClientRect();const o=f.qa('.sw-o:not(.bad):not(.got)').filter(e=>e._y>30&&e._y<88&&!e._h).sort((a,b)=>b._y-a._y)[0];if(o)f.q('#grS').dispatchEvent(new f.w.PointerEvent('pointerdown',{bubbles:true,clientX:r.left+r.width*o._x/100,clientY:r.top+300,pointerId:1}));await zz(150)}}
  if(n==='closet'){for(let i=0;i<14&&!M(f).end;i++){if(i>=st)return;const e=f.q('.dy-i[data-i]');if(!e)break;await f.tap(e);await zz(550)}await zz(800)}
  if(n==='meal'){await dr(f,'soap',f.c('#grS'));await zz(600);await dr(f,'towel',f.c('#grS'));if(st===0)return;await f.tap('[data-a=dyBis]');for(let i=0;i<9&&!f.q('[data-a=dyHam]');i++){await f.tap(f.qa('.dy-i:not(.gone)')[0]);await zz(1500)}if(st===1)return;await f.tap('[data-a=dyHam]')}

@@ -20,8 +20,11 @@ const line=m=>{const s=m.s||0;if(m.end)return 'أحسنت';switch(m.k){
  case'meal':return s===0?(m.w?RV.meal0b:RV.meal0):s===1?RV.meal1:RV.meal2;
  case'bwake':return s>1?RV.meal3:RV.wake;case'bwash':return[ 'أغسل وجهي',RV.soap,'أغسل وجهي',RV.dry,RV.comb][s];case'bdress':return RV.dress;case'bbag':return RV.bag;case'bschool':return s?RV.school:RV.dua;case'bball':return RV.ball;
  case'comb':return s?'':RV.comb;case'cook':case'plant':case'pray':case'teeth':case'sleep':case'wash':case'gift':return RV[m.k+s]||'';default:return RV[m.k]||''}};
+/* the pictures of the later steps are fetched when a game opens, so no step waits for its picture */
+const PRE={plant:['ho-hole','ho-mound','ho-sprout','ho-bud','ho-flower','dy-sun','gd-sun'],cook:['ho-bowl','ho-whisk','ho-oven','ho-cake','ho-cake2','ho-cherry','ho-strawberry','ho-blueberry','ho-choco','ho-sprinkles'],closet:['ty-box'],bwash:['br-bath','br-tap','br-comb','dy-soap','dy-towel','bo-f-open'],bwake:['br-bed-up','br-room-am'],meal:['dy-soap','dy-towel']},GOT={};
 let LAST='';
 const _r=render;render=function(){_r();if(V.v!=='games'||V.sub!=='room'){LAST='';return}const m=RM.m;if(!m){LAST='';return}
+  if(PRE[m.k]&&!GOT[m.k]){GOT[m.k]=PRE[m.k].filter(x=>HAVE.has(x)||x.startsWith('ho-')).map(x=>{const i=new Image();i.src='img/r/'+x+'.webp';return i})}
   const l=line(m),k=m.k+':'+(m.s||0)+(m.w||'')+(m.end||'');if(k===LAST)return;LAST=k;if(S.lang==='ar'&&l&&window.saraHas&&saraHas(l))setTimeout(()=>{if(RM.m===m&&LAST===k)sayL(l,'ar',()=>{})},350);
   /* steps that are pressed, not dragged: the hand shows the button */
   if(!document.querySelector('#app .dy-i[data-i],#dyTool'))K.hand(()=>document.querySelector('.dy-st.nx,.dy-ok,.dy-lamp,.dy-gb,.bo-nx,.dy-pk button,.dy-w.go'),null,2600)};
