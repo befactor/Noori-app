@@ -5,6 +5,9 @@
   function ok(){try{return unlocked()&&!timeUp}catch(e){return false}}
   function prof(){try{return (S.child&&S.child.name)||'me'}catch(e){return 'me'}}
   function ar(){try{return S.lang!=='en'}catch(e){return true}}
+  /* the sound the parents chose (S.rv, parents' page): the water, or one surah */
+  function snd(){try{var x=S.rv;if(!x||x.m!=='surah')return '&snd=water';var q=Q.find(function(y){return y.id===+x.su}),r=RECS.find(function(y){return y[0]===x.r})||recNow();return q?'&snd=surah&su='+q.id+'&n='+q.v.length+'&rb='+encodeURIComponent('https://everyayah.com/data/'+r[1]+'/'):'&snd=water'}catch(e){return ''}}
+  window.RVSND=snd;
   var ICON='<img class="cv-p" src="img/r/cv-river.webp" alt="" draggable="false">';
   var css=document.createElement('style');
   css.textContent='.rv-tile{background:linear-gradient(160deg,#a8ecdf,#4fb9b4);color:#06363c}'+
@@ -17,7 +20,7 @@
     if(!ok()){try{lockMsg()}catch(e){}return}
     close();
     var f=document.createElement('div');f.id='rv';
-    f.innerHTML='<iframe src="river/index.html?v=3&l='+(ar()?'ar':'en')+'&p='+encodeURIComponent(prof())+'" allow="fullscreen; autoplay" title="Funk River"></iframe><button type="button">'+(ar()?'رجوع':'Back')+'</button>';
+    f.innerHTML='<iframe src="river/index.html?v=4&l='+(ar()?'ar':'en')+'&p='+encodeURIComponent(prof())+snd()+'" allow="fullscreen; autoplay" title="Funk River"></iframe><button type="button">'+(ar()?'رجوع':'Back')+'</button>';
     f.querySelector('button').onclick=close;
     document.body.appendChild(f);
     timer=setInterval(function(){if(!ok())close()},1000);
