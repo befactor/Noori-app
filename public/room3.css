@@ -81,3 +81,4 @@
 .gr-one .dy-s:has(.dy-end) .gr-g.big{height:168%!important}.swm:has(.dy-end) .sw-g{top:46%;width:min(48%,200px)}
 .bo-r{align-items:stretch}.dy-end .bo-r .btn{min-width:0}.dy-end .bo-r .bo-ic{flex:0 0 56px;padding:0;display:grid;place-items:center}.bo-ic svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .gr-one .dy-s.pk:has(.dy-end) .gr-g.big{height:158%!important;top:8px}
+@media(max-height:500px){.dy-cam{top:auto!important;bottom:6px}}
