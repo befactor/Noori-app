@@ -5,6 +5,13 @@ import '../core/theme.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
 import '../widgets/pin.dart';
+import 'own.dart' show fieldLook;
+
+/// An age that was typed, 2 to 15, also with Arabic digits from the keyboard.
+int? readAge(String x) {
+  final a = int.tryParse(x.trim().replaceAllMapped(RegExp('[٠-٩]'), (m) => '${m[0]!.codeUnitAt(0) - 0x0660}'));
+  return a == null || a < 2 || a > 15 ? null : a;
+}
 
 /// First run: the parent gives the name, the age and a code, then the child picks a character and a world.
 class SetupScreen extends StatefulWidget {
@@ -18,6 +25,7 @@ class SetupScreen extends StatefulWidget {
 class _SetupScreenState extends State<SetupScreen> {
   late int _step = widget.step;
   late final TextEditingController _name;
+  late final TextEditingController _age;
   String _pin = '', _first = '';
   bool _again = false, _differs = false;
 
@@ -25,11 +33,13 @@ class _SetupScreenState extends State<SetupScreen> {
   void initState() {
     super.initState();
     _name = TextEditingController(text: App.read(context).store.name)..addListener(() => setState(() {}));
+    _age = TextEditingController(text: '${App.read(context).store.age}');
   }
 
   @override
   void dispose() {
     _name.dispose();
+    _age.dispose();
     super.dispose();
   }
 
@@ -210,7 +220,39 @@ class _SetupScreenState extends State<SetupScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        Text(t('العمر', 'Age'), style: disp(isShort(context) ? 17 : 20, h: 1.2)),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(t('العمر', 'Age'), style: disp(isShort(context) ? 20 : 24, h: 1.2)),
+            const SizedBox(width: 12),
+            SizedBox(
+              width: 96,
+              child: TextField(
+                key: const ValueKey('age'),
+                controller: _age,
+                keyboardType: TextInputType.number,
+                textInputAction: TextInputAction.done,
+                maxLength: 2,
+                textAlign: TextAlign.center,
+                style: disp(isShort(context) ? 20 : 24, h: 1.2),
+                onTap: () => _age.selection = TextSelection(baseOffset: 0, extentOffset: _age.text.length),
+                onChanged: (v) {
+                  final a = readAge(v);
+                  if (a != null) s.setChild(age: a);
+                },
+                onTapOutside: (_) {
+                  _age.text = s.num(s.age);
+                  FocusManager.instance.primaryFocus?.unfocus();
+                },
+                onEditingComplete: () {
+                  _age.text = s.num(s.age);
+                  FocusManager.instance.primaryFocus?.unfocus();
+                },
+                decoration: fieldLook(app, '', pad: isShort(context) ? 3 : 8),
+              ),
+            ),
+          ],
+        ),
         for (final from in [3, 7])
           Row(
             children: [
@@ -220,7 +262,10 @@ class _SetupScreenState extends State<SetupScreen> {
                     padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
                     child: Press(
                       label: s.num(a),
-                      onTap: () => s.setChild(age: a),
+                      onTap: () {
+                        s.setChild(age: a);
+                        _age.text = s.num(a);
+                      },
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 180),
                         height: isShort(context) ? 42 : 58,
