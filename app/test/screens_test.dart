@@ -20,6 +20,7 @@ import 'package:rabee/core/room.dart';
 import 'package:rabee/screens/games.dart';
 import 'package:rabee/screens/ramadan.dart';
 import 'package:rabee/screens/room.dart';
+import 'package:rabee/screens/room_boy.dart';
 import 'package:rabee/screens/room_play.dart';
 import 'package:rabee/screens/salah.dart';
 import 'package:rabee/screens/hadith.dart';
@@ -438,17 +439,209 @@ void main() {
           await look('tidy', const TidyScreen());
           await look('sleep', const SleepScreen());
           await look('box', const GiftBoxScreen());
-          // the happy end of an activity, with the gift of the day
+          await t.tap(find.bySemanticsLabel(pieceName('t3', lang == 'ar')));
+          await t.pump(const Duration(milliseconds: 1500));
+          fits(t);
+          await picture(t, n('45-box-new'));
+          // the happy end of an activity, with the gift of the week
+          s.roomData.remove('gd');
           await open(t, size, s, RabbitScreen(key: UniqueKey()));
           for (final x in lang == 'ar' ? ['الجزرة', 'الماء', 'الفرشاة', 'الخس', 'السرير'] : ['Carrot', 'Water', 'Brush', 'Lettuce', 'Bed']) {
             await t.tap(find.bySemanticsLabel(x).last);
-            await t.pump(const Duration(milliseconds: 1800));
+            await t.pump(const Duration(milliseconds: 1900));
+            await t.pump(const Duration(milliseconds: 400));
           }
           await t.pump(const Duration(milliseconds: 600));
           fits(t);
           await picture(t, n('45-end'));
           await close(t);
         });
+        for (final girl in [true, false]) {
+          testWidgets('games of the room, ${girl ? 'hers' : 'his'}', (t) async {
+            gameRandom = () => Random(7);
+            final s = busy(lang: lang, girl: girl), ar = lang == 'ar', who = girl ? 'g' : 'b';
+            var step = 0;
+            Future<void> look(String name) async {
+              fits(t);
+              await picture(t, n('47-$who-$name-${step++}'));
+            }
+
+            Future<void> start(Widget w) async {
+              step = 0;
+              await open(t, size, s, KeyedSubtree(key: UniqueKey(), child: w));
+              await t.pump(const Duration(milliseconds: 500));
+            }
+
+            Future<void> tap(String label, [int wait = 900]) async {
+              await t.tap(find.bySemanticsLabel(label).last);
+              for (var i = 0; i < wait ~/ 100; i++) {
+                await t.pump(const Duration(milliseconds: 100));
+              }
+            }
+
+            Rect scene() => t.getRect(find.byWidgetPredicate((w) => w is DragTarget<String>).first);
+            Future<void> draw(List<Offset> way) async {
+              final r = scene();
+              Offset p(Offset o) => r.topLeft + Offset(r.width * o.dx, r.height * o.dy);
+              final g = await t.startGesture(p(way.first));
+              for (final x in way) {
+                await g.moveTo(p(x));
+                await t.pump(const Duration(milliseconds: 16));
+              }
+              await g.up();
+              await t.pump(const Duration(milliseconds: 16));
+            }
+
+            // cooking, with every state of the bowl
+            await start(const CookScreen());
+            await look('cook');
+            for (final x in ar ? ['البيض', 'الحليب', 'الطحين', 'الزبدة', 'البيض'] : ['Eggs', 'Milk', 'Flour', 'Butter', 'Eggs']) {
+              await tap(x, 1000);
+              await look('cook');
+            }
+            await t.pump(const Duration(milliseconds: 600));
+            for (final n in [4, 9, 16, 40]) {
+              await draw([for (var i = 0; i < n; i++) Offset(.5 + .22 * cos(i * 1.2), .68 + .04 * sin(i * 1.2))]);
+              await look('cook');
+            }
+            await t.pump(const Duration(milliseconds: 1200));
+            await t.pump(const Duration(milliseconds: 500));
+            await look('cook');
+            await tap(ar ? 'العجين' : 'The batter', 1600);
+            await look('cook');
+            await t.pump(const Duration(milliseconds: 2500));
+            await t.pump(const Duration(milliseconds: 500));
+            for (final x
+                in ar
+                    ? ['الرشات', 'الفراولة', 'الكرز', 'التوت', 'الشوكولاتة', 'القلب', 'الرشات']
+                    : ['Sprinkles', 'Strawberry', 'Cherry', 'Blueberry', 'Chocolate', 'Heart', 'Sprinkles']) {
+              await tap(x, 800);
+              if (x == (ar ? 'الرشات' : 'Sprinkles')) await look('cook');
+            }
+            await look('cook');
+            await tap(ar ? 'الكعكة جاهزة!' : 'The cake is ready!');
+            await look('cook');
+
+            // planting
+            await start(const PlantScreen());
+            for (final x in ar ? ['المجرفة', 'البذور', 'المجرفة', 'الماء', 'الشمس'] : ['Spade', 'Seeds', 'Spade', 'Water', 'Sun']) {
+              await tap(x, 900);
+              await look('plant');
+              await t.pump(const Duration(seconds: 1));
+              for (var i = 0; i < 25; i++) {
+                await t.pump(const Duration(milliseconds: 100));
+              }
+            }
+            await look('plant');
+
+            await start(const SwimScreen());
+            for (var i = 0; i < 70; i++) {
+              await t.pump(const Duration(milliseconds: 50));
+            }
+            await look('swim');
+
+            await start(const TidyScreen());
+            await look('tidy');
+            for (var i = 0; i < 12 && find.byType(Draggable<String>).evaluate().isNotEmpty; i++) {
+              await t.tap(find.byType(Draggable<String>).first);
+              await t.pump(const Duration(milliseconds: 400));
+              await t.pump(const Duration(milliseconds: 900));
+              if (i == 4 || i == 8) await look('tidy');
+            }
+            await t.pump(const Duration(milliseconds: 900));
+            await look('tidy');
+            // the hand that shows
+            await start(const TeaScreen());
+            await t.pump(const Duration(milliseconds: 2700));
+            await t.pump(const Duration(milliseconds: 900));
+            await look('hand');
+            for (final x in ar ? ['الشاي', 'الشاي', 'السكر', 'النعناع', 'المعمول'] : ['Tea', 'Tea', 'Sugar', 'Mint', 'Maamoul']) {
+              await tap(x);
+            }
+            await tap(ar ? (girl ? 'قدميه لجدتي باليمين' : 'قدمه لجدتي باليمين') : 'Serve it with your right hand');
+            await look('visit');
+            await start(const MealScreen(1));
+            for (final x in ar ? ['الصابون', 'المنشفة', 'بسم الله'] : ['Soap', 'Towel', 'Bismillah']) {
+              await tap(x);
+            }
+            for (var i = 0; i < 6; i++) {
+              await t.tap(find.byType(Draggable<String>).at(i % 3));
+              await t.pump(const Duration(milliseconds: 400));
+              if (i == 1) await look('feed');
+              await t.pump(const Duration(milliseconds: 1300));
+            }
+            await look('feed');
+            await tap(ar ? 'الحمد لله' : 'Alhamdulillah');
+            await look('feed');
+
+            if (!girl) {
+              s.openToday(true);
+              await start(const GamesScreen());
+              await look('games');
+              for (var i = 0; i < 5; i++) {
+                await start(BoyRoomScreen(time: i));
+                await look('room$i');
+              }
+              await start(const WakeScreen());
+              await look('wake');
+              await tap(ar ? 'الشمس' : 'The sun');
+              await look('wake');
+              await tap(ar ? 'الحمد لله' : 'Alhamdulillah');
+              await look('wake');
+              await start(const FaceScreen());
+              await tap(ar ? 'الماء' : 'Water', 1500);
+              await draw([for (var i = 0; i < 70; i++) Offset(.5 + .1 * cos(i * 1.0), .57 + .06 * sin(i * 1.4))]);
+              await look('wash');
+              await start(const DressScreen(0));
+              await look('dress');
+              await start(const DressScreen(9));
+              await look('dress9');
+              await start(const BagScreen());
+              await tap(ar ? 'الكتاب' : 'Book');
+              await look('bag');
+              await start(const SchoolScreen());
+              await look('school');
+              await tap(ar ? 'بسم الله، توكلت على الله' : 'Bismillah, tawakkaltu ala Allah');
+              await look('school');
+              await tap(ar ? 'الطريق' : 'The path');
+              await tap(ar ? 'الطريق' : 'The path');
+              await look('school');
+              for (var i = 0; i < 6 && !Room(s).did('bschool'); i++) {
+                await tap(ar ? 'الطريق' : 'The path');
+              }
+              await t.pump(const Duration(milliseconds: 800));
+              await look('school');
+              await start(const BallScreen());
+              await look('ball');
+              await start(const MealScreen(0));
+              await tap(ar ? 'الصابون' : 'Soap');
+              await tap(ar ? 'المنشفة' : 'Towel');
+              await tap(ar ? 'بسم الله' : 'Bismillah');
+              await look('meal');
+              await start(const TeethScreen(0));
+              await look('teeth');
+              await start(const PrayTogether(1));
+              await look('pray');
+              await tap(ar ? 'الوضوء' : 'Wudu');
+              while (find.bySemanticsLabel(ar ? 'تم' : 'Done').evaluate().isEmpty) {
+                await tap(ar ? 'التالي' : 'Next', 200);
+              }
+              await tap(ar ? 'تم' : 'Done');
+              await tap(ar ? 'ثوب الصلاة' : 'Thobe');
+              await look('pray');
+              await tap(ar ? 'نصلي معا' : 'Pray together');
+              for (var i = 0; i < 4; i++) {
+                await tap(ar ? 'التالي' : 'Next', 700);
+              }
+              await look('pray');
+              await close(t);
+              await start(const SleepScreen());
+              await tap(ar ? 'باسمك اللهم أموت وأحيا' : 'Bismika Allahumma amutu wa ahya');
+              await look('sleep');
+            }
+            await close(t);
+          });
+        }
         testWidgets('Ramadan', (t) async {
           await open(t, size, busy(lang: lang), const RamadanScreen());
           fits(t);
