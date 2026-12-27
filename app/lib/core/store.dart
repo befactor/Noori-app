@@ -87,6 +87,31 @@ class AppStore extends ChangeNotifier {
     _save();
   }
 
+  /// The parent who uses the app: role (dad, mom or guardian), name and a picture from the app's own drawings.
+  /// It stays on the phone like everything else.
+  String? get parentRole => _map(_g, 'parent')['role'] as String?;
+  String get parentName => _map(_g, 'parent')['name'] as String? ?? '';
+  String get parentPic => _map(_g, 'parent')['pic'] as String? ?? 'rt-family';
+  void setParent({String? role, String? name, String? pic}) {
+    final p = _map(_g, 'parent');
+    if (role != null) p['role'] = role;
+    if (name != null) p['name'] = name.trim();
+    if (pic != null) p['pic'] = pic;
+    _save();
+  }
+
+  /// Reads something of any child without changing who is playing.
+  T ofChild<T>(int id, T Function() read) {
+    if (id == currentId) return read();
+    final keep = _c;
+    _c = _json('rabee.child.$id') ?? _blank();
+    try {
+      return read();
+    } finally {
+      _c = keep;
+    }
+  }
+
   /// The opening dua is heard once a day.
   bool get duaDue => _g['dua'] != today;
   void duaHeard() {

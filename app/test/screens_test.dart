@@ -876,6 +876,16 @@ void main() {
             fits(t);
             await picture(t, n('11-parents$i'));
           }
+          final all = busy(lang: lang)..setParent(role: 'mom', name: 'أم عبد الرحمن', pic: 'tch-wave');
+          for (final x in ['مريم', 'عبد الرحمن']) {
+            all.addChild();
+            all.setChild(name: x, girl: x == 'مريم');
+          }
+          await open(t, size, all, const ParentsScreen(key: ValueKey('me'), tab: 0));
+          fits(t);
+          await picture(t, n('11-parents-me'));
+          await open(t, size, all, const ParentsScreen(key: ValueKey('all')));
+          fits(t);
           final s = busy(lang: lang)
             ..limit = 15
             ..used(900);

@@ -18,7 +18,7 @@ import 'setup.dart';
 class ParentsScreen extends StatefulWidget {
   const ParentsScreen({super.key, this.tab});
   final int? tab;
-  static const count = 13;
+  static const count = 14;
   @override
   State<ParentsScreen> createState() => _ParentsScreenState();
 }
@@ -33,6 +33,7 @@ class _ParentsScreenState extends State<ParentsScreen> {
   Widget build(BuildContext context) {
     final app = App.of(context), t = app.t, s = app.store;
     final subjects = <(String, String, List<Widget> Function())>[
+      ('r/${s.parentPic}', s.parentName.isEmpty ? t('ملفي', 'My profile') : s.parentName, () => _me(app)),
       ('n/badge-star', t('تقرير الأسبوع', 'This week'), () => _report(app)),
       ('n/ic-quran', t('الورد', 'Portion'), () => _portion(app)),
       ('r/ui-headphones', t('القارئ', 'Reciter'), () => _reciter(app)),
@@ -60,7 +61,7 @@ class _ParentsScreenState extends State<ParentsScreen> {
             child: Column560(
               child: Column(
                 children: [
-                  TopBar(title: at == null ? t('للوالدين', 'For parents') : subjects[at].$2),
+                  TopBar(title: at == null ? (s.parentName.isEmpty ? t('للوالدين', 'For parents') : t('أهلا ${s.parentName}', 'Hello ${s.parentName}')) : subjects[at].$2),
                   Expanded(
                     child: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 240),
@@ -122,6 +123,118 @@ class _ParentsScreenState extends State<ParentsScreen> {
     side: BorderSide.none,
     onSelected: (_) => f(),
   );
+
+  TextEditingController? _name;
+
+  static const _roles = [('dad', 'أب', 'Father'), ('mom', 'أم', 'Mother'), ('guardian', 'ولي أمر', 'Guardian')];
+  static const _pics = ['rt-family', 'tch-wave', 'rt-garden', 'sk-flower', 'sk-sun', 'sk-moon', 'sk-star'];
+
+  /// The parent's own card, and the week of every child at a glance.
+  List<Widget> _me(App app) {
+    final s = app.store, t = app.t, short = isShort(context);
+    Widget small(String pic, String n) => Expanded(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Image.asset(img(pic), width: short ? 18 : 24, height: short ? 18 : 24),
+          const SizedBox(width: 3),
+          Flexible(child: FittedBox(child: Text(n, style: disp(short ? 14 : 16, w: FontWeight.w600)))),
+        ],
+      ),
+    );
+    return [
+      Row(
+        children: [
+          for (final r in _roles)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: Press(
+                  label: t(r.$2, r.$3),
+                  onTap: () => s.setParent(role: r.$1),
+                  child: Container(
+                    height: 44,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: s.parentRole == r.$1 ? app.world.acc : app.world.bg1, borderRadius: BorderRadius.circular(16)),
+                    child: FittedBox(child: Text(t(r.$2, r.$3), style: disp(17, w: FontWeight.w600))),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+      const SizedBox(height: 8),
+      TextField(
+        controller: _name ??= TextEditingController(text: s.parentName),
+        maxLength: 20,
+        onChanged: (x) => s.setParent(name: x),
+        style: disp(19),
+        decoration: fieldLook(app, t('اسمك كما يناديك أطفالك', 'Your name, as your children call you')).copyWith(counterText: ''),
+      ),
+      const SizedBox(height: 8),
+      Row(
+        children: [
+          for (final p in _pics)
+            Expanded(
+              child: Press(
+                label: p,
+                onTap: () => s.setParent(pic: p),
+                child: Container(
+                  height: short ? 40 : 52,
+                  margin: const EdgeInsets.symmetric(horizontal: 2),
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    color: app.world.bg1,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: s.parentPic == p ? good : app.world.bg1, width: 3),
+                  ),
+                  child: Image.asset(img('r/$p')),
+                ),
+              ),
+            ),
+        ],
+      ),
+      const Divider(height: 18),
+      Text(t('هذا الأسبوع', 'This week'), style: disp(18)),
+      for (final id in s.childIds)
+        s.ofChild(id, () {
+          final w = s.weekReport, n = s.memorizedCount(app.content), name = s.nameOf(id);
+          return Container(
+            margin: const EdgeInsets.only(top: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+            decoration: BoxDecoration(color: app.world.bg1, borderRadius: BorderRadius.circular(18)),
+            child: Row(
+              children: [
+                CircleAvatar(radius: short ? 20 : 26, backgroundColor: Colors.white, backgroundImage: AssetImage(img(s.headOf(id)))),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: disp(short ? 15 : 18, h: 1.3))),
+                          Text(t('${s.num(w.ayahs)} آية', '${s.num(w.ayahs)} ayahs'), style: disp(short ? 14 : 16, color: app.world.pri, h: 1.3)),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Row(
+                        children: [
+                          small('n/ic-quran', s.of(w.portions, 7)),
+                          small('n/ic-adhkar', s.of(w.adhkar, 7)),
+                          small('r/rt-pray', s.of(w.prayers, 35)),
+                          small('n/badge-trophy', s.num(n)),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        }),
+    ];
+  }
 
   List<Widget> _report(App app) {
     final s = app.store, t = app.t, w = s.weekReport, days = s.week, most = days.map(s.ayahsOn).fold(s.goal, (a, b) => a > b ? a : b);
@@ -252,6 +365,7 @@ class _ParentsScreenState extends State<ParentsScreen> {
 
   @override
   void dispose() {
+    _name?.dispose();
     _reward.dispose();
     super.dispose();
   }
