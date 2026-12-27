@@ -206,6 +206,26 @@
   #app .wr .wc {min-height: 44px; border: 1px solid white; border-radius: 13px}
   #app .wr .wc.on {background: var(--k)}
   #app .wc svg {width: 26px; height: 26px}
+  /* each habit is one band: its picture, its name and seven circles */
+  #app .wtb .wr:not(.wh) {background: var(--wash); border-radius: 18px; padding: 6px 0 8px}
+  #app .wr .wn .rb-ic {width: 38px; height: 38px}
+  #app .wr .wn b {font-size: 17px}
+  #app .wr .wp {background: none; color: var(--n-ink)}
+  #app .wh .wp {align-self: center; justify-self: end; padding-inline: 4px; font-size: 13px; background: none}
+  #app .wr .wd {position: relative; overflow: visible; padding-block: 6px 4px}
+  #app .wr .wd em {position: absolute; top: -11px; inset-inline: -2px; font: 800 11px/1.5 var(--body); text-align: center; border-radius: 9px; background: var(--n-gold); color: #17334b}
+  #app .wtb .wh {row-gap: 12px}
+  #app .wr .wc {width: 44px; height: 44px; justify-self: center; border-radius: 50%; border: 2.5px solid color-mix(in srgb,var(--k) 75%,#8fa3b5); background: white; box-shadow: none}
+  #app .wr .wc.td:not(.on) {border: 3px dashed var(--n-pri)}
+  #app .wr .wc.td.on {border-color: var(--n-ink)}
+  #app .wr .wc.on {background: var(--k)}
+  #app .wr .wc.on, #app .wk-how i.on {background: #fffaf0; border-color: #e2a400}
+  #app .wr .wc.on svg {width: 30px; height: 30px}
+  #app .wr .wc.fu {opacity: 1; border-color: transparent; background: radial-gradient(circle,color-mix(in srgb,var(--k) 80%,#8fa3b5) 0 5px,transparent 5.5px)}
+  #app .wr .wc .ck {width: 24px; height: 24px; filter: none; fill: none; stroke: var(--n-pri); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .38}
+  #app .wk-how {display: flex; align-items: center; justify-content: center; gap: 10px; margin: 2px 0 4px; font: 700 17px/1.4 var(--body); color: var(--n-ink)}
+  #app .wk-how i {flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; border: 2.5px solid var(--n-ink); background: #ffe7a6}
+  #app .wk-how svg {width: 22px; height: 22px}
   #app .wf > div {padding: 7px}
 
   /* 05 • Keep the existing route and station centres. */
