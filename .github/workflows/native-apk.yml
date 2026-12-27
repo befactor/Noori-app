@@ -1,15 +1,17 @@
-# A trial Android file of the native app in app/. Runs only when the branch native-apk is pushed,
-# free on GitHub because this repository is public. Nothing is sent to a store.
+# Trial builds of the native app in app/. Runs only when the branch native-apk is pushed, free on GitHub
+# because this repository is public. Nothing is signed for a store and nothing is sent to one.
+# The Android file and pictures of the real screens are put on the branches native-try-android and
+# native-try-ios, which can be deleted at any time.
 name: native-apk
 on:
   push:
     branches: [native-apk]
 permissions:
-  contents: read
+  contents: write
 jobs:
-  apk:
+  android:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -25,20 +27,51 @@ jobs:
       - run: cd app && flutter pub get
       - name: Checks before the build
         run: cd app && flutter analyze && flutter test
-      - run: cd app && flutter build apk --release --target-platform android-arm64
-      - uses: actions/upload-artifact@v5
-        with:
-          name: rabee-trial-apk
-          path: app/build/app/outputs/flutter-apk/app-release.apk
-          retention-days: 7
-          compression-level: 0
+      - name: The Android file
+        run: |
+          cd app && flutter build apk --release --target-platform android-arm64
+          mkdir -p "$RUNNER_TEMP/out" && cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/out/rabee.apk"
       - name: What the file holds
         run: |
-          f=app/build/app/outputs/flutter-apk/app-release.apk
+          f=$RUNNER_TEMP/out/rabee.apk
           a=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)
           echo "::notice title=apk::$(stat -c %s $f) bytes; $(${a}aapt2 dump badging $f | grep -E "^package|minSdk|targetSdk|uses-permission|application-label:|native-code" | tr '\n' '|')"
           echo "::notice title=sha256::$(sha256sum $f | cut -d' ' -f1)"
       - name: Open the app on an emulator
         run: |
-          (cd app && flutter build apk --release --target-platform android-x64)
-          bash app/tool/try_on_emulator.sh app/build/app/outputs/flutter-apk/app-release.apk
+          cd app
+          flutter build apk --release --target-platform android-x64 && cp build/app/outputs/flutter-apk/app-release.apk /tmp/real.apk
+          flutter build apk --release --target-platform android-x64 -t tool/tour/tour.dart --dart-define=CAMERA=http://10.0.2.2:9009 && cp build/app/outputs/flutter-apk/app-release.apk /tmp/tour.apk
+          bash tool/try_on_emulator.sh /tmp/real.apk /tmp/tour.apk "$RUNNER_TEMP/out/pictures"
+      - name: Keep the file and the pictures
+        if: always()
+        run: bash app/tool/keep.sh "$RUNNER_TEMP/out" native-try-android
+        env:
+          TOKEN: ${{ github.token }}
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - name: Flutter
+        run: |
+          curl -fsSL -o /tmp/f.zip https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/flutter_macos_arm64_3.50.4-stable.zip
+          unzip -q /tmp/f.zip -d "$HOME"
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+      - run: python3 app/tool/sync_assets.py
+      - run: xcodebuild -version && cd app && flutter pub get
+      - name: The release build, without a signature
+        run: |
+          cd app && flutter build ios --release --no-codesign
+          echo "::notice title=ios release::$(xcodebuild -version | tr '\n' ' ') $(du -sh build/ios/iphoneos/Runner.app | cut -f1)"
+      - name: Open the app on simulators
+        run: |
+          cd app
+          flutter build ios --simulator --debug && cp -R build/ios/iphonesimulator/Runner.app /tmp/real.app
+          flutter build ios --simulator --debug -t tool/tour/tour.dart && cp -R build/ios/iphonesimulator/Runner.app /tmp/tour.app
+          bash tool/try_on_simulator.sh /tmp/real.app /tmp/tour.app "$RUNNER_TEMP/out"
+      - name: Keep the pictures
+        if: always()
+        run: bash app/tool/keep.sh "$RUNNER_TEMP/out" native-try-ios
+        env:
+          TOKEN: ${{ github.token }}

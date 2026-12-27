@@ -1,8 +1,8 @@
 #!/bin/bash
 # Opens the app on an Android emulator (GitHub's machine) and says what the screen shows.
-# Use: bash app/tool/try_on_emulator.sh <x86_64 apk>
+# Use: bash app/tool/try_on_emulator.sh <x86_64 apk> <x86_64 apk of the tour> <folder for pictures>
 set -u
-apk=$1; id=com.rabeeapp.rabee; sdk=$ANDROID_HOME; image="system-images;android-34;google_apis;x86_64"
+apk=$1; tour=$2; out=$3; id=com.rabeeapp.rabee; sdk=$ANDROID_HOME; image="system-images;android-34;google_apis;x86_64"
 say() { echo "::notice title=$1::$(echo "$2" | tr '\n' '|' | cut -c1-3500)"; }
 export PATH="$sdk/cmdline-tools/latest/bin:$sdk/platform-tools:$sdk/emulator:$PATH"
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null
@@ -20,8 +20,18 @@ adb shell am start -W -n $id/.MainActivity | tee /tmp/start.txt
 say start "$(grep -E 'Status|TotalTime' /tmp/start.txt)"
 texts() { adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -oE '(text|content-desc)="[^"]+"' | cut -d'"' -f2 | sort -u; }
 sleep 8; say "screen 1" "$(texts)"
+adb exec-out screencap -p > /tmp/start.png
 sleep 35; say "screen 2" "$(texts)"
 errors=$(adb logcat -d | grep -E "FATAL EXCEPTION|E/flutter|E flutter|AndroidRuntime: |ANR in $id" | head -20)
 say errors "${errors:-none}"
 adb shell pidof $id > /dev/null || { say app "closed by itself"; exit 1; }
-[ -z "$(echo "$errors" | grep -E 'FATAL|ANR')" ]
+[ -z "$(echo "$errors" | grep -E 'FATAL|ANR')" ] || exit 1
+# the tour: a picture of every screen, and every kind of recording played once
+mkdir -p "$out"; cp /tmp/start.png "$out/real-start.png"
+adb uninstall $id > /dev/null; adb install "$tour" || { say install "the tour failed"; exit 1; }
+adb logcat -c
+adb shell am start -W -n $id/.MainActivity > /dev/null
+timeout 900 python3 "$(dirname "$0")/tour/camera.py" android emulator-5554 "$out" || say tour "did not reach its end"
+say tour "$(grep -v ^shot "$out/log.txt")"
+say "tour errors" "$(adb logcat -d | grep -E 'FATAL EXCEPTION|E flutter|AndroidRuntime: ' | head -20)"
+adb shell pidof $id > /dev/null || { say tour "closed by itself"; exit 1; }
