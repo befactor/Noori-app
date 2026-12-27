@@ -162,8 +162,8 @@ class Content {
       {for (final k in j['teacher'] as List) k[0] as String: ((k[1] as num).toDouble(), (k[2] as num).toDouble())},
       {for (final (i, l) in (j['sara'] as List).indexed) l as String: i},
       hadiths: list('hadiths', (i, x) => Hadith(i, x['title'] as String, x['text'] as String, x['meaning'] as String)),
-      morning: list('morning', dhikr),
-      evening: list('evening', dhikr),
+      morning: _ordered(list('morning', dhikr)),
+      evening: _ordered(list('evening', dhikr)),
       tasbih: list('tasbih', dhikr),
       stories: list(
         'stories',
@@ -199,6 +199,35 @@ class Content {
       prayer: rows(j['salah'] as List, step),
       prayers: {for (final e in (j['salahFull'] as Json).entries) int.parse(e.key): rows(e.value as List, step)},
     );
+  }
+
+  /// The order of the morning, and of the evening with its own words, by how each one starts:
+  /// Ayat al-Kursi, the three surahs, then the four that follow; all others come after them as they were.
+  static final _order = [
+    for (final x in const [
+      'الله لا إله إلا هو',
+      'قل هو الله أحد',
+      'قل أعوذ برب الفلق',
+      'قل أعوذ برب الناس',
+      'رضيت بالله ربا',
+      'اللهم إني أ[صم][بس][حي]ت أشهدك',
+      'اللهم ما أ[صم][بس][حي]',
+      'حسبي الله',
+      'بسم الله الذي لا يضر',
+    ])
+      RegExp('^${x.replaceAll(RegExp('[أإآ]'), 'ا').replaceAll('ى', 'ي')}'),
+  ];
+  static List<Dhikr> _ordered(List<Dhikr> l) {
+    int at(Dhikr d) {
+      final x = bare(d.text), i = _order.indexWhere(x.startsWith);
+      return i < 0 ? _order.length : i;
+    }
+
+    return [
+      for (var k = 0; k <= _order.length; k++)
+        for (final d in l)
+          if (at(d) == k) d,
+    ];
   }
 
   Surah surah(int id) => surahs.firstWhere((s) => s.id == id);

@@ -1,3 +1,6 @@
+import 'package:rabee/core/content.dart';
+
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -90,5 +93,30 @@ void main() {
     s.setPrayed(2, true, '2027-01-04');
     expect((s.prayed(2, '2027-01-04'), s.prayed(2)), (true, false));
     expect(AppStore.habitId('sdua'), 'k_dua');
+  });
+
+  test('adhkar come in the order the family says them, also when two more are added', () {
+    final c = readContent();
+    String start(Dhikr d) => bare(d.text).split(' ').take(4).join(' ');
+    for (final l in [c.morning, c.evening]) {
+      expect(l.take(5).map(start).toList(), ['الله لا اله الا', 'قل هو الله احد', 'قل اعوذ برب الفلق', 'قل اعوذ برب الناس', 'رضيت بالله ربا وبالاسلام']);
+      expect(l.skip(5).where((d) => !bare(d.text).startsWith('اللهم اني ا') && !bare(d.text).startsWith('اللهم ما ا')).take(2).map(start), [
+        'حسبي الله لا اله',
+        'بسم الله الذي لا',
+      ]);
+    }
+    final j = jsonDecode(File('assets/data/content.json').readAsStringSync()) as Json;
+    for (final (k, a, b) in [('morning', 'أصبحت', 'أصبح'), ('evening', 'أمسيت', 'أمسى')]) {
+      j[k] = [
+        {'id': 'x1', 'text': 'اللهم ما $b بي من نعمة', 'n': 1, 'audio': null},
+        ...(j[k] as List).where((x) => !'${x['text']}'.startsWith('اللهم إني أ$a') && !'${x['text']}'.contains('أشهدك') && !'${x['text']}'.contains('من نعمة')),
+        {'id': 'x2', 'text': 'اللهم إني $a أشهدك', 'n': 4, 'audio': null},
+      ];
+    }
+    final n = Content.parse(jsonEncode(j));
+    for (final l in [n.morning, n.evening]) {
+      expect([l[4], l[5], l[6], l[7]].map((d) => bare(d.text).split(' ').first), ['رضيت', 'اللهم', 'اللهم', 'حسبي']);
+      expect((l[5].id, l[6].id, l.length), ('x2', 'x1', c.morning.length + (c.morning.any((d) => d.text.contains('أشهدك')) ? 0 : 2)));
+    }
   });
 }
