@@ -28,7 +28,9 @@ an answer (sound, motion) to every touch; no more than two touches from opening 
 | Prayer and wudu steps, Ramadan, surah meanings | next | pictures, texts |
 | Drawing and colouring, tracing letters | after | colouring pages |
 | Simple games (pairs, odd one, count, sequence, pattern, balloons, ice cream, juice) | after | pictures |
-| Letter games (runner, football, basketball), my room | after | pictures |
+| Letter games (runner, football, basketball) | after | pictures |
+| My room, hers (`RoomScreen`): clothes and ready sets, meals, prayer, a new activity every day, one gift a week | done | clothes, rooms, recordings 155-201 |
+| My room, his (`BoyRoomScreen`): his day step by step, kept apart from hers (`broom` in the saved record) | done | clothes, rooms, recordings |
 | Stickers, certificate, weekly report, screen time, reminders | after | |
 | Subscriptions: one free week, 5 JD monthly, 25 JD yearly, 50 JD once | after | |
 

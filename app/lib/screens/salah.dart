@@ -288,7 +288,10 @@ List<Watch> wuduAll(App app) {
 }
 
 class WatchScreen extends StatefulWidget {
-  const WatchScreen({super.key, required this.title, required this.steps, this.onEnd});
+  const WatchScreen({super.key, required this.title, required this.steps, this.onEnd, this.moving});
+
+  /// What is said, Arabic and English, while moving to a step; for step 0 at the beginning.
+  final (String, String)? Function(int to)? moving;
 
   /// Called when the last step is reached; then there is a button to go on.
   final VoidCallback? onEnd;
@@ -303,11 +306,25 @@ class _WatchState extends State<WatchScreen> {
   int _i = 0;
   bool _on = true;
   Timer? _next;
+  (String, String)? _word;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _run());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _run();
+      _move(0);
+    });
+  }
+
+  /// Shows and says the words between two steps, and how long they take.
+  int _move(int to) {
+    final w = widget.moving?.call(to);
+    if (!mounted) return 0;
+    setState(() => _word = w);
+    if (w == null) return 0;
+    _app.teacher.say([w.$1], always: true);
+    return w.$1.length < 12 ? 1700 : 2500;
   }
 
   @override
@@ -323,19 +340,33 @@ class _WatchState extends State<WatchScreen> {
     final s = widget.steps[_i];
     if (s.line != null && _app.store.isAr) _app.teacher.say([s.line!]);
     final ms = (2200 + s.text.length * 85 * (s.times > 1 ? 1.5 : 1)).clamp(3600, 30000).round();
-    _next = Timer(Duration(milliseconds: ms), () {
+    void on() {
       if (!mounted) return;
-      setState(() => _i < widget.steps.length - 1 ? _i++ : _on = false);
+      setState(() {
+        _word = null;
+        _i < widget.steps.length - 1 ? _i++ : _on = false;
+      });
       if (_i == widget.steps.length - 1) widget.onEnd?.call();
       _run();
+    }
+
+    _next = Timer(Duration(milliseconds: ms), () {
+      if (!mounted) return;
+      final wait = _i < widget.steps.length - 1 ? _move(_i + 1) : 0;
+      wait == 0 ? on() : _next = Timer(Duration(milliseconds: wait), on);
     });
   }
 
   void _go(int to) {
     _app.sound.stop();
-    setState(() => _i = to);
+    final forward = to > _i;
+    setState(() {
+      _i = to;
+      _word = null;
+    });
     if (to == widget.steps.length - 1) widget.onEnd?.call();
     _run();
+    if (forward) _move(to);
   }
 
   @override
@@ -365,9 +396,15 @@ class _WatchState extends State<WatchScreen> {
                           Text(s.title, textAlign: TextAlign.center, style: disp(short ? 22 : 27, h: 1.3)),
                           Expanded(
                             flex: 5,
-                            child: AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 380),
-                              child: Image.asset(img(s.picture), key: ValueKey('$_i'), fit: BoxFit.contain),
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 380),
+                                  child: Image.asset(img(s.picture), key: ValueKey('$_i'), fit: BoxFit.contain),
+                                ),
+                                if (_word != null) Positioned(left: 0, right: 0, bottom: 4, child: _Moving(_word!, key: ValueKey(_word))),
+                              ],
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -434,4 +471,42 @@ class _WatchState extends State<WatchScreen> {
       ),
     );
   }
+}
+
+/// The words between two steps of the prayer, large over the picture; they go away by themselves.
+class _Moving extends StatelessWidget {
+  const _Moving(this.word, {super.key});
+  final (String, String) word;
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: 0, end: 1),
+    duration: const Duration(milliseconds: 2400),
+    builder: (_, v, c) => Opacity(
+      opacity: v < .85 ? 1 : (1 - v) / .15,
+      child: Transform.scale(scale: Curves.easeOutBack.transform((v * 6).clamp(0, 1)), child: c),
+    ),
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(color: const Color(0xF20B6B5E), borderRadius: BorderRadius.circular(22)),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FittedBox(
+            child: Text(
+              word.$1,
+              textDirection: TextDirection.rtl,
+              style: disp(32, color: Colors.white, h: 1.4),
+            ),
+          ),
+          if (!App.of(context).store.isAr)
+            FittedBox(
+              child: Text(
+                word.$2,
+                style: disp(17, color: Colors.white, w: FontWeight.w600),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
 }

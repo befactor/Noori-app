@@ -387,7 +387,8 @@ class AppStore extends ChangeNotifier {
   }
 
   // ---- the girls' room (rules in room.dart) ----
-  Json get roomData => _map(_c, 'room');
+  /// The girls' room and the boys' are kept apart, as in the web app.
+  Json get roomData => _map(_c, girl ? 'room' : 'broom');
   void saveRoom() => _save();
   int get dayNumber => DateTime.utc(_now().year, _now().month, _now().day).millisecondsSinceEpoch ~/ 86400000;
 

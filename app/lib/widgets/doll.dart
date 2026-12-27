@@ -6,10 +6,11 @@ import '../core/clothes.dart';
 import '../core/room.dart';
 import '../core/theme.dart';
 
-/// The girl of "My room" with everything she wears. All pictures share one canvas, so they are only stacked.
+/// The girl of "My room", or the boy, with everything worn. All pictures share one canvas, so they are only stacked.
 class Doll extends StatelessWidget {
-  const Doll(this.on, {super.key, this.face = '', this.small = false});
+  const Doll(this.on, {super.key, this.face = '', this.small = false, this.boy = false});
   final Outfit on;
+  final bool boy;
 
   /// '', joy, open, chew, sleep or teeth.
   final String face;
@@ -23,16 +24,19 @@ class Doll extends StatelessWidget {
     child: Stack(
       fit: StackFit.expand,
       children: [
-        for (final (p, cut) in layersOf(on))
-          if (p == 'girl')
-            // the umbrella is drawn with its own hand
-            on['g'] == '3'
-                ? ClipPath(clipper: const _NoHand(), child: _pic('r/gr-girl${face.isEmpty ? '' : '-$face'}'))
-                : _pic('r/gr-girl${face.isEmpty ? '' : '-$face'}')
-          else if (cut)
-            ClipRect(clipper: const _AboveBoots(), child: _pic('r/gr-$p'))
-          else
-            _pic('r/gr-$p'),
+        if (boy)
+          for (final p in boyLayers(on, face)) _pic('r/bo-$p')
+        else
+          for (final (p, cut) in layersOf(on))
+            if (p == 'girl')
+              // the umbrella is drawn with its own hand
+              on['g'] == '3'
+                  ? ClipPath(clipper: const _NoHand(), child: _pic('r/gr-girl${face.isEmpty ? '' : '-$face'}'))
+                  : _pic('r/gr-girl${face.isEmpty ? '' : '-$face'}')
+            else if (cut)
+              ClipRect(clipper: const _AboveBoots(), child: _pic('r/gr-$p'))
+            else
+              _pic('r/gr-$p'),
       ],
     ),
   );
@@ -71,7 +75,8 @@ class Piece extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (_, c) {
-      final (x, y, bw, bh) = clothesBox[id] ?? (0, 0, 100, 100);
+      final his = id[0] == 'B';
+      final (x, y, bw, bh) = (his ? boyBox : clothesBox)[id] ?? (0, 0, 100, 100);
       // the bag's strap is far from the bag itself
       final w = (id == 'g1' ? bw * .62 : bw) / 100, h = bh * 1.5 / 100, side = min(c.maxWidth, c.maxHeight), k = side * .94 / max(w, h);
       return ClipRect(
@@ -85,7 +90,7 @@ class Piece extends StatelessWidget {
                 top: side / 2 - (y * 1.5 / 100 + h / 2) * k,
                 width: k,
                 height: k * 1.5,
-                child: Image.asset(img('r/gr-$id'), fit: BoxFit.fill, excludeFromSemantics: true),
+                child: Image.asset(img(his ? 'r/bo-${id.substring(1)}' : 'r/gr-$id'), fit: BoxFit.fill, excludeFromSemantics: true),
               ),
             ],
           ),

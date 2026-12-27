@@ -8,6 +8,7 @@ import '../widgets/kid.dart';
 import '../widgets/timed.dart';
 import 'play.dart';
 import 'room.dart';
+import 'room_boy.dart';
 import 'salah.dart';
 import 'shops.dart';
 import 'sports.dart';
@@ -20,6 +21,7 @@ final webGames = <(String, String, String, String, Widget Function())>[
 ];
 
 final roomGame = ('room', 'غرفتي', 'My room', 'r/gr-closet', () => const RoomScreen() as Widget);
+final boyRoomGame = ('room', 'غرفتي', 'My room', 'r/bo-closet', () => const BoyRoomScreen() as Widget);
 
 /// key, Arabic, English, picture, the game.
 final gameList = <(String, String, String, String, Widget Function())>[
@@ -58,7 +60,7 @@ class _GamesScreenState extends State<GamesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final app = App.of(context), t = app.t, s = app.store, all = [if (s.girl) roomGame, ...gameList.take(4), if (!kIsWeb) ...webGames, ...gameList.skip(4)];
+    final app = App.of(context), t = app.t, s = app.store, all = [s.girl ? roomGame : boyRoomGame, ...gameList.take(4), if (!kIsWeb) ...webGames, ...gameList.skip(4)];
     return Timed(
       child: Scaffold(
         body: Sky(
