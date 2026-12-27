@@ -68,6 +68,8 @@ SC.old=async f=>{f.ev("S.room={on:{t:'3',s:'6',c:'2'},stars:{},garden:[{k:0,d:'2
 SC.two=async f=>{f.ev("S.room={on:{t:'3',s:'6'},stars:{},garden:[]};S.broom=undefined;S.av.g='boy';S.child.gender='boy';V={v:'games',sub:'room'};render();ROOM.st().on={t:'5'};S.av.g='girl';S.child.gender='girl';render();1");await zz(300);log(f.n,'girl keeps',JSON.stringify(f.ev('S.room.on')),'boy',JSON.stringify(f.ev('S.broom&&S.broom.on')))};
 SC.room=async f=>{f.ev("V={v:'games',sub:'room'};render();1");await zz(500);f.ov()};
 SC.pg=async(f,v,sub,x)=>{f.ev("V={v:'"+v+"'"+(sub?",sub:'"+sub+"'":'')+"};"+(x||'')+";render();1");await zz(600);f.ov()};
+/* where does the hand point? */
+SC.hnd=async f=>{for(let k=0;k<40&&!f.q('.dy-hnd');k++)await zz(100);const h=f.q('.dy-hnd');if(!h){bad++;log(f.n,'NO HAND');return}const x=parseFloat(h.style.left),y=parseFloat(h.style.top),e=f.qa('.dy-i[data-i]').find(b=>{const r=b.getBoundingClientRect();return x>r.left&&x<r.right&&y>r.top&&y<r.bottom});const m=M(f);log(f.n,m&&m.k,'hand on',e&&e.dataset.i,'|',e&&e.textContent,'|',m&&m.v,m&&m.s,m&&m.w,m&&JSON.stringify(m.c||''))};
 SC.v=async(f,j)=>{f.ev('V='+decodeURIComponent(j)+';render();1');await zz(400);f.ov()};
 (async()=>{const s=q.get('s')||'repro',g=q.get('g')||'girl',L=[];for(const p of(q.get('f')||'390x664.ar').split(',')){const f=await frame(p,g,q.get('seed')?JSON.parse(q.get('seed')):null);f.ev("V={v:'games'};render();1");L.push([f,p])}
 await zz(300);await Promise.all(L.map(async([f,p])=>{try{for(const x of (p.split('.')[2]||s).split(/[+ ]/)){const[n,...a]=x.split(':');await SC[n](f,...a)}}catch(e){bad++;log(f.n,'THROW',e.stack)}}));
