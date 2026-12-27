@@ -130,7 +130,7 @@ class _ParentsScreenState extends State<ParentsScreen> {
 
   TextEditingController? _name;
 
-  static const _roles = [('dad', 'أب', 'Father'), ('mom', 'أم', 'Mother'), ('guardian', 'ولي أمر', 'Guardian')];
+  static const _roles = [('father', 'أب', 'Father'), ('mother', 'أم', 'Mother'), ('guardian', 'ولي أمر', 'Guardian')];
   static const _pics = ['rt-family', 'tch-wave', 'rt-garden', 'sk-flower', 'sk-sun', 'sk-moon', 'sk-star'];
 
   /// The parent's own card, and the week of every child at a glance.

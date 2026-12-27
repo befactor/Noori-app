@@ -225,14 +225,14 @@ void main() {
 
   test('the parent\'s card is kept for the phone, and the week of every child can be read without changing who plays', () {
     final kv = MemoryKv(), s = AppStore(kv, now: () => day1)..setChild(name: 'سالم', girl: false);
-    s.setParent(role: 'mom', name: ' أم سالم ', pic: 'sk-moon');
+    s.setParent(role: 'mother', name: ' أم سالم ', pic: 'sk-moon');
     s.setPrayed(0, true, s.today);
     final first = s.currentId;
     s.addChild();
     s.setChild(name: 'مريم', girl: true);
     expect((s.weekReport.prayers, s.ofChild(first, () => s.weekReport.prayers), s.name), (0, 1, 'مريم'));
     final again = AppStore(kv, now: () => day1);
-    expect((again.parentRole, again.parentName, again.parentPic), ('mom', 'أم سالم', 'sk-moon'));
+    expect((again.parentRole, again.parentName, again.parentPic), ('mother', 'أم سالم', 'sk-moon'));
   });
 
   test('after the prayer, Friday and the names of Allah are kept in the web app\'s fields', () {

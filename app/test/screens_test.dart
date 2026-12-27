@@ -916,7 +916,7 @@ void main() {
             fits(t);
             await picture(t, n('11-parents$i'));
           }
-          final all = busy(lang: lang)..setParent(role: 'mom', name: 'أم عبد الرحمن', pic: 'tch-wave');
+          final all = busy(lang: lang)..setParent(role: 'mother', name: 'أم عبد الرحمن', pic: 'tch-wave');
           for (final x in ['مريم', 'عبد الرحمن']) {
             all.addChild();
             all.setChild(name: x, girl: x == 'مريم');

@@ -88,7 +88,7 @@ class AppStore extends ChangeNotifier {
     _save();
   }
 
-  /// The parent who uses the app: role (dad, mom or guardian), name and a picture from the app's own drawings.
+  /// The parent who uses the app: role (father, mother or guardian), name and a picture from the app's own drawings.
   /// It stays on the phone like everything else.
   String? get parentRole => _map(_g, 'parent')['role'] as String?;
   String get parentName => _map(_g, 'parent')['name'] as String? ?? '';
