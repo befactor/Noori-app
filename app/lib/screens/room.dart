@@ -7,6 +7,7 @@ import '../core/clothes.dart';
 import '../core/room.dart';
 import '../core/sound.dart';
 import '../core/theme.dart';
+import '../widgets/decor.dart';
 import '../widgets/doll.dart';
 import '../widgets/fit.dart';
 import '../widgets/hand.dart';
@@ -208,14 +209,9 @@ class _RoomScreenState extends State<RoomScreen> {
           return Stack(
             children: [
               Positioned.fill(child: Image.asset(img(roomPicture(_time, false)), fit: BoxFit.cover, gaplessPlayback: true)),
-              for (final d in _room.decor)
-                Positioned(
-                  left: w * d.$2 / 100 - w * .09,
-                  top: h * d.$3 / 100 - w * .18,
-                  width: w * .18,
-                  height: w * .18,
-                  child: Image.asset(img('r/dy-${d.$1}'), fit: BoxFit.contain),
-                ),
+              Positioned.fill(
+                child: RoomDecor(_room.decor, set: _room.decorSetId, boy: false, night: _time == 4),
+              ),
               Positioned(
                 bottom: h * .01,
                 left: w / 2 - dh / 3 + 14,

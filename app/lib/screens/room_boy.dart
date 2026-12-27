@@ -7,6 +7,7 @@ import '../core/clothes.dart';
 import '../core/room.dart';
 import '../core/sound.dart';
 import '../core/theme.dart';
+import '../widgets/decor.dart';
 import '../widgets/doll.dart';
 import '../widgets/fit.dart';
 import '../widgets/hand.dart';
@@ -251,6 +252,10 @@ class _BoyRoomState extends State<BoyRoomScreen> {
               ),
             ),
             if (!bed)
+              Positioned.fill(
+                child: RoomDecor(_room.decor, set: _room.decorSetId, boy: true, night: _time == 4),
+              ),
+            if (!bed)
               Positioned(
                 bottom: c.maxHeight * .01,
                 height: c.maxHeight * .86,
@@ -294,6 +299,12 @@ class _BoyRoomState extends State<BoyRoomScreen> {
               bottom: 8,
               child: RoundPic(picture: 'r/hb-clothes', size: 60, label: t('ملابسي', 'My clothes'), onTap: () => _open('bdress9')),
             ),
+            if (!bed)
+              PositionedDirectional(
+                start: 8,
+                bottom: next == null && _time < 4 ? 78 : 8,
+                child: RoundPic(picture: 'r/dy-lantern', size: 60, label: t('زينتي', 'My room'), onTap: () => _open('deco')),
+              ),
             if (next == null && _time < 4)
               PositionedDirectional(
                 start: 8,

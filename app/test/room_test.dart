@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rabee/widgets/decor.dart';
 import 'package:rabee/core/clothes.dart';
 import 'package:rabee/core/room.dart';
 import 'package:rabee/core/sound.dart';
@@ -348,15 +349,37 @@ void main() {
     await close(t);
   });
 
-  testWidgets('decorations stay', (t) async {
+  testWidgets('decorations stay, a matched set comes in one touch', (t) async {
     final room = await open(t, const DecorScreen());
     await touch(t, 'lantern');
     await touch(t, 'moon');
-    await touch(t, 'moon');
+    await touch(t, 'ty-train');
+    // the train stands where the moon stood
     await touch(t, 'تم');
     expect(room.did('deco'), isTrue);
-    expect(room.decor.single.$1, 'lantern');
+    expect(room.decor, ['lantern', 'ty-train']);
+    expect(room.decorSetId, isNull);
+    await open(t, const DecorScreen(key: ValueKey(2)));
+    await touch(t, 'ليلة القمر');
+    await touch(t, 'تم');
     await close(t);
+  });
+
+  test('the set and its places are saved as the web app saves them', () {
+    final s = newStore(), room = Room(s);
+    room.decorate(['stars', 'moon'], 'moon');
+    expect(s.roomData['dec'], [
+      ['stars', 65.0, 24.0],
+      ['moon', 74.0, 87.0],
+    ]);
+    expect(s.roomData['ds'], 'moon');
+    expect(room.decor, ['stars', 'moon']);
+    for (final boy in [true, false]) {
+      for (final x in decorSets(boy)) {
+        expect(x.$4.map((k) => decorPieces[k]!.$1).toSet().length, x.$4.length, reason: 'one piece at a place: ${x.$1}');
+        expect((boy ? decorHis : decorHers).toSet().containsAll(x.$4), isTrue);
+      }
+    }
   });
 
   testWidgets('sewing', (t) async {
@@ -565,7 +588,9 @@ void main() {
     await touch(t, 'نصلي معا');
     await watch();
     expect(room.did('pray0'), isTrue);
-    expect(['pray0', 'pray1', 'pray2', 'takbir', 'tasmi'].every(said), isTrue);
+    expect(['pray0', 'pray1', 'pray2', 'takbir'].every(said), isTrue);
+    // the rising words are part of the step itself
+    expect(said('tasmi'), isFalse);
     await close(t);
   });
 
@@ -599,7 +624,7 @@ void main() {
     await touch(t, 'Pray together');
     await run('Done');
     expect(sound.said.where((x) => x.endsWith('/${content.sara[roomLines['takbir']!]}.mp3')).length, 11, reason: 'the opening one and ten between the steps');
-    expect(sound.said.where((x) => x.endsWith('/${content.sara[roomLines['tasmi']!]}.mp3')).length, 2);
+    expect(sound.said.where((x) => x.endsWith('/${content.sara['سمع الله لمن حمده، ربنا ولك الحمد']}.mp3')).length, 2);
     await close(t);
   });
 

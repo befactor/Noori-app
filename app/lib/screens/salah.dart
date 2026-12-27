@@ -314,7 +314,11 @@ List<Watch> wuduAll(App app) {
 (String, String)? Function(int) prayerMoving(App app, int rakahs) {
   final l = app.content.prayers[rakahs]!;
   // the first step is the opening takbir itself
-  return (to) => to == 0 ? null : prayerWord(l[to - 1].pose, l[to].pose);
+  return (to) {
+    final w = to == 0 ? null : prayerWord(l[to - 1].pose, l[to].pose);
+    // when the step itself begins with these words, they are said once, with the step
+    return w == null || l[to].say.startsWith(w.$1) ? null : w;
+  };
 }
 
 class WatchScreen extends StatefulWidget {

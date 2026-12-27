@@ -1,3 +1,4 @@
+import '../widgets/decor.dart';
 import 'clothes.dart';
 import 'content.dart' show Json;
 import 'store.dart';
@@ -301,13 +302,19 @@ class Room {
   /// The day's own activity comes back after a week.
   (String, String, String, String) get todayPlay => roomPlays[_store.dayNumber % 7];
 
-  List<(String, double, double)> get decor => [
-    for (final d in (_r['dec'] as List? ?? const [])) ('${(d as List)[0]}', (d[1] as num).toDouble(), (d[2] as num).toDouble()),
-  ];
-  set decor(List<(String, double, double)> l) {
+  /// The pieces of decoration in the room; [decorSetId] is the matched set whose colours they wear.
+  /// Saved as in the web app, [[piece, x, y]]: the free places x and y are not used any more.
+  List<String> get decor => [for (final d in (_r['dec'] as List? ?? const [])) '${(d as List)[0]}'];
+  String? get decorSetId => _r['ds'] as String?;
+  void decorate(List<String> pieces, String? set) {
     _r['dec'] = [
-      for (final d in l) [d.$1, d.$2.round(), d.$3.round()],
+      for (final k in pieces.where(decorPieces.containsKey))
+        () {
+          final p = decorPlaces[decorPieces[k]!.$1]!, at = boy ? p.$2 : p.$1;
+          return [k, at.$1, at.$2];
+        }(),
     ];
+    set == null ? _r.remove('ds') : _r['ds'] = set;
     _store.saveRoom();
   }
 

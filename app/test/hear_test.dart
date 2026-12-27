@@ -46,6 +46,24 @@ void main() {
     builder: (c) => WatchScreen(title: 'صلاة الفجر', steps: prayerSteps(App.read(c), 2), moving: prayerMoving(App.read(c), 2)),
   );
 
+  testWidgets('the rising words are said once: with the step, not also before it', (t) async {
+    late (String, String)? Function(int) moving;
+    await open(
+      t,
+      newStore(),
+      Builder(
+        builder: (c) {
+          moving = prayerMoving(App.read(c), 2);
+          return const SizedBox();
+        },
+      ),
+    );
+    final all = readContent().prayers[2]!, rising = all.indexWhere((x) => x.pose == 4);
+    expect(all[rising].say, startsWith('سمع الله لمن حمده'));
+    expect((moving(rising), moving(rising + 1)?.$1), (null, 'الله أكبر'));
+    await close(t);
+  });
+
   testWidgets('a recorded step of the prayer is heard to its end, as many times as it is said, and can be heard again', (t) async {
     final all = readContent().prayers[2]!, c = await open(t, newStore(), prayer(), content: withLines([for (final x in all) x.say]));
     int times(String l) => sound.said.where((x) => x == 'assets/web/sara/${c.sara[l]}.mp3').length;

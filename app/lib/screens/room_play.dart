@@ -7,6 +7,7 @@ import '../core/room.dart';
 import '../core/sound.dart';
 import '../core/teacher.dart';
 import '../core/theme.dart';
+import '../widgets/decor.dart';
 import '../widgets/doll.dart';
 import '../widgets/fit.dart';
 import '../widgets/hand.dart';
@@ -1271,19 +1272,9 @@ class DecorScreen extends StatefulWidget {
 }
 
 class _DecorState extends PlayState<DecorScreen> {
-  /// Where a decoration first appears.
-  static const _all = {
-    'stars': (40.0, 24.0),
-    'moon': (74.0, 84.0),
-    'plant': (12.0, 78.0),
-    'shelf': (24.0, 34.0),
-    'lantern': (32.0, 90.0),
-    'crescent': (64.0, 28.0),
-    'teddy': (14.0, 92.0),
-    'cushion': (54.0, 92.0),
-    'house': (72.0, 70.0),
-  };
-  late List<(String, double, double)> _d;
+  late List<String> _d;
+  String? _set;
+  bool _new = false;
   @override
   String get id => 'deco';
   @override
@@ -1291,81 +1282,151 @@ class _DecorState extends PlayState<DecorScreen> {
   @override
   String get title => t('أزين غرفتي', 'Decorate my room');
   @override
-  void init() => _d = [...room.decor];
+  void init() {
+    _d = room.decor.where(decorPieces.containsKey).toList();
+    _set = room.decorSetId;
+  }
+
   @override
-  String get says => over ? t('ما أجمل غرفتنا!', 'Our room is so lovely!') : t('اختاري الزينة واسحبيها إلى مكانها', 'Pick a decoration and drag it into place');
+  String get says => over ? t('ما أجمل غرفتنا!', 'Our room is so lovely!') : g('اختاري زينة غرفتك', 'اختر زينة غرفتك', 'Choose your room\'s decorations');
   @override
   String get praise => t('زينت الغرفة، وستبقى الزينة فيها', 'The decorations will stay in the room');
+
+  bool _is(DecorSet s) => s.$4.length == _d.length && s.$4.every(_d.contains);
+
+  /// One touch puts a whole matched set, a second touch takes it off.
+  void _whole(DecorSet s) => setState(() {
+    final off = _is(s);
+    _d = off ? [] : [...s.$4];
+    _set = off ? null : s.$1;
+    _new = !off;
+    app.sound.fx(off ? Fx.tap : Fx.ok);
+  });
+
+  /// One piece takes the place of the piece that stood there.
+  void _one(String k) => setState(() {
+    _new = false;
+    if (!_d.remove(k)) _d = [..._d.where((x) => decorPieces[x]!.$1 != decorPieces[k]!.$1), k];
+    app.sound.fx(Fx.tap);
+  });
+
+  @override
+  Widget? get background => over ? null : const SizedBox();
+
+  /// While choosing, the whole room is seen.
   @override
   List<Widget> stage(Size z) => [
-    if (over) whole(z, face: 'joy', height: .7),
-    for (final (i, d) in _d.indexed)
+    if (!over)
       Positioned(
-        left: z.width * d.$2 / 100 - z.width * .1,
-        top: z.height * d.$3 / 100 - z.width * .19,
-        width: z.width * .2,
-        height: z.width * .2,
-        child: GestureDetector(
-          onPanUpdate: over
-              ? null
-              : (e) => setState(
-                  () => _d[i] = (d.$1, (_d[i].$2 + e.delta.dx / z.width * 100).clamp(8, 92), (_d[i].$3 + e.delta.dy / z.height * 100).clamp(22, 97)),
-                ),
-          child: Image.asset(img('r/dy-${d.$1}'), fit: BoxFit.contain),
+        left: 0,
+        right: 0,
+        top: 58,
+        bottom: 0,
+        child: Center(
+          child: AspectRatio(
+            aspectRatio: .75,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(img(roomPicture(time, boy)), fit: BoxFit.cover),
+                  RoomDecor(_d, set: _set, boy: boy, arriving: _new),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
+    if (over)
+      Positioned.fill(
+        child: RoomDecor(_d, set: _set, boy: boy),
+      ),
+    if (over) whole(z, face: 'joy', height: .7),
   ];
   @override
-  Widget get tray => Row(
-    children: [
-      Expanded(
-        child: Column(
-          children: [
-            for (final row in [_all.keys.take(5), _all.keys.skip(5)])
-              Expanded(
-                child: Row(
-                  children: [
-                    for (final k in row)
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.all(2),
-                          child: Press(
-                            label: k,
-                            onTap: () => setState(() {
-                              final i = _d.indexWhere((d) => d.$1 == k);
-                              i >= 0 ? _d.removeAt(i) : _d.add((k, _all[k]!.$1, _all[k]!.$2));
-                            }),
-                            child: Container(
-                              alignment: Alignment.center,
-                              padding: const EdgeInsets.all(2),
-                              decoration: BoxDecoration(
-                                color: _d.any((d) => d.$1 == k) ? const Color(0xFFD9F8EC) : Colors.white,
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: Image.asset(img('r/dy-$k'), fit: BoxFit.contain),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-          ],
+  double trayHeight(bool short) => short ? 206 : 268;
+  Widget _pick({required bool on, required String label, required VoidCallback onTap, required Widget child}) => Expanded(
+    child: Padding(
+      padding: const EdgeInsets.all(2.5),
+      child: Press(
+        label: label,
+        onTap: onTap,
+        child: Container(
+          alignment: Alignment.center,
+          padding: const EdgeInsets.all(3),
+          decoration: BoxDecoration(
+            color: on ? const Color(0xFFDFF7E4) : Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: on ? const Color(0xFF3FB56B) : Colors.white, width: 3),
+          ),
+          child: child,
         ),
       ),
-      const SizedBox(width: 6),
-      RoundPic(
-        picture: 'r/ui-check',
-        size: 66,
-        label: t('تم', 'Done'),
-        onTap: () {
-          if (_d.isEmpty) return;
-          room.decor = _d;
-          win();
-        },
-      ),
-    ],
+    ),
   );
+  @override
+  Widget get tray {
+    final all = boy ? decorHis : decorHers;
+    return Column(
+      children: [
+        Expanded(
+          flex: 7,
+          child: Row(
+            children: [
+              for (final s in decorSets(boy))
+                _pick(
+                  on: _is(s),
+                  label: t(s.$2, s.$3),
+                  onTap: () => _whole(s),
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            for (final k in s.$4.skip(s.$4.length - 3))
+                              Flexible(
+                                child: DecorPiece(k, set: s.$1, boy: boy),
+                              ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: 22, child: FitText(t(s.$2, s.$3), lines: 1, max: 16, min: 8, style: (z) => disp(z, h: 1.2))),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+        for (final row in [all.take(7), all.skip(7)])
+          Expanded(
+            flex: 5,
+            child: Row(
+              children: [
+                for (final k in row)
+                  _pick(
+                    on: _d.contains(k),
+                    label: k,
+                    onTap: () => _one(k),
+                    child: DecorPiece(k, set: _set, boy: boy),
+                  ),
+                if (row.length < 7) const Spacer(),
+              ],
+            ),
+          ),
+        const SizedBox(height: 4),
+        BigButton(
+          text: t('تم', 'Done'),
+          height: 46,
+          onTap: () {
+            room.decorate(_d, _set);
+            win();
+          },
+        ),
+      ],
+    );
+  }
 }
 
 // ---------------------------------------------------------------- the five hobbies
