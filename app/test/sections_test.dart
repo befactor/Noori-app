@@ -45,11 +45,12 @@ void main() {
     expect(readyDay.expand((s) => s).where((k) => !dayItems.containsKey(k)), isEmpty);
   });
 
-  test('a girl hears the page of the story she sees, and the boy\'s recording where hers has none', () {
+  test('a girl hears the page of the story she sees', () {
     final s = c.stories[0];
     expect(s.voice(3, true)!.$1, endsWith('0_g.mp3'));
-    expect(s.voice(3, true)!.$2, 27.56);
-    expect(s.voice(2, true)!.$1, endsWith('0_b.mp3'));
+    expect(s.voice(3, true)!.$2, 45.92);
+    expect(s.voice(2, true)!.$1, endsWith('0_g.mp3'));
+    expect(s.voice(2, false)!.$1, endsWith('0_b.mp3'));
   });
 
   test('memorizing, hadith and five adhkar open the games', () {
