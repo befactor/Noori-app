@@ -54,6 +54,8 @@ SC.pl=async(f,k,stop)=>{await SC.go(f,...k.split('/'));const [n]=k.split('/'),st
  if(n==='gift'){for(let i=0;i<4;i++){await f.tap('.dy-i[data-i]');await zz(500)}await f.tap('[data-a=dyGv]')}
  if(n==='box'){await f.tap('[data-a=dyOp]',1);log(f.n,'gift',f.ev('JSON.stringify([ROOM.st().gx,ROOM.st().gd,DAY.K.giftDue()])'));return}
  if(stop==null){await zz(300);fin(f,n)}};
+SC.pr=async(f,ty,i)=>{f.ev("V={v:'print'};P.sh=1;P.type='"+ty+"';P.i="+(i||0)+";render();1");await zz(900);const e=f.q('#sheet');if(!e||!e.src){bad++;log(f.n,'no sheet',ty)}f.ov();if(q.get('big')){f.q('#sheet').scrollIntoView()}};
+SC.v=async(f,j)=>{f.ev('V='+decodeURIComponent(j)+';render();1');await zz(400);f.ov()};
 (async()=>{const s=q.get('s')||'repro',g=q.get('g')||'girl',L=[];for(const p of(q.get('f')||'390x664.ar').split(',')){const f=await frame(p,g,q.get('seed')?JSON.parse(q.get('seed')):null);f.ev("V={v:'games'};render();1");L.push([f,p])}
 await zz(300);await Promise.all(L.map(async([f,p])=>{try{for(const x of (p.split('.')[2]||s).split(/[+ ]/)){const[n,...a]=x.split(':');await SC[n](f,...a)}}catch(e){bad++;log(f.n,'THROW',e.stack)}}));
 log('DONE bad='+bad)})();
