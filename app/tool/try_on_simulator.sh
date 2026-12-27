@@ -22,7 +22,7 @@ for kind in iphone:'iPhone .*Pro Max' ipad:'iPad Pro 13'; do
   # the camera first: the tour does not wait for it
   python3 "$(dirname "$0")/tour/camera.py" ios "$dev" "$out/$name" & cam=$!
   sleep 3; xcrun simctl install "$dev" "$tour"; xcrun simctl launch "$dev" $id
-  for i in $(seq 90); do kill -0 $cam 2> /dev/null || break; sleep 10; done
+  for i in $(seq 120); do kill -0 $cam 2> /dev/null || break; sleep 10; done
   kill $cam 2> /dev/null && say "tour $name" "did not reach its end"
   say "tour $name" "$(grep -v ^shot "$out/$name/log.txt")"
   xcrun simctl shutdown "$dev"

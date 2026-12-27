@@ -11,7 +11,7 @@ import 'package:rabee/main.dart';
 
 import 'helpers.dart';
 
-/// Pictures of screens while working on them: flutter test <file> --dart-define=SHOTS=folder
+/// Pictures of screens while working on them: flutter test FILE --dart-define=SHOTS=folder
 const shots = String.fromEnvironment('SHOTS', defaultValue: '/tmp/look');
 final content = readContent();
 Future<void> fonts() async {

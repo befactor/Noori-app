@@ -876,6 +876,10 @@ void main() {
           expect(find.text(lang == 'ar' ? 'لاحقا' : 'Later'), findsOneWidget);
           fits(t);
           await picture(t, n('60-offer'));
+          await t.tap(find.text(lang == 'ar' ? 'لاحقا' : 'Later'));
+          await t.pump();
+          await t.pump(const Duration(seconds: 1));
+          expect(find.text(lang == 'ar' ? 'لاحقا' : 'Later'), findsNothing);
           await open(t, size, s, FridayScreen(key: UniqueKey()));
           fits(t);
           final f = AppStore(MemoryKv(), now: () => DateTime(2026, 12, 25, 11))

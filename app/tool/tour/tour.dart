@@ -9,16 +9,23 @@ import 'package:rabee/core/sound.dart';
 import 'package:rabee/core/store.dart';
 import 'package:rabee/main.dart';
 import 'package:rabee/screens/adhkar.dart';
+import 'package:rabee/screens/after.dart';
 import 'package:rabee/screens/day.dart';
 import 'package:rabee/screens/draw.dart';
 import 'package:rabee/screens/games.dart';
 import 'package:rabee/screens/hadith.dart';
 import 'package:rabee/screens/home.dart';
 import 'package:rabee/screens/lesson.dart';
+import 'package:rabee/screens/levels.dart';
 import 'package:rabee/screens/map.dart';
+import 'package:rabee/screens/meanings.dart';
+import 'package:rabee/screens/own.dart';
 import 'package:rabee/screens/parents.dart';
+import 'package:rabee/screens/play.dart';
+import 'package:rabee/screens/printables.dart';
 import 'package:rabee/screens/ramadan.dart';
 import 'package:rabee/screens/room.dart';
+import 'package:rabee/screens/room_boy.dart';
 import 'package:rabee/screens/room_play.dart';
 import 'package:rabee/screens/salah.dart';
 import 'package:rabee/screens/stickers.dart';
@@ -99,7 +106,7 @@ Future<void> main() async {
   }
 
   for (final lang in ['ar', 'en']) {
-    final girl = store(lang, true), boy = store(lang, false);
+    final girl = store(lang, true), boy = store(lang, false)..addGoal(lang == 'ar' ? 'أصلي الفجر' : 'Pray Fajr', 'p:rt-pray', 7);
     final all = <(String, AppStore, Widget Function(), int)>[
       ('home', boy, () => HomeScreen(onNewChild: () {}), 4),
       ('map', boy, () => const MapScreen(), 4),
@@ -107,10 +114,23 @@ Future<void> main() async {
       ('hadith', girl, () => const HadithsScreen(), 4),
       ('adhkar', girl, () => const AdhkarScreen(), 4),
       ('stories', girl, () => const StoriesScreen(), 4),
-      ('book', girl, () => BookScreen.story(10), 5),
+      ('book', girl, () => const BookScreen.story(0), 5),
+      ('companion', boy, () => const BookScreen.companion(1), 5),
+      ('hadith-one', girl, () => const HadithScreen(index: 0), 5),
+      ('meanings', boy, () => const MeaningsScreen(), 4),
+      ('meaning', boy, () => MeaningScreen(surah: content.surah(112)), 4),
       ('day', boy, () => const DayScreen(), 4),
+      ('goal', boy, () => const GoalsScreen(), 4),
+      ('after', boy, () => const AfterScreen(), 5),
+      ('friday', girl, () => const FridayScreen(), 4),
+      ('name', girl, () => const NamesScreen(first: 0), 6),
+      ('names', girl, () => const NamesScreen(all: true), 4),
+      ('printables', boy, () => const PrintablesScreen(), 4),
       ('games', girl, () => const GamesScreen(), 4),
+      ('topic', boy, () => TopicScreen(next: () => const PairsScreen()), 4),
+      ('levels', boy, () => LevelMap(id: 'pairs', title: ('الأزواج', 'Matching pairs'), game: () => const PairsScreen()), 4),
       ('room', girl, () => const RoomScreen(time: 0), 4),
+      ('room-boy', boy, () => const BoyRoomScreen(time: 0), 4),
       ('meal', girl, () => const MealScreen(1), 4),
       ('drawings', boy, () => const DrawingsScreen(), 4),
       ('prayer', boy, () => const SalahScreen(), 4),
@@ -138,6 +158,7 @@ Future<void> main() async {
       await sound.stop();
       await heard('dua', () => sound.voice('assets/web/dua.mp3'));
       await heard('Sara', () => sound.voice('assets/web/sara/1.mp3'));
+      await heard('English story', () => sound.voice('assets/web/st/0e_g.mp3', from: 1, to: 3));
       await heard('part of a story', () => sound.voice('assets/web/st/11_g.mp3', from: 1, to: 3));
       for (final r in content.reciters) {
         await heard('${r.en}, 112:1', () => sound.reciteAyah(r, 112, 1));

@@ -21,9 +21,9 @@ an answer (sound, motion) to every touch; no more than two touches from opening 
 | Lesson: listen, repeat five times, link, words hide step by step | done | surahs, meanings, reciters |
 | Verse race, three stars | done | road, car, gate |
 | Parents: portion, reciter, lock, world, language, voice | first version | |
-| Hadith (42) with sound and one question | next | texts, 40 recordings, pictures |
+| Hadith (42) with sound and one question; in English its simple words under the Arabic text | done | texts, 40 recordings, pictures, en.js |
 | Adhkar one at a time, five a day | next | texts, recordings |
-| Stories (20) and the Companions (8) | next | texts, pictures, narration |
+| Stories (20) and the Companions (8), Arabic and English; an English page without a recording is silent | done | texts, pictures, narration, en.js |
 | My day: picture routine, weekly chart, goal | next | pictures |
 | Prayer and wudu steps, Ramadan, surah meanings | next | pictures, texts |
 | Drawing and colouring, tracing letters | after | colouring pages |
@@ -54,8 +54,8 @@ Everything is inside the app except the reciter: each surah is downloaded the fi
 the lesson still works by reading and tapping.
 
 ## Size
-Only pictures and sounds that a screen uses are copied (`tool/sync_assets.py` fails if one is missing). Now 4 MB; with every section
-about 55 MB, and about 40 MB if the ten old stories are re-recorded at the new quality.
+Only pictures and sounds that a screen uses are copied (`tool/sync_assets.py` fails if one is missing). On 27 Dec 2026: 78 MB
+of pictures and sounds, 28 MB of them the stories (`st/`), 7 stories and the Companions also in English.
 
 ## Only the owner can settle
 1. Written permission of the reciters (or their publishers) before the app is sold.
