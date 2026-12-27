@@ -34,6 +34,12 @@ workflows:
         script: python3 app/tool/sync_assets.py
       - name: Packages
         script: cd app && flutter pub get
+      - name: Android SDK 37
+        script: |
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" > /dev/null || true
+          ls "$SDK/platforms"
+          test -d "$SDK/platforms/android-37.0"
       - name: Checks before the build
         script: cd app && flutter analyze && flutter test
       - name: The signed bundle
