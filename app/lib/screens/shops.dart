@@ -63,6 +63,67 @@ class _Customer extends StatelessWidget {
   );
 }
 
+/// The finished order goes up to the customer when it is [given].
+class _Served extends StatelessWidget {
+  const _Served({super.key, required this.given, required this.child});
+  final bool given;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => AnimatedSlide(
+    offset: given ? const Offset(-.2, -1.1) : Offset.zero,
+    duration: Duration(milliseconds: given ? 620 : 0),
+    curve: Curves.easeInOut,
+    child: AnimatedOpacity(
+      opacity: given ? 0 : 1,
+      duration: Duration(milliseconds: given ? 620 : 0),
+      curve: Curves.easeInExpo,
+      child: child,
+    ),
+  );
+}
+
+/// The last step of an order: one big button that gives it to the customer, with a picture of what and of whom.
+class GiveButton extends StatelessWidget {
+  const GiveButton({super.key, required this.text, required this.what, required this.who, required this.onTap});
+  final String text, who;
+  final Widget what;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final w = App.of(context).world, h = isShort(context) ? 80.0 : 104.0;
+    return Center(
+      child: Pulse(
+        child: Press(
+          label: text,
+          onTap: onTap,
+          child: Container(
+            height: h,
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: BoxDecoration(
+              color: w.acc,
+              borderRadius: BorderRadius.circular(h * .36),
+              border: Border.all(color: Colors.white, width: 5),
+              boxShadow: [BoxShadow(color: ink.withValues(alpha: .22), blurRadius: 12, offset: const Offset(0, 6))],
+            ),
+            child: Row(
+              children: [
+                SizedBox(width: h * .6, child: what),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: FitText(text, lines: 1, max: h * .38, min: 14, style: (z) => disp(z, h: 1.25)),
+                ),
+                const SizedBox(width: 10),
+                Image.asset(img(who), width: h * .72),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// The shop behind the counter.
 class _Shop extends StatelessWidget {
   const _Shop({required this.picture, required this.child});
@@ -138,7 +199,8 @@ class _IceState extends GameState<IceScreen> {
   late List<String> _order;
   late List<String> _scoops;
   int _done = 1;
-  String _miss = '';
+  String _miss = '', _who = 'g/cat';
+  bool _given = false;
   @override
   (String, String) get title => ('متجر المثلجات', 'Ice cream shop');
   @override
@@ -154,6 +216,8 @@ class _IceState extends GameState<IceScreen> {
     _scoops = r.some([...wanted, ...r.some(scoops.where((x) => !wanted.contains(x)).toList(), max(0, rule('iceO', level) - wanted.length))], 9);
     _done = 1;
     _miss = '';
+    _given = false;
+    _who = score.isEven ? 'g/cat' : 'g/panda';
   }
 
   /// Only what is needed now is on the counter.
@@ -182,21 +246,24 @@ class _IceState extends GameState<IceScreen> {
     }
     app.sound.fx(Fx.drop);
     setState(() => _done++);
-    if (_done < _order.length) return;
-    setState(() => wait = true);
-    later(700, () => right(next: start, pause: 1700));
+  }
+
+  void _give() {
+    setState(() => _given = true);
+    right(next: start, pause: 1700);
   }
 
   @override
   Widget board(BuildContext context, App app) {
     final short = isShort(context), tray = _tray, balls = _order.where(scoops.contains).length;
+    final ready = _done == _order.length;
     return Column(
       children: [
         Expanded(
           flex: 5,
           child: _Customer(
-            who: score.isEven ? 'g/cat' : 'g/panda',
-            happy: _done == _order.length,
+            who: _who,
+            happy: _given,
             wish: Cone(_order, balls: balls),
           ),
         ),
@@ -205,26 +272,38 @@ class _IceState extends GameState<IceScreen> {
           flex: 6,
           child: _Shop(
             picture: 'g/shop',
-            child: Cone(_order.take(_done).toList(), key: ValueKey(score), balls: balls),
+            child: _Served(
+              given: _given,
+              child: Cone(_order.take(_done).toList(), key: ObjectKey(_order), balls: balls),
+            ),
           ),
         ),
         const SizedBox(height: 12),
         SizedBox(
           height: short ? 92 : 130,
-          child: Row(
-            children: [
-              for (final x in tray)
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 5),
-                    child: Shake(
-                      times: x == _miss ? wrongs : 0,
-                      child: PicTile(picture: x, label: app.t(_names[x]!.$1, _names[x]!.$2), onTap: () => _add(x)),
-                    ),
-                  ),
+          child: _given
+              ? null
+              : ready
+              ? GiveButton(
+                  text: app.t(app.store.bg('قدم الطلب', 'قدمي الطلب'), 'Give it'),
+                  what: Cone(_order, balls: balls),
+                  who: _who,
+                  onTap: _give,
+                )
+              : Row(
+                  children: [
+                    for (final x in tray)
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 5),
+                          child: Shake(
+                            times: x == _miss ? wrongs : 0,
+                            child: PicTile(picture: x, label: app.t(_names[x]!.$1, _names[x]!.$2), onTap: () => _add(x)),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
-            ],
-          ),
         ),
       ],
     );
@@ -241,8 +320,8 @@ class _JuiceState extends GameState<JuiceScreen> {
   late Map<String, int> _order;
   late List<String> _tray;
   final _in = <String>[];
-  String _miss = '';
-  bool _mixing = false, _ready = false;
+  String _miss = '', _who = 'g/panda';
+  bool _mixing = false, _ready = false, _given = false;
   @override
   (String, String) get title => ('عصير الفواكه', 'Juice bar');
   @override
@@ -256,7 +335,8 @@ class _JuiceState extends GameState<JuiceScreen> {
     _tray = r.some([..._order.keys, ...r.some(fruits.where((x) => !_order.containsKey(x)).toList(), max(0, rule('juiO', level) - _order.length))], 9);
     _in.clear();
     _miss = '';
-    _mixing = _ready = false;
+    _mixing = _ready = _given = false;
+    _who = score.isOdd ? 'g/cat' : 'g/panda';
   }
 
   int _have(String x) => _in.where((y) => y == x).length;
@@ -288,11 +368,16 @@ class _JuiceState extends GameState<JuiceScreen> {
     later(700, () => app.sound.fx(Fx.splash));
     later(1500, () {
       setState(() {
-        _mixing = false;
+        _mixing = wait = false;
         _ready = true;
       });
-      right(next: start, pause: 1800);
+      app.sound.fx(Fx.pop);
     });
+  }
+
+  void _give() {
+    setState(() => _given = true);
+    right(next: start, pause: 1700);
   }
 
   @override
@@ -307,8 +392,8 @@ class _JuiceState extends GameState<JuiceScreen> {
         Expanded(
           flex: 5,
           child: _Customer(
-            who: score.isOdd ? 'g/cat' : 'g/panda',
-            happy: _ready,
+            who: _who,
+            happy: _given,
             // the order in fruits: each one gets its colour when it is in the blender
             wish: Squares(
               count: list.length,
@@ -331,14 +416,20 @@ class _JuiceState extends GameState<JuiceScreen> {
               duration: const Duration(milliseconds: 400),
               switchInCurve: Curves.elasticOut,
               transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
-              child: _ready ? Image.asset(img('g/drink'), key: const ValueKey('drink')) : Blender(_in, key: ValueKey('blender$score'), mixing: _mixing),
+              child: _ready
+                  ? _Served(key: const ValueKey('drink'), given: _given, child: Image.asset(img('g/drink')))
+                  : Blender(_in, key: ValueKey('blender$score'), mixing: _mixing),
             ),
           ),
         ),
         const SizedBox(height: 12),
         SizedBox(
           height: short ? 92 : 130,
-          child: _full
+          child: _given
+              ? null
+              : _ready
+              ? GiveButton(text: app.t(app.store.bg('قدم العصير', 'قدمي العصير'), 'Give the juice'), what: Image.asset(img('g/drink')), who: _who, onTap: _give)
+              : _full
               ? Center(
                   child: Pulse(
                     on: !_mixing,

@@ -69,9 +69,9 @@ class PinPad extends StatelessWidget {
   }
 }
 
-/// Asks for the parents' code. True when it is right.
+/// Asks for the parents' code. True when it is right, or when the parents go without one.
 Future<bool> askParents(BuildContext context) async {
-  if (App.read(context).store.pin == null) return true;
+  if (!App.read(context).store.asksPin) return true;
   return await showDialog<bool>(context: context, barrierColor: ink.withValues(alpha: .55), builder: (_) => const _PinDialog()) ?? false;
 }
 

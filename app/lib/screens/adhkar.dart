@@ -142,7 +142,8 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                   ),
                 ),
               ),
-              _side('r/pr-1', t('سنن الجمعة', 'Friday'), short, const FridayScreen()),
+              // the sunnahs of Friday are shown on Friday only
+              if (s.isFriday) _side('r/pr-1', t('سنن الجمعة', 'Friday'), short, const FridayScreen()),
             ],
           ),
         ),

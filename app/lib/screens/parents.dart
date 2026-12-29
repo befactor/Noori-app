@@ -8,7 +8,9 @@ import '../core/sound.dart';
 import '../core/theme.dart';
 import 'day.dart' show weekHabits;
 import 'printables.dart';
+import '../widgets/age.dart';
 import '../widgets/fit.dart';
+import '../widgets/gear.dart';
 import '../widgets/kid.dart';
 import '../widgets/pin.dart';
 import 'draw.dart' show artFiles;
@@ -70,9 +72,8 @@ class _ParentsScreenState extends State<ParentsScreen> {
               child: Column(
                 children: [
                   TopBar(
-                    title: at == null
-                        ? (s.parentName.isEmpty ? t('للوالدين', 'For parents') : t('أهلا ${s.parentName}', 'Hello ${s.parentName}'))
-                        : subjects[at].$2,
+                    title: at == null ? t('الإعدادات', 'Settings') : subjects[at].$2,
+                    end: at == null ? Gear(size: isShort(context) ? 44 : 52) : null,
                   ),
                   Expanded(
                     child: AnimatedSwitcher(
@@ -600,6 +601,7 @@ class _ParentsScreenState extends State<ParentsScreen> {
             'This removes all of ${s.nameOf(_leaving!)}\'s progress and drawings from this phone. It can\'t be undone.',
           ),
         ),
+      if (_leaving == null) ...[const Divider(height: 16), AgePick(key: ValueKey(s.currentId), title: t('عمر ${s.name}', '${s.name}\'s age'))],
       _note(t('أضيفوا طفلا آخر من صورة الطفل في الصفحة الرئيسية.', 'Add another child from the picture on the home page.')),
     ];
   }
@@ -621,7 +623,47 @@ class _ParentsScreenState extends State<ParentsScreen> {
     ];
   }
 
+  /// The new code is being written for the first time, after going without one.
+  bool _wantsPin = false;
+
   List<Widget> _code(App app) {
+    final t = app.t, pad = app.store.asksPin || _wantsPin;
+    Widget way(String text, bool on, VoidCallback f) => Expanded(
+      child: Press(
+        label: text,
+        onTap: f,
+        child: Container(
+          height: 50,
+          margin: const EdgeInsets.symmetric(horizontal: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: on ? app.world.acc : app.world.bg1, borderRadius: BorderRadius.circular(18)),
+          child: FittedBox(
+            child: Text(text, style: disp(19, w: FontWeight.w600)),
+          ),
+        ),
+      ),
+    );
+    void turn(bool on) => setState(() {
+      _wantsPin = on;
+      _pin = _first = _pinSays = '';
+      if (!on) app.store.pinOff();
+    });
+    return [
+      Row(children: [way(t('برمز سري', 'With a PIN'), pad, () => pad ? null : turn(true)), way(t('بلا رمز', 'No PIN'), !pad, () => turn(false))]),
+      const SizedBox(height: 10),
+      if (!pad)
+        _note(
+          t(
+            'لا يطلب التطبيق رمزا، فيستطيع الطفل الرجوع وفتح الإعدادات بنفسه.',
+            'The app asks for no PIN, so the child can go back and open the settings alone.',
+          ),
+        ),
+      if (pad) ..._codePad(app),
+    ];
+  }
+
+  List<Widget> _codePad(App app) {
     final t = app.t;
     return [
       Text(
@@ -644,7 +686,8 @@ class _ParentsScreenState extends State<ParentsScreen> {
             _first = v;
           } else if (_first == v) {
             app.store.pin = v;
-            _pinSays = t('تغير الرمز', 'The code was changed');
+            _pinSays = _wantsPin ? t('حفظنا الرمز', 'The code is saved') : t('تغير الرمز', 'The code was changed');
+            _wantsPin = false;
             _first = '';
           } else {
             _pinSays = t('الرمزان مختلفان، جربوا من جديد', 'They differ, try again');

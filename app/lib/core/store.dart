@@ -89,6 +89,10 @@ class AppStore extends ChangeNotifier {
     _save();
   }
 
+  /// The parents go without a code; kept as in the web app. Null: not asked yet.
+  void pinOff() => pin = 'off';
+  bool get asksPin => pin != null && pin != 'off';
+
   /// A parent agreed to the microphone for checking a recitation.
   bool get mic => _g['mic'] == true;
   set mic(bool v) {
@@ -879,14 +883,8 @@ class AppStore extends ChangeNotifier {
     _save();
   }
 
-  /// Children who do not read yet race by listening; anyone can change it.
-  bool get listens => _c['rmode'] == null ? age < 6 : _c['rmode'] == 'l';
-  set listens(bool v) {
-    _c['rmode'] = v ? 'l' : 'r';
-    _save();
-  }
-
-  void raceWon(int id) {
+  /// The third star: the whole surah said from memory. The field is the one of the old verse race.
+  void thirdStar(int id) {
     _map(_map(_c, 'sst'), '$id')['r'] = 1;
     _map(_c, 'rv')[('$id')] = today;
     _stars(id);

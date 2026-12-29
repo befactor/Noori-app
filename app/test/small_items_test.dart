@@ -10,7 +10,6 @@ import 'package:rabee/screens/day.dart';
 import 'package:rabee/screens/draw.dart';
 import 'package:rabee/screens/parents.dart';
 import 'package:rabee/screens/printables.dart';
-import 'package:rabee/screens/race.dart';
 import 'package:rabee/widgets/timed.dart';
 
 import 'helpers.dart';
@@ -45,22 +44,6 @@ void main() {
           await t.pump();
         }
         expect(printed!.$1, greaterThan(20000));
-        await t.pump(const Duration(seconds: 1));
-        await open(
-          t,
-          s,
-          Scaffold(
-            body: Builder(
-              builder: (c) => Center(
-                child: SingleChildScrollView(
-                  child: RaceEnd(won: true, medal: 3, onMap: () {}, onAgain: () {}, onPaper: paperOf(c, content.surah(112))),
-                ),
-              ),
-            ),
-          ),
-          size: size,
-        );
-        expect(find.text(lang == 'ar' ? 'شهادتي' : 'My certificate'), findsOneWidget);
         await close(t);
       });
       testWidgets('$name $lang weekly chart', (t) async {

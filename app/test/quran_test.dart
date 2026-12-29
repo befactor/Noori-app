@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rabee/core/facts.dart';
@@ -199,10 +201,19 @@ void main() {
       await tap(t, 'قلتها صحيحة');
     }
     expect(find.textContaining('سمعت 4 آيات، وأعدت ما نسيته'), findsOneWidget);
-    expect(t.widget<Stars>(find.byType(Stars)).n, 2);
-    expect((s.memorized(112), s.reviewed(112)), (true, true));
+    expect(t.widget<Stars>(find.byType(Stars)).n, 3); // the third star of the surah: at most two repeats
+    expect((s.memorized(112), s.reviewed(112), s.stars(112)), (true, true, 3));
     await tap(t, 'آية 4');
     expect(find.text('قل الآية 4 من حفظك'), findsOneWidget);
+    await close(t);
+    // three repeats: a review, without the star
+    s.finishSurah(108);
+    await open(t, s, SelfScreen(surah: content.surah(108), from: 0, to: 2));
+    for (final x in ['أعيدها', 'أعيدها', 'أعيدها', 'قلتها صحيحة', 'قلتها صحيحة', 'قلتها صحيحة']) {
+      await tap(t, 'قلتها، أرني الآية');
+      await tap(t, x);
+    }
+    expect((s.reviewed(108), s.stars(108)), (true, 2));
     await close(t);
     // from the lesson, the part is the ayah that is being learned
     await open(t, s, LessonScreen(surah: nas));
@@ -240,7 +251,7 @@ void main() {
     final s = newStore();
     await open(t, s, LessonScreen(surah: nas));
     await tap(t, 'عن السورة');
-    expect(find.bySemanticsLabel('استمع'), findsNothing); // the teacher has not recorded it yet
+    expect(find.bySemanticsLabel('استمع'), findsOneWidget);
     expect(lesson(t).paused, isTrue);
     await tap(t, 'معاني الكلمات');
     expect(find.byType(MeaningScreen), findsOneWidget);
@@ -249,11 +260,14 @@ void main() {
     await close(t);
   });
 
-  test('the meaning is heard once the teacher has recorded it', () {
+  test('the meaning of every surah is recorded, word for word', () {
     final s = newStore(), c = readContent(), teacher = Teacher(c, SilentSound(), s);
-    expect(teacher.hears(aboutLine(nas)), isFalse);
-    c.sara[aboutLine(nas)] = 999;
-    expect(teacher.hears(aboutLine(nas)), isTrue);
+    expect(c.surahs.length, 38);
+    expect([for (final q in c.surahs) c.sara[aboutLine(q)]]..sort(), [for (var i = 342; i < 380; i++) i]);
+    expect(c.surahs.every((q) => teacher.hears(aboutLine(q))), isTrue);
+    for (var i = 342; i < 380; i++) {
+      expect(File('assets/web/sara/$i.mp3').lengthSync(), greaterThan(8000), reason: '$i');
+    }
   });
 
   testWidgets('the whole text of hadith 14 opens with the parents\' code', (t) async {

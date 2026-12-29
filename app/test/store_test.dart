@@ -1,11 +1,9 @@
-import 'package:rabee/screens/setup.dart';
+import 'package:rabee/widgets/age.dart';
 
 import 'dart:convert';
-import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rabee/core/content.dart';
-import 'package:rabee/core/race.dart';
 import 'package:rabee/core/reminders.dart';
 import 'package:rabee/core/store.dart';
 
@@ -106,7 +104,7 @@ void main() {
     expect(s.playOpen, true);
   });
 
-  test('stars: listened, memorized, race', () {
+  test('stars: listened, memorized, said from memory', () {
     final s = newStore();
     s.keepPlace(112, heard: false);
     expect(s.stars(112), 0);
@@ -114,33 +112,9 @@ void main() {
     expect(s.stars(112), 1);
     s.finishSurah(112);
     expect(s.stars(112), 2);
-    s.raceWon(112);
+    s.thirdStar(112);
     expect(s.stars(112), 3);
     expect(s.next(content)!.id, 1);
-  });
-
-  test('the race can be finished on every surah and options always hold the right word', () {
-    for (final surah in content.surahs) {
-      final r = Race(surah, content.surahs, age: 6, random: Random(surah.id));
-      while (!r.over) {
-        expect(r.options.toSet().length, r.options.length);
-        expect(r.options.length, 3);
-        expect(r.options.contains(r.words[r.at].$1), true);
-        expect(r.pick(r.words[r.at].$1), true);
-      }
-      expect(r.won, true);
-    }
-  });
-
-  test('race mistakes lower the medal', () {
-    final r = Race(content.surah(112), content.surahs, age: 6, random: Random(1));
-    for (var i = 0; i < 3; i++) {
-      expect(r.pick(r.options.firstWhere((o) => bare(o) != bare(r.words[r.at].$1))), false);
-    }
-    while (!r.over) {
-      r.pick(r.words[r.at].$1);
-    }
-    expect((r.won, r.medal), (false, 2));
   });
 
   test('time for play: counted, over, and a little more from a parent', () {
@@ -214,12 +188,12 @@ void main() {
     expect((s.reward, s.rewardDue, s.rewardWaits), (null, true, null));
   });
 
-  test('a typed age is from 2 to 15, with any digits', () {
+  test('a typed age is from 2 to 18, with any digits', () {
     expect(
       [
-        for (final x in ['1', '2', '15', '16', '١٢', '', 'a']) readAge(x),
+        for (final x in ['1', '2', '18', '19', '١٢', '', 'a']) readAge(x),
       ],
-      [null, 2, 15, null, 12, null, null],
+      [null, 2, 18, null, 12, null, null],
     );
   });
 

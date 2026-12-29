@@ -89,7 +89,7 @@ Future<void> main() async {
       ..duaHeard();
     for (final id in [1, 114, 113]) {
       s.finishSurah(id);
-      s.raceWon(id);
+      s.thirdStar(id);
     }
     s.openToday(true);
     Room(s).on = {'d': '2', 'h': '4', 's': '2'};

@@ -14,7 +14,7 @@ import '../widgets/kid.dart';
 import '../widgets/pin.dart';
 import '../widgets/quran.dart';
 import 'hadith.dart';
-import 'race.dart';
+import 'certificate.dart';
 import 'recite.dart';
 import 'self_check.dart';
 import 'surah.dart';
@@ -663,10 +663,10 @@ class _DoneState extends State<_Done> {
           SizedBox(
             width: double.infinity,
             child: BigButton(
-              text: t('سباق الآيات', 'Verse race'),
-              sub: t(s.bg('اربح النجمة الثالثة', 'اربحي النجمة الثالثة'), 'Win the third star'),
-              picture: 'r/ui-flag',
-              onTap: () => Navigator.pushReplacement(context, rise<void>(raceOf(app, widget.surah))),
+              text: t(s.bg('اختبر نفسك', 'اختبري نفسك'), 'Test yourself'),
+              sub: s.stars(widget.surah.id) < 3 ? t(s.bg('اربح النجمة الثالثة', 'اربحي النجمة الثالثة'), 'Win the third star') : null,
+              picture: 'r/ui-star',
+              onTap: () => Navigator.push(context, rise<void>(SelfScreen(surah: widget.surah, from: 0, to: widget.surah.verses.length - 1))),
             ),
           ),
           const SizedBox(height: 8),
@@ -685,12 +685,12 @@ class _DoneState extends State<_Done> {
               ),
               Expanded(
                 child: ActionTile(
-                  picture: 'r/ui-hand',
-                  text: t('أسمع لنفسي بالأزرار', 'Check myself'),
+                  picture: 'n/badge-medal',
+                  text: t('شهادتي', 'My certificate'),
                   wide: true,
                   height: isShort(context) ? 50 : 62,
                   color: const Color(0xFFFFF1CC),
-                  onTap: () => Navigator.push(context, rise<void>(SelfScreen(surah: widget.surah, from: 0, to: widget.surah.verses.length - 1))),
+                  onTap: paperOf(context, widget.surah),
                 ),
               ),
             ],

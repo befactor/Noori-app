@@ -9,6 +9,7 @@ import '../core/theme.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
 import '../widgets/quran.dart';
+import 'certificate.dart' show paperOf;
 import 'lesson.dart' show fitAyahs;
 
 /// The child recites a hidden ayah, looks at it, and says whether it was right. It needs no microphone and no internet.
@@ -84,7 +85,11 @@ class _SelfScreenState extends State<SelfScreen> {
       _open = false;
     });
     if (!_over) return;
-    if (_count == widget.surah.verses.length) _app.store.review(widget.surah.id);
+    final id = widget.surah.id;
+    if (_count == widget.surah.verses.length && _app.store.memorized(id)) {
+      // passed, as in the web app: at most two ayahs had to be repeated
+      _again <= 2 ? _app.store.thirdStar(id) : _app.store.review(id);
+    }
     _app.sound.fx(Fx.clap);
     _app.teacher.praise();
   }
@@ -232,12 +237,16 @@ class _SelfScreenState extends State<SelfScreen> {
 
   List<Widget> _end(App app, bool short) {
     final t = app.t, s = app.store, n = _count;
+    // the whole of a memorized surah: the stars are those of the surah, and its certificate is here
+    final whole = n == widget.surah.verses.length && s.memorized(widget.surah.id), paper = whole ? paperOf(context, widget.surah) : null;
     final what = n == 1
         ? 'الآية'
         : n == 2
         ? 'آيتين'
         : ayahCount(s, n);
-    final stars = _again == 0
+    final stars = whole
+        ? s.stars(widget.surah.id)
+        : _again == 0
         ? 3
         : _again <= n / 2
         ? 2
@@ -272,13 +281,30 @@ class _SelfScreenState extends State<SelfScreen> {
           spacing: 8,
           children: [
             BigButton(text: t('إلى الدرس', 'To the lesson'), picture: 'r/ui-play', height: short ? 60 : 76, onTap: () => Navigator.pop(context)),
-            BigButton(
-              text: t(s.bg('أعد التسميع', 'أعيدي التسميع'), 'Again'),
-              picture: 'r/ui-repeat',
-              height: short ? 52 : 60,
-              color: const Color(0xFFE6EEF5),
-              textColor: ink,
-              onTap: () => setState(_reset),
+            Row(
+              spacing: 8,
+              children: [
+                Expanded(
+                  child: ActionTile(
+                    picture: 'r/ui-repeat',
+                    text: t(s.bg('أعد التسميع', 'أعيدي التسميع'), 'Again'),
+                    wide: true,
+                    height: short ? 52 : 62,
+                    onTap: () => setState(_reset),
+                  ),
+                ),
+                if (paper != null)
+                  Expanded(
+                    child: ActionTile(
+                      picture: 'n/badge-medal',
+                      text: t('شهادتي', 'My certificate'),
+                      wide: true,
+                      height: short ? 52 : 62,
+                      color: const Color(0xFFFFF1CC),
+                      onTap: paper,
+                    ),
+                  ),
+              ],
             ),
           ],
         ),

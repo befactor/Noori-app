@@ -8,7 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rabee/core/art.dart';
 import 'package:rabee/core/content.dart';
-import 'package:rabee/core/race.dart';
 import 'package:rabee/core/sound.dart';
 import 'package:rabee/core/store.dart';
 import 'package:rabee/main.dart';
@@ -36,7 +35,7 @@ import 'package:rabee/screens/own.dart';
 import 'package:rabee/screens/parents.dart';
 import 'package:rabee/screens/play.dart';
 import 'package:rabee/screens/printables.dart';
-import 'package:rabee/screens/race.dart';
+import 'package:rabee/screens/self_check.dart';
 import 'package:rabee/screens/setup.dart';
 import 'package:rabee/screens/start.dart';
 import 'package:rabee/screens/stickers.dart';
@@ -134,8 +133,8 @@ void main() {
       s.finishSurah(id);
     }
     s
-      ..raceWon(1)
-      ..raceWon(114)
+      ..thirdStar(1)
+      ..thirdStar(114)
       ..keepPlace(112, heard: true, ayah: 1);
     return s;
   }
@@ -213,63 +212,22 @@ void main() {
           await picture(t, n('08-done'));
           await close(t);
         });
-        testWidgets('race', (t) async {
-          final r = Race(content.surah(112), content.surahs, age: 6, random: Random(5));
-          await open(t, size, busy(lang: lang), RaceScreen(surah: content.surah(112), race: r));
-          for (var i = 0; i < 6; i++) {
-            await t.tap(find.byKey(ValueKey('${r.at}-${r.words[r.at].$1}')));
-            await t.pump(const Duration(milliseconds: 100));
-          }
-          await t.pump(const Duration(seconds: 1));
+        testWidgets('test yourself, the third star and the certificate', (t) async {
+          final s = busy(lang: lang)..finishSurah(108);
+          await open(t, size, s, SelfScreen(surah: content.surah(108), from: 0, to: 2));
           fits(t);
-          await picture(t, n('09-race'));
-          while (!r.over) {
-            await t.tap(find.byKey(ValueKey('${r.at}-${r.words[r.at].$1}')));
-            await t.pump(const Duration(milliseconds: 100));
+          expect(s.stars(108), 2);
+          for (var i = 0; i < 3; i++) {
+            await t.tap(find.text(lang == 'ar' ? 'قلتها، أرني الآية' : 'I said it, show me'));
+            await t.pump(const Duration(milliseconds: 400));
+            await t.tap(find.text(lang == 'ar' ? 'قلتها صحيحة' : 'I was right'));
+            await t.pump(const Duration(milliseconds: 400));
           }
+          expect(s.stars(108), 3);
+          expect(find.text(lang == 'ar' ? 'شهادتي' : 'My certificate'), findsOneWidget);
           await t.pump(const Duration(milliseconds: 1300));
           fits(t);
-          await picture(t, n('10-race-end'));
-          await close(t);
-        });
-        testWidgets('listening race', (t) async {
-          final s = busy(lang: lang)..setChild(age: 5), x = content.surah(112);
-          s.keepPlace(112, heard: true, ayah: 2);
-          await open(t, size, s, ListenRaceScreen(surah: x));
-          fits(t);
-          for (var i = 0; i < 6; i++) {
-            final r = t.state<ListenRaceState>(find.byType(ListenRaceScreen)).race;
-            await t.pump(const Duration(seconds: 3));
-            if (!r.step.find) {
-              if (i == 0) await picture(t, n('11-listen'));
-              fits(t);
-              final hand = await t.startGesture(t.getCenter(find.bySemanticsLabel(lang == 'ar' ? 'اضغط مطولا وكرر الآية' : 'Hold and repeat the ayah').first));
-              await t.pump(const Duration(milliseconds: 600));
-              expect(r.at, i);
-              await t.pump(const Duration(seconds: 2));
-              await hand.up();
-            } else {
-              for (var k = 0; k < 12; k++) {
-                await t.pump(const Duration(seconds: 1));
-              }
-              fits(t);
-              if (i == 1) {
-                await picture(t, n('12-lanterns'));
-                await t.tap(find.byKey(ValueKey('lamp${(r.options.indexOf(r.step.ayah) + 1) % 3}')));
-                expect(r.mistakes, 1);
-                for (var k = 0; k < 14; k++) {
-                  await t.pump(const Duration(seconds: 1));
-                }
-              }
-              await t.tap(find.byKey(ValueKey('lamp${r.options.indexOf(r.step.ayah)}')));
-            }
-            expect(r.at, i + 1);
-            await t.pump(const Duration(milliseconds: 1100));
-          }
-          expect(s.stars(112), 2);
-          fits(t);
-          await t.pump(const Duration(seconds: 1));
-          await picture(t, n('13-listen-end'));
+          await picture(t, n('09-self-end'));
           await close(t);
         });
         testWidgets('hadith', (t) async {
@@ -997,10 +955,18 @@ void main() {
     }
     expect(find.byType(SetupScreen), findsOneWidget);
     await t.enterText(find.byType(TextField).first, 'سالم');
+    expect(find.byKey(const ValueKey('age')), findsNothing);
+    await t.tap(find.text('مخصص'));
+    await t.pump(const Duration(milliseconds: 300));
     await t.enterText(find.byKey(const ValueKey('age')), '12');
     expect(s.age, 12);
-    await t.enterText(find.byKey(const ValueKey('age')), '1');
-    expect(s.age, 12);
+    // not an age for this app: it is said, and the page does not go on
+    await t.enterText(find.byKey(const ValueKey('age')), '19');
+    await t.pump();
+    expect((s.age, find.text('اكتب عمرا من 2 إلى 18').evaluate().length), (12, 1));
+    await t.tap(find.text('التالي'));
+    await t.pump(const Duration(milliseconds: 600));
+    expect(find.text('مخصص'), findsOneWidget);
     await t.tap(find.text('6'));
     await t.pump();
     expect(s.age, 6);

@@ -6,6 +6,7 @@ import '../core/app.dart';
 import '../core/content.dart';
 import '../core/theme.dart';
 import '../widgets/fit.dart';
+import '../widgets/gear.dart';
 import '../widgets/kid.dart';
 import '../widgets/pin.dart';
 import 'adhkar.dart';
@@ -248,9 +249,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
           if (s.streak > 0) ...[const SizedBox(width: 6), chip('r/ui-flame', s.num(s.streak), t('أيام متتالية', 'Days in a row'))],
           const Spacer(),
-          RoundPic(
-            picture: 'n/ic-parents',
-            label: t('الوالدان', 'Parents'),
+          SettingsButton(
             onTap: () async {
               if (await askParents(context) && mounted) _open(const ParentsScreen());
             },

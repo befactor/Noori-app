@@ -150,6 +150,20 @@ class ShapePainter extends CustomPainter {
   bool shouldRepaint(ShapePainter old) => old.shape != shape;
 }
 
+/// The colours of the questions; the yellow is a little lighter, so that nobody takes it for the orange.
+Color balloonTint(int i) => i == 1 ? const Color(0xFFFFE03A) : Color(quizColors[i].$1);
+
+/// Paints the red balloon in one exact colour: its middle tone becomes [c], its shine stays white and its shade darker.
+ColorFilter balloonColor(Color c) {
+  const mid = .56;
+  List<double> row(double v) {
+    final a = (1 - v) / (1 - mid) * .8;
+    return [.299 * a, .587 * a, .114 * a, 0, (v - a * mid) * 255];
+  }
+
+  return ColorFilter.matrix([...row(c.r), ...row(c.g), ...row(c.b), 0, 0, 0, 1, 0]);
+}
+
 /// A round white sign with a coloured edge that carries a choice.
 class Sign extends StatelessWidget {
   const Sign({super.key, required this.child, this.edge = const Color(0xFFFFCA48), this.pad = .13});
@@ -300,28 +314,30 @@ class _BalloonsState extends QuizState<BalloonsScreen> with SingleTickerProvider
           fit: StackFit.expand,
           children: [
             ColorFiltered(
-              colorFilter: hueShift(hue),
+              // asked for a colour, the balloon itself has it
+              colorFilter: q.kind == Quiz.color ? balloonColor(balloonTint(x)) : hueShift(hue),
               child: Image.asset(img('g/balloon'), fit: BoxFit.fill),
             ),
-            Align(
-              alignment: const Alignment(0, -.35),
-              child: FractionallySizedBox(
-                heightFactor: .6,
-                child: q.kind.index < 3
-                    ? FittedBox(
-                        child: Text(
-                          label(x),
-                          style: disp(60, color: Colors.white, h: 1.3).copyWith(
-                            shadows: [Shadow(color: ink.withValues(alpha: .45), blurRadius: 6, offset: const Offset(0, 2))],
+            if (q.kind != Quiz.color)
+              Align(
+                alignment: const Alignment(0, -.35),
+                child: FractionallySizedBox(
+                  heightFactor: .6,
+                  child: q.kind.index < 3
+                      ? FittedBox(
+                          child: Text(
+                            label(x),
+                            style: disp(60, color: Colors.white, h: 1.3).copyWith(
+                              shadows: [Shadow(color: ink.withValues(alpha: .45), blurRadius: 6, offset: const Offset(0, 2))],
+                            ),
                           ),
+                        )
+                      : AspectRatio(
+                          aspectRatio: 1,
+                          child: Sign(edge: Colors.white, pad: .04, child: choice(x)),
                         ),
-                      )
-                    : AspectRatio(
-                        aspectRatio: 1,
-                        child: Sign(edge: Colors.white, pad: .04, child: choice(x)),
-                      ),
+                ),
               ),
-            ),
           ],
         ),
       ),
