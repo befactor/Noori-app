@@ -36,6 +36,8 @@ const o = await p.evaluate(async () => {
     ramadan: { days: RMD.DAYS, routine: RMD.RD.map(x => [x[0], x[1], x[2], x[4], x[5]]), eid: RMD.ES.map(x => [x[0], x[1], x[2], x[3], x[5], x[6]]) },
     names: RADD.names, after: RADD.after, friday: RADD.friday,
     // picture 1-8, name, English, what is said, times
+    // the sticker album: families, achievements, how long, scenes with the pictures that suit them, sizes, paper colours; a picture and a word for each letter
+    stickers: window.STK, letters: { ar: LPIC.LA, en: LPIC.LE },
     salah: SALAH.ST, salahFull: Object.fromEntries([2, 3, 4].map(n => [n, SALAH.build(n)])),
   };
 });
