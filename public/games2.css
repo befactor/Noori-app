@@ -722,3 +722,6 @@
 .gm-swish img:nth-child(3){animation-delay:.06s}
 }
 @keyframes gm-fan{from{transform:rotate(-5deg)}to{transform:rotate(6deg) translateY(-4px)}}
+
+/* the last step of an order: one big button, as well as dragging the glass to the customer */
+.g2-tray .al-give{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:76px;font-size:22px;animation:alGive 1.3s ease-in-out infinite}.al-give img{width:52px;height:52px;object-fit:contain}@keyframes alGive{50%{transform:scale(1.035)}}
