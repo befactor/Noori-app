@@ -123,3 +123,8 @@ body.sl-one #app .sh .sl-d{margin:0;padding:8px 12px}body.sl-one #app .sh .sl-d.
 .dc-p.rugl::before{bottom:10%!important}.dc-p.rugl{margin-bottom:-2%}
 #app .dc-o button,#app .dc-s button{min-width:0!important}
 @media(max-height:560px){#app .gr-s.dcv .gr-say{display:none}#app .dc-o button{min-height:40px}#app .dc-o{gap:4px}}
+
+/* the girl's day, in the same steps */
+.bo-win.g{left:76%;top:1%;width:23%;height:34%}
+/* the teaching game of wudu and prayer: numbered, one under the other */
+.sl-l{display:grid;gap:8px;padding:10px}.sl-st{display:grid;grid-template-columns:30px 54px 1fr;align-items:center;gap:10px;border:0;border-radius:18px;background:#E4F6F4;color:var(--n-ink);font:inherit;text-align:start;padding:6px 10px;min-height:64px;cursor:pointer}.sl-st em{width:28px;height:28px;border-radius:50%;background:#1F6B86;color:#fff;font:700 15px/28px var(--body);text-align:center}.sl-st>img{width:54px;height:54px;object-fit:contain}.sl-st b{display:block;font-size:16.5px;line-height:1.35}.sl-st small{display:block;color:#40606b;font-size:12.5px}.sl-st:first-child{background:#FFF1C9}

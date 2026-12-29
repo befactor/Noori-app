@@ -5,7 +5,7 @@
 'use strict';
 const HAVE=new Set((window.RB_HAVE||'').split(' ')),RM=window.ROOM,K=window.DAY&&DAY.K;if(!RM||!K)return;
 const RV={takbir:'الله أكبر',tasmi:'سمع الله لمن حمده',
- pray0:'حان وقت الصلاة، هيا نتوضأ',pray1:'نلبس ثوب الصلاة',pray2:'هيا نصلي',
+ pray0:'هيا نصلي',
  meal0:'نغسل اليدين بالصابون',meal0b:'نجفف اليدين بالمنشفة',meal1:'نقول بسم الله',meal2:'نأكل لقمة لقمة',meal3:'الحمد لله',
  teeth0:'ننظف الأسنان بالفرشاة',teeth1:'نتمضمض بالماء',
  sleep0:'نقول دعاء النوم',sleep1:'نطفئ المصباح',sleep2:'تصبحون على خير',
