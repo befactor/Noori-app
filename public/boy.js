@@ -3,7 +3,7 @@
    ones of day.js and play.js; here are the page, the boy himself, and what only his day has. Pictures: img/r/bo-*, br-*. */
 (function(){
 'use strict';
-const {act}=window.RB,{HAVE}=window.RB2,RM=window.ROOM,{X,st,R,im,ho}=RM,K=window.DAY.K,{dy,head,scene,say,talk,big,mouth,bub,tray,it,bigB,drags,rub,bar,win,did,INIT}=K,GV='.webp?v=1';
+const {act}=window.RB,{HAVE}=window.RB2,RM=window.ROOM,{X,st,R,im,ho}=RM,K=window.DAY.K,{dy,head,scene,say,talk,big,mouth,bub,tray,it,bigB,drags,rub,bar,win,did,INIT}=K,GV='.webp?v=2';
 const NM={t:{1:['قميص البيجاما','Pyjama top'],2:['الثوب الأبيض','White thobe'],3:['قميص المدرسة','School shirt'],4:['قميص الرياضة','Sports shirt'],5:['كنزة برتقالية','Orange hoodie'],6:['معطف الشتاء','Winter jacket'],7:['قميص السباحة','Swim shirt'],8:['قميص العيد','Eid shirt']},
  b:{1:['بنطال البيجاما','Pyjama trousers'],3:['بنطال المدرسة','School trousers'],4:['بنطال الرياضة','Sports trousers'],5:['بنطال جينز','Jeans'],6:['بنطال دافئ','Warm trousers'],7:['سروال السباحة','Swim shorts'],8:['بنطال العيد','Eid trousers']},
  s:{1:['خف البيت','Slippers'],2:['صندل','Sandals'],3:['حذاء المدرسة','School shoes'],4:['حذاء الملعب','Football shoes'],5:['حذاء رياضي','Trainers'],6:['حذاء الشتاء','Winter boots'],7:['شبشب البحر','Flip-flops'],8:['حذاء بني','Brown shoes']},
