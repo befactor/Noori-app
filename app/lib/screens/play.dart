@@ -726,7 +726,7 @@ class _WuduState extends GameState<WuduScreen> {
       wrong(speak: false);
       return hear();
     }
-    app.sound.fx(Fx.splash);
+    app.sound.fx(Fx.water);
     setState(() {
       score++;
       wait = true;

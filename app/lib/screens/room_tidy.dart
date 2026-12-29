@@ -45,7 +45,7 @@ class _TidyState extends PlayState<TidyScreen> {
   @override
   String? get line => 'closet';
   @override
-  int get time => boy ? 1 : 4;
+  int get time => 1;
   @override
   String get title => t('أرتب الخزانة والألعاب', 'Tidy the wardrobe and toys');
 
@@ -148,7 +148,7 @@ class _TidyState extends PlayState<TidyScreen> {
     talk([t('أحسنت!', 'Well done!'), t('مكانها صحيح!', 'That is the right place!'), t('ما شاء الله، غرفة مرتبة!', 'Masha Allah, a tidy room!')][n % 3]);
     if (_rest.isNotEmpty) return;
     later(800, () {
-      // in the evening she is ready for bed
+      // what she had on is in the wardrobe now
       if (!boy) room.on = {'y': '1', if (room.on['r'] != null) 'r': room.on['r']!};
       win();
     });

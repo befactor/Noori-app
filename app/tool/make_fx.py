@@ -18,7 +18,7 @@ def save(name, sec, f):
         w.writeframes(b''.join(struct.pack('<h', int(v / m * GAIN[name] * 32767 * min(1, (n - i) / fade))) for i, v in enumerate(x)))
 
 
-GAIN = dict(tap=.35, pop=.55, ok=.5, no=.4, clap=.6, drop=.55, knock=.6, chirp=.4, splash=.45)
+GAIN = dict(tap=.35, pop=.55, ok=.5, no=.4, clap=.6, drop=.55, knock=.6, chirp=.4, splash=.45, water=.42, brush=.4, soap=.4)
 
 
 def bubble(t, f0, f1, d):  # a water-drop: a tone that slides quickly and dies out
@@ -56,4 +56,35 @@ def splash(t):
 
 
 save('splash', .6, splash)
+
+
+def hiss(t0, d, v, f0, f1):  # a breath of noise around a tone that slides, dying out
+    s = [0.0, 0.0]
+
+    def at(t):
+        t -= t0
+        if t < 0 or t > d:
+            return 0
+        k = 2 * math.sin(math.pi * f0 * (f1 / f0) ** (t / d) / R)
+        s[0] += k * s[1]
+        s[1] += k * (random.uniform(-1, 1) - s[0] - s[1] / 1.2)
+        return s[1] * v * .003 ** (t / d) * min(1, t / .004)
+
+    return at
+
+
+def drip(t0, d, v, f):  # a small bubble that pops
+    return lambda t: v * math.sin(2 * math.pi * f * (t - t0) * (1 + .35 * (t - t0) / d)) * .01 ** ((t - t0) / d) * min(1, (t - t0) / .003) if 0 <= t - t0 <= d else 0
+
+
+def mix(l):
+    return lambda t: sum(f(t) for f in l)
+
+
+# running water: a soft stream with small bubbles; a brush: quick strokes to and fro; soap: foam and bubbles that pop
+save('water', .92, mix([hiss(i * .085, .19, .1 + random.random() * .05, 700 + random.random() * 900, 900 + random.random() * 1300) for i in range(9)]
+                       + [drip(.04 + i * .11 + random.random() * .05, .07, .06, 480 + random.random() * 520) for i in range(7)]))
+save('brush', .45, mix([hiss(i * .11, .085, .2, 5200 if i % 2 else 3300, 3400 if i % 2 else 5400) for i in range(4)]))
+save('soap', .62, mix([hiss(0, .3, .07, 2600, 4200), hiss(.26, .3, .06, 4000, 2500)]
+                      + [drip(.05 + i * .09 + random.random() * .04, .045, .07, 900 + random.random() * 900) for i in range(6)]))
 print(sorted(p.name for p in out.iterdir()))

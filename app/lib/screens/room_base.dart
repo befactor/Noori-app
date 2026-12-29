@@ -14,7 +14,7 @@ import '../widgets/hand.dart';
 import '../widgets/kid.dart';
 import 'play.dart' show gameRandom;
 import 'room.dart';
-import 'room_boy.dart' show boyStepView;
+import 'room_boy.dart' show stepAfter;
 import 'room_play.dart' show GiftBoxScreen;
 
 /// A thing in the tray below the scene: it is dragged onto the scene, or only touched and goes there by itself.
@@ -112,6 +112,9 @@ abstract class PlayState<T extends StatefulWidget> extends State<T> {
   Widget? get tray => null;
   double trayHeight(bool short) => short ? 96 : 128;
   Rub? get rub => null;
+
+  /// What is heard while rubbing.
+  Fx get rubFx => Fx.splash;
 
   /// The thing has arrived, at [at] of the scene.
   void use(String thing, Offset at) {}
@@ -503,7 +506,7 @@ abstract class PlayState<T extends StatefulWidget> extends State<T> {
       _tool = p;
       if ((p - at).distance < rb.radius * z.width) _rubbed += min(d / z.width, .11);
     });
-    if ((_rubbed * 2).floor() > (before * 2).floor()) app.sound.fx(Fx.splash);
+    if ((_rubbed * 2).floor() > (before * 2).floor()) app.sound.fx(rubFx);
     rubbing((_rubbed / rb.need).clamp(0, 1));
     if (before < rb.need && _rubbed >= rb.need) rubDone();
   }
@@ -621,7 +624,7 @@ abstract class PlayState<T extends StatefulWidget> extends State<T> {
   }
 
   Widget _end(bool short) {
-    final gift = !boy && room.todayPlay.$1 == id && room.giftDue, nextStep = boy ? boyStepView(room, id) : null, h = short ? 48.0 : 58.0;
+    final gift = !boy && room.todayPlay.$1 == id && room.giftDue, nextStep = stepAfter(room, id, Room.now), h = short ? 48.0 : 58.0;
     return Panel(
       padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
       child: Column(
@@ -653,7 +656,7 @@ abstract class PlayState<T extends StatefulWidget> extends State<T> {
             TapHint(
               child: BigButton(
                 text: t(nextStep.$3, nextStep.$4),
-                picture: nextStep.$2[0] == 'B' ? 'r/hb-clothes' : nextStep.$2,
+                picture: nextStep.$2.contains('/') ? nextStep.$2 : 'r/hb-clothes',
                 height: short ? 54 : 66,
                 onTap: () => Navigator.pop(context, nextStep.$1),
               ),

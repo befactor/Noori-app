@@ -9,7 +9,6 @@ import '../widgets/kid.dart';
 import '../widgets/timed.dart';
 import 'levels.dart';
 import 'play.dart';
-import 'room.dart';
 import 'room_boy.dart';
 import 'salah.dart';
 import 'shops.dart';
@@ -23,7 +22,7 @@ final webGames = <(String, String, String, String, Widget Function())>[
 ];
 
 final roomGame = ('room', 'غرفتي', 'My room', 'r/gr-closet', () => const RoomScreen() as Widget);
-final boyRoomGame = ('room', 'غرفتي', 'My room', 'r/bo-closet', () => const BoyRoomScreen() as Widget);
+final boyRoomGame = ('room', 'غرفتي', 'My room', 'r/bo-closet', () => const RoomScreen() as Widget);
 
 /// key, Arabic, English, picture, the game.
 final gameList = <(String, String, String, String, Widget Function())>[
@@ -36,7 +35,7 @@ final gameList = <(String, String, String, String, Widget Function())>[
   ('pairs', 'الأزواج', 'Matching pairs', 'n/ic-game-pairs', () => const PairsScreen()),
   ('count', 'كم العدد؟', 'How many?', 'n/ic-game-count', () => const CountScreen()),
   ('wudu', 'خطوات الوضوء', 'Wudu steps', 'n/ic-game-wudu', () => const WuduScreen()),
-  ('pray', 'أتعلم الصلاة', 'I learn to pray', 'r/rt-pray', () => const SalahScreen()),
+  ('pray', 'أتعلم الوضوء والصلاة', 'I learn wudu and prayer', 'r/rt-pray', () => const SalahScreen()),
   ('odd', 'المختلف', 'Odd one out', 'n/ic-game-odd', () => const OddScreen()),
   ('next', 'ماذا بعد؟', 'What comes next?', 'n/ic-game-next', () => const NextScreen()),
   ('seq', 'تذكر الترتيب', 'Remember the order', 'n/ic-game-seq', () => const OrderScreen()),

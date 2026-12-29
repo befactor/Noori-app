@@ -40,7 +40,8 @@ class _WebGameState extends State<WebGameScreen> {
       final url = await _files.open('${widget.game}/index.html', {
         'l': s.lang,
         'p': s.name.isEmpty ? 'me' : s.name,
-        if (widget.game == 'river') ...s.riverSound(app.content),
+        // only the water is heard: no surah is recited while a child plays
+        if (widget.game == 'river') 'snd': 'water',
       });
       final c = WebViewController.fromPlatformCreationParams(
         WebViewPlatform.instance is WebKitWebViewPlatform

@@ -119,7 +119,7 @@ List<String> boyLayers(Outfit o, [String face = '']) {
   ];
 }
 
-/// The steps of a boy's day, for each of its five times: key, picture (a piece of clothing starts with B), Arabic, English.
+/// The steps of a boy's day, for each of its five times: key, picture (or a piece of clothing, which has no '/'), Arabic, English.
 typedef DayStep = (String, String, String, String);
 const boyDay = <List<DayStep>>[
   [
@@ -161,6 +161,39 @@ const boyDay = <List<DayStep>>[
     ('sleep', 'r/hb-sleep', 'أنام', 'Sleep'),
   ],
 ];
+
+/// The steps of a girl's day, in the same order. Her clothes are the wardrobe itself, 'gwear' with the time.
+/// [play] is the activity of the day, which has its place in the afternoon.
+List<List<DayStep>> girlDay((String, String, String, String) play) {
+  final [am, noon, asr, eve, night] = boyDay;
+  DayStep wear(int time, String piece, String ar, String en) => ('gwear$time', piece, ar, en);
+  return [
+    [...am.take(4), wear(0, 'u1', 'ألبس', 'Get dressed'), ...am.skip(5)],
+    [wear(1, 'b5', 'ملابس البيت', 'Home clothes'), ...noon.skip(1)],
+    [
+      asr[0],
+      (play.$1, play.$4, 'نشاطي', 'My activity'),
+      ...asr.sublist(3, 7),
+      ('sew', 'r/rt-sew', 'الخياطة', 'Sewing'),
+      ('read', 'r/hb-story', 'القراءة', 'Reading'),
+    ],
+    [eve[0], wear(3, 'd4', 'أجمل ثيابي', 'My best clothes'), ...eve.skip(1)],
+    [night[0], wear(4, 'y1', 'البيجاما', 'Pyjamas'), ...night.skip(2)],
+  ];
+}
+
+/// Whether what she wears suits the time of the day: school, home, a visit, the night. The afternoon asks for nothing.
+bool suits(Outfit o, int time) {
+  bool any(String ks) => ks.split('').any((k) => o[k] != null);
+  final home = o['d'] != null || (o['b'] != null && o['k'] != null);
+  return switch (time) {
+    0 => dressed(o) && any('hr') && any('s') && any('g'),
+    1 => home && !any('g'),
+    3 => home && any('hr') && any('s') && any('nce'),
+    4 => any('y'),
+    _ => false,
+  };
+}
 
 /// The daily activities in turn: key, Arabic, English, picture.
 const roomPlays = [
@@ -210,6 +243,9 @@ const roomMeals = [
 class Room {
   Room(this._store);
   final AppStore _store;
+
+  /// The time of the day that is open in the room, for the steps that ask what comes next.
+  static int? now;
   bool get boy => !_store.girl;
   Json get _r => _store.roomData;
 
@@ -337,9 +373,18 @@ class Room {
     _store.saveRoom();
   }
 
-  /// The next step of a boy's day at this time that is not done yet. After [key], the ones that follow it come first.
+  /// The steps of the child's day, for each of its five times.
+  List<List<DayStep>> get day => boy ? boyDay : girlDay(todayPlay);
+
+  /// A new day begins in pyjamas; hers are the ones she chose last.
+  void wakeUp() {
+    final y = on['y'];
+    on = boy ? {'t': '1', 'b': '1', 's': '1', 'h': '1'} : {'y': ?y};
+  }
+
+  /// The next step of the day at this time that is not done yet. After [key], the ones that follow it come first.
   DayStep? nextStep(int time, [String? key]) {
-    final l = boyDay[time], i = l.indexWhere((x) => x.$1 == key);
+    final l = day[time], i = l.indexWhere((x) => x.$1 == key);
     for (final x in [...l.skip(i + 1), ...l]) {
       if (!did(x.$1)) return x;
     }

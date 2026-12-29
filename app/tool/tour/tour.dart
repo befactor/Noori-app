@@ -27,7 +27,6 @@ import 'package:rabee/screens/play.dart';
 import 'package:rabee/screens/printables.dart';
 import 'package:rabee/screens/ramadan.dart';
 import 'package:rabee/screens/recite.dart';
-import 'package:rabee/screens/room.dart';
 import 'package:rabee/screens/room_boy.dart';
 import 'package:rabee/screens/room_play.dart';
 import 'package:rabee/screens/salah.dart';
@@ -151,7 +150,7 @@ Future<void> main() async {
       ('topic', boy, () => TopicScreen(next: () => const PairsScreen()), 4),
       ('levels', boy, () => LevelMap(id: 'pairs', title: ('الأزواج', 'Matching pairs'), game: () => const PairsScreen()), 4),
       ('room', girl, () => const RoomScreen(time: 0), 4),
-      ('room-boy', boy, () => const BoyRoomScreen(time: 0), 4),
+      ('room-boy', boy, () => const RoomScreen(time: 0), 4),
       ('meal', girl, () => const MealScreen(1), 4),
       ('drawings', boy, () => const DrawingsScreen(), 4),
       ('prayer', boy, () => const SalahScreen(), 4),

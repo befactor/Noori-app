@@ -569,9 +569,14 @@ void main() {
           room
             ..photo(1)
             ..photo(4);
-          for (final i in [0, 1, 4]) {
+          for (final i in [0, 1, 2, 3, 4]) {
             await look('room-$i', RoomScreen(time: i));
+            await look('wardrobe-$i', WardrobeScreen(i));
           }
+          for (final x in room.day[0]) {
+            room.mark(x.$1);
+          }
+          await look('room-done', const RoomScreen(time: 0));
           await look('album', const AlbumScreen());
           await look('plays', const PlaysScreen());
           for (final p in [...roomPlays, ...roomHobbies]) {
@@ -718,12 +723,12 @@ void main() {
             await tap(ar ? 'الحمد لله' : 'Alhamdulillah');
             await look('feed');
 
-            if (!girl) {
+            {
               s.openToday(true);
               await start(const GamesScreen());
               await look('games');
               for (var i = 0; i < 5; i++) {
-                await start(BoyRoomScreen(time: i));
+                await start(RoomScreen(time: i));
                 await look('room$i');
               }
               await start(const WakeScreen());
@@ -736,10 +741,12 @@ void main() {
               await tap(ar ? 'الماء' : 'Water', 1500);
               await draw([for (var i = 0; i < 70; i++) Offset(.5 + .1 * cos(i * 1.0), .57 + .06 * sin(i * 1.4))]);
               await look('wash');
-              await start(const DressScreen(0));
-              await look('dress');
-              await start(const DressScreen(9));
-              await look('dress9');
+              if (!girl) {
+                await start(const DressScreen(0));
+                await look('dress');
+                await start(const DressScreen(9));
+                await look('dress9');
+              }
               await start(const BagScreen());
               await tap(ar ? 'الكتاب' : 'Book');
               await look('bag');
@@ -755,8 +762,10 @@ void main() {
               }
               await t.pump(const Duration(milliseconds: 800));
               await look('school');
-              await start(const BallScreen());
-              await look('ball');
+              if (!girl) {
+                await start(const BallScreen());
+                await look('ball');
+              }
               await start(const MealScreen(0));
               await tap(ar ? 'الصابون' : 'Soap');
               await tap(ar ? 'المنشفة' : 'Towel');
@@ -766,19 +775,11 @@ void main() {
               await look('teeth');
               await start(const PrayTogether(1));
               await look('pray');
-              await tap(ar ? 'الوضوء' : 'Wudu');
-              while (find.bySemanticsLabel(ar ? 'تم' : 'Done').evaluate().isEmpty) {
-                await tap(ar ? 'التالي' : 'Next', 200);
-              }
-              await tap(ar ? 'تم' : 'Done');
-              await tap(ar ? 'ثوب الصلاة' : 'Thobe');
+              await tap(ar ? 'هيا نصلي' : 'Let\'s pray', 4000);
               await look('pray');
-              await tap(ar ? 'نصلي معا' : 'Pray together');
-              for (var i = 0; i < 4; i++) {
-                await tap(ar ? 'التالي' : 'Next', 700);
-              }
+              await t.pump(const Duration(seconds: 6));
+              await t.pump(const Duration(milliseconds: 600));
               await look('pray');
-              await close(t);
               await start(const SleepScreen());
               await tap(ar ? 'باسمك اللهم أموت وأحيا' : 'Bismika Allahumma amutu wa ahya');
               await look('sleep');
@@ -956,11 +957,6 @@ void main() {
           await open(t, size, all, const ParentsScreen(key: ValueKey('me'), tab: 0));
           fits(t);
           await picture(t, n('11-parents-me'));
-          all.setRiver(surah: true, su: 78);
-          await open(t, size, all, const ParentsScreen(key: ValueKey('river'), tab: 4));
-          expect(find.byType(DropdownButton<int>), findsOneWidget);
-          fits(t);
-          await picture(t, n('11-parents-river'));
           await open(t, size, all, const ParentsScreen(key: ValueKey('all')));
           fits(t);
           final s = busy(lang: lang)

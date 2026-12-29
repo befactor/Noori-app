@@ -264,12 +264,19 @@ void main() {
     expect((s.fridayDone('ghusl'), s.daysToFriday, s.afterRounds), (false, 6, 0));
   });
 
-  test('the parents choose what is heard in the river game: the water or one surah', () {
-    final c = readContent(), s = newStore();
-    expect(s.riverSound(c), {'snd': 'water'});
-    s.setRiver(surah: true, su: 112, reciter: c.reciters[1].key);
-    expect(s.riverSound(c), {'snd': 'surah', 'su': '112', 'n': '4', 'rb': 'https://everyayah.com/data/${c.reciters[1].folder}/'});
-    s.setRiver(surah: false);
-    expect(s.riverSound(c), {'snd': 'water'});
+  test('an old choice of a surah for the river game is ignored, and the review days beside it stay', () {
+    final kv = MemoryKv(), s = AppStore(kv, now: () => day1)..setChild(name: 'سالم', girl: false);
+    s
+      ..finishSurah(112)
+      ..review(112);
+    final key = kv.data.keys.firstWhere((k) => kv.data[k]!.contains('"rv"'));
+    kv.data[key] = kv.data[key]!.replaceFirst('"rv":{', '"rv":{"m":"surah","su":78,"r":"alafasy",');
+    final again = AppStore(kv, now: () => day1);
+    expect((again.reviewed(112), again.reviewed(78), again.memorized(112)), (true, false, true));
+    again.review(112);
+    expect(kv.data[key], contains('"m":"surah"'));
+  });
+  test('names of the surahs are spelled without a hamza where it is not said', () {
+    expect({for (final q in readContent().surahs) q.id: q.ar}, allOf(containsPair(84, 'الانشقاق'), containsPair(82, 'الانفطار')));
   });
 }

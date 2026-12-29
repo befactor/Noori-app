@@ -24,8 +24,8 @@ const _times = [
   ('الليل', 'Night', 'r/pr-4'),
 ];
 
-/// The screen of a step of the boys' day.
-Widget boyStep(String key) {
+/// The screen of a step of the day.
+Widget dayStep(String key) {
   final n = int.tryParse(key[key.length - 1]) ?? 0;
   return switch (key) {
     'bwake' => const WakeScreen(),
@@ -35,64 +35,70 @@ Widget boyStep(String key) {
     'bball' => const BallScreen(),
     'closet' => const TidyScreen(),
     'sleep' => const SleepScreen(),
-    'cook' || 'plant' || 'swim' || 'rab' || 'tea' || 'gift' => roomPlay(key),
+    'cook' || 'plant' || 'swim' || 'rab' || 'tea' || 'gift' || 'comb' || 'wash' || 'sky' || 'deco' || 'sew' || 'read' => roomPlay(key),
     _ when key.startsWith('pray') => PrayTogether(n),
     _ when key.startsWith('meal') => MealScreen(n),
     _ when key.startsWith('teeth') => TeethScreen(n),
+    _ when key.startsWith('gwear') => WardrobeScreen(n),
     _ => DressScreen(n),
   };
 }
 
 /// What comes after the step [key]: the next step of the same time, or the next time of the day as 'time:1'.
-DayStep? boyStepView(Room room, String key) {
-  final time = boyDay.indexWhere((l) => l.any((x) => x.$1 == key));
+/// [now] is the time that is open in the room: the tea and the gift can be in two of them.
+DayStep? stepAfter(Room room, String key, [int? now]) {
+  bool at(int i) => room.day[i].any((x) => x.$1 == key);
+  final time = now != null && at(now) ? now : [0, 1, 2, 3, 4].firstWhere(at, orElse: () => -1);
   if (time < 0) return null;
   final next = room.nextStep(time, key);
   if (next != null) return next;
   return time == 4 ? null : ('time:${time + 1}', _times[time + 1].$3, _times[time + 1].$1, _times[time + 1].$2);
 }
 
-/// "My room" for boys: his day step by step, from waking up to going to sleep.
-class BoyRoomScreen extends StatefulWidget {
-  const BoyRoomScreen({super.key, this.time});
+/// "My room": the child's day step by step, from waking up to going to sleep.
+class RoomScreen extends StatefulWidget {
+  const RoomScreen({super.key, this.time});
   final int? time;
   @override
-  State<BoyRoomScreen> createState() => _BoyRoomState();
+  State<RoomScreen> createState() => _RoomState();
 }
 
-class _BoyRoomState extends State<BoyRoomScreen> {
+class _RoomState extends State<RoomScreen> {
   late final App _app = App.read(context);
   late final Room _room = Room(_app.store);
-  late int _time = widget.time ?? roomTimeAt(_app.store.hour);
+  late int _time = Room.now = widget.time ?? roomTimeAt(_app.store.hour);
   String? _says;
   bool _hop = false;
   int _touch = 0;
-  static const _love = [
+  late final _love = [
     ('هيا نلعب معا!', 'Let\'s play together!'),
-    ('شكرا لأنك تعتني بي', 'Thank you for looking after me'),
+    (_room.boy ? 'شكرا لأنك تعتني بي' : 'شكرا لأنك تعتنين بي', 'Thank you for looking after me'),
     ('ما أجمل هذا اليوم!', 'What a lovely day!'),
-    ('أنت صديقي المفضل', 'You are my best friend'),
+    (_room.boy ? 'أنت صديقي المفضل' : 'أنت صديقتي المفضلة', 'You are my best friend'),
   ];
+
+  void _go(int time) => setState(() {
+    _time = Room.now = time;
+    _says = null;
+  });
 
   /// After a step its last page can ask for the next one, or for the next time of the day.
   Future<void> _open(String key) async {
     String? k = key;
     while (k != null && mounted) {
       if (k.startsWith('time:')) {
-        final n = int.parse(k.substring(5));
-        return setState(() {
-          _time = n;
-          _says = null;
-        });
+        return _go(int.parse(k.substring(5)));
       }
-      k = await Navigator.push(context, rise<String>(boyStep(k)));
+      // her activity of the day is on the page of all activities
+      final plays = !_room.boy && _time == 2 && k == _room.todayPlay.$1;
+      k = await Navigator.push(context, rise<String>(plays ? const PlaysScreen() : dayStep(k)));
     }
     if (mounted) setState(() => _says = null);
   }
 
   @override
   Widget build(BuildContext context) {
-    final app = App.of(context), t = app.t, short = isShort(context), steps = boyDay[_time], next = _room.nextStep(_time);
+    final app = App.of(context), t = app.t, short = isShort(context), steps = _room.day[_time], next = _room.nextStep(_time);
     return Scaffold(
       body: Sky(
         child: SafeArea(
@@ -100,7 +106,19 @@ class _BoyRoomState extends State<BoyRoomScreen> {
             max: 760,
             child: Column(
               children: [
-                TopBar(title: t('غرفتي', 'My room')),
+                TopBar(
+                  title: t('غرفتي', 'My room'),
+                  end: _room.boy
+                      ? null
+                      : RoundPic(
+                          picture: 'r/dy-frame',
+                          size: short ? 48 : 56,
+                          label: t('ألبوم الصور', 'Photo album'),
+                          onTap: () => Navigator.push(context, rise<void>(const AlbumScreen())).then((_) {
+                            if (mounted) setState(() {});
+                          }),
+                        ),
+                ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Row(
@@ -109,10 +127,7 @@ class _BoyRoomState extends State<BoyRoomScreen> {
                         Expanded(
                           child: Press(
                             label: t(x.$1, x.$2),
-                            onTap: () => setState(() {
-                              _time = i;
-                              _says = null;
-                            }),
+                            onTap: () => _go(i),
                             child: Stack(
                               clipBehavior: Clip.none,
                               children: [
@@ -207,7 +222,7 @@ class _BoyRoomState extends State<BoyRoomScreen> {
                   Column(
                     children: [
                       Expanded(
-                        child: Center(child: x.$2[0] == 'B' ? Piece(x.$2) : Image.asset(img(x.$2), fit: BoxFit.contain)),
+                        child: Center(child: !x.$2.contains('/') ? Piece(x.$2) : Image.asset(img(x.$2), fit: BoxFit.contain)),
                       ),
                       SizedBox(
                         height: 20,
@@ -236,7 +251,7 @@ class _BoyRoomState extends State<BoyRoomScreen> {
   }
 
   Widget _scene(App app, DayStep? next) {
-    final t = app.t, bed = (_time == 0 && !_room.did('bwake')) || (_time == 4 && _room.did('sleep'));
+    final t = app.t, boy = _room.boy, bed = (_time == 0 && !_room.did('bwake')) || (_time == 4 && _room.did('sleep'));
     return ClipRRect(
       borderRadius: BorderRadius.circular(30),
       child: LayoutBuilder(
@@ -245,7 +260,13 @@ class _BoyRoomState extends State<BoyRoomScreen> {
           children: [
             Positioned.fill(
               child: Image.asset(
-                img(bed ? 'r/br-bed' : roomPicture(_time, true)),
+                img(
+                  bed
+                      ? boy
+                            ? 'r/br-bed'
+                            : 'r/dy-bed'
+                      : roomPicture(_time, boy),
+                ),
                 fit: BoxFit.cover,
                 alignment: bed ? const Alignment(0, -.5) : Alignment.center,
                 gaplessPlayback: true,
@@ -253,7 +274,7 @@ class _BoyRoomState extends State<BoyRoomScreen> {
             ),
             if (!bed)
               Positioned.fill(
-                child: RoomDecor(_room.decor, set: _room.decorSetId, boy: true, night: _time == 4),
+                child: RoomDecor(_room.decor, set: _room.decorSetId, boy: boy, night: _time == 4),
               ),
             if (!bed)
               Positioned(
@@ -261,7 +282,7 @@ class _BoyRoomState extends State<BoyRoomScreen> {
                 height: c.maxHeight * .86,
                 child: Semantics(
                   button: true,
-                  label: t('البطل', 'The boy'),
+                  label: boy ? t('البطل', 'The boy') : t('البنت', 'The girl'),
                   child: GestureDetector(
                     onTap: () {
                       app.sound.fx(Fx.chirp);
@@ -278,7 +299,15 @@ class _BoyRoomState extends State<BoyRoomScreen> {
                       scale: _hop ? 1.04 : 1,
                       duration: const Duration(milliseconds: 300),
                       curve: Curves.elasticOut,
-                      child: Doll(_room.on, boy: true, face: _hop ? 'open' : ''),
+                      child: Doll(
+                        _room.on,
+                        boy: boy,
+                        face: !_hop
+                            ? ''
+                            : boy
+                            ? 'open'
+                            : 'joy',
+                      ),
                     ),
                   ),
                 ),
@@ -297,13 +326,20 @@ class _BoyRoomState extends State<BoyRoomScreen> {
             PositionedDirectional(
               end: 8,
               bottom: 8,
-              child: RoundPic(picture: 'r/hb-clothes', size: 60, label: t('ملابسي', 'My clothes'), onTap: () => _open('bdress9')),
+              child: RoundPic(picture: 'r/hb-clothes', size: 60, label: t('ملابسي', 'My clothes'), onTap: () => _open(boy ? 'bdress9' : 'gwear$_time')),
             ),
             if (!bed)
               PositionedDirectional(
                 start: 8,
                 bottom: next == null && _time < 4 ? 78 : 8,
                 child: RoundPic(picture: 'r/dy-lantern', size: 60, label: t('زينتي', 'My room'), onTap: () => _open('deco')),
+              ),
+            if (!boy && !bed)
+              Positioned.fill(
+                child: PhotoCorner(() {
+                  _room.photo(_time);
+                  setState(() => _says = t('صورة جميلة! هي في الألبوم', 'Lovely photo! It is in the album'));
+                }, bottom: 76),
               ),
             if (next == null && _time < 4)
               PositionedDirectional(
@@ -336,7 +372,7 @@ class WakeScreen extends StatefulWidget {
   State<WakeScreen> createState() => _WakeState();
 }
 
-/// The sun goes to the window, and he wakes up with alhamdulillah.
+/// The sun goes to the window, and the child wakes up with alhamdulillah.
 class _WakeState extends PlayState<WakeScreen> {
   @override
   String get id => 'bwake';
@@ -350,16 +386,26 @@ class _WakeState extends PlayState<WakeScreen> {
   String get title => t('أستيقظ', 'Wake up');
   @override
   String get says => step == 0
-      ? t('طلع الصبح! اسحب الشمس إلى النافذة', 'Morning is here! Drag the sun to the window')
+      ? t('طلع الصبح! نسحب الشمس إلى النافذة', 'Morning is here! Drag the sun to the window')
       : t('الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور', 'All praise is for Allah who gave us life after sleep');
   @override
-  String get praise => t('استيقظ البطل نشيطا وحمد الله', 'He woke up full of energy and thanked Allah');
+  String get praise => g(
+    'استيقظت نشيطة وحمدت الله',
+    'استيقظ البطل نشيطا وحمد الله',
+    'She woke up full of energy and thanked Allah',
+    'He woke up full of energy and thanked Allah',
+  );
   @override
-  Widget get background => const ColoredBox(color: Color(0xFF4E7FA0));
-  Rect _bed(Size z) => cover(z, x: 1, y: 0);
+  Widget? get background => step > 0 && !boy ? null : ColoredBox(color: boy ? const Color(0xFF4E7FA0) : const Color(0xFF3B3357));
+  Rect _bed(Size z) => cover(z, ratio: boy ? .75 : .8, x: boy ? 1 : .8, y: 0);
   Rect _window(Size z) {
     final b = _bed(z);
-    return Rect.fromLTRB(b.left + b.width * .74, max(b.top + b.height * .01, 0), min(b.left + b.width * .99, z.width - 6), b.top + b.height * .28);
+    return Rect.fromLTRB(
+      b.left + b.width * .74,
+      max(b.top + b.height * .01, 0),
+      min(b.left + b.width * .99, z.width - 6),
+      b.top + b.height * (boy ? .28 : .34),
+    );
   }
 
   @override
@@ -368,7 +414,10 @@ class _WakeState extends PlayState<WakeScreen> {
   double landing(String thing) => .9;
   @override
   List<Widget> stage(Size z) => [
-    coverPicture(step == 0 ? 'r/br-bed' : 'r/br-bed-up', _bed(z)),
+    if (boy) coverPicture(step == 0 ? 'r/br-bed' : 'r/br-bed-up', _bed(z)),
+    if (!boy && step == 0) coverPicture('r/dy-bed', _bed(z)),
+    // up, and glad, in her pyjamas
+    if (!boy && step > 0) whole(z, on: {'y': ?room.on['y']}, face: 'joy', height: over ? .66 : .84, lift: over ? .3 : .01),
     if (step == 0)
       Positioned.fromRect(
         rect: _window(z),
@@ -386,7 +435,12 @@ class _WakeState extends PlayState<WakeScreen> {
   @override
   List<Thing> get things => [Thing('sun', picture: 'r/gd-sun', label: t('الشمس', 'The sun'), next: true)];
   @override
-  Widget? get tray => step == 0 ? null : one(t('الحمد لله', 'Alhamdulillah'), win, picture: 'r/hb-dua');
+  Widget? get tray => step == 0
+      ? null
+      : one(t('الحمد لله', 'Alhamdulillah'), () {
+          room.wakeUp();
+          win();
+        }, picture: 'r/hb-dua');
   @override
   void use(String thing, Offset at) {
     cheer(_window(sceneSize).center, Fx.chirp);
@@ -426,14 +480,14 @@ class _FaceState extends PlayState<FaceScreen> {
   String get says => over
       ? t('وجهي نظيف وشعري مرتب!', 'My face is clean and my hair is tidy!')
       : switch (step) {
-          0 => t('نفتح الصنبور ونبلل الوجه بالماء', 'Open the tap and wet his face'),
-          1 => t('حرك الصابون على وجهه', 'Move the soap over his face'),
+          0 => t('نفتح الصنبور ونبلل الوجه بالماء', 'Open the tap and wet the face'),
+          1 => t('نحرك الصابون على الوجه', 'Move the soap over the face'),
           2 => t('نغسل الصابون بالماء', 'Rinse the soap with water'),
-          3 => t('جفف وجهه بالمنشفة', 'Dry his face with the towel'),
-          _ => t('مشط شعره برفق', 'Comb his hair gently'),
+          3 => t('نجفف الوجه بالمنشفة', 'Dry the face with the towel'),
+          _ => t('نمشط الشعر برفق', 'Comb the hair gently'),
         };
   @override
-  String get praise => t('غسل وجهه ومشط شعره. النظافة جميلة', 'He washed his face and combed his hair');
+  String get praise => g('غسلت وجهها ومشطت شعرها. النظافة جميلة', 'غسل وجهه ومشط شعره. النظافة جميلة', 'A clean face and tidy hair');
   @override
   Widget get background => Image.asset(img('r/br-bath'), fit: BoxFit.cover);
   Offset get _face => mouth - const Offset(0, .045);
@@ -441,6 +495,12 @@ class _FaceState extends PlayState<FaceScreen> {
   Offset aim(String thing, Size z) => Offset(_face.dx * z.width, _face.dy * z.height);
   @override
   double landing(String thing) => .9;
+  @override
+  Fx get rubFx => switch (step) {
+    1 => Fx.soap,
+    4 => Fx.brush,
+    _ => Fx.splash,
+  };
   @override
   Rub? get rub => switch (step) {
     1 => Rub('r/dy-soap', _face, .3, 3.2),
@@ -470,7 +530,7 @@ class _FaceState extends PlayState<FaceScreen> {
   @override
   void use(String thing, Offset at) {
     final z = sceneSize, f = aim('', z);
-    app.sound.fx(Fx.splash);
+    app.sound.fx(Fx.water);
     bits(f - const Offset(0, 40), Bit.drop, 26, spread: 60);
     bits(f, Bit.bubble, 10);
     setState(() {
@@ -483,7 +543,8 @@ class _FaceState extends PlayState<FaceScreen> {
   static const _drops = [Offset(-.11, -.05), Offset(.1, -.07), Offset(-.06, .05), Offset(.12, .03), Offset(.02, -.1), Offset(-.13, .02)];
   @override
   List<Widget> stage(Size z) => [
-    big(z, on: {...room.on, 'h': '1'}),
+    // the hair is seen: no hijab in the bathroom
+    big(z, on: boy ? {...room.on, 'h': '1'} : ({...indoors}..removeWhere((k, _) => 'hpw'.contains(k))), face: over ? 'joy' : ''),
     if (_wet && !over)
       for (final d in _drops)
         Positioned(
@@ -690,9 +751,9 @@ class _BagState extends PlayState<BagScreen> {
   void init() => _in.clear();
   @override
   String get says =>
-      over ? t('حقيبتي جاهزة!', 'My bag is ready!') : t('ماذا نأخذ إلى المدرسة؟ اسحبه إلى الحقيبة', 'What do we take to school? Drag it into the bag');
+      over ? t('حقيبتي جاهزة!', 'My bag is ready!') : t('ماذا نأخذ إلى المدرسة؟ نسحبه إلى الحقيبة', 'What do we take to school? Drag it into the bag');
   @override
-  String get praise => t('جهز حقيبته بنفسه ولم ينس شيئا', 'He packed his own bag and forgot nothing');
+  String get praise => g('جهزت حقيبتها بنفسها ولم تنس شيئا', 'جهز حقيبته بنفسه ولم ينس شيئا', 'The bag is packed and nothing is forgotten');
   @override
   Widget get corner => counter(_in.length, 5);
   double _size(Size z) => min(z.width * .74, z.height * .68);
@@ -713,7 +774,7 @@ class _BagState extends PlayState<BagScreen> {
     if (over) {
       final b = z.height * .24;
       return [
-        whole(z, height: .66, lift: .3, x: .6),
+        whole(z, height: .66, lift: .3, x: .6, face: 'joy'),
         Positioned(
           left: z.width * .08,
           bottom: z.height * .33,
@@ -766,6 +827,15 @@ class SchoolScreen extends StatefulWidget {
 
 /// The dua of leaving home, then he is pulled along the path to the school.
 class _SchoolState extends PlayState<SchoolScreen> {
+  /// She goes in what she chose, or in her uniform, with her bag.
+  Outfit get _uniform {
+    final o = room.on, own = dressed(o) && !'pwy'.split('').any(o.containsKey);
+    return {
+      ...own ? o : const {'u': '1', 'h': '1', 's': '3'},
+      'g': '1',
+    };
+  }
+
   /// How far, then x, y of his feet and his height, all in parts of a hundred of the picture.
   static const _path = [(0.0, 52.0, 97.0, 58.0), (.35, 56.0, 80.0, 36.0), (.65, 51.0, 64.0, 21.0), (.85, 42.0, 54.0, 14.0), (1.0, 32.0, 48.0, 10.0)];
   static const _stars = [.22, .42, .6, .78];
@@ -790,9 +860,9 @@ class _SchoolState extends PlayState<SchoolScreen> {
       ? t('وصلت في الموعد!', 'I arrived on time!')
       : step == 0
       ? t('ماذا نقول عندما نخرج من البيت؟', 'What do we say when we leave home?')
-      : t('اسحب البطل على الطريق إلى المدرسة', 'Drag him along the path to school');
+      : g('اسحبي البنت على الطريق إلى المدرسة', 'اسحب البطل على الطريق إلى المدرسة', 'Drag her along the path to school', 'Drag him along the path to school');
   @override
-  String get praise => t('خرج مبكرا ووصل إلى المدرسة في الموعد', 'He left early and reached school on time');
+  String get praise => g('خرجت مبكرة ووصلت إلى المدرسة في الموعد', 'خرج مبكرا ووصل إلى المدرسة في الموعد', 'Early out, and at school on time');
   @override
   Widget get background => const ColoredBox(color: Color(0xFF9BD27A));
 
@@ -867,15 +937,16 @@ class _SchoolState extends PlayState<SchoolScreen> {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              Positioned.fill(child: Doll(outdoors('3'), boy: true)),
-              // the bag in his hand
-              Positioned(
-                left: h * .39,
-                top: h * .62,
-                width: h * .22,
-                height: h * .22,
-                child: Image.asset(img('r/hb-bag'), fit: BoxFit.contain),
-              ),
+              Positioned.fill(child: Doll(boy ? outdoors('3') : _uniform, boy: boy)),
+              // the bag in his hand; hers is on her back
+              if (boy)
+                Positioned(
+                  left: h * .39,
+                  top: h * .62,
+                  width: h * .22,
+                  height: h * .22,
+                  child: Image.asset(img('r/hb-bag'), fit: BoxFit.contain),
+                ),
             ],
           ),
         ),

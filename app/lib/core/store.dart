@@ -592,23 +592,6 @@ class AppStore extends ChangeNotifier {
 
   DateTime? _offered;
 
-  /// What is heard in the river game, as the parents chose: the water, or one surah by a reciter.
-  bool get riverSurah => (_c['rv'] as Map?)?['m'] == 'surah';
-  int get riverSura => (_c['rv'] as Map?)?['su'] as int? ?? 112;
-  String get riverReciter => (_c['rv'] as Map?)?['r'] as String? ?? reciter;
-  void setRiver({bool? surah, int? su, String? reciter}) {
-    _c['rv'] = {..._map(_c, 'rv'), 'm': (surah ?? riverSurah) ? 'surah' : 'water', 'su': su ?? riverSura, 'r': reciter ?? riverReciter};
-    _save();
-  }
-
-  /// The same choice as the game reads it from its address.
-  Map<String, String> riverSound(Content c) {
-    final q = c.surahs.where((x) => x.id == riverSura).firstOrNull;
-    if (!riverSurah || q == null) return const {'snd': 'water'};
-    final r = c.reciters.where((x) => x.key == riverReciter).firstOrNull ?? c.reciters.first;
-    return {'snd': 'surah', 'su': '${q.id}', 'n': '${q.verses.length}', 'rb': 'https://everyayah.com/data/${r.folder}/'};
-  }
-
   /// Days until Friday; 0 on Friday.
   int get daysToFriday => (8 - dayNumber % 7) % 7;
   bool get isFriday => daysToFriday == 0;
@@ -804,6 +787,7 @@ class AppStore extends ChangeNotifier {
     return out;
   }
 
+  /// 'rv' also held an old choice of the river game's sound (m, su, r). It is not read any more.
   bool reviewed(int id) => _map(_c, 'rv')['$id'] == today;
   void review(int id) {
     if (!memorized(id)) return;

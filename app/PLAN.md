@@ -32,8 +32,8 @@ an answer (sound, motion) to every touch; no more than two touches from opening 
 | Drawing and colouring, tracing letters | after | colouring pages |
 | Simple games (pairs, odd one, count, sequence, pattern, balloons, ice cream, juice) | after | pictures |
 | Letter games (runner, football, basketball) | after | pictures |
-| My room, hers (`RoomScreen`): clothes and ready sets, meals, prayer, a new activity every day, one gift a week | done | clothes, rooms, recordings 155-201 |
-| My room, his (`BoyRoomScreen`): his day step by step, kept apart from hers (`broom` in the saved record) | done | clothes, rooms, recordings |
+| My room, hers (`RoomScreen`, `girlDay`): her day in the same steps as his; her wardrobe is a page of its own (`WardrobeScreen`, mark `gwear0`..`gwear4`); a new activity every day, one gift a week | done | clothes, rooms, recordings 155-201 |
+| My room, his (`RoomScreen`, `boyDay`): his day step by step, kept apart from hers (`broom` in the saved record) | done | clothes, rooms, recordings |
 | Topic and level map before a game (`levels.dart`): ten levels, stars per child (`glv`), what to learn (`topic`) | done | glevels.js, numbers of each level |
 | Listening race for children who do not read (`rmode`) | done | rabee.js LRace |
 | Surah meanings (`meanings.dart`, `tf`), from the lesson and the surah map | done | tafsir.js |
@@ -41,7 +41,7 @@ an answer (sound, motion) to every touch; no more than two touches from opening 
 | Decoration sets of the room (`widgets/decor.dart`): fixed places, one touch (`dec`, `ds`) | done | day.js |
 | Pages to print and three tables (`printables.dart`, pictures by `tool/make_sheets.mjs`), behind the parents' code | done | sheets.js |
 | Adhkar after the prayer (`log.ap`), Friday (`log.fr`), names of Allah (`nms`): `after.dart` | done | additions.js, more.js |
-| Parents' profile (`rabee.app` `parent`), sound of the river game (`rv`): parents.dart | done | more.js |
+| Parents' profile (`rabee.app` `parent`); the river game has only the water (`rv` keeps the review days): parents.dart | done | more.js |
 | Recitation check (`core/recite.dart`, `screens/recite.dart`): the phone's own speech recognition, on the phone itself first, and by its normal service as soon as that hears nothing; a parent agrees first (`rabee.app` `mic`) | done | norm, lev, compare in index.html |
 | Certificate (`certificate.dart`) after the race of a memorized surah, printed behind the parents' code | done | certSvg |
 | Weekly chart: goal (`wg`), won weeks (`wd`), hidden habits (`hh`), fasting, twelve weeks back | done | rabee.js |

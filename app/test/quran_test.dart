@@ -70,9 +70,7 @@ void main() {
       final s = newStore()
         ..finishSurah(114)
         ..keepPlace(112, heard: true, ayah: 2)
-        ..reciter = 'alafasy'
-        ..setRiver(surah: true, reciter: 'alafasy');
-      expect(s.riverSound(content)['rb'], contains(content.reciters.first.folder));
+        ..reciter = 'alafasy';
       expect((s.memorized(114), s.ayahOf(112), s.stars(114)), (true, 2, 2));
     });
     test('the place to go on from is that of the last lesson', () {
@@ -92,9 +90,7 @@ void main() {
       now = now.add(const Duration(days: 1));
       s.finishSurah(114);
       expect(s.lastMemorized(content)!.id, 114);
-      s
-        ..review(114)
-        ..setRiver(surah: true);
+      s.review(114);
       expect((s.reviewed(114), s.reviewed(108)), (true, false));
       now = now.add(const Duration(days: 1));
       expect(s.reviewed(114), isFalse);
@@ -324,7 +320,12 @@ void main() {
         }
         await open(t, store(), WholeSurahScreen(surah: content.surah(98), now: 2), size: size);
         await look('whole');
-        await open(t, store(), WholeSurahScreen(key: UniqueKey(), surah: content.surah(79), now: 24), size: size);
+        await open(
+          t,
+          store(),
+          WholeSurahScreen(key: UniqueKey(), surah: content.surah(79), now: 24),
+          size: size,
+        );
         await look('whole-79');
         await open(
           t,

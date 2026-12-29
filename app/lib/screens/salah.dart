@@ -6,21 +6,49 @@ import '../core/app.dart';
 import '../core/content.dart';
 import '../core/play.dart';
 import '../core/room.dart' show prayerWord;
+import '../core/sound.dart';
 import '../core/theme.dart';
 import 'after.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
+import 'games.dart';
 import 'play.dart';
 
 const dailyPrayers = [('الفجر', 'Fajr', 2), ('الظهر', 'Dhuhr', 4), ('العصر', 'Asr', 4), ('المغرب', 'Maghrib', 3), ('العشاء', 'Isha', 4)];
 
-/// Learning to pray: two games, the whole prayer to watch, and the whole wudu.
+/// The teaching game: wudu first, then the prayer, in numbered steps. In "My room" the child only prays; the steps are all here.
 class SalahScreen extends StatelessWidget {
   const SalahScreen({super.key});
   @override
   Widget build(BuildContext context) {
-    final app = App.of(context), t = app.t, s = app.store, short = isShort(context);
+    final app = App.of(context), t = app.t, who = app.store.girl ? 'g' : 'b', short = isShort(context);
     void open(Widget w) => Navigator.push(context, rise<void>(w));
+    final rows = [
+      (
+        'g/drop',
+        t('الوضوء خطوة بخطوة', 'Wudu, step by step'),
+        t('أشاهد كل خطوة وأعمل مثلها', 'Watch each step and do the same'),
+        () => open(WatchScreen(title: t('الوضوء كاملا', 'The whole wudu'), steps: wuduAll(app))),
+      ),
+      (
+        'g/hands',
+        t('أرتب خطوات الوضوء', 'Put the wudu in order'),
+        t('لعبة: ماذا نغسل أولا؟', 'A game: what do we wash first?'),
+        () => open(gameDoor(gameList.firstWhere((g) => g.$1 == 'wudu'))),
+      ),
+      (
+        'r/ps-2-$who',
+        t('أرتب خطوات الصلاة', 'Put the prayer in order'),
+        t('لعبة: ماذا نفعل بعد ذلك؟', 'A game: what comes next?'),
+        () => open(const PrayOrderScreen()),
+      ),
+      (
+        'r/ps-5-$who',
+        t('ماذا نقول في كل خطوة؟', 'What do we say in each step?'),
+        t('أذكار الصلاة بالصوت', 'The adhkar, said aloud'),
+        () => open(const PrayOrderScreen(words: true)),
+      ),
+    ];
     return Scaffold(
       body: Sky(
         child: SafeArea(
@@ -28,32 +56,35 @@ class SalahScreen extends StatelessWidget {
             max: 760,
             child: Column(
               children: [
-                TopBar(title: t('أتعلم الصلاة', 'I learn to pray')),
-                Expanded(
-                  child: Padding(padding: const EdgeInsets.fromLTRB(20, 4, 20, 8), child: _Poses(s.girl)),
-                ),
+                TopBar(title: t('أتعلم الوضوء والصلاة', 'I learn wudu and prayer')),
+                if (!short)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Text(
+                      t('كل خطوة بالصورة والصوت، ثم ألعاب الترتيب', 'Every step in pictures and sound, then ordering games'),
+                      textAlign: TextAlign.center,
+                      style: disp(18, w: FontWeight.w600),
+                    ),
+                  ),
+                for (final (i, x) in rows.indexed)
+                  Expanded(
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxHeight: 128),
+                        child: Padding(padding: const EdgeInsets.fromLTRB(14, 4, 14, 4), child: _row(app, short, i + 1, x)),
+                      ),
+                    ),
+                  ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
-                  child: Column(
+                  padding: const EdgeInsets.fromLTRB(20, 6, 20, 2),
+                  child: Row(
                     children: [
-                      BigButton(
-                        text: t('رتب خطوات الصلاة', 'Put the steps in order'),
-                        picture: 'r/ui-play',
-                        height: short ? 62 : 76,
-                        onTap: () => open(const PrayOrderScreen()),
-                      ),
-                      const SizedBox(height: 10),
-                      BigButton(
-                        text: t('ماذا نقول في الصلاة؟', 'What do we say?'),
-                        picture: 'r/tch-listen',
-                        height: short ? 62 : 76,
-                        color: const Color(0xFF4C3FB8),
-                        onTap: () => open(const PrayOrderScreen(words: true)),
-                      ),
+                      _number(app, 5),
+                      const SizedBox(width: 10),
+                      Expanded(child: Text(t('أشاهد الصلاة كاملة', 'Watch the whole prayer'), style: disp(short ? 18 : 22, h: 1.3))),
                     ],
                   ),
                 ),
-                Text(t('أشاهد الصلاة كاملة', 'Watch the whole prayer'), style: disp(short ? 19 : 22)),
                 Padding(
                   padding: EdgeInsets.fromLTRB(10, 4, 10, short ? 8 : 16),
                   child: Row(
@@ -75,7 +106,6 @@ class SalahScreen extends StatelessWidget {
                             ),
                           ),
                         ),
-                      _door('g/drop', t('الوضوء', 'Wudu'), short, () => open(WatchScreen(title: t('الوضوء كاملا', 'The whole wudu'), steps: wuduAll(app)))),
                     ],
                   ),
                 ),
@@ -86,6 +116,53 @@ class SalahScreen extends StatelessWidget {
       ),
     );
   }
+
+  Widget _number(App app, int n) => CircleAvatar(
+    radius: 15,
+    backgroundColor: const Color(0xFF1F6B86),
+    child: Text(app.store.num(n), style: disp(18, color: Colors.white, h: 1.15)),
+  );
+
+  Widget _row(App app, bool short, int n, (String, String, String, VoidCallback) x) => Press(
+    label: x.$2,
+    onTap: x.$4,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      decoration: BoxDecoration(
+        color: n == 1 ? const Color(0xFFFFF1C9) : Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [BoxShadow(color: ink.withValues(alpha: .10), blurRadius: 10, offset: const Offset(0, 4))],
+      ),
+      child: Row(
+        children: [
+          _number(app, n),
+          const SizedBox(width: 10),
+          SizedBox(
+            width: 84,
+            child: Image.asset(img(x.$1), fit: BoxFit.contain, height: double.infinity),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              children: [
+                Expanded(flex: 3, child: FitText(x.$2, lines: 2, max: 23, min: 11, style: (z) => disp(z, h: 1.15))),
+                Expanded(
+                  flex: 2,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      x.$3,
+                      style: disp(17, w: FontWeight.w600, color: const Color(0xFF40606B), h: 1.15),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 
   Widget _door(String picture, String text, bool short, VoidCallback onTap) => Expanded(
     child: Padding(
@@ -113,38 +190,6 @@ class SalahScreen extends StatelessWidget {
         ),
       ),
     ),
-  );
-}
-
-/// The child prays slowly: one picture after another.
-class _Poses extends StatefulWidget {
-  const _Poses(this.girl);
-  final bool girl;
-  @override
-  State<_Poses> createState() => _PosesState();
-}
-
-class _PosesState extends State<_Poses> {
-  static const _order = [1, 2, 3, 4, 5, 6, 5, 7, 8];
-  int _i = 0;
-  late final _t = Timer.periodic(const Duration(milliseconds: 2200), (_) => setState(() => _i = (_i + 1) % _order.length));
-
-  @override
-  void initState() {
-    super.initState();
-    _t.isActive;
-  }
-
-  @override
-  void dispose() {
-    _t.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AnimatedSwitcher(
-    duration: const Duration(milliseconds: 450),
-    child: Image.asset(img('r/ps-${_order[_i]}-${widget.girl ? 'g' : 'b'}'), key: ValueKey(_i), gaplessPlayback: true),
   );
 }
 
@@ -409,6 +454,12 @@ class _WatchState extends State<WatchScreen> {
     final my = ++_turn, s = widget.steps[_i], last = _i == widget.steps.length - 1;
     _next?.cancel();
     if (!mounted || !(_on || again)) return;
+    // the water runs while a step of the wudu is shown
+    if (!s.prayer) {
+      Timer(const Duration(milliseconds: 900), () {
+        if (mounted && my == _turn) _app.sound.fx(Fx.water);
+      });
+    }
     if (!_heard(s)) {
       if (last || !_on) return;
       return _after((2200 + s.text.length * 85 * (s.times > 1 ? 1.5 : 1)).clamp(3600, 30000).round(), () => _begin(_i + 1));

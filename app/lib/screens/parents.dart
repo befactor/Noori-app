@@ -370,57 +370,6 @@ class _ParentsScreenState extends State<ParentsScreen> {
         picture: s.playOpen ? 'r/ui-lock' : 'r/ui-unlock',
         onTap: () => s.openToday(!s.playOpen),
       ),
-      Divider(height: isShort(context) ? 10 : 22),
-      Row(
-        children: [
-          ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.asset(img('r/cv-river'), width: 46)),
-          const SizedBox(width: 10),
-          Expanded(child: Text(t('ماذا يسمع في نهر فنك؟', 'What is heard in Funk\'s River?'), style: disp(18, h: 1.3))),
-        ],
-      ),
-      const SizedBox(height: 6),
-      Wrap(
-        spacing: 8,
-        children: [
-          _choice(app, t('صوت الماء', 'Water'), !s.riverSurah, () => s.setRiver(surah: false)),
-          _choice(app, t('تلاوة سورة', 'A surah'), s.riverSurah, () => s.setRiver(surah: true)),
-        ],
-      ),
-      if (s.riverSurah) ...[
-        DropdownButton<int>(
-          isExpanded: true,
-          value: app.content.surahs.any((q) => q.id == s.riverSura) ? s.riverSura : 112,
-          onChanged: (v) => s.setRiver(su: v),
-          items: [
-            for (final q in [...app.content.surahs]..sort((a, b) => a.id - b.id))
-              DropdownMenuItem(
-                value: q.id,
-                child: Text(t('سورة ${q.ar}', q.en), style: disp(18, w: FontWeight.w600)),
-              ),
-          ],
-        ),
-        DropdownButton<String>(
-          isExpanded: true,
-          value: app.content.reciters.any((r) => r.key == s.riverReciter) ? s.riverReciter : app.content.reciters.first.key,
-          onChanged: (v) => s.setRiver(reciter: v),
-          items: [
-            for (final r in app.content.reciters)
-              DropdownMenuItem(
-                value: r.key,
-                child: Text(t('القارئ ${r.ar}', r.en), style: disp(18, w: FontWeight.w600)),
-              ),
-          ],
-        ),
-        if (isShort(context))
-          Text(t('تحتاج إلى الإنترنت', 'Needs the internet'), style: txt(14, color: mute))
-        else
-          _note(
-            t(
-              'تحتاج التلاوة إلى الإنترنت. يستطيع الطفل أن يوقفها قليلا، ولا يغيرها.',
-              'The recitation needs the internet. The child can pause it, not change it.',
-            ),
-          ),
-      ],
     ];
   }
 

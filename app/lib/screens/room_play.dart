@@ -17,7 +17,6 @@ import 'room_base.dart';
 import 'room_cook.dart';
 import 'room_plant.dart';
 import 'room_swim.dart';
-import 'salah.dart';
 import 'sports.dart' show starPath;
 import 'stories.dart';
 
@@ -60,8 +59,10 @@ class _PlaysState extends State<PlaysScreen> {
       ...roomPlays.where((x) => x != today),
       ...roomHobbies.where((x) => x.$1 == 'sew' || x.$1 == 'read'),
     ];
-    void open(String k) => Navigator.push(context, rise<void>(roomPlay(k))).then((_) {
-      if (mounted) setState(() {});
+    void open(String k) => Navigator.push(context, rise<String>(roomPlay(k))).then((next) {
+      if (!context.mounted) return;
+      // the next step of the day was asked for: the room opens it
+      next == null ? setState(() {}) : Navigator.pop(context, next);
     });
     return Scaffold(
       body: Sky(
@@ -191,7 +192,7 @@ class _MealState extends PlayState<MealScreen> {
   @override
   double landing(String thing) => step < 2 ? .8 : .3;
   @override
-  Widget? get background => boy ? Image.asset(img('r/br-kitchen'), fit: BoxFit.cover) : null;
+  Widget get background => Image.asset(img('r/br-kitchen'), fit: BoxFit.cover);
   late List<String> _food;
   late List<int> _bites;
   bool _chew = false;
@@ -272,7 +273,11 @@ class _MealState extends PlayState<MealScreen> {
   void use(String thing, Offset at) {
     final z = sceneSize;
     if (step < 2) {
-      app.sound.fx(Fx.splash);
+      step == 0
+          ? (app.sound
+              ..fx(Fx.soap)
+              ..fx(Fx.water))
+          : app.sound.fx(Fx.ok);
       bits(Offset(z.width * .5, z.height * .82), step == 0 ? Bit.bubble : Bit.star, step == 0 ? 26 : 9, spread: 70);
       return next();
     }
@@ -300,65 +305,57 @@ class PrayTogether extends StatefulWidget {
   State<PrayTogether> createState() => _PrayTogetherState();
 }
 
-/// Wudu, the prayer clothes, and the whole prayer. What was worn before stays as it was afterwards.
+/// The prayer is one step of the day, not a lesson: the child stands on the rug and prays, and the pictures go by themselves.
+/// Wudu and the steps of the prayer are taught in a game of their own ([SalahScreen] in salah.dart).
 class _PrayTogetherState extends PlayState<PrayTogether> {
+  static const _poses = 7;
   late final _p = roomPrayers[widget.time];
-  @override
-  double landing(String thing) => 1.4;
+  int _i = 0;
+  String _picture(int pose) => 'r/ps-$pose-${boy ? 'b' : 'g'}';
   @override
   String get id => 'pray${widget.time}';
   @override
-  String? get line => 'pray$step';
+  String? get line => step == 0 ? 'pray0' : null;
+  @override
+  List<String> get endLines => const ['تقبل الله صلاتك'];
   @override
   int get time => widget.time;
   @override
   bool get again => false;
   @override
   String get title => t(_p.$1, _p.$2);
+
+  /// Only the name of the prayer: 'الفجر'.
+  String get _name => _p.$1.split(' ').last;
+  @override
+  void init() => _i = 0;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    for (var i = 1; i <= _poses; i++) {
+      precacheImage(AssetImage(img(_picture(i))), context);
+    }
+  }
+
   @override
   String get says => over
       ? t('تقبل الله صلاتك!', 'May Allah accept your prayer!')
-      : switch (step) {
-          0 => t('نبدأ بالوضوء', 'We start with wudu'),
-          1 => t('والآن ثوب الصلاة', 'Now the prayer clothes'),
-          _ => t('هيا نقف باتجاه القبلة ونصلي', 'Let\'s face the qiblah and pray'),
-        };
+      : step == 0
+      ? t('حان وقت ${_p.$1}', 'It is time for ${_p.$2}')
+      : t('نصلي $_name في وقتها', 'We pray ${_p.$2} on time');
   @override
-  String get praise => g('صليت مع البنت ${_p.$1}', 'صليت مع البطل ${_p.$1}', 'You prayed ${_p.$2} with her', 'You prayed ${_p.$2} with him');
+  String get praise => t('صليت $_name في وقتها', 'You prayed ${_p.$2} on time');
   @override
-  List<Widget> stage(Size z) => over
-      ? [center(z, boy ? 'r/ps-7-b' : 'r/ps-7-g', size: .8, y: .45)]
-      : [
-          whole(z, on: step < 2 ? indoors : (boy ? {'t': '2', 's': '2', 'h': '2'} : {'p': '2'}), face: step > 1 ? 'joy' : ''),
-        ];
+  List<Widget> stage(Size z) => step == 0 ? [whole(z)] : [center(z, _picture(over ? _poses : _i + 1), size: over ? .8 : .94, y: over ? .4 : .56)];
   @override
-  List<Thing> get things => [
-    Thing('0', picture: 'r/rt-wudu', label: t('الوضوء', 'Wudu'), off: step != 0, next: step == 0),
-    Thing('1', piece: boy ? 'Bt2' : 'p2', label: g('ثوب الصلاة', 'ثوب الصلاة', 'Prayer dress', 'Thobe'), off: step != 1, next: step == 1),
-    Thing('2', picture: 'r/rt-pray', label: t('نصلي معا', 'Pray together'), off: step != 2, next: step == 2),
-  ];
+  Widget get tray => step == 0 ? one(t('هيا نصلي', 'Let\'s pray'), _pray, picture: 'r/rt-pray') : progress((_i + 1) / _poses);
 
-  @override
-  Future<void> use(String thing, Offset at) async {
-    if (thing == '1') {
-      cheer(at);
-      return next();
+  void _pray() {
+    app.sound.fx(Fx.ok);
+    next();
+    for (var i = 1; i <= _poses; i++) {
+      later(i * 1250, () => i == _poses ? win() : setState(() => _i = i));
     }
-    final wudu = thing == '0';
-    var end = false;
-    await Navigator.push(
-      context,
-      rise<void>(
-        WatchScreen(
-          title: wudu ? t('الوضوء كاملا', 'The whole wudu') : title,
-          steps: wudu ? wuduAll(app) : prayerSteps(app, _p.$3),
-          onEnd: () => end = true,
-          moving: wudu ? null : prayerMoving(app, _p.$3),
-        ),
-      ),
-    );
-    if (!mounted || !end) return;
-    wudu ? next() : win();
   }
 }
 
@@ -392,7 +389,7 @@ class _TeethState extends PlayState<TeethScreen> {
   @override
   Offset aim(String thing, Size z) => mouthIn(z);
   @override
-  Widget? get background => boy ? Image.asset(img('r/br-bath'), fit: BoxFit.cover) : null;
+  Widget get background => Image.asset(img('r/br-bath'), fit: BoxFit.cover);
   @override
   String get says => over
       ? t('أسناني نظيفة وتلمع!', 'My teeth are clean and shiny!')
@@ -401,6 +398,8 @@ class _TeethState extends PlayState<TeethScreen> {
       : t('والآن المضمضة بالماء', 'Now rinse with water');
   @override
   String get praise => t('ابتسامة نظيفة تفرح كل من يراها', 'A clean smile makes everyone happy');
+  @override
+  Fx get rubFx => Fx.brush;
   @override
   Rub? get rub => step == 0 ? Rub('r/dy-brush', mouth, .3, 5) : null;
   @override
@@ -415,7 +414,7 @@ class _TeethState extends PlayState<TeethScreen> {
   List<Thing> get things => [Thing('w', picture: 'r/dy-water', label: t('الماء', 'Water'), next: true)];
   @override
   void use(String thing, Offset at) {
-    app.sound.fx(Fx.splash);
+    app.sound.fx(Fx.water);
     bits(mouthIn(sceneSize), Bit.bubble, 18);
     setState(_foam.clear);
     later(700, win);
@@ -528,6 +527,8 @@ class _CombState extends PlayState<CombScreen> {
       : t('أي تسريحة تختارين لي؟', 'Which style will you choose?');
   @override
   String get praise => t('مشطت شعرها برفق وصار مرتبا', 'You brushed her hair gently');
+  @override
+  Fx get rubFx => Fx.brush;
   @override
   Rub? get rub => step == 0 ? const Rub('r/dy-hairbrush', Offset(.5, .42), .42, 7) : null;
   @override

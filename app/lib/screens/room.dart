@@ -12,17 +12,14 @@ import '../widgets/doll.dart';
 import '../widgets/fit.dart';
 import '../widgets/hand.dart';
 import '../widgets/kid.dart';
-import 'room_boy.dart';
-import 'room_play.dart';
 
-/// Arabic, English, picture, what she says, and when she is ready.
-typedef _Time = (String, String, String, String, String);
-const _times = <_Time>[
-  ('الصباح', 'Morning', 'r/pr-0', 'صباح الخير! ألبسيني للمدرسة', 'Good morning! Dress me for school'),
-  ('الظهر', 'Noon', 'r/pr-1', 'حان وقت صلاة الظهر، هيا نصلي', 'It is time for Dhuhr, let\'s pray'),
-  ('العصر', 'Afternoon', 'r/pr-2', 'وقت اللعب! اختاري نشاطا', 'Play time! Pick an activity'),
-  ('المغرب', 'Evening', 'r/pr-3', 'سنزور جدتي، اختاري أجمل ثيابي', 'We are visiting grandma, choose my best'),
-  ('الليل', 'Night', 'r/pr-4', 'اقترب وقت النوم، أين بيجامتي؟', 'Bedtime is near, where are my pyjamas?'),
+/// What she says in her wardrobe at each time of the day.
+const _wishes = [
+  ('صباح الخير! ألبسيني للمدرسة: زي أو بلوزة وتنورة، وحذاء وحقيبة', 'Good morning! Dress me for school: a uniform or a top and skirt, shoes and a bag'),
+  ('رجعت من المدرسة. أريد ثيابا مريحة للبيت', 'Back from school. Something comfortable for home, please'),
+  ('وقت اللعب! ماذا ألبس؟', 'Play time! What shall I wear?'),
+  ('سنزور جدتي. اختاري أجمل ثيابي وزينة', 'We are visiting grandma. Choose my best clothes and jewellery'),
+  ('اقترب وقت النوم. اختاري لي بيجاما', 'Bedtime is near. Choose my pyjamas'),
 ];
 
 int roomTimeAt(int hour) => hour < 4
@@ -39,23 +36,25 @@ int roomTimeAt(int hour) => hour < 4
 
 String roomPicture(int time, bool boy) => 'r/${boy ? 'br' : 'gr'}-room-${const ['am', 'pm', 'pm', 'pm', 'nt'][time]}';
 
-/// "My room": the girl is dressed, fed and led to prayer, and there is a new activity every day.
-/// The boys have [BoyRoomScreen].
-class RoomScreen extends StatefulWidget {
-  const RoomScreen({super.key, this.time});
-  final int? time;
+/// Her wardrobe, a page of its own: opened from the step of the day or from the corner of the room.
+class WardrobeScreen extends StatefulWidget {
+  const WardrobeScreen(this.time, {super.key});
+  final int time;
   @override
-  State<RoomScreen> createState() => _RoomScreenState();
+  State<WardrobeScreen> createState() => _WardrobeState();
 }
 
-class _RoomScreenState extends State<RoomScreen> {
+class _WardrobeState extends State<WardrobeScreen> {
   late final App _app = App.read(context);
   late final Room _room = Room(_app.store);
-  late int _time = widget.time ?? roomTimeAt(_app.store.hour);
+  int get _time => widget.time;
   late String _tab = _time == 4 ? 'y' : 'q';
-  bool _joy = false, _flash = false;
+  bool _joy = false;
   String? _says;
   int _touch = 0;
+
+  bool get _ready => suits(_room.on, _time);
+  String get _wish => _ready ? _app.t('ما شاء الله، أنت جاهزة!', 'Masha Allah, you are ready!') : _app.t(_wishes[_time].$1, _wishes[_time].$2);
 
   /// key, Arabic, English, the piece on the tab, the kinds behind it; 'q' are the ready sets.
   static const _tabs = [
@@ -70,28 +69,31 @@ class _RoomScreenState extends State<RoomScreen> {
   ];
   static const _night = [('y', 'بيجاما', 'Pyjamas', 'y1', 'y'), ('h', 'الرأس', 'Head', 'h3', 'hr'), ('s', 'أحذية', 'Shoes', 's3', 's')];
 
-  static const _love = [
-    ('أحبك!', 'I love you!'),
-    ('هيا نلعب معا!', 'Let\'s play together!'),
-    ('شكرا لأنك تعتنين بي', 'Thank you for looking after me'),
-    ('ما أجمل هذا اليوم!', 'What a lovely day!'),
-    ('أنت صديقتي المفضلة', 'You are my best friend'),
-  ];
-
   void _smile([String? says]) {
     setState(() {
       _joy = true;
       if (says != null) _says = says;
     });
     Future<void>.delayed(const Duration(milliseconds: 1700), () {
-      if (mounted) setState(() => _joy = false);
+      if (!mounted) return;
+      setState(() {
+        _joy = false;
+        // after the name of the piece, that she is ready
+        if (_ready) _says = null;
+      });
     });
   }
 
   void _wearSet(int i) {
-    final put = _room.toggleSet(i), t = _app.t;
-    _app.sound.fx(put ? Fx.ok : Fx.tap);
-    if (!put) return setState(() => _says = t(_times[_time].$4, _times[_time].$5));
+    final was = _ready, put = _room.toggleSet(i), t = _app.t;
+    _app.sound.fx(
+      !put
+          ? Fx.tap
+          : _ready && !was
+          ? Fx.clap
+          : Fx.ok,
+    );
+    if (!put) return setState(() => _says = null);
     _smile(t(roomSets[i].$2, roomSets[i].$3));
     if (++_touch % 5 == 0) _app.teacher.praise();
   }
@@ -106,82 +108,45 @@ class _RoomScreenState extends State<RoomScreen> {
   }
 
   void _wear(String id) {
-    final put = _room.toggle(id), t = _app.t;
-    _app.sound.fx(put ? Fx.ok : Fx.tap);
+    final was = _ready, put = _room.toggle(id);
+    _app.sound.fx(
+      !put
+          ? Fx.tap
+          : _ready && !was
+          ? Fx.clap
+          : Fx.ok,
+    );
     if (put) {
       _smile(pieceName(id, _app.store.isAr));
       if (++_touch % 5 == 0) _app.teacher.praise();
     } else {
-      setState(() => _says = t(_times[_time].$4, _times[_time].$5));
+      setState(() => _says = null);
     }
-  }
-
-  Future<void> _play(Widget w) async {
-    await Navigator.push(context, rise<void>(w));
-    if (mounted) setState(() => _says = null);
   }
 
   @override
   Widget build(BuildContext context) {
     final app = App.of(context), t = app.t, short = isShort(context);
-    return Scaffold(
-      body: Sky(
-        child: SafeArea(
-          child: Column560(
-            max: 760,
-            child: Column(
-              children: [
-                TopBar(
-                  title: t('غرفتي', 'My room'),
-                  end: RoundPic(picture: 'r/dy-frame', size: short ? 48 : 56, label: t('ألبوم الصور', 'Photo album'), onTap: () => _play(const AlbumScreen())),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Row(
-                    children: [
-                      for (final (i, x) in _times.indexed)
-                        Expanded(
-                          child: Press(
-                            label: t(x.$1, x.$2),
-                            onTap: () => setState(() {
-                              _time = i;
-                              _says = null;
-                              _tab = i == 4 ? 'y' : 'q';
-                            }),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 200),
-                              height: short ? 40 : 58,
-                              margin: const EdgeInsets.symmetric(horizontal: 3),
-                              padding: const EdgeInsets.all(3),
-                              decoration: BoxDecoration(
-                                color: i == _time ? app.world.acc : Colors.white,
-                                borderRadius: BorderRadius.circular(18),
-                                border: Border.all(color: Colors.white, width: 3),
-                              ),
-                              child: short
-                                  ? Image.asset(img(x.$3), fit: BoxFit.contain)
-                                  : Column(
-                                      children: [
-                                        Expanded(child: Image.asset(img(x.$3), fit: BoxFit.contain)),
-                                        SizedBox(
-                                          height: 18,
-                                          child: FitText(t(x.$1, x.$2), lines: 1, max: 13, min: 8, style: (z) => disp(z, w: FontWeight.w600, h: 1.2)),
-                                        ),
-                                      ],
-                                    ),
-                            ),
-                          ),
-                        ),
-                    ],
+    return PopScope(
+      // dressed for the time of the day: the step is done, whichever way she leaves
+      onPopInvokedWithResult: (_, _) {
+        if (_ready) _room.mark('gwear$_time');
+      },
+      child: Scaffold(
+        body: Sky(
+          child: SafeArea(
+            child: Column560(
+              max: 760,
+              child: Column(
+                children: [
+                  TopBar(title: t('ملابسي', 'My clothes')),
+                  Expanded(
+                    flex: 11,
+                    child: Padding(padding: const EdgeInsets.symmetric(horizontal: 10), child: _scene(app)),
                   ),
-                ),
-                const SizedBox(height: 6),
-                Expanded(
-                  flex: 11,
-                  child: Padding(padding: const EdgeInsets.symmetric(horizontal: 10), child: _scene(app)),
-                ),
-                Expanded(flex: short ? 8 : 7, child: _wardrobe(app)),
-              ],
+                  Expanded(flex: short ? 8 : 7, child: _wardrobe(app)),
+                ],
+              ),
             ),
           ),
         ),
@@ -190,22 +155,12 @@ class _RoomScreenState extends State<RoomScreen> {
   }
 
   Widget _scene(App app) {
-    final t = app.t, on = _room.on, x = _times[_time];
-    final p = roomPrayers[_time], play = _room.todayPlay;
-    final side = <(String, String, bool, Widget)>[
-      ('r/rt-pray', t(p.$1, p.$2), _room.did('pray$_time'), PrayTogether(_time)),
-      if (_time < 4) (roomMeals[_time].$5, t(roomMeals[_time].$1, roomMeals[_time].$2), _room.did('meal$_time'), MealScreen(_time)),
-      if (_time == 0 || _time == 4) ('r/hb-teeth', t('الأسنان', 'Teeth'), _room.did('teeth$_time'), TeethScreen(_time)),
-      if (_time < 4) (play.$4, t('نشاطي', 'Play'), _room.did(play.$1), const PlaysScreen()),
-      if (_time == 4) ('r/dy-basket', t('الخزانة', 'Tidy'), _room.did('closet'), const TidyScreen()),
-      if (_time == 4) ('r/hb-sleep', t('النوم', 'Sleep'), _room.did('sleep'), const SleepScreen()),
-    ];
-    final next = side.where((a) => !a.$3).firstOrNull;
+    final t = app.t, on = _room.on, short = isShort(context);
     return ClipRRect(
       borderRadius: BorderRadius.circular(30),
       child: LayoutBuilder(
         builder: (_, c) {
-          final h = c.maxHeight, w = c.maxWidth, dh = h * (isShort(context) ? .84 : .9), b = ((h - 20) / 4 - 8).clamp(40.0, 74.0);
+          final h = c.maxHeight, w = c.maxWidth, dh = h * (short ? .84 : .9);
           return Stack(
             children: [
               Positioned.fill(child: Image.asset(img(roomPicture(_time, false)), fit: BoxFit.cover, gaplessPlayback: true)),
@@ -214,107 +169,44 @@ class _RoomScreenState extends State<RoomScreen> {
               ),
               Positioned(
                 bottom: h * .01,
-                left: w / 2 - dh / 3 + 14,
+                left: w / 2 - dh / 3,
                 height: dh,
                 child: DragTarget<String>(
                   onAcceptWithDetails: (d) => _drop(d.data),
                   builder: (_, _, _) => Semantics(
-                    button: true,
                     label: t('البنت', 'The girl'),
-                    child: GestureDetector(
-                      onTap: () {
-                        app.sound.fx(Fx.chirp);
-                        final l = _love[_touch++ % _love.length];
-                        _smile(t(l.$1, l.$2));
-                      },
-                      child: AnimatedScale(
-                        scale: _joy ? 1.03 : 1,
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.elasticOut,
-                        child: Doll(on, face: _joy ? 'joy' : ''),
-                      ),
+                    child: AnimatedScale(
+                      scale: _joy ? 1.03 : 1,
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.elasticOut,
+                      child: Doll(on, face: _joy ? 'joy' : ''),
                     ),
                   ),
                 ),
               ),
-              Positioned(top: 8, left: w * .2, right: 10, child: Bubble(_says ?? t(x.$4, x.$5))),
-              Positioned(
-                left: 8,
-                top: 8,
-                child: Column(
-                  children: [
-                    for (final a in side)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: TapHint(
-                          key: ValueKey('$_time${a.$1}'),
-                          on: a == next,
-                          after: const Duration(seconds: 4),
-                          child: Press(
-                            label: a.$2,
-                            onTap: () => _play(a.$4),
-                            child: Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                Container(
-                                  width: b,
-                                  height: b,
-                                  padding: const EdgeInsets.fromLTRB(5, 4, 5, 2),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: .95),
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(color: a.$3 ? good : app.world.acc, width: 3),
-                                  ),
-                                  child: Column(
-                                    children: [
-                                      Expanded(child: Image.asset(img(a.$1), fit: BoxFit.contain)),
-                                      SizedBox(
-                                        height: b * .26,
-                                        child: FitText(a.$2, lines: 1, max: 15, min: 6, style: (z) => disp(z, w: FontWeight.w600, h: 1.2)),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                if (a.$3) Positioned(right: -6, top: -4, child: Image.asset(img('r/ui-check'), width: 24)),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              Positioned(
-                right: 8,
-                bottom: 8,
-                child: Press(
-                  label: t('صورة للألبوم', 'A photo for the album'),
-                  onTap: () {
-                    _room.photo(_time);
-                    setState(() {
-                      _flash = true;
-                      _says = t('صورة جميلة! هي في الألبوم', 'Lovely photo! It is in the album');
-                    });
-                    Future<void>.delayed(const Duration(milliseconds: 120), () {
-                      if (mounted) setState(() => _flash = false);
-                    });
-                  },
-                  child: const CircleAvatar(
-                    radius: 24,
-                    backgroundColor: Colors.white,
-                    child: Icon(Icons.photo_camera_rounded, color: ink, size: 28),
-                  ),
-                ),
-              ),
+              Positioned(top: 8, left: 14, right: 14, child: Bubble(_says ?? _wish)),
               Positioned.fill(
-                child: IgnorePointer(
-                  child: AnimatedOpacity(
-                    opacity: _flash ? 1 : 0,
-                    duration: Duration(milliseconds: _flash ? 40 : 450),
-                    child: const ColoredBox(color: Colors.white),
+                child: PhotoCorner(() {
+                  _room.photo(_time);
+                  setState(() => _says = t('صورة جميلة! هي في الألبوم', 'Lovely photo! It is in the album'));
+                }),
+              ),
+              if (_ready)
+                PositionedDirectional(
+                  start: 8,
+                  bottom: 8,
+                  child: TapHint(
+                    child: Pulse(
+                      child: BigButton(
+                        text: t('أنا جاهزة', 'I am ready'),
+                        picture: 'r/ui-check',
+                        height: short ? 50 : 58,
+                        wide: false,
+                        onTap: () => Navigator.pop(context),
+                      ),
+                    ),
                   ),
                 ),
-              ),
             ],
           );
         },
@@ -438,6 +330,52 @@ class _SetView extends StatelessWidget {
         ),
       );
     },
+  );
+}
+
+/// The camera in the corner of the scene, and its flash.
+class PhotoCorner extends StatefulWidget {
+  const PhotoCorner(this.onTap, {super.key, this.bottom = 8});
+  final VoidCallback onTap;
+  final double bottom;
+  @override
+  State<PhotoCorner> createState() => _PhotoCornerState();
+}
+
+class _PhotoCornerState extends State<PhotoCorner> {
+  bool _flash = false;
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      PositionedDirectional(
+        end: 14,
+        bottom: widget.bottom,
+        child: Press(
+          label: App.of(context).t('صورة للألبوم', 'A photo for the album'),
+          onTap: () {
+            widget.onTap();
+            setState(() => _flash = true);
+            Future<void>.delayed(const Duration(milliseconds: 120), () {
+              if (mounted) setState(() => _flash = false);
+            });
+          },
+          child: const CircleAvatar(
+            radius: 24,
+            backgroundColor: Colors.white,
+            child: Icon(Icons.photo_camera_rounded, color: ink, size: 28),
+          ),
+        ),
+      ),
+      Positioned.fill(
+        child: IgnorePointer(
+          child: AnimatedOpacity(
+            opacity: _flash ? 1 : 0,
+            duration: Duration(milliseconds: _flash ? 40 : 450),
+            child: const ColoredBox(color: Colors.white),
+          ),
+        ),
+      ),
+    ],
   );
 }
 

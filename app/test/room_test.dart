@@ -9,7 +9,11 @@ import 'package:rabee/core/sound.dart';
 import 'package:rabee/core/store.dart';
 import 'package:rabee/main.dart';
 import 'package:rabee/screens/games.dart';
+import 'package:rabee/screens/levels.dart';
 import 'package:rabee/screens/play.dart';
+import 'package:rabee/screens/salah.dart';
+import 'package:rabee/widgets/doll.dart';
+import 'package:rabee/widgets/kid.dart';
 import 'package:rabee/core/teacher.dart';
 import 'package:rabee/screens/room.dart';
 import 'package:rabee/screens/room_boy.dart';
@@ -202,14 +206,14 @@ void main() {
     room
       ..mark('bwake')
       ..mark('bwash');
-    expect(boyStepView(room, 'bwash')!.$1, 'teeth0');
+    expect(stepAfter(room, 'bwash')!.$1, 'teeth0');
     for (final x in boyDay[0]) {
       if (x.$1 != 'pray0') room.mark(x.$1);
     }
-    expect(boyStepView(room, 'bschool')!.$1, 'pray0');
+    expect(stepAfter(room, 'bschool')!.$1, 'pray0');
     room.mark('pray0');
-    expect(boyStepView(room, 'pray0')!.$1, 'time:1');
-    expect(boyStepView(room, 'bdress9'), isNull);
+    expect(stepAfter(room, 'pray0')!.$1, 'time:1');
+    expect(stepAfter(room, 'bdress9'), isNull);
   });
 
   test('she is always decently covered, and every layer has a picture', () {
@@ -232,19 +236,66 @@ void main() {
     }
   });
 
+  const morning = ['أستيقظ', 'صلاة الفجر', 'أغسل وجهي', 'أسناني', 'ألبس', 'الفطور', 'حقيبتي', 'المدرسة'];
+
+  test('the steps of the morning come in the same order for a girl and a boy', () {
+    for (final girl in [true, false]) {
+      final s = newStore(girl: girl), room = Room(s);
+      expect([for (final x in room.day[0]) x.$3], morning);
+      Room.now = 0;
+      String? key = room.nextStep(0)!.$1;
+      final went = <String>[];
+      while (key != null && !key.startsWith('time:')) {
+        went.add(room.day[0].firstWhere((x) => x.$1 == key).$3);
+        room.mark(key);
+        key = stepAfter(room, key, Room.now)?.$1;
+      }
+      expect(went, morning);
+      expect(key, 'time:1');
+      expect(room.day.length, 5);
+      for (final l in room.day) {
+        expect(l.map((x) => x.$1).toSet().length, l.length, reason: 'no step twice at one time');
+        expect(l.any((x) => x.$1.startsWith('pray')), isTrue);
+      }
+    }
+  });
+
+  test('what she did before the new steps still counts', () {
+    final s = newStore(girl: true), room = Room(s);
+    for (final k in ['pray0', 'meal0', 'teeth0']) {
+      room.mark(k);
+    }
+    expect(
+      [
+        for (final x in room.day[0])
+          if (!room.did(x.$1)) x.$1,
+      ],
+      ['bwake', 'bwash', 'gwear0', 'bbag', 'bschool'],
+    );
+    // tea for grandma belongs to the evening, and on its day to the afternoon too
+    expect(stepAfter(room, 'tea', 3)!.$1, 'gift');
+    expect(suits({'u': '1', 'h': '1', 's': '3', 'g': '1'}, 0), isTrue);
+    expect(suits({'u': '1', 'h': '1', 's': '3'}, 0), isFalse);
+    expect(suits({'y': '2'}, 4) && !suits({'y': '2'}, 1) && !suits({'d': '1'}, 2), isTrue);
+  });
+
   testWidgets('each has a room: hers and his', (t) async {
     for (final girl in [true, false]) {
       final s = newStore(girl: girl)..openToday(true);
       await open(t, GamesScreen(key: UniqueKey()), store: s);
       await touch(t, 'غرفتي');
-      expect(find.byType(RoomScreen), girl ? findsOneWidget : findsNothing);
-      expect(find.byType(BoyRoomScreen), girl ? findsNothing : findsOneWidget);
+      expect(find.byType(RoomScreen), findsOneWidget);
+      // the same morning for both, each with their own figure and clothes
+      expect([for (final x in t.widgetList<Press>(find.byType(Press))) x.label].where(morning.contains), morning);
+      Room(s).mark('bwake');
+      await open(t, RoomScreen(key: UniqueKey(), time: 0), store: s);
+      expect(t.widget<Doll>(find.byType(Doll)).boy, !girl);
       await close(t);
     }
   });
 
   testWidgets('dressing her, a photo, and putting it on again from the album', (t) async {
-    final room = await open(t, const RoomScreen(time: 0));
+    final s0 = newStore(girl: true, name: 'مريم'), room = await open(t, const WardrobeScreen(0), store: s0);
     // a ready set, pulled onto her
     final g = await t.startGesture(t.getCenter(thing('q0')));
     final to = scene(t).center;
@@ -264,13 +315,23 @@ void main() {
     await touch(t, 'صورة للألبوم');
     await touch(t, pieceName('d1', true));
     expect(room.on['d'], isNull);
-    await touch(t, 'ألبوم الصور');
-    await touch(t, 'صورة 1');
-    expect(room.on['d'], '1');
+    expect(room.album.single.$1['d'], '1');
     // there is no apron to put on before cooking
     await touch(t, 'بلايز');
     await touch(t, pieceName('b8', true));
     expect(room.on['k'], '8');
+    // with a head covering, shoes and a bag she is ready for school
+    expect(find.text('أنا جاهزة'), findsNothing);
+    room.on = {'u': '1', 'h': '1', 's': '3', 'g': '1'};
+    await open(t, const RoomScreen(time: 0), store: s0);
+    await touch(t, 'ألبس');
+    await touch(t, 'أنا جاهزة');
+    expect(room.did('gwear0'), isTrue);
+    expect(find.byType(WardrobeScreen), findsNothing);
+    expect(find.byType(RoomScreen), findsOneWidget);
+    await touch(t, 'ألبوم الصور');
+    await touch(t, 'صورة 1');
+    expect(room.on['d'], '1');
     await close(t);
   });
 
@@ -573,26 +634,29 @@ void main() {
     await close(t);
   });
 
-  testWidgets('wudu, the prayer dress and the whole prayer', (t) async {
-    final room = await open(t, const PrayTogether(0));
-    Future<void> watch() async {
-      for (var i = 0; i < 80 && find.bySemanticsLabel('تم').evaluate().isEmpty; i++) {
-        await touch(t, 'التالي', wait: 300);
+  for (final girl in [true, false]) {
+    testWidgets('the prayer is one step and ends by itself, ${girl ? 'hers' : 'his'}', (t) async {
+      final room = await open(t, const PrayTogether(0), store: newStore(girl: girl)), who = girl ? 'g' : 'b';
+      String pose() => '${t.widgetList<Image>(find.byType(Image)).map((i) => '${i.image}').where((x) => x.contains('/ps-')).lastOrNull}';
+      expect(said('pray0'), isTrue);
+      expect(find.text('حان وقت صلاة الفجر'), findsOneWidget);
+      expect(find.byType(Draggable<String>), findsNothing);
+      await t.tap(find.bySemanticsLabel('هيا نصلي'));
+      await t.pump();
+      for (var i = 1; i <= 7; i++) {
+        expect(pose(), contains('ps-$i-$who'));
+        expect(find.text('نصلي الفجر في وقتها'), findsOneWidget);
+        expect(room.did('pray0'), isFalse);
+        await t.pump(const Duration(milliseconds: 1250));
       }
-      await touch(t, 'تم');
-    }
-
-    await touch(t, 'الوضوء');
-    await watch();
-    await touch(t, 'ثوب الصلاة');
-    await touch(t, 'نصلي معا');
-    await watch();
-    expect(room.did('pray0'), isTrue);
-    expect(['pray0', 'pray1', 'pray2', 'takbir'].every(said), isTrue);
-    // the rising words are part of the step itself
-    expect(said('tasmi'), isFalse);
-    await close(t);
-  });
+      expect(room.did('pray0'), isTrue);
+      await t.pump(const Duration(milliseconds: 500));
+      expect(find.text('تقبل الله صلاتك!'), findsOneWidget);
+      expect(find.text('صليت الفجر في وقتها'), findsOneWidget);
+      expect(sound.said.last, 'assets/web/teacher.mp3@64.15', reason: 'may Allah accept your prayer');
+      await close(t);
+    });
+  }
 
   testWidgets('teeth and sleep', (t) async {
     var room = await open(t, const TeethScreen(0));
@@ -608,28 +672,112 @@ void main() {
     await close(t);
   });
 
-  testWidgets('the prayer goes on by itself, and in English its words are still said', (t) async {
-    await open(t, const PrayTogether(0), store: newStore(girl: true, lang: 'en'));
-    expect(said('pray0'), isFalse);
-    Future<void> run(String done) async {
-      for (var i = 0; i < 1200 && find.bySemanticsLabel(done).evaluate().isEmpty; i++) {
-        await t.pump(const Duration(milliseconds: 250));
-      }
-      await touch(t, done);
+  testWidgets('the whole prayer to watch goes on by itself, and in English its words are still said', (t) async {
+    await open(t, const SalahScreen(), store: newStore(girl: true, lang: 'en'));
+    await touch(t, 'Fajr');
+    for (var i = 0; i < 1200 && find.bySemanticsLabel('Adhkar after the prayer').evaluate().isEmpty; i++) {
+      await t.pump(const Duration(milliseconds: 250));
     }
-
-    await touch(t, 'Wudu');
-    await run('Done');
-    await touch(t, 'Prayer dress');
-    await touch(t, 'Pray together');
-    await run('Done');
     expect(sound.said.where((x) => x.endsWith('/${content.sara[roomLines['takbir']!]}.mp3')).length, 11, reason: 'the opening one and ten between the steps');
     expect(sound.said.where((x) => x.endsWith('/${content.sara['سمع الله لمن حمده، ربنا ولك الحمد']}.mp3')).length, 2);
     await close(t);
   });
 
+  testWidgets('wudu and prayer are taught in five numbered steps', (t) async {
+    await open(t, const SalahScreen());
+    final names = ['الوضوء خطوة بخطوة', 'أرتب خطوات الوضوء', 'أرتب خطوات الصلاة', 'ماذا نقول في كل خطوة؟', 'أشاهد الصلاة كاملة'];
+    final tops = [for (final x in names) t.getCenter(find.text(x)).dy];
+    expect(tops, [...tops]..sort());
+    expect(find.text('أتعلم الوضوء والصلاة'), findsOneWidget);
+    await touch(t, names[0]);
+    expect(find.byType(WatchScreen), findsOneWidget);
+    expect(sound.played.contains(Fx.water), isFalse);
+    await t.pump(const Duration(seconds: 1));
+    expect(sound.played, contains(Fx.water));
+    await close(t);
+    await open(t, SalahScreen(key: UniqueKey()));
+    await touch(t, names[1]);
+    expect(find.byType(LevelMap), findsOneWidget);
+    await close(t);
+  });
+
+  testWidgets('a girl\'s morning: she wakes, washes and goes to school with her own figure', (t) async {
+    final s = newStore(girl: true, name: 'مريم');
+    Room(s).on = {'d': '2', 'h': '4', 's': '2', 'y': '2'};
+    final room = await open(t, const RoomScreen(time: 0), store: s);
+    Future<void> hers() async {
+      for (final d in t.widgetList<Doll>(find.byType(Doll))) {
+        expect(d.boy, isFalse);
+      }
+    }
+
+    await touch(t, 'أستيقظ');
+    await pull(t, 'sun', const Offset(.85, .15));
+    expect(t.widget<Doll>(find.byType(Doll)).face, 'joy');
+    await touch(t, 'الحمد لله');
+    expect(find.text('استيقظت نشيطة وحمدت الله'), findsOneWidget);
+    expect(room.on, {'y': '2'}, reason: 'a new day begins in the pyjamas she chose');
+    await touch(t, 'صلاة الفجر');
+    await touch(t, 'هيا نصلي');
+    for (var i = 0; i < 20 && !room.did('pray0'); i++) {
+      await t.pump(const Duration(milliseconds: 500));
+    }
+    await t.pump(const Duration(milliseconds: 500));
+    await touch(t, 'أغسل وجهي');
+    await pull(t, 'w', const Offset(.5, .5), wait: 1200);
+    expect(sound.played, contains(Fx.water));
+    await hers();
+    await rub(t, const Offset(.5, .56));
+    expect(sound.played, contains(Fx.soap));
+    await touch(t, 'الماء', wait: 1200);
+    await rub(t, const Offset(.5, .56));
+    await rub(t, const Offset(.5, .34));
+    expect(sound.played, contains(Fx.brush));
+    expect(find.text('غسلت وجهها ومشطت شعرها. النظافة جميلة'), findsOneWidget);
+    await touch(t, 'أسناني');
+    await rub(t, const Offset(.5, .62));
+    await touch(t, 'الماء', wait: 1200);
+    await touch(t, 'ألبس');
+    expect(find.byType(WardrobeScreen), findsOneWidget);
+    await t.binding.handlePopRoute();
+    await t.pump(const Duration(milliseconds: 600));
+    expect(room.did('gwear0'), isFalse, reason: 'pyjamas are not for school');
+    await touch(t, 'حقيبتي');
+    for (final x in ['0', '2', '3', '5', '7']) {
+      await pull(t, x, const Offset(.5, .6));
+    }
+    await t.pump(const Duration(milliseconds: 600));
+    expect(find.text('جهزت حقيبتها بنفسها ولم تنس شيئا'), findsOneWidget);
+    await touch(t, 'المدرسة');
+    await touch(t, 'بسم الله، توكلت على الله');
+    expect(find.text('اسحبي البنت على الطريق إلى المدرسة'), findsOneWidget);
+    expect(t.widget<Doll>(find.byType(Doll)).on, {'u': '1', 'h': '1', 's': '3', 'g': '1'});
+    await draw(t, const [Offset(.52, .9), Offset(.55, .7), Offset(.4, .5), Offset(.32, .36)], steps: 30);
+    await t.pump(const Duration(milliseconds: 1000));
+    expect(room.did('bschool'), isTrue);
+    expect(find.text('خرجت مبكرة ووصلت إلى المدرسة في الموعد'), findsOneWidget);
+    await close(t);
+  });
+
+  testWidgets('her activity of the day: from the afternoon to the next step', (t) async {
+    final s = newStore(girl: true), room = await open(t, const RoomScreen(time: 2), store: s);
+    expect(room.todayPlay.$1, 'rab');
+    await touch(t, 'نشاطي');
+    expect(find.byType(PlaysScreen), findsOneWidget);
+    await touch(t, 'أرنبي الصغير');
+    for (final x in ['الجزرة', 'الماء', 'الفرشاة', 'الخس', 'السرير']) {
+      await touch(t, x, wait: 1800);
+      await t.pump(const Duration(milliseconds: 500));
+    }
+    expect(room.did('rab'), isTrue);
+    await touch(t, 'وجبة خفيفة', wait: 1200);
+    expect(find.byType(MealScreen), findsOneWidget);
+    expect(find.byType(PlaysScreen), findsNothing);
+    await close(t);
+  });
+
   testWidgets('a boy\'s morning, from bed to school, each step leading to the next', (t) async {
-    final room = await open(t, const BoyRoomScreen(time: 0), store: newStore());
+    final room = await open(t, const RoomScreen(time: 0), store: newStore());
     await touch(t, 'أستيقظ');
     await pull(t, 'sun', const Offset(.85, .15));
     await touch(t, 'الحمد لله');
@@ -650,9 +798,11 @@ void main() {
     await rub(t, const Offset(.5, .65));
     await touch(t, 'الماء', wait: 1200);
     await touch(t, 'ألبس');
-    // pyjamas are not for school
+    // pyjamas are not for school, and a new day begins in them
+    expect(room.on, {'t': '1', 'b': '1', 's': '1', 'h': '1'});
     await pull(t, 'Bt1', const Offset(.5, .45));
-    expect(room.on['t'], isNull);
+    expect(room.on['t'], '1');
+    expect(find.bySemanticsLabel('الفطور'), findsNothing);
     for (final x in ['Bt3', 'Bb3', 'Bs3']) {
       await pull(t, x, const Offset(.5, .5));
     }
