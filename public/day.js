@@ -22,13 +22,6 @@ const todayAct=()=>ACTS[dayNo()%7];
 const wk=d=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()-x.getDay());return day(x)}; /* the week starts on Sunday */
 const closed=()=>RM.GIFT.filter(id=>!RM.open1(id)),giftDue=()=>!boy()&&closed().length>0&&(!st().gd||wk(st().gd)!==wk(day()));
 /* ---------- the room itself ---------- */
-const side=tm=>{const a=[],T=todayAct();
-  a.push({a:'dyGo',v:'pray:'+tm,p:im('rt-pray'),l:t(PN[tm][0],PN[tm][1]),ok:did('pray'+tm)});
-  if(tm<4)a.push({a:'dyGo',v:'meal:'+tm,p:tm===2?fr('apple'):im(MEAL[tm][4]),l:t(MEAL[tm][0],MEAL[tm][1]),ok:did('meal'+tm)});
-  if(tm===0||tm===4)a.push({a:'dyGo',v:'teeth:'+tm,p:im('hb-teeth'),l:t('الأسنان','Teeth'),ok:did('teeth'+tm)});
-  if(tm<4)a.push({a:'dyGo',v:'acts',p:thing(T[3]),l:t('نشاطي','Play'),td:1,ok:did(T[0])});
-  else{a.push({a:'grC',v:'',p:dy('basket'),l:t('الخزانة','Tidy')});a.push({a:'dyGo',v:'sleep',p:im('hb-sleep'),l:t('النوم','Sleep'),ok:did('sleep')})}
-  return a};
 /* the room's decorations. Every piece has one place in the room's picture and a size that fits it: DPL[place] = [x, bottom, layer] in % of the
    picture (g girl's room, b boy's room), DPC[piece] = [place, width %]. A place holds one piece. Saved: st().dec = [[piece, x, y]] (x and y were the
    old free places and are not used any more), st().ds = the set whose colours the room wears. */
@@ -46,7 +39,7 @@ const hint=()=>{const tm=RM.tm,h=[];if(!did('pray'+tm))h.push(t('حان وقت '
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('.gr-g.tap');if(!g||RM.m||Date.now()-tp<350)return;tp=Date.now();sfx('ok');RM.joy();RM.spark();const y=$('grY'),h=hint(),l=LOVE.map(x=>t(x[0],x[1])),a=[];l.forEach((x,i)=>{a.push(x);if(h[i%Math.max(h.length,1)]&&i<3)a.push(h[i%h.length])});if(y)y.textContent=a[sayI++%a.length]});
 /* ---------- shared pieces of the activities ---------- */
 const head=(ti,x)=>'<div class="dy-h"><button class="gr-x" data-a="dyBack" aria-label="'+t('رجوع','Back')+'"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><b>'+ti+'</b>'+(x||'<i></i>')+'</div>';
-const BG=['am','pm','pm','pm','nt'],m0=()=>{const m=RM.m||{};return m.k==='meal'?'br-kitchen':m.k==='teeth'||m.k==='bwash'?'br-bath':'br-room-'+bgs()},bgs=()=>{const m=RM.m||{};return m.k==='meal'||m.k==='pray'||m.k==='teeth'?BG[+m.v||0]:'pm'},scene=(h,c,bg)=>'<div class="gr-s dy-s '+(c||'')+'" id="grS" style="background-image:url('+R+(bg&&bg.includes('-')?bg:boy()?m0():'gr-room-'+(bg||bgs()))+'.webp)">'+h+'</div>';
+const BG=['am','pm','pm','pm','nt'],m0=()=>{const m=RM.m||{};return m.k==='meal'?'br-kitchen':m.k==='teeth'||m.k==='bwash'?'br-bath':'br-room-'+bgs()},bgs=()=>{const m=RM.m||{};return m.k==='meal'||m.k==='pray'||m.k==='teeth'?BG[+m.v||0]:'pm'},scene=(h,c,bg)=>'<div class="gr-s dy-s '+(c||'')+'" id="grS" style="background-image:url('+R+(bg&&bg.includes('-')?bg:boy()||!m0().includes('room')?m0():'gr-room-'+(bg||bgs()))+'.webp)">'+h+'</div>';
 const say=x=>'<div class="gr-say" id="grY">'+x+'</div>',talk=x=>{const y=$('grY');if(y){y.textContent=x;y.classList.remove('shk')}};
 const inO=()=>{if(boy())return st().on;const o=Object.assign({},st().on);['g','t','o','f'].forEach(k=>delete o[k]);return o}; /* indoors: no bag, hat, coat or scarf */
 const big=(o,f)=>RM.girl('gr-girl'+(f?'-'+f:''),o||inO(),'big');
@@ -76,7 +69,7 @@ function rub(o){const s=$('grS'),tool=$('dyTool');if(!s||!tool)return;let dn=0,l
 const bar='<div class="bar dy-p"><i id="dyP" style="width:0"></i></div>';
 /* the end of an activity */
 function win(k,msg){const m=RM.m;if(!m||m.end)return;m.end=1;m.msg=msg;mark(k);sfx('win');render();RM.spark()}
-const endCard=m=>{if(boy())return BOY.end(m);const g=m.k===todayAct()[0]&&giftDue();return '<div class="dy-end"><h2>'+t('أحسنت'+nm(),'Well done'+nm())+'!</h2><p>'+m.msg+'</p>'+(g?'<button class="btn dy-gb" data-a="dyGo" data-v="box">'+im('ui-gift')+t('اختاري هدية الأسبوع','Choose this week\'s gift')+'</button>':'')+'<div>'+(m.k==='pray'||m.k==='sleep'?'':'<button class="btn '+(g?'ghost':'')+'" data-a="dyGo" data-v="'+m.k+(m.v==null?'':':'+m.v)+'">'+t('مرة أخرى','Again')+'</button>')+'<button class="btn '+(m.k==='pray'?'':'ghost')+'" data-a="dyBack">'+t('غرفتي','My room')+'</button></div></div>'};
+const endCard=m=>{if(window.BOY)return BOY.end(m,!boy()&&m.k===todayAct()[0]&&giftDue()?'<button class="btn dy-gb" data-a="dyGo" data-v="box">'+im('ui-gift')+t('اختاري هدية الأسبوع','Choose this week\'s gift')+'</button>':'');const g=m.k===todayAct()[0]&&giftDue();return '<div class="dy-end"><h2>'+t('أحسنت'+nm(),'Well done'+nm())+'!</h2><p>'+m.msg+'</p>'+(g?'<button class="btn dy-gb" data-a="dyGo" data-v="box">'+im('ui-gift')+t('اختاري هدية الأسبوع','Choose this week\'s gift')+'</button>':'')+'<div>'+(m.k==='pray'||m.k==='sleep'?'':'<button class="btn '+(g?'ghost':'')+'" data-a="dyGo" data-v="'+m.k+(m.v==null?'':':'+m.v)+'">'+t('مرة أخرى','Again')+'</button>')+'<button class="btn '+(m.k==='pray'?'':'ghost')+'" data-a="dyBack">'+t('غرفتي','My room')+'</button></div></div>'};
 const back=()=>{const m=RM.m;if(m&&m.old){const o=st().on;Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,m.old);save()}RM.close()};
 act('dyBack',back);
 act('dyGo',v=>{const [k,n]=v.split(':'),m=RM.m;if(m&&m.old&&k!=='pray')back();sfx('tap');RM.open(k,Object.assign({v:n},INIT[k]?INIT[k](n):{}))});
@@ -93,25 +86,26 @@ X.meal={view(m){const M=MEAL[+m.v],full=m.b.reduce((a,x)=>a+x,0);if(m.end)return
   return head(t(M[0],M[1]))+scene(big()+say(tx||t('أطعميها لقمة لقمة.','Feed her bite by bite.'))+'<div class="dy-tb"></div>'+(m.s===1?bigB('dyBis','',t('بسم الله','Bismillah')):full>=6?bigB('dyHam','',t('الحمد لله','Alhamdulillah'),'sm'):''))+
    (m.s===0?tray(it('soap',dy('soap'),t('الصابون','Soap'),m.w?'off':'')+it('towel',dy('towel'),t('المنشفة','Towel'),m.w?'':'off')):tray(m.f.map((f,i)=>it(i,thing(f).replace('<img','<img style="transform:scale('+(1-m.b[i]*.17)+')"'),t(FOOD[f][0],FOOD[f][1]),(m.s===1?'off ':'')+(m.b[i]>=3?'gone':''))).join('')))},
  mount(m){if(m.end){face('joy');return}
-  if(m.s===0)return drags({at:()=>{const s=$('grS').getBoundingClientRect();return{x:s.left+s.width/2,y:s.bottom-60,r:80}},end:.8,use(i){if(i==='soap'){m.w=1;sfx('swish');bub(22,0,$('grS').getBoundingClientRect().bottom-70)}else{m.s=1;sfx('ok')}setTimeout(()=>{if(RM.m===m)render()},i==='soap'?700:100)}});
+  if(m.s===0)return drags({at:()=>{const s=$('grS').getBoundingClientRect();return{x:s.left+s.width/2,y:s.bottom-60,r:80}},end:.8,use(i){if(i==='soap'){m.w=1;sfx('soap');sfx('water');bub(22,0,$('grS').getBoundingClientRect().bottom-70)}else{m.s=1;sfx('ok')}setTimeout(()=>{if(RM.m===m)render()},i==='soap'?700:100)}});
   if(m.s===2){let ch=0;drags({near(n){if(ch)return;face(n?'open':'')},use(i,b){const f=m.f[i];m.b[i]++;ch=1;face('open');sfx(i==3?'flip':'tap');const g=b.querySelector('img');if(g)g.style.transform='scale('+(1-m.b[i]*.17)+')';if(m.b[i]>=3)b.classList.add('gone');
      setTimeout(()=>{face('chew');const e=document.querySelector('.gr-g.big');if(e)e.classList.add('chw');const p=mouth();bub(5,p.x,p.y+10,'cr')},130);const n=m.b.reduce((a,x)=>a+x,0);talk(m.b[i]>=3?t('ما شاء الله، فرغ الطبق!','All gone, masha Allah!'):t(YUM[n%4][0],YUM[n%4][1]));if(i==3)talk(t('نشرب على ثلاث مرات.','We drink in three sips.'));
      setTimeout(()=>{if(RM.m!==m)return;ch=0;const e=document.querySelector('.gr-g.big');if(e)e.classList.remove('chw');face(m.b[i]>=3?'joy':'');sfx('ok');if(n===6||n>=12){const s=$('grS');if(s&&!s.querySelector('.dy-ok'))s.insertAdjacentHTML('beforeend',bigB('dyHam','',t('الحمد لله','Alhamdulillah'),'sm'))}},1150)}})}}};
 act('dyBis',()=>{const m=RM.m;m.s=2;sfx('ok');render();RM.spark()});
 act('dyHam',()=>win('meal'+RM.m.v,t('أكلت البنت طعاما طيبا، وقالت: الحمد لله.','She ate well and said alhamdulillah.')));
 /* ================= prayer ================= */
-INIT.pray=v=>({s:0,old:Object.assign({},st().on)});
-X.pray={view(m){const p=+m.v,S3=[[im('rt-wudu'),'الوضوء','Wudu'],[boy()?BOY.th('t','2'):pic('p2'),'ثوب الصلاة','Prayer dress'],[im('rt-pray'),'نصلي معا','Pray together']];
-  const tx=[t('حان وقت '+PN[p][0]+'. نبدأ بالوضوء.','It is time for '+PN[p][1]+'. We start with wudu.'),t('توضأنا، والآن ثوب الصلاة.','We made wudu, now the prayer dress.'),t('هيا نقف باتجاه القبلة ونصلي.','Let\'s face the qiblah and pray.')][m.s];
-  return head(t(PN[p][0],PN[p][1]))+(m.end?scene('<img class="dy-ps" src="'+R+'ps-7-'+(boy()?'b':'g')+'.webp" alt="">'+say(t('تقبل الله صلاتك!','May Allah accept your prayer!'))+endCard(m)):scene(RM.girl('gr-girl')+say(tx))+tray(S3.map((x,i)=>'<button class="dy-i dy-st '+(i<m.s?'ok':i===m.s?'nx':'')+'" data-a="dyPr" data-v="'+i+'"><em>'+num(i+1)+'</em>'+x[0]+'<b>'+t(x[1],x[2])+'</b></button>').join('')))}};
-act('dyPr',v=>{const m=RM.m,i=+v;if(i>m.s){sfx('no');talk(m.s===0?t('نتوضأ أولا.','Wudu comes first.'):t('نلبس ثوب الصلاة أولا.','The prayer dress comes first.'));return}
-  const ret=(st1)=>ok=>{V={v:'games',sub:'room'};if(ok&&m.s===st1)m.s=st1+1;if(ok&&st1===2){m.s=2;win('pray'+m.v,t('صليت مع البنت '+PN[+m.v][0]+'.','You prayed '+PN[+m.v][1]+' with her.'));return}render();if(ok){sfx('ok');RM.spark()}};
-  if(i===0)SALAH.start('wu',0,ret(0));else if(i===1){if(boy())BOY.wear({t:'2',b:'2',s:'2',h:'2'});else RM.wear('p2',true);if(m.s===1)m.s=2;sfx('ok');render();RM.spark()}else SALAH.start('pr',+m.v,ret(2))});
+/* here the prayer is one step of the day, not a lesson: she stands on the rug and prays. The steps of wudu and of the
+   prayer are taught in a game of their own, "I learn wudu and prayer" (prayer.js) */
+INIT.pray=()=>({s:0});
+const PSQ=[1,2,3,4,5,6,7];
+X.pray={view(m){const p=+m.v,ps=k=>'<img class="dy-ps" id="dyPs" src="'+R+'ps-'+k+'-'+(boy()?'b':'g')+'.webp" alt="">';
+  return head(t(PN[p][0],PN[p][1]))+(m.end?scene(ps(7)+say(t('تقبل الله صلاتك!','May Allah accept your prayer!'))+endCard(m)):m.s?scene(ps(PSQ[m.i||0])+say(t('نصلي '+PN[p][0].slice(5)+' في وقتها.','We pray '+PN[p][1]+' on time.'))):scene(RM.girl('gr-girl')+say(t('حان وقت '+PN[p][0]+'.','It is time for '+PN[p][1]+'.'))+bigB('dyPr','',t('هيا نصلي','Let\'s pray'))))},
+ mount(m){if(m.end||!m.s||m.on)return;m.on=1;PSQ.forEach(k=>{new Image().src=R+'ps-'+k+'-'+(boy()?'b':'g')+'.webp'});const go=()=>setTimeout(()=>{if(RM.m!==m||m.end)return;m.i=(m.i||0)+1;if(m.i>=PSQ.length)return win('pray'+m.v,t('صليت '+PN[+m.v][0].slice(5)+' في وقتها.','You prayed '+PN[+m.v][1]+' on time.'));const e=$('dyPs');if(e)e.src=R+'ps-'+PSQ[m.i]+'-'+(boy()?'b':'g')+'.webp';go()},1250);go()}};
+act('dyPr',()=>{const m=RM.m;m.s=1;sfx('ok');render()});
 /* ================= teeth ================= */
 INIT.teeth=()=>({s:0});
 X.teeth={view(m){return head(t('ننظف أسنانها','Brush her teeth'))+scene(big(null,m.end?'joy':'teeth')+say(m.end?t('أسناني نظيفة وتلمع!','My teeth are clean and shiny!'):m.s?t('والآن المضمضة بالماء.','Now rinse with water.'):t('حركي الفرشاة على أسنانها.','Move the brush over her teeth.'))+(m.end?endCard(m):m.s?'':'<span class="dy-tool br" id="dyTool">'+dy('brush')+'</span>'))+(m.end?'':m.s?tray(it('w',dy('water'),t('الماء','Water'))):tray(bar))},
- mount(m){if(m.end)return;if(m.s)return drags({use(){sfx('swish');const p=mouth();bub(18,p.x,p.y);face('chew');setTimeout(()=>{if(RM.m===m)win('teeth'+m.v,t('ابتسامة نظيفة تفرح كل من يراها.','A clean smile makes everyone happy.'))},900)}});
-  let n=0;rub({at:mouth,need:1500,tick(e){if(++n%4===0){const s=$('grS').getBoundingClientRect(),q=document.createElement('i');q.className='dy-f';q.style.cssText='left:'+(e.clientX-s.left+(Math.random()-.5)*26)+'px;top:'+(e.clientY-s.top+(Math.random()-.5)*16)+'px';$('grS').appendChild(q)}if(n%14===0)sfx('swish')},done(){sfx('ok');m.s=1;setTimeout(()=>{if(RM.m===m)render()},300)}})}};
+ mount(m){if(m.end)return;if(m.s)return drags({use(){sfx('water');const p=mouth();bub(18,p.x,p.y);face('chew');setTimeout(()=>{if(RM.m===m)win('teeth'+m.v,t('ابتسامة نظيفة تفرح كل من يراها.','A clean smile makes everyone happy.'))},900)}});
+  let n=0;rub({at:mouth,need:1500,tick(e){if(++n%4===0){const s=$('grS').getBoundingClientRect(),q=document.createElement('i');q.className='dy-f';q.style.cssText='left:'+(e.clientX-s.left+(Math.random()-.5)*26)+'px;top:'+(e.clientY-s.top+(Math.random()-.5)*16)+'px';$('grS').appendChild(q)}if(n%11===1)sfx('brush')},done(){sfx('ok');m.s=1;setTimeout(()=>{if(RM.m===m)render()},300)}})}};
 /* ================= sleep ================= */
 INIT.sleep=()=>({s:0});
 X.sleep={view(m){return head(t('وقت النوم','Bedtime'))+'<div class="gr-s dy-s bed'+(m.s>1?' off':'')+'" id="grS" style="background-image:url('+R+(boy()?'br-bed':'dy-bed')+'.webp)"><u></u>'+say([t('نقول معا دعاء النوم.','Let\'s say the bedtime dua together.'),t('أطفئي المصباح لتنام.','Tap the lamp to turn it off.'),t('تصبحين على خير!','Good night!')][m.s])+(m.s===0?bigB('dySl','',t('باسمك اللهم أموت وأحيا','Bismika Allahumma amutu wa ahya')):m.s===1?'<button class="dy-lamp" data-a="dySl" aria-label="'+t('المصباح','The lamp')+'"></button>':'<i class="z">z</i><i class="z b">z</i><i class="z c">z</i>')+'</div>'+(m.s>1?tray(bigB('dyMor','',t('صباح جديد','A new morning'))+bigB('dyBack','',t('غرفتي','My room'),'ghost')):'')}};
@@ -185,6 +179,6 @@ X.box={view(m){const L=t('هدية الأسبوع','This week\'s gift');if(!m.s)
   return head(L)+scene('<div class="dy-new"><i></i>'+pic(m.id)+'</div>'+say(t('قطعة جديدة: '+nm2(m.id)+'! نختار غيرها الأسبوع القادم.','A new piece: '+nm2(m.id)+'! The next one is next week.')),'w')+tray(bigB('dyWr','',t('البسيها الآن','Wear it now'))+bigB('dyBack','',t('غرفتي','My room'),'ghost'))}};
 act('dyOp',v=>{const m=RM.m,s=st();if(!m||m.s||!m.c.includes(v))return;if(!giftDue())return back();m.s=1;m.id=v;s.gx=(s.gx||[]).concat(v);s.gd=day();save();sfx('win');try{boom()}catch(e){}render();RM.spark()});
 act('dyWr',()=>{RM.wear(RM.m.id,true);sfx('ok');RM.close();RM.joy();RM.spark()});
-window.DAY={K:{hand:handOn,dy,thing,did,mark,head,scene,say,talk,big,face,mouth,bub,tray,it,bigB,drags,rub,bar,win,endCard,back,INIT,inO,dayNo,PN,giftDue},side,decor,did,todayAct,hint};
+window.DAY={K:{hand:handOn,dy,thing,did,mark,head,scene,say,talk,big,face,mouth,bub,tray,it,bigB,drags,rub,bar,win,endCard,back,INIT,inO,dayNo,PN,giftDue},decor,did,todayAct,hint,ACTS};
 if($('splash').hidden)render();
 })();

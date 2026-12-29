@@ -5,8 +5,8 @@
   function ok(){try{return unlocked()&&!timeUp}catch(e){return false}}
   function prof(){try{return (S.child&&S.child.name)||'me'}catch(e){return 'me'}}
   function ar(){try{return S.lang!=='en'}catch(e){return true}}
-  /* the sound the parents chose (S.rv, parents' page): the water, or one surah */
-  function snd(){try{var x=S.rv;if(!x||x.m!=='surah')return '&snd=water';var q=Q.find(function(y){return y.id===+x.su}),r=RECS.find(function(y){return y[0]===x.r})||recNow();return q?'&snd=surah&su='+q.id+'&n='+q.v.length+'&rb='+encodeURIComponent('https://everyayah.com/data/'+r[1]+'/'):'&snd=water'}catch(e){return ''}}
+  /* the game has the sound of the water only: no surah is recited while a child plays */
+  function snd(){return '&snd=water'}
   window.RVSND=snd;
   var ICON='<img class="cv-p" src="img/r/cv-river.webp" alt="" draggable="false">';
   var css=document.createElement('style');
