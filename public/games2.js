@@ -377,7 +377,8 @@
     one('.g2-hint').textContent=prompt;
     one('.g2-tray').innerHTML=target?stage.map(f=>piece(f,t(...names[f]),ingredient(f),'g2-choice')).join(''):
       blend?piece('blend',prompt,'<i></i><b>'+t('اخلط','Blend')+'</b>','btn v3-power'):
-      ready||pour?`<span class="al-guide">${pic(ready?(ice?'cherry':'drink'):'drink')}<b>${ready?'↖':'→'}</b>${ready?pic(one('.kitty')?'cat':'panda'):''}</span>`:piece('straw',prompt,'<i class="v3-straw"></i>','g2-choice');
+      ready?piece('serve',prompt,pic(ice?'cherry':'drink')+'<b>'+(ice?t('قدم الطلب','Give it'):t('قدم العصير','Give the juice'))+'</b>'+pic(one('.kitty')?'cat':'panda'),'btn al-give'):
+      pour?`<span class="al-guide">${pic(ready?(ice?'cherry':'drink'):'drink')}<b>${ready?'↖':'→'}</b>${ready?pic(one('.kitty')?'cat':'panda'):''}</span>`:piece('straw',prompt,'<i class="v3-straw"></i>','g2-choice');
     if(!key)return;
     const landed=flavors.includes(key)?one('.g2-cone span:last-child'):fruits.includes(key)?one('.v3-glass span:last-of-type'):one('.g2-cone>:last-child,.v3-cup .v3-straw');
     if(!sauces.includes(key)&&key!=='sprinkles')
@@ -482,7 +483,7 @@
   }
   function serveDrop(g,d){
     const key=d.key,n=g.score-g.base;
-    if(key==='serve'){sale(g,d.source);return true}
+    if(key==='serve'){sale(g,one('.al-work [data-piece="serve"]')||d.source);return true}
     if(g.order[n]&&key!==g.order[n]){
       g.misses++;one('.g2-hint').textContent=t('ابحث عن الصورة المحدّدة','Find the outlined picture');
       one(`[data-piece="${g.order[n]}"]`).classList.add('hint');return false;

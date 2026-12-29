@@ -191,3 +191,31 @@ Original drawings of our own. Cutting lines are dashed lines with a small scisso
 - `pl-fruit` cut and match: a fruit bowl empty on top, six fruits below each in a dashed square
 - `pl-boat`, `pl-train`: cut and paste like the mosque, with four or five parts
 - colouring only: `pl-c1` a girl in a full hijab watering flowers, `pl-c2` a boy flying a kite, `pl-c3` a camel, palms and a tent, `pl-c4` an underwater scene, `pl-c5` a farm with a cow, hens and a barn, `pl-c6` a rocket and planets without faces, `pl-c7` a Ramadan table under lanterns, `pl-c8` a mosque garden with birds
+
+# Fourth set (29 December). Branch `rabee-art` from the newest `main`. Push after each group, in this order.
+Same soft 3D storybook toys as `ty-car.webp`, `ty-dino.webp`, `hb-ball.webp`, `dy-house.webp` (look at them first): rounded, glossy, warm light from the upper left, clean edges, no ground shadow. No text, no letters, no numbers, no logos, no musical instruments, no crosses. Vehicles and objects have no faces; animals are friendly.
+
+## 30. Stickers (transparent WebP, 320x320, one object, fills 85 to 90 percent), 48 pieces
+To be quick: draw them as sheets of 9 or 12 objects, well apart, on one flat plain colour, then cut each one out cleanly.
+- street: `st-bus` (yellow school bus, side view), `st-truck` (red fire engine), `st-ambulance` (white with a red crescent), `st-taxi`, `st-bike`, `st-light` (traffic light on a pole, three lamps lit), `st-tree`, `st-building` (small tall building), `st-shop` (corner shop with a striped awning)
+- farm: `st-cow`, `st-sheep`, `st-hen`, `st-horse`, `st-duck`, `st-tractor`, `st-barn`, `st-bee`, `st-corn`
+- sea: `st-whale`, `st-fish`, `st-turtle`, `st-octopus`, `st-crab`, `st-dolphin`, `st-shell`, `st-boat`, `st-sub` (yellow submarine)
+- sky and space: `st-plane`, `st-heli`, `st-airball` (hot-air balloon), `st-bird`, `st-planet` (ringed planet), `st-earth`, `st-astro` (small astronaut, dark visor, no face)
+- jungle and desert: `st-lion`, `st-elephant`, `st-giraffe`, `st-camel`, `st-fox`, `st-frog`, `st-palm`, `st-bear`
+- others: `st-mosque` (small mosque with a dome and a minaret), `st-trophy` (gold cup), `st-pomegranate`, `st-lemon`, `st-envelope`, `st-key`
+
+## 31. Scenes to stick them on (opaque WebP, 1080x1350, under 170 KB, nobody and no vehicles or animals in them, large calm empty areas because the child fills them)
+Same painting as `br-street.webp` and `br-pitch.webp`.
+- `sc-city` a sunny city: a wide empty road across the lower part with a crossing, pavement, houses and trees behind, sky above
+- `sc-farm` green fields, a wooden fence, a pond, hills, sky
+- `sc-sea` under water: sandy floor, some coral at the sides, light rays, blue water, the surface with sky in the top fifth
+- `sc-space` deep blue space with small stars, the curve of a sandy moon at the bottom
+- `sc-sky` high in the sky: soft clouds, small green land and a runway far below
+- `sc-jungle` a clearing in the jungle with a river, big leaves at the edges
+- `sc-mosque` the wide courtyard of a mosque at sunset, arches at the sides, sky with a crescent
+- `sc-beach` sand, sea, sky, one palm at the side
+
+## 32. More sheets to print (opaque WebP, 1240x1754 portrait, pure white, black line art only, no grey, line about 9 px, big simple shapes for ages 3 to 7, 80 px free margin, no text), like `pl-mosque.webp`
+- cut and paste the animal's face, six sheets: `pf-cat`, `pf-lion`, `pf-rabbit`, `pf-bear`, `pf-cow`, `pf-owl`. The upper 60 percent: a big EMPTY head outline (only the outline of the head, no ears, eyes, nose or mouth). A solid line across. Below it the loose parts at the same scale, each inside a dashed cutting line: two ears, two eyes, nose, mouth (for the lion also the mane in two halves; for the owl a beak and two wings)
+- complete the picture by tracing, eight sheets: `pt-butterfly`, `pt-house`, `pt-fish`, `pt-car`, `pt-flower`, `pt-rocket`, `pt-mosque`, `pt-cat`. One big figure: the left half in solid lines, the right half in DOTTED lines (round dots, evenly spaced) that the child traces to complete it
+- cut the face in strips and put it together: `pz-lion`, `pz-cat`, `pz-bear`: one big smiling animal face to colour, crossed by two horizontal dashed cutting lines that make three strips
