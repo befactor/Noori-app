@@ -164,12 +164,16 @@ class _WriteBoardState extends State<WriteBoard> {
 
   List<String> get _name => [?sheetNames[widget.kind]?[widget.page]];
 
+  /// An Arabic letter is said by its name also when the app is in English.
+  Future<void> _sayName() => _app.teacher.say(_name, always: widget.kind == 'ar');
+  bool get _heard => _name.isNotEmpty && _app.teacher.hears(_name.first, always: widget.kind == 'ar');
+
   @override
   void initState() {
     super.initState();
     _load();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _app.teacher.say(_name);
+      if (mounted) _sayName();
     });
   }
 
@@ -252,12 +256,80 @@ class _WriteBoardState extends State<WriteBoard> {
     HapticFeedback.mediumImpact();
     _app.sound.fx(Fx.clap);
     await Future.wait([_said(), _pause(3400)]);
-    if (mounted) widget.onPage((widget.page + 1) % sheetLetters[widget.kind]!.length);
+    if (mounted) _go(widget.page + 1);
   }
 
   Future<void> _said() async {
-    await _app.teacher.say(_name);
+    await _sayName();
     if (mounted) await _app.teacher.praise();
+  }
+
+  void _go(int p) => widget.onPage(p % sheetLetters[widget.kind]!.length);
+
+  /// The picture and the word of this letter, or as many balls as the number, and a button to hear its name.
+  Widget _card(App app, bool short) {
+    final n = widget.page, balls = widget.kind == 'num';
+    final (pic, word) = balls ? (n == 0 ? '' : 'r/ty-ball', app.store.isAr ? _name.first : '') : app.content.letters[widget.kind]![n];
+    final h = short ? 62.0 : 96.0;
+    return Container(
+      height: h,
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(h * .3),
+        boxShadow: [BoxShadow(color: ink.withValues(alpha: .1), blurRadius: 10, offset: const Offset(0, 4))],
+      ),
+      child: Row(
+        children: [
+          if (pic.isNotEmpty)
+            Expanded(
+              flex: balls && n > 1 ? 5 : 3,
+              child: balls
+                  ? FittedBox(
+                      child: Column(
+                        children: [
+                          // up to five in a row
+                          for (var i = 0; i < n; i += 5) Row(children: [for (var k = i; k < min(n, i + 5); k++) Image.asset(img(pic), width: 40, height: 40)]),
+                        ],
+                      ),
+                    )
+                  : Image.asset(img(pic)),
+            ),
+          const SizedBox(width: 8),
+          Expanded(
+            flex: 5,
+            child: FitText(
+              word.isEmpty ? (balls ? app.store.num(n) : _text) : word,
+              lines: 1,
+              max: short ? 30 : 42,
+              min: 12,
+              dir: widget.kind == 'en' ? TextDirection.ltr : null,
+              style: (z) => disp(z, h: 1.3),
+            ),
+          ),
+          if (_heard) ...[
+            const SizedBox(width: 8),
+            Press(
+              label: app.t('اسمع', 'Listen'),
+              onTap: _sayName,
+              child: Container(
+                height: h - 14,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(color: app.world.acc, borderRadius: BorderRadius.circular(h * .26)),
+                child: Row(
+                  children: [
+                    Image.asset(img('r/ui-ear'), width: short ? 30 : 42),
+                    const SizedBox(width: 6),
+                    Text(app.t('اسمع', 'Listen'), style: disp(short ? 19 : 24, h: 1.25)),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
   }
 
   Future<void> _pause(int ms) {
@@ -268,7 +340,7 @@ class _WriteBoardState extends State<WriteBoard> {
 
   @override
   Widget build(BuildContext context) {
-    final app = App.of(context), t = app.t, short = isShort(context), n = sheetLetters[widget.kind]!.length, p = widget.page;
+    final app = App.of(context), t = app.t, short = isShort(context), p = widget.page;
     final z = short ? 54.0 : 66.0;
     final board = AspectRatio(
       aspectRatio: 1,
@@ -324,15 +396,17 @@ class _WriteBoardState extends State<WriteBoard> {
         SizedBox(height: short ? 6 : 10),
         Row(
           children: [
-            Arrow(next: false, size: z, onTap: p == 0 ? null : () => widget.onPage(p - 1)),
-            const SizedBox(width: 8),
-            Expanded(
-              child: BigButton(text: t('صحح', 'Check'), picture: 'r/ui-check', height: short ? 58 : 74, onTap: _right ? null : _check),
-            ),
+            Arrow(next: false, size: z, onTap: p == 0 ? null : () => _go(p - 1)),
             const SizedBox(width: 8),
             RoundPic(picture: 'r/ui-eraser', size: z - 4, label: t('امسح', 'Clear'), onTap: _strokes.isEmpty || _right ? null : _clear),
             const SizedBox(width: 8),
-            Arrow(next: true, size: z, onTap: p == n - 1 ? null : () => widget.onPage(p + 1)),
+            Expanded(
+              child: BigButton(text: t('صحح', 'Check'), height: short ? 58 : 74, color: const Color(0xFF1F9D7A), onTap: _right ? null : _check),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: BigButton(text: t('التالي', 'Next'), height: short ? 58 : 74, onTap: () => _go(p + 1)),
+            ),
           ],
         ),
       ],
@@ -345,7 +419,9 @@ class _WriteBoardState extends State<WriteBoard> {
                 children: [
                   board,
                   const SizedBox(width: 18),
-                  Expanded(child: controls),
+                  Expanded(
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [_card(app, false), const SizedBox(height: 18), controls]),
+                  ),
                 ],
               ),
             )
@@ -353,6 +429,8 @@ class _WriteBoardState extends State<WriteBoard> {
               padding: EdgeInsets.fromLTRB(14, 6, 14, short ? 8 : 14),
               child: Column(
                 children: [
+                  _card(app, short),
+                  SizedBox(height: short ? 8 : 12),
                   Expanded(child: Center(child: board)),
                   SizedBox(height: short ? 4 : 10),
                   controls,

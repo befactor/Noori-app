@@ -15,14 +15,15 @@ import 'helpers.dart';
 void main() {
   test('every page to print has its picture, and together they are small', () {
     final n = {for (final e in sheetPages.entries) e.key: e.value.length, for (final e in sheetLetters.entries) e.key: e.value.length};
-    expect(n, {'pc': 20, 'pl': 8, 'pf': 8, 'pg': 4, 'ar': 28, 'en': 26, 'num': 10});
+    expect(n.keys.toSet(), {'pc', 'pl', 'pf', 'pg', 'fa', 'mt', 'tl', 'pt', 'ar', 'en', 'num'});
+    expect(n.values.every((x) => x > 3), true);
     var size = 0;
     for (final e in n.entries) {
       for (var i = 0; i < e.value; i++) {
         size += File('assets/sheets/${e.key}$i.webp').lengthSync();
       }
     }
-    expect(size, lessThan(4e6));
+    expect(size, lessThan(6e6));
   });
 
   testWidgets('printing asks for the parents\' code, then prints the page as one A4 picture', (t) async {

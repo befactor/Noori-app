@@ -1,4 +1,4 @@
-// Written by tool/pack_sheets.py from the web app: do not edit.
+// The lists are written by tool/pack_sheets.py from the web app: do not edit them.
 
 /// Pages to print: Arabic, English, what to do in both.
 const sheetPages = <String, List<(String, String, String, String)>>{
@@ -49,6 +49,50 @@ const sheetPages = <String, List<(String, String, String, String)>>{
     ('المسجد', 'The mosque', 'قص القطع من الأسفل والصقها في مكانها في الأعلى.', 'Cut out the pieces below and paste them in their places above.'),
     ('القارب', 'The boat', 'قص القطع من الأسفل والصقها في مكانها في الأعلى.', 'Cut out the pieces below and paste them in their places above.'),
     ('سلة الفاكهة', 'The fruit bowl', 'لون الفاكهة، ثم قصها والصقها في السلة.', 'Colour the fruit, cut it out and paste it in the bowl.'),
+  ],
+  'fa': [
+    ('وجه القطة', 'The cat', 'لون القطع، ثم قصها والصقها على وجه الحيوان.', 'Colour the parts, cut them out and paste them on the face.'),
+    ('وجه الأسد', 'The lion', 'لون القطع، ثم قصها والصقها على وجه الحيوان.', 'Colour the parts, cut them out and paste them on the face.'),
+    ('وجه الأرنب', 'The rabbit', 'لون القطع، ثم قصها والصقها على وجه الحيوان.', 'Colour the parts, cut them out and paste them on the face.'),
+    ('وجه الدب', 'The bear', 'لون القطع، ثم قصها والصقها على وجه الحيوان.', 'Colour the parts, cut them out and paste them on the face.'),
+    ('وجه البقرة', 'The cow', 'لون القطع، ثم قصها والصقها على وجه الحيوان.', 'Colour the parts, cut them out and paste them on the face.'),
+    ('وجه البومة', 'The owl', 'لون القطع، ثم قصها والصقها على وجه الحيوان.', 'Colour the parts, cut them out and paste them on the face.'),
+  ],
+  'mt': [
+    ('ظلال المزرعة', 'Farm shadows', 'قص البطاقات من الأسفل، والصق كل بطاقة مع ما يناسبها.', 'Cut out the cards below and paste each one with its match.'),
+    ('ظلال الغابة', 'Jungle shadows', 'قص البطاقات من الأسفل، والصق كل بطاقة مع ما يناسبها.', 'Cut out the cards below and paste each one with its match.'),
+    ('ظلال البحر', 'Sea shadows', 'قص البطاقات من الأسفل، والصق كل بطاقة مع ما يناسبها.', 'Cut out the cards below and paste each one with its match.'),
+    ('ظلال الشارع', 'Street shadows', 'قص البطاقات من الأسفل، والصق كل بطاقة مع ما يناسبها.', 'Cut out the cards below and paste each one with its match.'),
+    ('ظلال الفاكهة', 'Fruit shadows', 'قص البطاقات من الأسفل، والصق كل بطاقة مع ما يناسبها.', 'Cut out the cards below and paste each one with its match.'),
+    ('أنصاف الحيوانات', 'Animal halves', 'قص البطاقات من الأسفل، والصق كل بطاقة مع ما يناسبها.', 'Cut out the cards below and paste each one with its match.'),
+    ('أنصاف السيارات', 'Vehicle halves', 'قص البطاقات من الأسفل، والصق كل بطاقة مع ما يناسبها.', 'Cut out the cards below and paste each one with its match.'),
+    ('أنصاف الأشياء', 'Thing halves', 'قص البطاقات من الأسفل، والصق كل بطاقة مع ما يناسبها.', 'Cut out the cards below and paste each one with its match.'),
+    (
+      'بيوت الحيوانات',
+      'Where do they live?',
+      'قص البطاقات من الأسفل، والصق كل بطاقة مع ما يناسبها.',
+      'Cut out the cards below and paste each one with its match.',
+    ),
+    ('من يأكل ماذا؟', 'Who eats what?', 'قص البطاقات من الأسفل، والصق كل بطاقة مع ما يناسبها.', 'Cut out the cards below and paste each one with its match.'),
+  ],
+  'tl': [
+    ('خطوط مستقيمة', 'Straight lines', 'تتبع الخط المنقط بالقلم من الصورة إلى الصورة.', 'Trace the dotted line with a pencil from picture to picture.'),
+    ('خطوط مائلة', 'Slanted lines', 'تتبع الخط المنقط بالقلم من الصورة إلى الصورة.', 'Trace the dotted line with a pencil from picture to picture.'),
+    ('خطوط متعرجة', 'Zigzags', 'تتبع الخط المنقط بالقلم من الصورة إلى الصورة.', 'Trace the dotted line with a pencil from picture to picture.'),
+    ('أمواج', 'Waves', 'تتبع الخط المنقط بالقلم من الصورة إلى الصورة.', 'Trace the dotted line with a pencil from picture to picture.'),
+    ('قفزات', 'Hops', 'تتبع الخط المنقط بالقلم من الصورة إلى الصورة.', 'Trace the dotted line with a pencil from picture to picture.'),
+    ('حلقات', 'Loops', 'تتبع الخط المنقط بالقلم من الصورة إلى الصورة.', 'Trace the dotted line with a pencil from picture to picture.'),
+    ('درجات', 'Steps', 'تتبع الخط المنقط بالقلم من الصورة إلى الصورة.', 'Trace the dotted line with a pencil from picture to picture.'),
+    ('طريق إلى البيت', 'The way home', 'تتبع الخط المنقط بالقلم من الصورة إلى الصورة.', 'Trace the dotted line with a pencil from picture to picture.'),
+  ],
+  'pt': [
+    ('الفراشة', 'The butterfly', 'تتبع النقاط لتكمل الصورة، ثم لونها.', 'Trace the dots to finish the picture, then colour it.'),
+    ('البيت', 'The house', 'تتبع النقاط لتكمل الصورة، ثم لونها.', 'Trace the dots to finish the picture, then colour it.'),
+    ('السمكة', 'The fish', 'تتبع النقاط لتكمل الصورة، ثم لونها.', 'Trace the dots to finish the picture, then colour it.'),
+    ('السيارة', 'The car', 'تتبع النقاط لتكمل الصورة، ثم لونها.', 'Trace the dots to finish the picture, then colour it.'),
+    ('الزهرة', 'The flower', 'تتبع النقاط لتكمل الصورة، ثم لونها.', 'Trace the dots to finish the picture, then colour it.'),
+    ('الصاروخ', 'The rocket', 'تتبع النقاط لتكمل الصورة، ثم لونها.', 'Trace the dots to finish the picture, then colour it.'),
+    ('المسجد', 'The mosque', 'تتبع النقاط لتكمل الصورة، ثم لونها.', 'Trace the dots to finish the picture, then colour it.'),
   ],
 };
 

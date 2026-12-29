@@ -171,6 +171,7 @@ class Content {
     required this.friday,
     required this.fridayHers,
     required this.names,
+    required this.letters,
     required this.album,
   });
   final String dua;
@@ -204,6 +205,9 @@ class Content {
   final List<AfterDhikr> after;
   final List<Good> friday, fridayHers;
   final List<DivineName> names;
+
+  /// A picture and a word that begins with each letter ('ar', 'en'); the picture is empty where there is none yet.
+  final Map<String, List<(String, String)>> letters;
 
   /// The sticker album and the scenes.
   final AlbumContent album;
@@ -297,6 +301,13 @@ class Content {
       friday: list('friday', (i, x) => friday(x, false)),
       fridayHers: list('friday', (i, x) => friday(x, true)),
       album: AlbumContent.parse(j['stickers'] as Json),
+      letters: {
+        for (final e in (j['letters'] as Json).entries)
+          e.key: [
+            // a name without a folder is one of img/r
+            for (final x in e.value as List) (x[0] == '' || (x[0] as String).contains('/') ? x[0] as String : 'r/${x[0]}', x[1] as String),
+          ],
+      },
       names: list(
         'names',
         (i, x) => DivineName(

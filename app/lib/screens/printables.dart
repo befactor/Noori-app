@@ -43,6 +43,10 @@ const _kinds = [
   ('pl', 'خطوط القص', 'Scissors lines'),
   ('pf', 'قص الأشكال', 'Cut out'),
   ('pg', 'قص ولصق', 'Cut and paste'),
+  ('fa', 'وجوه الحيوانات', 'Animal faces'),
+  ('mt', 'قص وطابق', 'Cut and match'),
+  ('tl', 'تتبع الخط', 'Trace the line'),
+  ('pt', 'أكمل الصورة', 'Finish the picture'),
   ('ar', 'حروف عربية', 'Arabic letters'),
   ('en', 'حروف إنجليزية', 'English letters'),
   ('num', 'أرقام', 'Numbers'),
@@ -192,7 +196,7 @@ class _PrintablesState extends State<PrintablesScreen> {
 
   Widget _all(App app) => Pages(
     count: _kinds.length,
-    tile: isShort(context) ? const Size(130, 104) : const Size(150, 140),
+    tile: isShort(context) ? const Size(92, 98) : const Size(108, 128),
     maxCols: 4,
     item: (_, i) {
       final (k, ar, en) = _kinds[i];
@@ -230,8 +234,15 @@ class _PrintablesState extends State<PrintablesScreen> {
               onTap: () => setState(() => _page = i),
               child: Panel(
                 padding: const EdgeInsets.all(4),
-                child: Center(
-                  child: FittedBox(child: Text(letters[i], style: disp(36, h: 1.3))),
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: Center(
+                        child: FittedBox(child: Text(letters[i], style: disp(36, h: 1.3))),
+                      ),
+                    ),
+                    if (!short && k != 'num' && app.content.letters[k]![i].$1.isNotEmpty) Image.asset(img(app.content.letters[k]![i].$1), height: 30),
+                  ],
                 ),
               ),
             )

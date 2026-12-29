@@ -5,6 +5,7 @@
 import { chromium } from 'playwright-core';
 import cr from '@sparticuz/chromium';
 import fs from 'fs';
+const drawn = ['pc', 'pl', 'pf', 'pg', 'fa', 'mt', 'tl', 'pt']; // the kinds with a list of pages in sheets.js
 const [url, fonts, out] = process.argv.slice(2);
 fs.mkdirSync(out, { recursive: true });
 const b = await chromium.launch({ executablePath: await cr.executablePath(), args: cr.args, headless: true });
@@ -18,30 +19,30 @@ for (const w of [400, 600]) {
     document.fonts.add(await x.load());
   }, [w, fs.readFileSync(`${fonts}/ReadexPro-${w}.ttf`).toString('base64')]);
 }
-const list = await p.evaluate(() => {
+const list = await p.evaluate(drawn => {
   const f = CanvasRenderingContext2D.prototype.fillText;
-  CanvasRenderingContext2D.prototype.fillText = function (s, x, y) { if (y > 160) f.call(this, s, x, y); };
+  CanvasRenderingContext2D.prototype.fillText = function (s, x, y) { if (y > 160) f.call(this, s, x, y); }; // not the line at the top
   V.v = 'print'; render();
   const n = {};
-  for (const ty of ['pc', 'pl', 'pf', 'pg']) {
+  for (const ty of drawn) {
     P.type = ty; P.i = 0; render();
     n[ty] = [...document.querySelectorAll('.sh-g b')].map(x => x.textContent);
   }
   n.ar = AR; n.en = EN; n.num = '0123456789'.split('');
   return n;
-});
-const text = async lang => p.evaluate(lang => {
+}, drawn);
+const text = async lang => p.evaluate(([lang, drawn]) => {
   S.lang = lang; const o = {};
-  for (const ty of ['pc', 'pl', 'pf', 'pg']) {
+  for (const ty of drawn) {
     P.type = ty; P.i = 0; render();
     const n = document.querySelectorAll('.sh-g b').length; o[ty] = [];
     for (let i = 0; i < n; i++) { P.i = i; render(); o[ty].push([document.querySelector('.sh-h').textContent, document.querySelector('.sh-m').textContent]); }
   }
   return o;
-}, lang);
+}, [lang, drawn]);
 const ar = await text('ar'), en = await text('en');
 const js = {};
-for (const ty of ['pc', 'pl', 'pf', 'pg']) js[ty] = ar[ty].map((x, i) => [x[0], en[ty][i][0], x[1], en[ty][i][1]]);
+for (const ty of drawn) js[ty] = ar[ty].map((x, i) => [x[0], en[ty][i][0], x[1], en[ty][i][1]]);
 for (const ty of ['ar', 'en', 'num']) js[ty] = list[ty];
 fs.writeFileSync(`${out}/sheets.json`, JSON.stringify(js));
 for (const ty of Object.keys(list)) {
