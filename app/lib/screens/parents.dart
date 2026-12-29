@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app.dart';
@@ -737,7 +738,7 @@ class _ParentsScreenState extends State<ParentsScreen> {
   }
 
   List<Widget> _privacy(App app) {
-    final t = app.t;
+    final t = app.t, low = MediaQuery.sizeOf(context).height < 700;
     return [
       for (final (pic, ar, en) in const [
         ('r/ui-lock', 'اسم الطفل وتقدمه ورسوماته محفوظة على هذا الهاتف فقط.', 'The child\'s name, progress and drawings stay on this phone only.'),
@@ -747,20 +748,33 @@ class _ParentsScreenState extends State<ParentsScreen> {
           'يستعمل ربيع الإنترنت لتنزيل تلاوة القارئ فقط، ولا يرسل معها شيئا عن الطفل.',
           'Rabee uses the internet only to download the reciter\'s voice, and sends nothing about the child.',
         ),
+        (
+          'n/ic-draw',
+          'تحفظ الرسمة في صور الهاتف عندما يضغط طفلكم زر الحفظ فقط، ولا يرى التطبيق صوركم.',
+          'A drawing goes to the phone\'s photos only when your child presses the save button, and the app cannot see your photos.',
+        ),
         ('r/ui-flag', 'التذكير يصنعه الهاتف نفسه إذا اخترتموه.', 'The reminder is made by the phone itself, if you choose it.'),
       ])
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 7),
+          padding: EdgeInsets.symmetric(vertical: low ? 3 : 7),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Image.asset(img(pic), width: 38, height: 38),
+              Image.asset(img(pic), width: low ? 28 : 38, height: low ? 28 : 38),
               const SizedBox(width: 12),
-              Expanded(child: Text(t(ar, en), style: txt(17))),
+              Expanded(child: Text(t(ar, en), style: txt(low ? 14 : 17))),
             ],
           ),
         ),
-      FitText(t('السياسة كاملة: $_policy', 'Full policy: $_policy'), lines: 1, max: 16, min: 9, style: (z) => txt(z)),
+      const SizedBox(height: 6),
+      BigButton(
+        text: t('اقرأ السياسة كاملة', 'Read the full policy'),
+        height: 54,
+        onTap: () => launchUrl(
+          Uri.https(_policy.split('/').first, _policy.split('/').last, null).replace(fragment: app.store.isAr ? null : 'en'),
+          mode: LaunchMode.externalApplication,
+        ),
+      ),
     ];
   }
 

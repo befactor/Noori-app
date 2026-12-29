@@ -238,6 +238,7 @@ void main() {
           // one that is told by its meaning only
           await open(t, size, s, HadithScreen(key: UniqueKey(), index: 7));
           fits(t);
+          await picture(t, n('20-hadith-8'));
           expect(find.bySemanticsLabel(lang == 'ar' ? 'توقف' : 'Hear it again').evaluate().length, lang == 'ar' ? 1 : 0);
           await open(t, size, s, HadithScreen(key: UniqueKey(), index: lang == 'ar' ? 0 : longest));
           await t.pump(const Duration(seconds: 5));

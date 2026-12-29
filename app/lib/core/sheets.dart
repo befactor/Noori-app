@@ -57,6 +57,9 @@ const sheetPages = <String, List<(String, String, String, String)>>{
     ('وجه الدب', 'The bear', 'لون القطع، ثم قصها والصقها على وجه الحيوان.', 'Colour the parts, cut them out and paste them on the face.'),
     ('وجه البقرة', 'The cow', 'لون القطع، ثم قصها والصقها على وجه الحيوان.', 'Colour the parts, cut them out and paste them on the face.'),
     ('وجه البومة', 'The owl', 'لون القطع، ثم قصها والصقها على وجه الحيوان.', 'Colour the parts, cut them out and paste them on the face.'),
+    ('أركب وجه الأسد', 'Lion puzzle', 'لون الوجه، وقصه على الخطوط، ثم ركبه من جديد.', 'Colour the face, cut along the lines, then put it together again.'),
+    ('أركب وجه القطة', 'Cat puzzle', 'لون الوجه، وقصه على الخطوط، ثم ركبه من جديد.', 'Colour the face, cut along the lines, then put it together again.'),
+    ('أركب وجه الدب', 'Bear puzzle', 'لون الوجه، وقصه على الخطوط، ثم ركبه من جديد.', 'Colour the face, cut along the lines, then put it together again.'),
   ],
   'mt': [
     ('ظلال المزرعة', 'Farm shadows', 'قص البطاقات من الأسفل، والصق كل بطاقة مع ما يناسبها.', 'Cut out the cards below and paste each one with its match.'),
@@ -93,6 +96,7 @@ const sheetPages = <String, List<(String, String, String, String)>>{
     ('الزهرة', 'The flower', 'تتبع النقاط لتكمل الصورة، ثم لونها.', 'Trace the dots to finish the picture, then colour it.'),
     ('الصاروخ', 'The rocket', 'تتبع النقاط لتكمل الصورة، ثم لونها.', 'Trace the dots to finish the picture, then colour it.'),
     ('المسجد', 'The mosque', 'تتبع النقاط لتكمل الصورة، ثم لونها.', 'Trace the dots to finish the picture, then colour it.'),
+    ('القطة', 'The cat', 'تتبع النقاط لتكمل الصورة، ثم لونها.', 'Trace the dots to finish the picture, then colour it.'),
   ],
 };
 

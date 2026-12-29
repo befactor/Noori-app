@@ -67,9 +67,32 @@ class _HadithScreenState extends State<HadithScreen> {
     await _read();
   }
 
-  /// Hadith 14: the child sees how it begins and what it teaches; its whole text opens with the parents' code.
+  /// Hadiths 8 and 14 (number from 0): title, who told it, the whole words, source; Arabic and English.
+  static const _full = {
+    7: (
+      'الحديث الثامن كاملا',
+      'Hadith 8 in full',
+      'عن عبد الله بن عمر رضي الله عنهما، أن رسول الله صلى الله عليه وسلم قال:',
+      'Abdullah ibn Umar reported that the Prophet said:',
+      'أمرت أن أقاتل الناس حتى يشهدوا أن لا إله إلا الله وأن محمدا رسول الله، ويقيموا الصلاة، ويؤتوا الزكاة، فإذا فعلوا ذلك عصموا مني دماءهم وأموالهم إلا بحق الإسلام، وحسابهم على الله',
+      'البخاري 25، ومسلم 22',
+      'Al-Bukhari 25, Muslim 22',
+    ),
+    13: (
+      'الحديث الرابع عشر كاملا',
+      'Hadith 14 in full',
+      'عن عبد الله بن مسعود رضي الله عنه، قال رسول الله صلى الله عليه وسلم:',
+      'Abdullah ibn Masud reported that the Prophet said:',
+      'لا يحل دم امرئ مسلم إلا بإحدى ثلاث: الثيب الزاني، والنفس بالنفس، والتارك لدينه المفارق للجماعة',
+      'البخاري 6878، ومسلم 1676',
+      'Al-Bukhari 6878, Muslim 1676',
+    ),
+  };
+
+  /// Of these two the child sees a part of the words and what they teach; the whole text opens with the parents' code.
   Future<void> _whole() async {
     _quiet();
+    final (ar, en, fromAr, fromEn, words, srcAr, srcEn) = _full[_h.i]!;
     if (!await askParents(context) || !mounted) return;
     await showCard<void>(context, (c) {
       final app = App.of(c), t = app.t;
@@ -77,12 +100,8 @@ class _HadithScreenState extends State<HadithScreen> {
         mainAxisSize: MainAxisSize.min,
         spacing: 8,
         children: [
-          Text(t('الحديث الرابع عشر كاملا', 'Hadith 14 in full'), textAlign: TextAlign.center, style: disp(23)),
-          Text(
-            t('عن عبد الله بن مسعود رضي الله عنه، قال رسول الله صلى الله عليه وسلم:', 'Abdullah ibn Masud reported that the Prophet said:'),
-            textAlign: TextAlign.center,
-            style: txt(16),
-          ),
+          Text(t(ar, en), textAlign: TextAlign.center, style: disp(23)),
+          Text(t(fromAr, fromEn), textAlign: TextAlign.center, style: txt(16)),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
@@ -90,14 +109,9 @@ class _HadithScreenState extends State<HadithScreen> {
               borderRadius: BorderRadius.circular(22),
               border: Border.all(color: mushafEdge, width: 3),
             ),
-            child: Text(
-              'لا يحل دم امرئ مسلم إلا بإحدى ثلاث: الثيب الزاني، والنفس بالنفس، والتارك لدينه المفارق للجماعة',
-              textDirection: TextDirection.rtl,
-              textAlign: TextAlign.center,
-              style: disp(20, h: 1.6),
-            ),
+            child: Text(words, textDirection: TextDirection.rtl, textAlign: TextAlign.center, style: disp(20, h: 1.6)),
           ),
-          Text(t('البخاري 6878، ومسلم 1676', 'Al-Bukhari 6878, Muslim 1676'), style: txt(13, color: mute)),
+          Text(t(srcAr, srcEn), style: txt(13, color: mute)),
           Text(t('اشرحوه لطفلكم بما يناسب عمره.', 'Explain it in words that suit your child\'s age.'), textAlign: TextAlign.center, style: txt(16)),
           BigButton(text: t('إغلاق', 'Close'), height: 54, onTap: () => Navigator.pop(c)),
         ],
@@ -255,7 +269,7 @@ class _HadithScreenState extends State<HadithScreen> {
           ),
         ),
         Expanded(
-          flex: simple.isEmpty ? 10 : 8,
+          flex: simple.isEmpty ? (short && _h.i == 7 ? 6 : 10) : 8,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Center(child: Framed(_h.picture, ratio: 800 / 520)),
@@ -266,7 +280,7 @@ class _HadithScreenState extends State<HadithScreen> {
             flex: simple.isEmpty ? 7 : 6,
             child: Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 0), child: words(_h.text, 1, 34, strong: true)),
           ),
-        if (_h.i == 13)
+        if (_full.containsKey(_h.i))
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
             child: ActionTile(
