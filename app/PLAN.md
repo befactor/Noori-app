@@ -17,8 +17,11 @@ an answer (sound, motion) to every touch; no more than two touches from opening 
 | Set-up: name, age, code, character, world | done | characters, five worlds |
 | Home: character, next step, picture doors | done | background, icons |
 | Children (up to three) | done | |
-| Surah map | done | garden picture |
-| Lesson: listen, repeat five times, link, words hide step by step | done | surahs, meanings, reciters |
+| Surah map: go on from the last ayah, review the last surah, reciter; the memorizing step of the home page opens it | done | garden picture, quran.js |
+| Lesson: listen, repeat five times, link, words hide step by step; ayah numbers, next ayah, hide or show, whole surah, reciter (`widgets/quran.dart`) | done | surahs, meanings, reciters, quran.js |
+| About a surah (`core/facts.dart`, `screens/surah.dart`): facts, what it is about, why it was revealed; read aloud once the teacher has recorded the line "سورة X. ..." | done | NZ, MAD in quran.js |
+| Self check with buttons (`self_check.dart`), without microphone or internet | done | selfHtml |
+| "I finished today's portion": asks once when it is not reached, no code, then the hadith | done | wardOk |
 | Verse race, three stars | done | road, car, gate |
 | Parents: portion, reciter, lock, world, language, voice | first version | |
 | Hadith (42) with sound and one question; in English its simple words under the Arabic text | done | texts, 40 recordings, pictures, en.js |
@@ -39,7 +42,7 @@ an answer (sound, motion) to every touch; no more than two touches from opening 
 | Pages to print and three tables (`printables.dart`, pictures by `tool/make_sheets.mjs`), behind the parents' code | done | sheets.js |
 | Adhkar after the prayer (`log.ap`), Friday (`log.fr`), names of Allah (`nms`): `after.dart` | done | additions.js, more.js |
 | Parents' profile (`rabee.app` `parent`), sound of the river game (`rv`): parents.dart | done | more.js |
-| Recitation check (`core/recite.dart`, `screens/recite.dart`): the phone's own speech recognition, on the phone itself where it can; a parent agrees first (`rabee.app` `mic`) | done | norm, lev, compare in index.html |
+| Recitation check (`core/recite.dart`, `screens/recite.dart`): the phone's own speech recognition, on the phone itself first, and by its normal service as soon as that hears nothing; a parent agrees first (`rabee.app` `mic`) | done | norm, lev, compare in index.html |
 | Certificate (`certificate.dart`) after the race of a memorized surah, printed behind the parents' code | done | certSvg |
 | Weekly chart: goal (`wg`), won weeks (`wd`), hidden habits (`hh`), fasting, twelve weeks back | done | rabee.js |
 | Stickers, weekly report, times (`us`, `ms`), screen time with its sections (`sc`), reminders | done | |

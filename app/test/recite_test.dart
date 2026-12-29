@@ -1,3 +1,4 @@
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rabee/core/recite.dart';
@@ -12,7 +13,7 @@ import 'look.dart';
 /// Hears what the test says.
 class FakeEar implements Ear {
   FakeEar({this.allowed = true, this.local = true});
-  bool allowed, local;
+  bool allowed, local, other = false;
   int opened = 0, sessions = 0;
   final tried = <bool>[];
   void Function(String)? say;
@@ -36,6 +37,9 @@ class FakeEar implements Ear {
     say = heard;
     end = ended;
   }
+
+  @override
+  Future<bool> otherArabic() async => other;
 
   @override
   Future<void> stop() async {
@@ -103,6 +107,7 @@ void main() {
   });
 
   group('listening', () {
+    setUp(Recital.forget);
     test('goes on when the phone stops at a breath, and ends when all is right', () async {
       final e = FakeEar(), r = Recital(ikhlas.verses, by: e);
       await r.start();
@@ -127,9 +132,14 @@ void main() {
     test('silence, refusal and no internet are told apart', () async {
       final e = FakeEar(), r = Recital(ikhlas.verses, by: e);
       await r.start();
-      e.end!(EarStop.done);
-      await Future<void>.delayed(const Duration(milliseconds: 400));
-      e.end!(EarStop.done);
+      // the first empty answer comes from the phone alone and is no silence; then three real ones
+      for (var i = 0; i < 4; i++) {
+        expect(r.state, Hearing.listening);
+        await Future<void>.delayed(const Duration(milliseconds: 1600));
+        e.end!(EarStop.done);
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      }
+      expect(e.tried, [true, false, false, false]);
       expect(r.state, Hearing.nothing);
       await r.start();
       e.end!(EarStop.offline);
@@ -139,6 +149,95 @@ void main() {
       expect(r.state, Hearing.denied);
       r.dispose();
     });
+    test('the phone alone hears nothing, then its normal service hears the child', () {
+      for (final why in [EarStop.done, EarStop.failed, EarStop.offline]) {
+        fakeAsync((a) {
+          Recital.forget();
+          final e = FakeEar(), r = Recital(ikhlas.verses, by: e)..start();
+          a.elapse(const Duration(seconds: 5));
+          e.end!(why);
+          a.elapse(const Duration(milliseconds: 300));
+          expect(e.tried, [true, false]);
+          expect(r.state, Hearing.listening);
+          e.say!('قل هو الله احد الله الصمد لم يلد ولم يولد ولم يكن له كفوا احد');
+          expect(r.right, isTrue);
+          r.dispose();
+          // this phone is known from now on
+          final again = Recital(ikhlas.verses, by: e)..start();
+          a.flushMicrotasks();
+          expect(e.tried.last, isFalse);
+          again.dispose();
+          a.elapse(const Duration(seconds: 5));
+        });
+      }
+    });
+    test('a phone that has heard words alone stays alone in a silence', () {
+      fakeAsync((a) {
+        final e = FakeEar(), r = Recital(ikhlas.verses, by: e)..start();
+        a.flushMicrotasks();
+        e.say!('قل هو');
+        e.end!(EarStop.done);
+        a.elapse(const Duration(seconds: 3));
+        e.end!(EarStop.done);
+        a.elapse(const Duration(seconds: 1));
+        expect(e.tried, [true, true, true]);
+        r.dispose();
+        a.elapse(const Duration(seconds: 5));
+      });
+    });
+    test('a phone that begins its text again after a breath loses nothing', () {
+      fakeAsync((a) {
+        final e = FakeEar(), r = Recital(ikhlas.verses, by: e)..start();
+        a.flushMicrotasks();
+        e.say!('قل هو الله احد الله الصمد');
+        e.say!('');
+        e.say!('لم');
+        expect(r.words.take(6), everyElement(isTrue));
+        e.say!('لم يلد ولم يولد ولم يكن له كفوا احد');
+        expect(r.right, isTrue);
+        r.dispose();
+        a.elapse(const Duration(seconds: 5));
+      });
+    });
+    test('a phone that only corrects its text does not count it twice', () {
+      fakeAsync((a) {
+        final e = FakeEar(), r = Recital(ikhlas.verses, by: e)..start();
+        a.flushMicrotasks();
+        e.say!('قل هو الله احد');
+        e.say!('قل');
+        expect(r.words.where((w) => w), hasLength(1));
+        r.dispose();
+        a.elapse(const Duration(seconds: 5));
+      });
+    });
+    test('answers that come at once without a word are a service that fails, not silence', () {
+      fakeAsync((a) {
+        final e = FakeEar(), r = Recital(ikhlas.verses, by: e)..start();
+        a.flushMicrotasks();
+        for (var i = 0; i < 4; i++) {
+          expect(r.state, Hearing.listening);
+          a.elapse(const Duration(milliseconds: 300));
+          e.end!(EarStop.done);
+          a.elapse(const Duration(milliseconds: 300));
+        }
+        expect(r.state, Hearing.failed);
+        r.dispose();
+        a.elapse(const Duration(seconds: 5));
+      });
+    });
+    test('Saudi Arabic is refused: another Arabic of the phone, then no more', () {
+      fakeAsync((a) {
+        final e = FakeEar()..other = true, r = Recital(ikhlas.verses, by: e)..start();
+        a.flushMicrotasks();
+        for (final (sessions, state) in [(2, Hearing.listening), (3, Hearing.listening), (3, Hearing.failed)]) {
+          e.end!(EarStop.language);
+          a.elapse(const Duration(milliseconds: 300));
+          expect((e.sessions, r.state), (sessions, state));
+        }
+        r.dispose();
+        a.elapse(const Duration(seconds: 5));
+      });
+    });
   });
 
   for (final lang in ['ar', 'en']) {
@@ -147,6 +246,7 @@ void main() {
         final e = ear = FakeEar();
         final s = newStore(lang: lang, girl: lang == 'ar', name: lang == 'ar' ? 'سلمى' : 'Salma');
         final mic = find.bySemanticsLabel(lang == 'ar' ? 'اسمع تلاوتي' : 'Hear me recite');
+        Recital.forget();
         await open(t, s, ReciteScreen(surah: ikhlas), size: size);
         await picture(t, 'recite-1-$name-$lang');
         // the parents' code, then what the microphone does, then the phone's own question

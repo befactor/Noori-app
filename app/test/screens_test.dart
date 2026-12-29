@@ -978,7 +978,12 @@ void main() {
   testWidgets('leaving a lesson needs the parents\' code, also with the phone\'s back button', (t) async {
     final s = newStore();
     await open(t, sizes['phone']!, s, HomeScreen(onNewChild: () {}));
+    // the step "memorize" opens the map, where the child picks
     await t.tap(find.text('هيا نحفظ'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(find.byType(MapScreen), findsOneWidget);
+    await t.tap(find.bySemanticsLabel('سورة الفاتحة'));
     await t.pump();
     await t.pump(const Duration(seconds: 1));
     expect(find.byType(LessonScreen), findsOneWidget);

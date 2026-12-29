@@ -22,7 +22,7 @@ class Hadith {
   const Hadith(this.i, this.title, this.text, this.meaning, {this.english});
   final int i;
 
-  /// [text] is the hadith itself, always in Arabic, as it is recited; two hadiths are told by their meaning only.
+  /// [text] is the hadith itself, always in Arabic, as it is recited; one is told by its meaning only, and of hadith 14 a child sees how it begins.
   final String title, text, meaning;
 
   /// The hadith in simple English words, when this is the English page.

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app.dart';
@@ -6,14 +8,19 @@ import '../core/sound.dart';
 import '../core/theme.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
+import '../widgets/pin.dart';
+import '../widgets/quran.dart';
 import 'adhkar.dart';
 
 /// One hadith: the picture, the teacher reads it and tells its meaning, then one question.
 class HadithScreen extends StatefulWidget {
-  const HadithScreen({super.key, this.index});
+  const HadithScreen({super.key, this.index, this.afterPortion = false});
 
   /// Today's hadith when nothing is chosen.
   final int? index;
+
+  /// The child has just finished the portion of the day: a few happy words first.
+  final bool afterPortion;
   @override
   State<HadithScreen> createState() => _HadithScreenState();
 }
@@ -29,11 +36,12 @@ class _HadithScreenState extends State<HadithScreen> {
   int _part = 0, _turn = 0;
   bool _heard = false;
   int _wrong = 0;
+  late bool _cheer = widget.afterPortion;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _read());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _start());
   }
 
   @override
@@ -41,6 +49,60 @@ class _HadithScreenState extends State<HadithScreen> {
     _turn++;
     _app.sound.stop();
     super.dispose();
+  }
+
+  Future<void> _start() async {
+    if (widget.afterPortion) {
+      final my = ++_turn;
+      Timer(const Duration(milliseconds: 3500), () {
+        if (mounted) setState(() => _cheer = false);
+      });
+      _app.sound.fx(Fx.clap);
+      await Future.any([
+        _app.teacher.say(['بارك الله فيك']),
+        Future<void>.delayed(const Duration(seconds: 4)),
+      ]);
+      if (!mounted || my != _turn) return;
+    }
+    await _read();
+  }
+
+  /// Hadith 14: the child sees how it begins and what it teaches; its whole text opens with the parents' code.
+  Future<void> _whole() async {
+    _quiet();
+    if (!await askParents(context) || !mounted) return;
+    await showCard<void>(context, (c) {
+      final app = App.of(c), t = app.t;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 8,
+        children: [
+          Text(t('الحديث الرابع عشر كاملا', 'Hadith 14 in full'), textAlign: TextAlign.center, style: disp(23)),
+          Text(
+            t('عن عبد الله بن مسعود رضي الله عنه، قال رسول الله صلى الله عليه وسلم:', 'Abdullah ibn Masud reported that the Prophet said:'),
+            textAlign: TextAlign.center,
+            style: txt(16),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: mushaf,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: mushafEdge, width: 3),
+            ),
+            child: Text(
+              'لا يحل دم امرئ مسلم إلا بإحدى ثلاث: الثيب الزاني، والنفس بالنفس، والتارك لدينه المفارق للجماعة',
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.center,
+              style: disp(20, h: 1.6),
+            ),
+          ),
+          Text(t('البخاري 6878، ومسلم 1676', 'Al-Bukhari 6878, Muslim 1676'), style: txt(13, color: mute)),
+          Text(t('اشرحوه لطفلكم بما يناسب عمره.', 'Explain it in words that suit your child\'s age.'), textAlign: TextAlign.center, style: txt(16)),
+          BigButton(text: t('إغلاق', 'Close'), height: 54, onTap: () => Navigator.pop(c)),
+        ],
+      );
+    });
   }
 
   Future<void> _read({bool whole = true}) async {
@@ -92,28 +154,52 @@ class _HadithScreenState extends State<HadithScreen> {
     final app = App.of(context), t = app.t;
     return Scaffold(
       body: Sky(
-        child: SafeArea(
-          child: Column560(
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 320),
-              child: KeyedSubtree(
-                key: ValueKey(_stage),
-                child: switch (_stage) {
-                  _Stage.read => _reading(app),
-                  _Stage.ask => _question(app),
-                  _Stage.done => WinView(
-                    title: t('أحسنت يا ${app.store.name}', 'Well done ${app.store.name}'),
-                    sub: _h.meaning,
-                    picture: 'n/badge-medal',
-                    lines: const ['ما شاء الله', 'أحسنت'],
-                    button: app.store.stepDone('a') ? t('تم', 'Done') : t('الآن الأذكار', 'Now the adhkar'),
-                    buttonPicture: app.store.stepDone('a') ? 'r/ui-check' : 'n/ic-adhkar',
-                    onTap: () => app.store.stepDone('a') ? Navigator.pop(context) : Navigator.pushReplacement(context, rise<void>(const AdhkarScreen())),
+        child: Stack(
+          children: [
+            SafeArea(
+              child: Column560(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 320),
+                  child: KeyedSubtree(
+                    key: ValueKey(_stage),
+                    child: switch (_stage) {
+                      _Stage.read => _reading(app),
+                      _Stage.ask => _question(app),
+                      _Stage.done => WinView(
+                        title: t('أحسنت يا ${app.store.name}', 'Well done ${app.store.name}'),
+                        sub: _h.meaning,
+                        picture: 'n/badge-medal',
+                        lines: const ['ما شاء الله', 'أحسنت'],
+                        button: app.store.stepDone('a') ? t('تم', 'Done') : t('الآن الأذكار', 'Now the adhkar'),
+                        buttonPicture: app.store.stepDone('a') ? 'r/ui-check' : 'n/ic-adhkar',
+                        onTap: () => app.store.stepDone('a') ? Navigator.pop(context) : Navigator.pushReplacement(context, rise<void>(const AdhkarScreen())),
+                      ),
+                    },
                   ),
-                },
+                ),
               ),
             ),
-          ),
+            if (widget.afterPortion) const Positioned.fill(child: Confetti(count: 90)),
+            if (_cheer)
+              Positioned(
+                left: 14,
+                right: 14,
+                top: MediaQuery.paddingOf(context).top + 64,
+                child: IgnorePointer(
+                  child: Column560(
+                    child: Panel(
+                      edge: app.world.acc,
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      child: Text(
+                        t('بارك الله فيك يا ${app.store.name}، والآن حديث اليوم', 'Well done ${app.store.name}, now the hadith'),
+                        textAlign: TextAlign.center,
+                        style: disp(21),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
@@ -179,6 +265,17 @@ class _HadithScreenState extends State<HadithScreen> {
           Expanded(
             flex: simple.isEmpty ? 7 : 6,
             child: Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 0), child: words(_h.text, 1, 34, strong: true)),
+          ),
+        if (_h.i == 13)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+            child: ActionTile(
+              picture: 'n/ic-parents',
+              text: t('للوالدين: نص الحديث كاملا', 'Parents: the full hadith'),
+              wide: true,
+              height: short ? 44 : 54,
+              onTap: _whole,
+            ),
           ),
         Expanded(
           flex: simple.isEmpty ? 5 : 8,

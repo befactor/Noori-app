@@ -26,7 +26,7 @@ class Lesson extends ChangeNotifier {
   final AppStore store;
   final Sound sound;
   final Teacher teacher;
-  final Reciter reciter;
+  Reciter reciter;
 
   late Phase phase;
   Turn turn = Turn.reciter;
@@ -44,6 +44,13 @@ class Lesson extends ChangeNotifier {
 
   /// 0..1 of the time given to the child to repeat.
   final childTime = ValueNotifier<double>(0);
+
+  /// The child's own choice: true hides the words until they are shown again; false shows them until the next ayah.
+  /// Null leaves it to the lesson, which hides a little more on every round.
+  bool? _hide;
+
+  /// Another screen used the loudspeaker while the lesson waited, so the ayah has to be read again.
+  bool cut = false;
 
   int _token = 0;
   bool _closed = false;
@@ -107,7 +114,7 @@ class Lesson extends ChangeNotifier {
     unawaited(sound.saveSurah(reciter, surah));
     if (phase == Phase.listen) {
       store.keepPlace(surah.id, heard: false);
-      if (await _teach(my, 0, n - 1) == null) return;
+      if (await _teach(my, cur, n - 1) == null) return;
       if (silent) {
         await _child(my, Duration.zero);
         if (!_ok(my)) return;
@@ -115,8 +122,8 @@ class Lesson extends ChangeNotifier {
       phase = Phase.repeat;
       ay = 0;
       rep = 0;
-      _keep();
     }
+    _keep();
     while (_ok(my) && phase != Phase.done) {
       if (phase == Phase.repeat) {
         while (rep < rounds) {
@@ -154,12 +161,13 @@ class Lesson extends ChangeNotifier {
       }
     }
     if (!_ok(my)) return;
-    if (!store.memorized(surah.id)) store.finishSurah(surah.id);
+    store.memorized(surah.id) ? store.review(surah.id) : store.finishSurah(surah.id);
     notifyListeners();
   }
 
   void _next() {
     ay++;
+    if (_hide == false) _hide = null;
     rep = 0;
     phase = Phase.repeat;
     _keep();
@@ -171,6 +179,7 @@ class Lesson extends ChangeNotifier {
   }
 
   void togglePause() {
+    if (paused && cut) return _again();
     paused = !paused;
     if (paused) {
       unawaited(sound.pause());
@@ -182,27 +191,51 @@ class Lesson extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _jump(void Function() change) {
+  void _start() {
     _token++;
     unawaited(sound.stop());
+    cut = false;
     if (paused) {
       paused = false;
       _go?.complete();
       _go = null;
     }
     silent = false; // the internet may be back
+  }
+
+  /// The same place again: the reciter reads the ayah from its start, the child's turn just goes on.
+  void _again() {
+    cut = false;
+    if (turn != Turn.reciter) return togglePause();
+    _start();
+    if (phase != Phase.listen) cur = ay;
+    notifyListeners();
+    start();
+  }
+
+  void _jump(void Function() change) {
+    _start();
     change();
     rep = 0;
     cur = ay;
+    if (_hide == false) _hide = null;
     if (!store.memorized(surah.id) && phase != Phase.listen) _keep();
     notifyListeners();
     start();
   }
 
-  void previous() => _jump(() {
-    if (phase == Phase.repeat && rep == 0 && ay > 0) ay--;
+  /// To repeat any ayah that the child chooses.
+  void goTo(int ayah) => _jump(() {
+    ay = ayah.clamp(0, surah.verses.length - 1);
     phase = Phase.repeat;
   });
+
+  /// The ayah on the screen as the place in the surah.
+  int get at => phase == Phase.listen ? cur : ay;
+  bool get hasNext => at < surah.verses.length - 1;
+  void next() {
+    if (hasNext) goTo(at + 1);
+  }
 
   void restart() => _jump(() {
     ay = 0;
@@ -218,6 +251,7 @@ class Lesson extends ChangeNotifier {
 
   /// How many words hide on the child's turn: a little more on every round.
   int get hideLevel {
+    if (_hide != null) return _hide! ? 9 : 0;
     if (turn != Turn.child || silent) return 0;
     if (phase == Phase.repeat) return const [0, 0, 1, 2, 3][rep.clamp(0, 4)];
     return phase == Phase.link ? 1 : 0;
@@ -227,16 +261,30 @@ class Lesson extends ChangeNotifier {
     0 => false,
     1 => word % 3 == 2,
     2 => word % 3 != 0,
-    _ => word > 0,
+    3 => word > 0,
+    _ => true,
   };
 
-  @override
-  void dispose() {
+  bool get hides => hideLevel > 0;
+  void toggleHide() {
+    _hide = !hides;
+    notifyListeners();
+  }
+
+  /// Ends the lesson before its screen goes away, so that it does not silence the next one.
+  void end() {
+    if (_closed) return;
     _closed = true;
     _token++;
     if (_said != null && !_said!.isCompleted) _said!.complete();
     _go?.complete();
+    _go = null;
     unawaited(sound.stop());
+  }
+
+  @override
+  void dispose() {
+    end();
     childTime.dispose();
     super.dispose();
   }

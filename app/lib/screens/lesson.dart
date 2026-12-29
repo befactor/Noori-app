@@ -5,18 +5,26 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/app.dart';
 import '../core/content.dart';
+import '../core/facts.dart';
 import '../core/lesson.dart';
 import '../core/store.dart' show AppStore, arabicDigits;
 import '../core/theme.dart';
+import '../widgets/fit.dart';
 import '../widgets/kid.dart';
 import '../widgets/pin.dart';
-import 'meanings.dart';
+import '../widgets/quran.dart';
+import 'hadith.dart';
 import 'race.dart';
 import 'recite.dart';
+import 'self_check.dart';
+import 'surah.dart';
 
 /// The largest letters that show the whole text on the card. Only very long texts, that would
 /// become too small to read, follow the reciter instead.
-double fitAyahs(List<String> verses, bool marks, double base, BoxConstraints box) {
+double fitAyahs(List<String> verses, bool marks, double base, BoxConstraints box) => largestAyahs(verses, marks, base, box) ?? min(base, 21);
+
+/// Null when the text does not fit with letters of [least].
+double? largestAyahs(List<String> verses, bool marks, double base, BoxConstraints box, {double least = 16}) {
   final widths = <double>[], p = TextPainter(textDirection: TextDirection.rtl);
   double wide(String x) {
     p.text = TextSpan(text: x, style: ayah(20));
@@ -30,7 +38,7 @@ double fitAyahs(List<String> verses, bool marks, double base, BoxConstraints box
   }
   p.dispose();
   final w = box.maxWidth - 28, h = box.maxHeight - 40;
-  for (var s = base; s >= 16; s -= 1) {
+  for (var s = base; s >= least; s -= 1) {
     var lines = 1, x = 0.0;
     for (final k in widths) {
       if (x > 0 && x + k * s > w) {
@@ -41,7 +49,7 @@ double fitAyahs(List<String> verses, bool marks, double base, BoxConstraints box
     }
     if (lines * s * 2.1 <= h) return s;
   }
-  return base < 21 ? base : 21;
+  return null;
 }
 
 class LessonScreen extends StatefulWidget {
@@ -114,7 +122,7 @@ class _LessonScreenState extends State<LessonScreen> {
             children: [
               SafeArea(
                 child: Column560(
-                  child: l.phase == Phase.done ? _Done(surah: widget.surah, onBack: _leave) : _body(app, l),
+                  child: l.phase == Phase.done ? _Done(surah: widget.surah, onBack: _leave, onPortion: _portion) : _body(app, l),
                 ),
               ),
               if (l.phase == Phase.done) const Positioned.fill(child: Confetti(count: 110)),
@@ -127,7 +135,14 @@ class _LessonScreenState extends State<LessonScreen> {
   }
 
   Widget _body(App app, Lesson l) {
-    final t = app.t, s = app.store, n = widget.surah.verses.length, short = isShort(context);
+    final t = app.t, s = app.store, n = widget.surah.verses.length, high = MediaQuery.sizeOf(context).height;
+    // three sizes of phones; everything stays on the screen
+    T by<T>(T tiny, T short, T tall) => high < 620
+        ? tiny
+        : high < 680
+        ? short
+        : tall;
+    final gap = by(4.0, 6.0, 9.0), small = by(54.0, 62.0, 74.0), row = by(46.0, 52.0, 62.0);
     final (pose, says) = switch ((l.paused, l.turn)) {
       (true, _) => ('wave', t('توقفنا قليلا', 'A little break')),
       (_, Turn.child) => (
@@ -140,74 +155,161 @@ class _LessonScreenState extends State<LessonScreen> {
       _ => (
         'point',
         l.phase == Phase.listen
-            ? t('نستمع للسورة أولا', 'First we listen')
+            ? t('نستمع للسورة كاملة أولا', 'First we listen to the whole surah')
             : l.phase == Phase.link
             ? t('نربط الآيات من البداية', 'We link from the start')
-            : t(s.bg('استمع جيدا', 'استمعي جيدا'), 'Listen carefully'),
+            : t(s.bg('استمع للآية جيدا', 'استمعي للآية جيدا'), 'Listen carefully'),
       ),
     };
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-          child: Row(
-            children: [
-              RoundPic(picture: 'r/ui-back', flip: s.isAr, label: t('رجوع', 'Back'), onTap: _leave),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(t('سورة ${widget.surah.ar}', 'Surah ${widget.surah.en}'), style: disp(22, h: 1.2)),
-                    const SizedBox(height: 4),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(9),
-                      child: TweenAnimationBuilder<double>(
-                        tween: Tween(end: l.done),
-                        duration: const Duration(milliseconds: 500),
-                        curve: Curves.easeOut,
-                        builder: (_, v, _) => LinearProgressIndicator(value: v, minHeight: 14, backgroundColor: Colors.white, color: app.world.acc),
+    final done = s.memorized(widget.surah.id)
+        ? n
+        : l.phase == Phase.listen
+        ? s.ayahOf(widget.surah.id)
+        : max(l.ay, s.ayahOf(widget.surah.id));
+    return Padding(
+      padding: EdgeInsets.fromLTRB(10, gap, 10, gap + 2),
+      child: Column(
+        spacing: gap,
+        children: [
+          _head(app, by(44.0, 50.0, 56.0)),
+          SizedBox(
+            height: by(44.0, 52.0, 66.0),
+            child: Press(
+              label: says,
+              onTap: () => l.turn == Turn.child ? app.teacher.yourTurn() : null,
+              child: Row(
+                children: [
+                  AspectRatio(aspectRatio: 1, child: Image.asset(img('r/tch-$pose'))),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Container(
+                      margin: EdgeInsets.symmetric(vertical: by(3, 4, 6)),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: FitText(
+                              says,
+                              lines: 2,
+                              max: by(16, 18, 21),
+                              min: 10,
+                              style: (z) => disp(z, w: FontWeight.w600, h: 1.2),
+                            ),
+                          ),
+                          if (l.phase == Phase.repeat || l.turn == Turn.praise) ...[const SizedBox(width: 6), _rounds(app, l, by(19, 22, 25))],
+                        ],
                       ),
                     ),
-                  ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          AyahNumbers(count: n, at: l.at, done: done, size: by(34, 38, 44), onTap: l.goTo),
+          Expanded(child: _card(app, l, n)),
+          SizedBox(
+            height: by(68.0, 78.0, 104.0),
+            child: Center(child: _main(app, l, by(52, 60, 80))),
+          ),
+          Row(
+            spacing: by(4, 5, 7),
+            children: [
+              for (final x in [
+                ActionTile(
+                  picture: l.paused ? 'r/ui-play' : 'r/ui-pause',
+                  text: l.paused ? t('نكمل', 'Go on') : t('توقف', 'Pause'),
+                  height: small,
+                  onTap: l.togglePause,
+                ),
+                ActionTile(picture: 'r/ui-back', flip: !s.isAr, text: t('الآية التالية', 'Next ayah'), height: small, onTap: l.hasNext ? l.next : null),
+                ActionTile(picture: 'r/ui-repeat', text: t('من الأول', 'Start over'), height: small, onTap: l.restart),
+                ActionTile(
+                  picture: l.hides ? 'r/ui-scroll' : 'r/ui-hide',
+                  text: l.hides ? t('أظهر الآية', 'Show ayah') : t('أخف الآية', 'Hide ayah'),
+                  height: small,
+                  onTap: () {
+                    _peek.clear();
+                    l.toggleHide();
+                  },
+                ),
+                ActionTile(picture: 'r/ui-scroll', text: t('السورة كاملة', 'Whole surah'), height: small, onTap: () => _whole(l)),
+                ActionTile(picture: 'r/ui-headphones', text: t('القارئ', 'Reciter'), height: small, onTap: () => _reciter(app, l)),
+              ])
+                Expanded(child: x),
+            ],
+          ),
+          Row(
+            spacing: 8,
+            children: [
+              Expanded(
+                child: ActionTile(
+                  picture: 'r/ui-mic',
+                  text: t('اسمع تلاوتي', 'Listen to me'),
+                  wide: true,
+                  height: row,
+                  color: const Color(0xFFFFE6EE),
+                  onTap: () => _recite(l),
                 ),
               ),
-              const SizedBox(width: 10),
-              Image.asset(img('n/badge-trophy'), width: 46, height: 46),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-          child: TeacherSays(size: short ? 62 : 96, pose: pose, text: says, onTap: () => l.turn == Turn.child ? app.teacher.yourTurn() : null),
-        ),
-        Expanded(
-          child: Padding(padding: const EdgeInsets.fromLTRB(12, 0, 12, 6), child: _card(app, l, n)),
-        ),
-        if (l.phase == Phase.repeat || l.turn == Turn.praise) _rounds(app, l) else const SizedBox(height: 8),
-        SizedBox(
-          height: short ? 88 : 116,
-          child: Center(child: _main(app, l)),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              RoundPic(picture: 'r/ui-repeat', label: t('من الأول', 'Start over'), showLabel: !short, onTap: l.restart),
-              RoundPic(
-                picture: l.paused ? 'r/ui-play' : 'r/ui-pause',
-                label: l.paused ? t('نكمل', 'Go on') : t('توقف', 'Pause'),
-                showLabel: !short,
-                onTap: l.togglePause,
+              Expanded(
+                child: ActionTile(
+                  picture: 'r/ui-hand',
+                  text: t('أسمع لنفسي بالأزرار', 'Check myself'),
+                  wide: true,
+                  height: row,
+                  color: const Color(0xFFFFF1CC),
+                  onTap: () => _self(l),
+                ),
               ),
-              RoundPic(picture: 'r/ui-ear', label: t('أعد الآية', 'Hear again'), showLabel: !short, onTap: l.previous),
-              RoundPic(picture: 'r/ui-bulb', label: t('المعنى', 'Meaning'), showLabel: !short, onTap: () => _meaning(app, l)),
-              RoundPic(picture: 'r/ui-mic', label: t('اسمع تلاوتي', 'Hear me'), showLabel: !short, onTap: () => _recite(app, l)),
             ],
           ),
-        ),
-      ],
+          PortionButton(height: row, onTap: _portion),
+        ],
+      ),
+    );
+  }
+
+  Widget _head(App app, double h) {
+    final t = app.t, s = app.store, q = widget.surah;
+    return SizedBox(
+      height: h,
+      child: Row(
+        children: [
+          RoundPic(picture: 'r/ui-back', flip: s.isAr, size: h, label: t('رجوع', 'Back'), onTap: _leave),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Press(
+              label: '${t('سورة ${q.ar}', 'Surah ${q.en}')}، ${surahLine(s, q)}',
+              onTap: _info,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 6,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(t('سورة ${q.ar}', 'Surah ${q.en}'), style: disp(24, h: 1.2)),
+                    ),
+                  ),
+                  Expanded(
+                    flex: 4,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(surahLine(s, q), style: txt(15, w: FontWeight.w600, h: 1.2)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          SizedBox(
+            width: 104,
+            child: ActionTile(picture: 'r/ui-bulb', text: t('عن السورة', 'About'), wide: true, height: h, onTap: _info),
+          ),
+        ],
+      ),
     );
   }
 
@@ -239,7 +341,6 @@ class _LessonScreenState extends State<LessonScreen> {
       ),
       child: Container(
         key: ValueKey('$from-$to'),
-        margin: const EdgeInsets.only(top: 18),
         width: double.infinity,
         decoration: BoxDecoration(
           color: Color.lerp(color, Colors.white, .35),
@@ -247,44 +348,24 @@ class _LessonScreenState extends State<LessonScreen> {
           border: Border.all(color: Colors.white, width: 5),
           boxShadow: [BoxShadow(color: ink.withValues(alpha: .13), blurRadius: 18, offset: const Offset(0, 8))],
         ),
-        child: Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.center,
-          children: [
-            Center(
-              child: LayoutBuilder(
-                builder: (_, box) {
-                  final size = fitAyahs([for (var i = from; i <= to; i++) widget.surah.verses[i]], whole, base, box);
-                  return _Follow(
-                    progress: l.turn == Turn.reciter ? app.sound.progress : null,
-                    child: ValueListenableBuilder<double>(
-                      valueListenable: app.sound.progress,
-                      builder: (_, v, _) => Wrap(
-                        textDirection: TextDirection.rtl,
-                        alignment: WrapAlignment.center,
-                        spacing: size * .1,
-                        children: [for (var i = from; i <= to; i++) ..._ayahWords(app, l, i, size, v, whole)],
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-            Positioned(
-              top: -26,
-              child: Container(
-                width: 50,
-                height: 50,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: gold,
-                  border: Border.all(color: Colors.white, width: 4),
+        child: Center(
+          child: LayoutBuilder(
+            builder: (_, box) {
+              final size = fitAyahs([for (var i = from; i <= to; i++) widget.surah.verses[i]], whole, base, box);
+              return _Follow(
+                progress: l.turn == Turn.reciter ? app.sound.progress : null,
+                child: ValueListenableBuilder<double>(
+                  valueListenable: app.sound.progress,
+                  builder: (_, v, _) => Wrap(
+                    textDirection: TextDirection.rtl,
+                    alignment: WrapAlignment.center,
+                    spacing: size * .1,
+                    children: [for (var i = from; i <= to; i++) ..._ayahWords(app, l, i, size, v, whole)],
+                  ),
                 ),
-                child: Text(app.store.num(l.cur + 1), style: disp(22, color: Colors.white, h: 1.2)),
-              ),
-            ),
-          ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -300,7 +381,7 @@ class _LessonScreenState extends State<LessonScreen> {
         () {
           final now = follow && v > .02 && at > sum && at <= sum + len[k], past = follow && at > sum + len[k];
           sum += len[k];
-          final id = i * 1000 + k, hid = ws.length > 1 && Lesson.hidden(l.hideLevel, k) && !_peek.contains(id);
+          final id = i * 1000 + k, hid = (ws.length > 1 || l.hideLevel > 3) && Lesson.hidden(l.hideLevel, k) && !_peek.contains(id);
           return GestureDetector(
             onTap: hid ? () => setState(() => _peek.add(id)) : null,
             child: AnimatedContainer(
@@ -338,21 +419,21 @@ class _LessonScreenState extends State<LessonScreen> {
     ];
   }
 
-  Widget _rounds(App app, Lesson l) => Semantics(
+  Widget _rounds(App app, Lesson l, double size) => Semantics(
     label: '${app.store.num(l.rep)} / ${app.store.num(Lesson.rounds)}',
     child: Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
       children: [
         for (var i = 0; i < Lesson.rounds; i++)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 3),
+            padding: const EdgeInsets.symmetric(horizontal: 1),
             child: AnimatedScale(
               scale: i < l.rep ? 1.08 : .86,
               duration: const Duration(milliseconds: 600),
               curve: Curves.elasticOut,
               child: ColorFiltered(
-                colorFilter: i < l.rep ? const ColorFilter.mode(Colors.transparent, BlendMode.dst) : const ColorFilter.mode(Color(0xCCFFFFFF), BlendMode.srcIn),
-                child: Image.asset(img('r/ui-star'), width: 42, height: 42),
+                colorFilter: i < l.rep ? const ColorFilter.mode(Colors.transparent, BlendMode.dst) : const ColorFilter.mode(Color(0xFFD5DEE6), BlendMode.srcIn),
+                child: Image.asset(img('r/ui-star'), width: size, height: size),
               ),
             ),
           ),
@@ -360,12 +441,12 @@ class _LessonScreenState extends State<LessonScreen> {
     ),
   );
 
-  Widget _main(App app, Lesson l) {
+  Widget _main(App app, Lesson l, double h) {
     final t = app.t;
     if (l.paused) {
       return SizedBox(
         width: 280,
-        child: BigButton(text: t('نكمل', 'Go on'), picture: 'r/ui-play', onTap: l.togglePause),
+        child: BigButton(text: t('نكمل', 'Go on'), picture: 'r/ui-play', height: h, onTap: l.togglePause),
       );
     }
     if (l.turn == Turn.child) {
@@ -382,14 +463,8 @@ class _LessonScreenState extends State<LessonScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  BigButton(
-                    text: t('قلتها', 'I said it'),
-                    picture: 'r/ui-check',
-                    height: isShort(context) ? 64 : 84,
-                    color: const Color(0xFF2E9E2A),
-                    onTap: l.saidIt,
-                  ),
-                  const SizedBox(height: 7),
+                  BigButton(text: t('قلتها', 'I said it'), picture: 'r/ui-check', height: h, color: const Color(0xFF2E9E2A), onTap: l.saidIt),
+                  const SizedBox(height: 5),
                   if (!l.silent)
                     ClipRRect(
                       borderRadius: BorderRadius.circular(9),
@@ -406,27 +481,82 @@ class _LessonScreenState extends State<LessonScreen> {
         ],
       );
     }
-    return const _Waves();
+    return SizedBox(
+      height: h,
+      child: const FittedBox(child: _Waves()),
+    );
   }
 
-  /// The lesson waits while the child reads what the surah means.
-  Future<void> _meaning(App app, Lesson l) async {
-    if (!l.paused) l.togglePause();
-    await Navigator.push(context, rise<void>(MeaningScreen(surah: widget.surah)));
-    if (mounted && l.paused) l.togglePause();
+  /// The lesson waits while the child looks at something else, and goes on by itself afterwards.
+  /// [sound]: the other page used the loudspeaker, so the ayah is read again from its start.
+  Future<T?> _aside<T>(Future<T?> Function() go, {bool sound = true}) async {
+    final l = _lesson!, was = l.paused;
+    if (!was) l.togglePause();
+    if (sound) l.cut = true;
+    final r = await go();
+    if (mounted && !was && l.paused) l.togglePause();
+    return r;
   }
 
-  /// The phone listens to what the child is learning now: the whole surah, what was linked so far or one ayah.
-  Future<void> _recite(App app, Lesson l) async {
-    if (!l.paused) l.togglePause();
-    final n = widget.surah.verses.length;
-    final (from, to) = switch (l.phase) {
-      Phase.listen || Phase.done => (0, n),
-      Phase.link => (0, l.ay + 1),
-      Phase.repeat => (l.cur, l.cur + 1),
-    };
-    await Navigator.push(context, rise<void>(ReciteScreen(surah: widget.surah, from: from, to: to)));
-    if (mounted && l.paused) l.togglePause();
+  void _info() => _aside(() => showSurah(context, widget.surah));
+
+  void _whole(Lesson l) =>
+      _aside(() => Navigator.push(context, rise<void>(WholeSurahScreen(surah: widget.surah, now: l.phase == Phase.listen ? null : l.ay))), sound: false);
+
+  void _reciter(App app, Lesson l) => _aside(() async {
+    if (await pickReciter(context)) l.reciter = app.reciter;
+  });
+
+  /// What the child is learning now: the whole surah, what was linked so far or one ayah.
+  (int, int) _part(Lesson l) => switch (l.phase) {
+    Phase.listen || Phase.done => (0, widget.surah.verses.length - 1),
+    Phase.link => (0, l.ay),
+    Phase.repeat => (l.ay, l.ay),
+  };
+  int? _here(Lesson l) => l.phase == Phase.listen ? null : l.ay;
+
+  void _recite(Lesson l) {
+    final (from, to) = _part(l);
+    _aside(() => Navigator.push(context, rise<void>(ReciteScreen(surah: widget.surah, from: from, to: to + 1, ay: _here(l)))));
+  }
+
+  void _self(Lesson l) {
+    final (from, to) = _part(l);
+    _aside(() => Navigator.push(context, rise<void>(SelfScreen(surah: widget.surah, from: from, to: to, ay: _here(l)))));
+  }
+
+  /// The portion of the day is finished: no code is asked, and the hadith of the day comes next.
+  Future<void> _portion() async {
+    final app = App.read(context), l = _lesson!, s = app.store, was = l.paused || l.phase == Phase.done;
+    if (!was) l.togglePause();
+    if (!s.portionDone && await showCard<bool>(context, _sure) != true) {
+      if (mounted && !was && l.paused) l.togglePause();
+      return;
+    }
+    if (!mounted) return;
+    s.finishPortion();
+    l.end();
+    await Navigator.pushAndRemoveUntil(context, rise<void>(const HadithScreen(afterPortion: true)), (r) => r.isFirst);
+  }
+
+  Widget _sure(BuildContext c) {
+    final app = App.read(context), t = app.t, s = app.store;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(t('هل حفظت ورد اليوم؟', 'Did you memorize today\'s portion?'), textAlign: TextAlign.center, style: disp(25)),
+        const SizedBox(height: 6),
+        Text(
+          t('سمعت في الدرس ${s.num(s.ayahsToday)} من ${s.num(s.goal)}.', 'In the lesson: ${s.ayahsToday} of ${s.goal}.'),
+          textAlign: TextAlign.center,
+          style: txt(18),
+        ),
+        const SizedBox(height: 14),
+        BigButton(text: t('نعم، أنجزته', 'Yes, I did'), picture: 'r/ui-check', height: 64, onTap: () => Navigator.pop(c, true)),
+        const SizedBox(height: 8),
+        BigButton(text: t('أكمل الحفظ', 'Keep memorizing'), height: 56, color: const Color(0xFFE6EEF5), textColor: ink, onTap: () => Navigator.pop(c, false)),
+      ],
+    );
   }
 }
 
@@ -477,9 +607,9 @@ class _WavesState extends State<_Waves> with SingleTickerProviderStateMixin {
 }
 
 class _Done extends StatefulWidget {
-  const _Done({required this.surah, required this.onBack});
+  const _Done({required this.surah, required this.onBack, required this.onPortion});
   final Surah surah;
-  final VoidCallback onBack;
+  final VoidCallback onBack, onPortion;
   @override
   State<_Done> createState() => _DoneState();
 }
@@ -540,16 +670,33 @@ class _DoneState extends State<_Done> {
             ),
           ),
           const SizedBox(height: 8),
-          SizedBox(
-            width: double.infinity,
-            child: BigButton(
-              text: t('اسمع تلاوتي', 'Hear me recite'),
-              picture: 'r/ui-mic',
-              height: isShort(context) ? 56 : 64,
-              color: const Color(0xFF8A3FC7),
-              onTap: () => Navigator.push(context, rise<void>(ReciteScreen(surah: widget.surah))),
-            ),
+          Row(
+            spacing: 8,
+            children: [
+              Expanded(
+                child: ActionTile(
+                  picture: 'r/ui-mic',
+                  text: t('اسمع تلاوتي', 'Listen to me'),
+                  wide: true,
+                  height: isShort(context) ? 50 : 62,
+                  color: const Color(0xFFFFE6EE),
+                  onTap: () => Navigator.push(context, rise<void>(ReciteScreen(surah: widget.surah))),
+                ),
+              ),
+              Expanded(
+                child: ActionTile(
+                  picture: 'r/ui-hand',
+                  text: t('أسمع لنفسي بالأزرار', 'Check myself'),
+                  wide: true,
+                  height: isShort(context) ? 50 : 62,
+                  color: const Color(0xFFFFF1CC),
+                  onTap: () => Navigator.push(context, rise<void>(SelfScreen(surah: widget.surah, from: 0, to: widget.surah.verses.length - 1))),
+                ),
+              ),
+            ],
           ),
+          const SizedBox(height: 8),
+          PortionButton(height: isShort(context) ? 50 : 62, onTap: widget.onPortion),
         ],
       ),
     );
@@ -595,5 +742,5 @@ class _FollowState extends State<_Follow> {
   }
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(controller: _c, padding: const EdgeInsets.fromLTRB(14, 26, 14, 14), child: widget.child);
+  Widget build(BuildContext context) => SingleChildScrollView(controller: _c, padding: const EdgeInsets.fromLTRB(14, 14, 14, 14), child: widget.child);
 }

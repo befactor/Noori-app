@@ -2,10 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/app.dart';
 import '../core/content.dart';
+import '../core/facts.dart';
 import '../core/sound.dart';
 import '../core/theme.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
+import '../widgets/quran.dart';
+import 'surah.dart';
 
 /// All surahs with their pictures: a touch opens what the surah is about.
 class MeaningsScreen extends StatelessWidget {
@@ -73,12 +76,14 @@ class _MeaningScreenState extends State<MeaningScreen> {
 
   void _about() {
     final x = widget.surah.sumAr;
-    if (x != null) _app.teacher.say([x]);
+    if (x == null) return;
+    // the longer line with the name of the surah, once it is recorded
+    final line = aboutLine(widget.surah);
+    _app.teacher.say([_app.teacher.hears(line) ? line : x]);
   }
 
   @override
   void dispose() {
-    _app.sound.stop();
     _c.dispose();
     super.dispose();
   }
@@ -89,46 +94,56 @@ class _MeaningScreenState extends State<MeaningScreen> {
   Widget build(BuildContext context) {
     final app = App.of(context), t = app.t, s = widget.surah, short = isShort(context), words = s.words, per = short ? 3 : 4;
     final pages = 1 + (words.length / per).ceil(), last = _at == pages - 1;
-    return Scaffold(
-      body: Sky(
-        child: SafeArea(
-          child: Column560(
-            child: Column(
-              children: [
-                TopBar(title: t('سورة ${s.ar}', 'Surah ${s.en}')),
-                Expanded(
-                  child: PageView(
-                    controller: _c,
-                    onPageChanged: (p) {
-                      app.sound.fx(Fx.tap);
-                      setState(() => _at = p);
-                      if (p > 0) app.sound.stop();
-                    },
-                    children: [_first(app, s), for (var p = 0; p < pages - 1; p++) _words(app, s, p * per, per)],
+    return QuietExit(
+      child: Scaffold(
+        body: Sky(
+          child: SafeArea(
+            child: Column560(
+              child: Column(
+                children: [
+                  TopBar(
+                    title: t('سورة ${s.ar}', 'Surah ${s.en}'),
+                    end: RoundPic(
+                      picture: 'r/ui-bulb',
+                      size: short ? 48 : 56,
+                      label: t('عن السورة', 'About'),
+                      onTap: () => showSurah(context, s, words: false),
+                    ),
                   ),
-                ),
-                if (last)
+                  Expanded(
+                    child: PageView(
+                      controller: _c,
+                      onPageChanged: (p) {
+                        app.sound.fx(Fx.tap);
+                        setState(() => _at = p);
+                        if (p > 0) app.sound.stop();
+                      },
+                      children: [_first(app, s), for (var p = 0; p < pages - 1; p++) _words(app, s, p * per, per)],
+                    ),
+                  ),
+                  if (last)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                      child: BigButton(text: t('فهمت', 'I got it'), picture: 'r/ui-check', height: short ? 56 : 72, onTap: () => Navigator.pop(context)),
+                    ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                    child: BigButton(text: t('فهمت', 'I got it'), picture: 'r/ui-check', height: short ? 56 : 72, onTap: () => Navigator.pop(context)),
+                    padding: EdgeInsets.fromLTRB(16, 6, 16, short ? 8 : 16),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Arrow(next: false, size: short ? 52 : 68, onTap: _at > 0 ? () => _go(-1) : null),
+                        const SizedBox(width: 20),
+                        Dots(pages, _at),
+                        const SizedBox(width: 20),
+                        Pulse(
+                          on: _at == 0,
+                          child: Arrow(next: true, size: short ? 52 : 68, onTap: last ? null : () => _go(1)),
+                        ),
+                      ],
+                    ),
                   ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(16, 6, 16, short ? 8 : 16),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Arrow(next: false, size: short ? 52 : 68, onTap: _at > 0 ? () => _go(-1) : null),
-                      const SizedBox(width: 20),
-                      Dots(pages, _at),
-                      const SizedBox(width: 20),
-                      Pulse(
-                        on: _at == 0,
-                        child: Arrow(next: true, size: short ? 52 : 68, onTap: last ? null : () => _go(1)),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

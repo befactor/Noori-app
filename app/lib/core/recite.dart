@@ -149,6 +149,9 @@ abstract class Ear {
   /// [local]: without sending the sound anywhere; ends with [EarStop.language] when the phone cannot do that.
   Future<void> listen({required bool local, required List<String> words, required void Function(String said) heard, required void Function(EarStop why) ended});
   Future<void> stop();
+
+  /// Another Arabic of this phone, after Saudi Arabic was refused. False when it has none.
+  Future<bool> otherArabic();
 }
 
 Ear ear = PhoneEar();
@@ -157,15 +160,16 @@ class PhoneEar implements Ear {
   final _stt = SpeechToText();
   void Function(EarStop)? _ended;
   static const _phone = MethodChannel('rabee/speech');
+  static String _locale = 'ar-SA';
 
   @override
   Future<bool> open() async {
     try {
       return await _stt.initialize(
         onError: (e) => _end(switch (e.errorMsg) {
-          'error_permission' => EarStop.denied,
+          'error_permission' || 'error_speech_recognizer_request_not_authorized' => EarStop.denied,
           'error_no_match' || 'error_speech_timeout' || 'error_retry' => EarStop.done,
-          'error_network' || 'error_network_timeout' || 'error_server' || 'error_server_disconnected' => EarStop.offline,
+          'error_network' || 'error_network_timeout' || 'error_server' => EarStop.offline,
           final m when m.contains('language') => EarStop.language,
           _ => EarStop.failed,
         }),
@@ -193,13 +197,13 @@ class PhoneEar implements Ear {
     required void Function(String said) heard,
     required void Function(EarStop why) ended,
   }) async {
-    if (local && Platform.isIOS && await _phone.invokeMethod<bool>('local', 'ar-SA').onError((_, _) => false) != true) return ended(EarStop.language);
+    if (local && Platform.isIOS && await _phone.invokeMethod<bool>('local', _locale).onError((_, _) => false) != true) return ended(EarStop.language);
     _ended = ended;
     try {
       await _stt.listen(
         onResult: (r) => heard(r.recognizedWords),
         listenOptions: SpeechListenOptions(
-          localeId: 'ar-SA',
+          localeId: _locale,
           onDevice: local,
           listenMode: ListenMode.dictation,
           pauseFor: const Duration(seconds: 6),
@@ -218,6 +222,19 @@ class PhoneEar implements Ear {
 
   @override
   Future<void> stop() => _stt.stop();
+
+  @override
+  Future<bool> otherArabic() async {
+    try {
+      final all = [for (final l in await _stt.locales().timeout(const Duration(seconds: 3))) l.localeId];
+      final other = all.where((l) => RegExp(r'^ar\b', caseSensitive: false).hasMatch(l.replaceAll('_', '-')) && l.replaceAll('_', '-') != _locale).firstOrNull;
+      if (other == null) return false;
+      _locale = other;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 }
 
 enum Hearing { ready, listening, checking, done, nothing, denied, offline, failed }
@@ -237,10 +254,20 @@ class Recital extends ChangeNotifier {
   /// Something was heard.
   bool get heard => _all.trim().isNotEmpty;
 
-  static bool _local = true; // until this phone shows that it cannot
+  static bool _local = true; // the phone alone, until it shows that it cannot
+  static bool _localHears = false; // it has heard words alone, so its silence is a real one
+  @visibleForTesting
+  static void forget() {
+    _local = true;
+    _localHears = false;
+  }
+
+  /// A session that ends sooner than this without a word did not listen at all.
+  static const _tooSoon = Duration(milliseconds: 1500);
+  static const _silences = 3, _failures = 3;
   String _kept = '', _now = '';
   int _turn = 0, _empty = 0, _failed = 0;
-  bool _gone = false;
+  bool _gone = false, _asked = false;
   Timer? _wait;
   String get _all => '$_kept $_now';
 
@@ -254,6 +281,7 @@ class Recital extends ChangeNotifier {
     if (state == Hearing.listening || state == Hearing.checking) return;
     _kept = _now = '';
     _empty = _failed = 0;
+    _asked = false;
     words = const [];
     final my = ++_turn;
     if (!await _ear.open()) return _set(Hearing.denied);
@@ -265,43 +293,67 @@ class Recital extends ChangeNotifier {
   Future<void> _session(int my) async {
     if (_gone || my != _turn) return;
     final local = _local;
+    var long = false;
+    final clock = Timer(_tooSoon, () => long = true);
     await _ear.listen(
       local: local,
       words: [for (final v in verses.take(100)) plainLetters(v)],
       heard: (said) {
         if (_gone || my != _turn || (state != Hearing.listening && state != Hearing.checking)) return;
+        final old = _now.trim(), now = said.trim();
+        if (now.isEmpty) return;
+        // some phones begin their text again after a breath: what was there before is kept
+        if (now.length < old.length * .5 && !plainLetters(old).startsWith(plainLetters(now))) _kept = _all;
         _now = said;
-        _failed = 0;
+        _failed = _empty = 0;
+        if (local) _localHears = true;
         words = compareWords(verses, _all);
-        if (state == Hearing.listening && heard && words.every((w) => w)) {
+        if (state == Hearing.listening && words.every((w) => w)) {
           stop(); // all of it is right: no need to press
         } else {
           notifyListeners();
         }
       },
       ended: (why) {
+        clock.cancel();
         if (_gone || my != _turn) return;
         final some = _now.trim().isNotEmpty;
         _kept = _all;
         _now = '';
         if (state == Hearing.checking) return _finish();
+        // A phone without its own Arabic answers "nothing was said", at once or after a while, although the child recited.
+        // So the phone's normal service listens next, and this is not counted as silence.
+        final alone = local && (why != EarStop.done || (!some && !_localHears));
         switch (why) {
-          case EarStop.language when local:
-            _local = false;
           case EarStop.denied:
             return _set(Hearing.denied);
+          case _ when alone:
+            _local = false;
           case EarStop.offline:
             return heard ? _finish() : _set(Hearing.offline);
-          case EarStop.language || EarStop.failed:
-            if (++_failed > 2) return heard ? _finish() : _set(Hearing.failed);
-          case EarStop.done:
+          case EarStop.language:
+            unawaited(_other(my));
+            return;
+          case EarStop.done when some || long:
             _empty = some ? 0 : _empty + 1;
             // a long silence: the child has finished or gone away
-            if (_empty >= 2) return _finish();
+            if (_empty >= _silences) return _finish();
+          case EarStop.done || EarStop.failed:
+            if (++_failed >= _failures) return heard ? _finish() : _set(Hearing.failed);
         }
         _wait = Timer(const Duration(milliseconds: 250), () => _session(my));
       },
     );
+  }
+
+  /// The phone does not know Saudi Arabic: once, another Arabic that it knows.
+  Future<void> _other(int my) async {
+    final found = !_asked && await _ear.otherArabic();
+    if (_gone || my != _turn) return;
+    if (state == Hearing.checking) return _finish();
+    _asked = true;
+    if (!found) return heard ? _finish() : _set(Hearing.failed);
+    await _session(my);
   }
 
   /// The child has finished. The phone may still send its last words.

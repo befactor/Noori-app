@@ -13,7 +13,6 @@ import 'day.dart';
 import 'draw.dart';
 import 'games.dart';
 import 'hadith.dart';
-import 'lesson.dart';
 import 'after.dart';
 import 'map.dart';
 import 'own.dart';
@@ -77,11 +76,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     if (mounted) _wait();
   }
 
-  /// The next surah, or the road of surahs when all are memorized.
-  void _memorize() {
-    final app = App.read(context), s = app.store.next(app.content);
-    _open(s == null ? const MapScreen() : LessonScreen(surah: s));
-  }
+  /// The road of the surahs, where the child chooses: to go on, to go over one, or a new one.
+  void _memorize() => _open(const MapScreen());
 
   @override
   Widget build(BuildContext context) {
@@ -193,7 +189,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       2 => (t('أذكار اليوم', 'Today\'s adhkar'), null, 'n/ic-adhkar', () => _open(const AdhkarScreen())),
       0 => (
         next == null ? t(s.bg('راجع سورك', 'راجعي سورك'), 'Review your surahs') : t('هيا نحفظ', 'Let\'s memorize'),
-        next == null ? null : t('سورة ${next.ar}', 'Surah ${next.en}'),
+        next == null ? null : t(s.bg('اختر السورة', 'اختاري السورة'), 'Choose a surah'),
         'r/ui-play',
         _memorize,
       ),

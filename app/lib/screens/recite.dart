@@ -9,7 +9,9 @@ import '../core/theme.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
 import '../widgets/pin.dart';
+import '../widgets/quran.dart';
 import 'lesson.dart' show fitAyahs;
+import 'self_check.dart';
 
 const _right = Color(0xFF0B7A5E), _wrong = Color(0xFFC62828);
 
@@ -68,17 +70,21 @@ Future<bool> micAllowed(BuildContext context) async {
 
 /// The child recites, words turn green as the phone hears them, and those to repeat turn red.
 class ReciteScreen extends StatefulWidget {
-  const ReciteScreen({super.key, required this.surah, this.from = 0, this.to});
+  const ReciteScreen({super.key, required this.surah, this.from = 0, this.to, this.ay});
   final Surah surah;
   final int from;
   final int? to;
+
+  /// The ayah of the lesson, for choosing the part.
+  final int? ay;
   @override
   State<ReciteScreen> createState() => _ReciteScreenState();
 }
 
 class _ReciteScreenState extends State<ReciteScreen> {
-  late final verses = widget.surah.verses.sublist(widget.from, widget.to);
-  late final _r = Recital(verses)..addListener(_changed);
+  late int _from = widget.from, _to = widget.to ?? widget.surah.verses.length;
+  late List<String> verses = widget.surah.verses.sublist(_from, _to);
+  late Recital _r = Recital(verses)..addListener(_changed);
   late final App _app;
   final _here = GlobalKey();
   bool _hide = false;
@@ -110,21 +116,38 @@ class _ReciteScreenState extends State<ReciteScreen> {
   @override
   void dispose() {
     _r.dispose();
-    _app.sound.stop();
     super.dispose();
   }
 
+  void _part(int from, int to) {
+    _app.sound.stop();
+    _r.dispose();
+    setState(() {
+      _from = from;
+      _to = to + 1;
+      verses = widget.surah.verses.sublist(_from, _to);
+      _r = Recital(verses)..addListener(_changed);
+      _was = null;
+    });
+  }
+
+  void _self() {
+    _app.sound.stop();
+    Navigator.pushReplacement(context, rise<void>(SelfScreen(surah: widget.surah, from: _from, to: _to - 1, ay: widget.ay)));
+  }
+
   Future<void> _press() async {
-    if (_r.state == Hearing.listening) return _r.stop();
-    if (_r.state == Hearing.checking || !await micAllowed(context) || !mounted) return;
+    final r = _r;
+    if (r.state == Hearing.listening) return r.stop();
+    if (r.state == Hearing.checking || !await micAllowed(context) || !mounted) return;
     await _app.sound.stop();
-    await _r.start();
+    if (mounted && r == _r) await r.start();
   }
 
   Future<void> _listen(int ayah) async {
     if (_r.state == Hearing.listening || _r.state == Hearing.checking) return;
     try {
-      await _app.sound.reciteAyah(_app.reciter, widget.surah.id, widget.from + ayah + 1);
+      await _app.sound.reciteAyah(_app.reciter, widget.surah.id, _from + ayah + 1);
     } on AudioUnavailable {
       // no internet and not saved
     }
@@ -134,7 +157,8 @@ class _ReciteScreenState extends State<ReciteScreen> {
   Widget build(BuildContext context) {
     final app = App.of(context), t = app.t, s = app.store, short = isShort(context), on = _r.state == Hearing.listening, right = _r.right;
     final (pose, says) = switch (_r.state) {
-      Hearing.ready => ('point', t(s.bg('اضغط الزر واقرأ', 'اضغطي الزر واقرئي'), 'Press the button and recite')),
+      Hearing.ready => ('point', t(s.bg('اضغط الميكروفون واقرأ', 'اضغطي الميكروفون واقرئي'), 'Press the microphone and recite')),
+      Hearing.listening when _r.heard => ('listen', t(s.bg('أسمعك، أكمل', 'أسمعك، أكملي'), 'I hear you, go on')),
       Hearing.listening => ('listen', t('أستمع الآن', 'I am listening')),
       Hearing.checking => ('listen', t('لحظة واحدة', 'One moment')),
       Hearing.done when right => ('cheer', t(s.bg('تلاوة صحيحة، أحسنت يا ${s.name}', 'تلاوة صحيحة، أحسنت يا ${s.name}'), 'All correct, well done ${s.name}')),
@@ -145,59 +169,107 @@ class _ReciteScreenState extends State<ReciteScreen> {
           'Repeat the red words. Touch one to hear its ayah',
         ),
       ),
-      Hearing.nothing => ('wave', t(s.bg('لم أسمع تلاوة. اقرأ بصوت واضح', 'لم أسمع تلاوة. اقرئي بصوت واضح'), 'I heard nothing. Recite in a clear voice')),
+      Hearing.nothing => (
+        'wave',
+        t(
+          s.bg('لم أسمع صوتك. قرب الهاتف واقرأ بصوت واضح', 'لم أسمع صوتك. قربي الهاتف واقرئي بصوت واضح'),
+          'I did not hear you. Hold the phone closer and recite clearly',
+        ),
+      ),
       Hearing.denied => (
         'wave',
         t('الميكروفون مغلق. يفتحه الوالدان من إعدادات الهاتف', 'The microphone is off. A parent can turn it on in the phone\'s settings'),
       ),
-      Hearing.offline => ('wave', t('يحتاج هذا الهاتف إلى الإنترنت ليسمع التلاوة', 'This phone needs the internet to hear a recitation')),
+      Hearing.offline => ('wave', t('نحتاج إلى الإنترنت لسماع التلاوة', 'Hearing a recitation needs the internet')),
       Hearing.failed => ('wave', t('لا يستطيع هذا الهاتف فحص التلاوة الآن', 'This phone cannot check a recitation now')),
     };
-    return Scaffold(
-      body: Sky(
-        child: Stack(
-          children: [
-            SafeArea(
-              child: Column560(
-                child: Column(
-                  children: [
-                    TopBar(
-                      title: t('سورة ${widget.surah.ar}', 'Surah ${widget.surah.en}'),
-                      end: RoundPic(
-                        picture: _hide ? 'n/ic-quran' : 'r/ui-question',
-                        label: _hide ? t('أظهر الآيات', 'Show the ayahs') : t('أخف الآيات', 'Hide the ayahs'),
-                        size: 52,
-                        onTap: () => setState(() => _hide = !_hide),
+    final bad = const {Hearing.denied, Hearing.offline, Hearing.failed}.contains(_r.state);
+    return QuietExit(
+      child: Scaffold(
+        body: Sky(
+          child: Stack(
+            children: [
+              SafeArea(
+                child: Column560(
+                  child: Column(
+                    children: [
+                      TopBar(title: t('سورة ${widget.surah.ar}', 'Surah ${widget.surah.en}')),
+                      PartChips(surah: widget.surah, ay: widget.ay ?? PartChips.here(app, widget.surah), from: _from, to: _to - 1, onPick: _part),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+                        child: TeacherSays(size: short ? 62 : 92, pose: pose, text: says, onTap: () {}),
                       ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
-                      child: TeacherSays(size: short ? 62 : 92, pose: pose, text: says, onTap: () {}),
-                    ),
-                    Expanded(
-                      child: Container(
-                        width: double.infinity,
-                        margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-                        decoration: BoxDecoration(
-                          color: mushaf,
-                          borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: right ? good : Colors.white, width: 5),
-                          boxShadow: [BoxShadow(color: ink.withValues(alpha: .13), blurRadius: 18, offset: const Offset(0, 8))],
+                      Expanded(
+                        child: Container(
+                          width: double.infinity,
+                          margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                          decoration: BoxDecoration(
+                            color: mushaf,
+                            borderRadius: BorderRadius.circular(30),
+                            border: Border.all(color: right ? good : Colors.white, width: 5),
+                            boxShadow: [BoxShadow(color: ink.withValues(alpha: .13), blurRadius: 18, offset: const Offset(0, 8))],
+                          ),
+                          child: LayoutBuilder(builder: (_, box) => _text(app, box)),
                         ),
-                        child: LayoutBuilder(builder: (_, box) => _text(app, box)),
                       ),
-                    ),
-                    SizedBox(
-                      height: short ? 116 : 158,
-                      child: Center(child: _button(app, on, short ? 84 : 104)),
-                    ),
-                  ],
+                      SizedBox(
+                        height: short ? 116 : 158,
+                        child: bad
+                            ? _instead(app)
+                            : Row(
+                                children: [
+                                  Expanded(
+                                    child: RoundPic(
+                                      picture: _hide ? 'r/ui-scroll' : 'r/ui-hide',
+                                      label: _hide ? t('أظهر الآية', 'Show') : t('أخف الآية', 'Hide'),
+                                      size: short ? 54 : 66,
+                                      showLabel: true,
+                                      onTap: () => setState(() => _hide = !_hide),
+                                    ),
+                                  ),
+                                  _button(app, on, short ? 80 : 104),
+                                  Expanded(
+                                    child: RoundPic(
+                                      picture: 'r/ui-hand',
+                                      label: t('بالأزرار', 'Buttons'),
+                                      size: short ? 54 : 66,
+                                      showLabel: true,
+                                      onTap: _self,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            if (right) const Positioned.fill(child: Confetti(count: 90)),
-          ],
+              if (right) const Positioned.fill(child: Confetti(count: 90)),
+            ],
+          ),
         ),
+      ),
+    );
+  }
+
+  /// The phone cannot hear the child now: the check with buttons does the same work.
+  Widget _instead(App app) {
+    final t = app.t, s = app.store, short = isShort(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: 6,
+        children: [
+          BigButton(text: t('أسمع لنفسي بالأزرار', 'Check myself with buttons'), picture: 'r/ui-hand', height: short ? 56 : 70, onTap: _self),
+          BigButton(
+            text: t(s.bg('أعد المحاولة', 'أعيدي المحاولة'), 'Try again'),
+            height: short ? 42 : 52,
+            color: const Color(0xFFE6EEF5),
+            textColor: ink,
+            onTap: _press,
+          ),
+        ],
       ),
     );
   }
@@ -256,7 +328,7 @@ class _ReciteScreenState extends State<ReciteScreen> {
                   );
                 }(),
               Text(
-                '﴿${arabicDigits('${widget.from + i + 1}')}﴾',
+                '﴿${arabicDigits('${_from + i + 1}')}﴾',
                 textDirection: TextDirection.rtl,
                 style: ayah(size * .8, color: gold),
               ),

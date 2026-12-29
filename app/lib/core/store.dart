@@ -246,6 +246,19 @@ class AppStore extends ChangeNotifier {
 
   void _step(String k) => _map(log(), 'g')[k] = 1;
 
+  /// The child says that today's portion is memorized. The ayahs of the day stay as they were counted.
+  /// True the first time today, when it brings a sticker.
+  bool finishPortion() {
+    final first = _c['goalDay'] != today;
+    _step('w');
+    if (first) {
+      _c['goalDay'] = today;
+      _c['stickers'] = stickers + 1;
+    }
+    _save();
+    return first;
+  }
+
   // ---- hadith, adhkar, stories ----
   int get hour => _now().hour;
   bool get evening => hour >= 16;
@@ -584,7 +597,7 @@ class AppStore extends ChangeNotifier {
   int get riverSura => (_c['rv'] as Map?)?['su'] as int? ?? 112;
   String get riverReciter => (_c['rv'] as Map?)?['r'] as String? ?? reciter;
   void setRiver({bool? surah, int? su, String? reciter}) {
-    _c['rv'] = {'m': (surah ?? riverSurah) ? 'surah' : 'water', 'su': su ?? riverSura, 'r': reciter ?? riverReciter};
+    _c['rv'] = {..._map(_c, 'rv'), 'm': (surah ?? riverSurah) ? 'surah' : 'water', 'su': su ?? riverSura, 'r': reciter ?? riverReciter};
     _save();
   }
 
@@ -760,6 +773,7 @@ class AppStore extends ChangeNotifier {
     p['ay'] = ayah;
     p['rep'] = 0;
     p['link'] = false;
+    _c['last'] = {'id': id, 'ay': ayah, 'd': today};
     _stars(id);
     _save();
   }
@@ -770,6 +784,30 @@ class AppStore extends ChangeNotifier {
     p['done'] = today;
     _c['stickers'] = stickers + 1;
     _stars(id);
+    _save();
+  }
+
+  /// The surah of the last lesson that is not memorized yet, to go on with.
+  Surah? place(Content c) {
+    bool open(Surah s) => started(s.id) && !memorized(s.id);
+    final last = (_c['last'] as Json?)?['id'];
+    return c.surahs.where((s) => s.id == last && open(s)).firstOrNull ?? c.surahs.where(open).firstOrNull;
+  }
+
+  /// The surah that was memorized last, to go over it. Of the same day, the last on the road.
+  Surah? lastMemorized(Content c) {
+    Surah? out;
+    String day(Surah s) => '${_p(s.id)!['done'] ?? ''}';
+    for (final s in c.surahs) {
+      if (memorized(s.id) && (out == null || day(s).compareTo(day(out)) >= 0)) out = s;
+    }
+    return out;
+  }
+
+  bool reviewed(int id) => _map(_c, 'rv')['$id'] == today;
+  void review(int id) {
+    if (!memorized(id)) return;
+    _map(_c, 'rv')['$id'] = today;
     _save();
   }
 
@@ -800,9 +838,8 @@ class AppStore extends ChangeNotifier {
 
   /// The surah to go on with: the one in progress, or the first new one.
   Surah? next(Content c) {
-    for (final s in c.surahs) {
-      if (started(s.id) && !memorized(s.id)) return s;
-    }
+    final now = place(c);
+    if (now != null) return now;
     for (final s in c.surahs) {
       if (!memorized(s.id)) return s;
     }

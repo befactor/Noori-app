@@ -131,7 +131,7 @@ void main() {
       while (!(l.ay == 1 && l.phase == Phase.repeat && l.turn == Turn.child)) {
         a.elapse(const Duration(milliseconds: 200));
       }
-      l.previous();
+      l.goTo(0);
       a.elapse(const Duration(milliseconds: 100));
       expect(l.ay, 0);
       l.restart();
