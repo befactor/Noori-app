@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import 'album.dart';
 import 'content.dart';
 import 'ramadan.dart';
 
@@ -701,19 +702,102 @@ class AppStore extends ChangeNotifier {
 
   int get stickers => (_c['stickers'] as int?) ?? 0;
 
-  /// Where the child put a sticker in the book, in parts of the page.
-  (double, double)? stickerAt(int n) {
-    final p = _map(_c, 'stBook')['$n'] as List?;
-    double at(int i) => double.parse('${p![i]}');
-    return p == null ? null : (at(0), at(1));
+  // ---- the sticker album: the fields of the web app ----
+  // stk = the stickers in order: {i picture, n name, d day, in 1 stuck, f 1 added by the child}; bkc = the paper of each
+  // page; scn = {scene: [[picture, x, y, size, turned]]}.
+
+  /// The first book of this app gave each earned sticker the next of these pictures and kept only its place ('stBook').
+  static const _firstBook = [
+    'sk-star', 'dy-rab', 'dy-lantern', 'sk-butterfly', 'g/panda', 'ho-flower', 'sk-sun', 'ui-funk', 'g/strawberry', 'dy-crescent', //
+    'dy-teddy', 'g/balloon', 'sk-moon', 'g/cat', 'ho-cake', 'dy-house', 'ho-star', 'sk-heart', 'g/cone', 'dy-plant', //
+    'ho-jelly', 'dy-dates', 'sk-flower', 'ui-gift', 'g/grapes', 'ho-ring', 'dy-pot', 'ui-medal', 'ho-heart', 'dy-rab-joy', //
+  ];
+
+  /// Pictures of old stickers of the web app, which kept only the world.
+  static const _worlds = {
+    'football': 'hb-ball',
+    'moon': 'sk-moon',
+    'heart': 'sk-heart',
+    'star': 'sk-star',
+    'garden': 'sk-flower',
+    'space': 'ty-rocket',
+    'beads': 'ui-medal',
+  };
+
+  /// Every earned sticker has its record. Those that were in the first book stay in the album with their pictures.
+  List _stk() {
+    var l = _c['stk'] as List?;
+    if (l == null) {
+      final was = _c['stBook'] as Json? ?? const {};
+      l = _c['stk'] = <dynamic>[
+        for (var n = 0; n < stickers; n++)
+          <String, dynamic>{
+            'c': n,
+            if (was.containsKey('$n')) ...{'i': _firstBook[n % _firstBook.length], 'in': 1},
+          },
+      ];
+    }
+    for (var n = l.where((e) => e['f'] != 1).length; n < stickers; n++) {
+      l.add(<String, dynamic>{'c': l.length});
+    }
+    return l;
   }
 
-  void placeSticker(int n, double x, double y) {
-    _map(_c, 'stBook')['$n'] = [(x * 1000).round() / 1000, (y * 1000).round() / 1000];
+  static bool _isIn(dynamic e) => e['in'] == 1 || e['in'] == true;
+  List _inAlbum() => _stk().where(_isIn).toList();
+
+  List<AlbumSticker> get album => [
+    for (final e in _inAlbum())
+      (picture: e['i'] as String? ?? _worlds[e['t']] ?? 'sk-star', name: e['n'] as String?, day: e['d'] as String?, own: e['f'] == 1),
+  ];
+
+  /// Earned stickers that wait for the name of an achievement and a picture.
+  int get stickersToPlace => _stk().where((e) => !_isIn(e)).length;
+  bool get stickersWait => stickersToPlace > 0;
+
+  /// Uses a waiting sticker first; with none, the child adds one freely. Gives its place in the album.
+  int addSticker(String picture, String name) {
+    final l = _stk(), i = l.indexWhere((e) => !_isIn(e));
+    final Json e = i < 0 ? <String, dynamic>{'f': 1} : l.removeAt(i) as Json;
+    l.add(
+      e
+        ..['in'] = 1
+        ..['i'] = picture
+        ..['n'] = name.trim()
+        ..['d'] = today,
+    );
+    _save();
+    return _inAlbum().length - 1;
+  }
+
+  void changeSticker(int at, String picture) {
+    _inAlbum()[at]['i'] = picture;
     _save();
   }
 
-  bool get stickersWait => [for (var n = 0; n < stickers; n++) stickerAt(n)].contains(null);
+  /// Only one that the child added can be taken away: an earned one stays.
+  void removeSticker(int at) {
+    final e = _inAlbum()[at];
+    if (e['f'] != 1) return;
+    _stk().removeWhere((x) => identical(x, e));
+    _save();
+  }
+
+  int paperOf(int page) => ((_c['bkc'] as List?)?.elementAtOrNull(page) as int?) ?? page;
+  void nextPaper(int page, int of) {
+    final l = _c['bkc'] = [...?_c['bkc'] as List?];
+    for (var i = l.length; i <= page; i++) {
+      l.add(i);
+    }
+    l[page] = ((l[page] as int? ?? page) + 1) % of;
+    _save();
+  }
+
+  List<Stuck> scene(String id) => [...?((_c['scn'] as Json?)?[id] as List?)?.map(Stuck.read).nonNulls];
+  void setScene(String id, List<Stuck> l) {
+    _map(_c, 'scn')[id] = [for (final x in l) x.record];
+    _save();
+  }
 
   bool stepDone(String k) => ((log()['g'] as Json?)?[k]) == 1;
   bool get portionDone => stepDone('w') || ayahsToday >= goal;

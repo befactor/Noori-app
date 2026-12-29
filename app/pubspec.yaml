@@ -25,6 +25,8 @@ dependencies:
   pdf: ^3.14.0
   printing: ^6.0.0
   speech_to_text: ^7.5.0
+  # a finished drawing or scene in the photos of the phone
+  gal: ^3.0.2
 
 dev_dependencies:
   flutter_test:

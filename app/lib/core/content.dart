@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+import 'album.dart';
+
 class Surah {
   Surah(this.id, this.ar, this.en, this.verses, this.sumAr, this.sumEn, this.words);
   final int id;
@@ -169,6 +171,7 @@ class Content {
     required this.friday,
     required this.fridayHers,
     required this.names,
+    required this.album,
   });
   final String dua;
   final List<Surah> surahs;
@@ -201,6 +204,9 @@ class Content {
   final List<AfterDhikr> after;
   final List<Good> friday, fridayHers;
   final List<DivineName> names;
+
+  /// The sticker album and the scenes.
+  final AlbumContent album;
 
   static Future<Content> load(AssetBundle b) async => parse(await b.loadString('assets/data/content.json'));
 
@@ -290,6 +296,7 @@ class Content {
       }),
       friday: list('friday', (i, x) => friday(x, false)),
       fridayHers: list('friday', (i, x) => friday(x, true)),
+      album: AlbumContent.parse(j['stickers'] as Json),
       names: list(
         'names',
         (i, x) => DivineName(

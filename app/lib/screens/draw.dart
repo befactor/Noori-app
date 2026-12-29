@@ -11,6 +11,7 @@ import '../core/theme.dart';
 import 'printables.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
+import '../widgets/sticker.dart';
 import '../widgets/timed.dart';
 
 /// Page to draw on -> its name. The empty page comes first.
@@ -311,16 +312,32 @@ class _ColorScreenState extends State<ColorScreen> {
 
   bool get _blank => _strokes.isEmpty && _stuck.isEmpty && _old == null && _undo.isEmpty;
 
+  Future<Uint8List> _picture(int side) async {
+    final rec = ui.PictureRecorder(), canvas = Canvas(rec);
+    canvas.scale(side / 1000);
+    _Sheet(this).paint(canvas, const Size(1000, 1000));
+    final im = await rec.endRecording().toImage(side, side), png = await im.toByteData(format: ui.ImageByteFormat.png);
+    im.dispose();
+    return png!.buffer.asUint8List();
+  }
+
+  bool _saving = false;
+  Future<void> _photo() async {
+    if (_saving) return;
+    _saving = true;
+    try {
+      final png = await _picture(1200);
+      if (mounted) await saveToPhotos(context, png, 'rabee-${widget.page}');
+    } finally {
+      _saving = false;
+    }
+  }
+
   Future<void> _finish() async {
     if (_busy) return;
     setState(() => _busy = true);
-    final rec = ui.PictureRecorder(), canvas = Canvas(rec);
-    canvas.scale(.6);
-    _Sheet(this).paint(canvas, const Size(1000, 1000));
-    final im = await rec.endRecording().toImage(600, 600), png = await im.toByteData(format: ui.ImageByteFormat.png);
-    im.dispose();
     try {
-      await artFiles.save(_app.store.currentId, widget.page, png!.buffer.asUint8List());
+      await artFiles.save(_app.store.currentId, widget.page, await _picture(600));
     } catch (_) {
       // no room on the device: the picture was still fun
     }
@@ -335,13 +352,30 @@ class _ColorScreenState extends State<ColorScreen> {
         body: Sky(
           child: SafeArea(
             child: Column560(
-              child: WinView(
-                title: t('ما أجمل رسمتك!', 'What a lovely picture!'),
-                picture: 'n/ic-draw',
-                lines: const ['ما شاء الله', 'رائع'],
-                button: t('رسمة أخرى', 'Another picture'),
-                buttonPicture: 'n/ic-draw',
-                onTap: () => Navigator.pop(context),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: WinView(
+                      title: t('ما أجمل رسمتك!', 'What a lovely picture!'),
+                      picture: 'n/ic-draw',
+                      lines: const ['ما شاء الله', 'رائع'],
+                      button: t('رسمة أخرى', 'Another picture'),
+                      buttonPicture: 'n/ic-draw',
+                      onTap: () => Navigator.pop(context),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    child: BigButton(
+                      text: t('احفظ في الصور', 'Save to photos'),
+                      picture: 'r/sk-heart',
+                      color: app.world.acc,
+                      textColor: ink,
+                      height: short ? 60 : 72,
+                      onTap: _photo,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -357,7 +391,7 @@ class _ColorScreenState extends State<ColorScreen> {
               children: [
                 TopBar(
                   title: t(name.$1, name.$2),
-                  end: RoundPic(picture: 'r/ui-check', size: short ? 48 : 56, label: t('انتهيت', 'Finished'), onTap: _undo.isEmpty ? null : _finish),
+                  end: RoundPic(picture: 'r/ui-check', size: short ? 48 : 56, label: t('انتهيت', 'Finished'), onTap: _undo.isEmpty && _old == null ? null : _finish),
                 ),
                 Expanded(
                   child: Padding(

@@ -359,7 +359,20 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           ),
                           child: Column(
                             children: [
-                              Expanded(child: x.$1.isEmpty ? const NameSky('الله') : Image.asset(img(x.$1))),
+                              Expanded(
+                                child: x.$1.isEmpty
+                                    ? const NameSky('الله')
+                                    : x.$1 == 'n/ic-stickers' && app.store.stickersWait
+                                    // so many stickers wait to be put in the album
+                                    ? Stack(
+                                        clipBehavior: Clip.none,
+                                        children: [
+                                          Image.asset(img(x.$1)),
+                                          PositionedDirectional(top: -8, end: -12, child: CountDot(app.store.stickersToPlace, size: short ? 21 : 25)),
+                                        ],
+                                      )
+                                    : Image.asset(img(x.$1)),
+                              ),
                               SizedBox(
                                 height: short ? 21 : 26,
                                 child: FitText(

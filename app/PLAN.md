@@ -45,7 +45,8 @@ an answer (sound, motion) to every touch; no more than two touches from opening 
 | Recitation check (`core/recite.dart`, `screens/recite.dart`): the phone's own speech recognition, on the phone itself first, and by its normal service as soon as that hears nothing; a parent agrees first (`rabee.app` `mic`) | done | norm, lev, compare in index.html |
 | Certificate (`certificate.dart`) after the race of a memorized surah, printed behind the parents' code | done | certSvg |
 | Weekly chart: goal (`wg`), won weeks (`wd`), hidden habits (`hh`), fasting, twelve weeks back | done | rabee.js |
-| Stickers, weekly report, times (`us`, `ms`), screen time with its sections (`sc`), reminders | done | |
+| Sticker album (`stickers.dart`): four on a page with the names of the achievements, `stk` and `bkc` in the saved record; the first book (`stBook`) moves into it by itself. Ten scenes to stick on (`scenes.dart`, `scn`). A scene or a drawing goes to the photos of the phone (`core/photos.dart`, add only) | done | stickers.js |
+| Weekly report, times (`us`, `ms`), screen time with its sections (`sc`), reminders | done | |
 | Subscriptions: one free week, 5 JD monthly, 25 JD yearly, 50 JD once | after | |
 
 ## Embedded at first
