@@ -25,7 +25,7 @@ The owner, 30 December: **only the look changes; none of the earlier notes may b
 - [ ] M9 Surah meanings and word meanings; list view of the map; daily review; stars
 
 ## Hadith, adhkar, my day
-- [ ] H1 Hadith as a map; replay, stop, previous, next; meaning; quiz; whole text for the parents (hadith 8 and 14 show their words)
+- [x] H1 Hadith as a map; replay, stop, previous, next; meaning; quiz; whole text for the parents (hadith 8 and 14 show their words)
 - [ ] H2 Adhkar order: Ayat al-Kursi, the three surahs, then the rest; morning and evening; listen per dhikr; repeat counts; all adhkar and tasbeeh
 - [ ] H3 Adhkar after prayer, with the virtue of Ayat al-Kursi
 - [ ] H4 Build your own day by prayer times with pictures; today / tomorrow; ready day; own items and habits with a chosen emoji, never a default star
