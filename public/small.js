@@ -21,7 +21,14 @@ function dress(){const a=A(),k=kind();if(!a||!k||!$('splash').hidden||a.querySel
       x.setAttribute('aria-label',x.textContent);y.setAttribute('aria-label',y.textContent);x.innerHTML=y.innerHTML=art4('ui-back');y.classList.add('nx6');if(m)gold(m,m.dataset.a==='apTap'?'ui-check':'ui-ear');foot(x,m,y);nv.remove()}
     else{const m=p.querySelector('.btn:not(.ghost)');if(m)foot(gold(m))}}
   if(k==='rx'){const c=p.querySelector('.rx-2,.rx-b,.rx-m');if(c){[c.querySelector('.slf-y,.btn:not(.ghost)')].forEach(b=>{if(b){b.classList.remove('btn');b.classList.add('sunBtn')}});c.classList.add('ft6');sec.append(c)}}
-  if(k==='rx'){const e=p.querySelector('.rx-t'),v=()=>p.scrollHeight>p.clientHeight+1;if(e){let f=parseFloat(getComputedStyle(e).fontSize);while(f>21&&v()){f-=1;e.style.setProperty('font-size',f+'px','important')}if(v())e.classList.add('sc6')}}
+  if(k==='rx'){
+    const e=p.querySelector('.rx-t');
+    if(e){
+      let f=parseFloat(getComputedStyle(e).fontSize);
+      while(f>25&&e.scrollHeight>e.clientHeight+2)e.style.setProperty('font-size',--f+'px','important');
+      if(e.scrollHeight>e.clientHeight+2)e.classList.add('sc6')
+    }
+  }
   if(k==='race'){p.querySelectorAll('.teach').forEach(e=>e.remove());const m=p.querySelector('.card .btn:not(.ghost):not(.sm),:scope>.row .btn:not(.ghost)');if(m)foot(gold(m))}
   if(k==='tafsir'){const m=p.querySelector(':scope>[data-a=lesson]');if(m)foot(gold(m,'rt-mem'))}
   const y=key();p.scrollTop=y===K0?Y:0;K0=y}
