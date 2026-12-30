@@ -849,7 +849,17 @@ html #app .draw4 #dcard,html #app.ing4 #dcard{flex:1;min-height:0;display:flex!i
 /* ---- stickers ---- */
 html[data-th] body.sk-on #app.sk{padding:calc(10px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom))!important;gap:10px;background:linear-gradient(#211c58cc,#211c5833 40%,#26154999),url(img/r/br-room-am.webp) center/cover;box-sizing:border-box;max-width:none;margin:0;height:100svh;height:100dvh;min-height:0;display:flex!important;flex-direction:column}
 #app .sk-hd.readTop4{display:flex;padding:0;background:none}#app .sk-hd b{color:#fff;flex:1}.sk-hd>i{width:54px}
-.sk4{flex:none}.sk4 button{display:flex!important;align-items:center;justify-content:center;gap:8px;font-size:17px!important;min-height:52px!important}
+.sk4{flex:none}
+.sk4 button{display:flex!important;align-items:center;justify-content:center;gap:6px;font-size:clamp(14px,4.3vw,17px)!important;min-height:52px!important;white-space:normal;padding:6px 3px}
+[dir=ltr] #app .sk4 button{flex-direction:column;line-height:1.2;gap:2px;overflow-wrap:anywhere}
+#app .sk4 img{width:30px;height:30px}
+#app.sk .sk-add img.waiting4{width:clamp(56px,18vw,80px);height:auto;aspect-ratio:1;transform:rotate(-12deg);background:#fff8dc;border:3px solid white;padding:3px;border-radius:50%;box-shadow:0 4px #ce742a}
+#app.sk .sk-c.em{background:radial-gradient(circle,#fffdfa,transparent);border-color:color-mix(in srgb,var(--q),#5a383e 20%)}
+#app.sk .sk-c.em span{color:#ac7250}
+#app.sk .sk-c:not(.em){box-shadow:0 4px var(--q)}
+#app.sk .sk-c span{grid-template-rows:minmax(0,1fr)}
+#app.sk .sk-c span img{height:100%;width:100%;object-fit:contain}
+#app.sk button.sk-add{font-size:clamp(18px,5.7vw,23px);padding:8px}
 #app .sk-ct{background:#fff8e7;color:#182550;min-width:54px;border-radius:24px;box-shadow:0 4px #884139;padding:4px 9px;font:800 18px/1.4 var(--disp);display:inline-flex;align-items:center;gap:4px;text-shadow:none}
 #app.sk .sk-pg{min-height:0;border:5px solid #ffc458;box-shadow:0 5px #b86b43,0 10px 22px #17123a88}
 #app.sk .sunBtn{flex:none;min-height:76px;font:800 23px/1.35 var(--disp);border:3px solid #fff5aa;box-shadow:0 6px #ba682c;border-radius:28px;width:100%}#app.sk .sunBtn small{display:block;font-size:16px}#app.sk .sunBtn img{width:44px;height:44px}
