@@ -151,7 +151,9 @@ act('wardOk',()=>{const n=S.ay[day()]||0,ok=n>=S.goal;pauseL();const h0=held;hel
   modal('<div class="qi"><h2>'+t('هل حفظت ورد اليوم؟','Did you memorize today\'s portion?')+'</h2><p>'+t('سمعت في الدرس '+num(n)+' من '+num(S.goal)+'.','In the lesson: '+num(n)+' of '+num(S.goal)+'.')+'</p><button class="btn" data-a="wardY">'+t('نعم، أنجزته','Yes, I did')+'</button><button class="btn ghost" data-a="qInfoX">'+t('أكمل الحفظ','Keep memorizing')+'</button></div>')});
 act('wardY',()=>{held=false;closeModal();wardEnd()});
 function wardEnd(){mark();lessonExit4(completeWard,t('حديث اليوم','Today’s hadith'))}
-function completeWard(){const j=jState();j.w=1;const first=S.goalDay!==day();if(first)S.goalDay=day();save();V={v:'home',sub:'naw'};render();top();cheer(t('بارك الله فيك'+nm()+'، والآن حديث اليوم','Well done'+nm()+', now the hadith'),true);if(first)setTimeout(()=>reward(t('أتممت هدف اليوم','You reached today\'s goal')),1500)}
+function completeWard(){const j=jState();j.w=1;const first=S.goalDay!==day();if(first)S.goalDay=day();save();const i=Math.max(0,HN.findIndex((_,j)=>!S.naw?.[j]));
+  V={v:'home',sub:'nawH',h:i};top();nwRead(i);
+  if(first)setTimeout(()=>{if(V.sub==='nawH'&&!$('modal').firstChild)reward(t('أتممت هدف اليوم','You reached today’s goal'))},1500)}
 
 /* ================= the map: at the top the place to go on from, then the surahs ================= */
 const goCard=()=>{
