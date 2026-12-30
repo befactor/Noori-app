@@ -850,3 +850,7 @@ html[dir=ltr] .old4 .readTop4 b{font-size:19px;line-height:1.25}
 .lesson4.o-rx .readTop4>button:last-child img{border-radius:50%;object-fit:cover}
 #app .ft6.rx-b .btn{width:100%;margin:0}.o-rx .result4 .bigst{text-align:center}
 #app .ft6.rx-b{display:grid;grid-template-columns:1fr;width:100%;justify-items:stretch;max-width:none}#app .ft6.rx-b button{width:100%;max-width:none}
+/* ---- the child's chosen world is seen on the child's screens (noor keeps each screen's own scene) ---- */
+html[data-th=space]{--wd:url(img/r/sc-space.webp)}html[data-th=football]{--wd:url(img/r/br-pitch.webp)}html[data-th=garden]{--wd:url(img/r/sc-farm.webp)}html[data-th=beads]{--wd:url(img/r/sc-sea.webp)}
+html:is([data-th=space],[data-th=football],[data-th=garden],[data-th=beads]) .lesson4.scene4:not(.book5):not(.parent4){--sc:var(--wd)!important}
+html:is([data-th=space],[data-th=football],[data-th=garden],[data-th=beads]) .lesson4:not(.scene4){background-image:linear-gradient(#211c58b8,#211c5833 35%,#26154988),var(--wd)!important;background-size:cover!important;background-position:center!important}
