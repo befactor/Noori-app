@@ -756,4 +756,4 @@ html[data-th] body #app.ing4s.in-room.ing4s{display:flex!important;flex-directio
 #app.in-room>.mg{flex:1;min-height:0;margin:0;overflow:auto;border:5px solid #ffc458;border-radius:30px;box-shadow:0 5px #b86b43,0 10px 22px #17123a88;display:flex;flex-direction:column;justify-content:center;gap:12px;align-items:center}
 #app.in-room>.mg.k-read .rd-g{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr);gap:10px}#app.in-room>.mg.k-read .rd-g button{min-height:0;padding:0;overflow:hidden;border-radius:22px}#app.in-room>.mg.k-read .rd-g img{width:100%;height:100%;object-fit:cover}
 #app.in-room>.gr-end .btn:not(.ghost){background:linear-gradient(#ffe885,#ffce44)!important;color:#182550!important;border-radius:26px;min-height:66px;font-size:22px;box-shadow:0 6px #ba682c}
-#app.in-room>.mg .sew{height:100%;width:auto;max-width:100%;flex:0 1 auto;min-height:0;aspect-ratio:1}
+#app.in-room>.mg .sew{width:100%;height:auto;aspect-ratio:1;flex:none}
