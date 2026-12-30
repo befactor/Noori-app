@@ -23,7 +23,8 @@ function info(id){const s=sObj(id),z=NZ[id],f=window.TAFSIR[id];
   (f?'<h3>'+t('عن ماذا تتحدث؟','What is it about?')+'</h3><p>'+t(f[0],f[1])+'</p>'+(hasAbout(id)?'<button class="btn ghost sm" data-a="qAbout" data-v="'+id+'">🔊 '+t('استمع','Listen')+'</button>':''):'')+
   (z?'<h3>'+t('لماذا نزلت؟','Why was it revealed?')+'</h3><p>'+t(z[0],z[1])+'<small class="src">'+t('المصدر: ','Source: ')+t(z[2],z[3])+'</small></p>':'')+
   '<div class="row"><button class="btn" data-a="qInfoX">'+t('فهمت','OK')+'</button><button class="btn ghost" data-a="qWords" data-v="'+id+'">'+t('معاني الكلمات','Word meanings')+'</button></div></div>')}
-let held=false;const pauseL=()=>{held=!!(IL&&!IL.paused);if(held){IL.paused=true;if(IL.a)try{IL.a.pause()}catch(e){}render()}},goOn=()=>{if(held&&IL&&IL.paused){IL.paused=false;if(IL.a&&!IL.a.ended){const q=IL.a.play();q&&q.catch(()=>{})}render()}held=false};
+let held=false;
+const pauseL=()=>{held=!!(IL?.a&&!IL.paused);if(held){pauseTurn(IL);render()}},goOn=()=>{if(held&&IL?.a&&IL.paused){IL.paused=false;IL.resume();render()}held=false};
 act('qInfo',v=>{pauseL();info(+v)});
 act('qInfoX',()=>{shh();closeModal();goOn()});
 act('qAbout',v=>{shh();sayL(about(+v),'ar',()=>{},true)});
@@ -57,7 +58,7 @@ function match(verses,said){const W=[];verses.forEach((v,i)=>wds(v).forEach(w=>{
 const Rec=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
 /* RX: what is open over the lesson. k 'mic': st ready|on|wait|done|none|denied|net|no|cant; k 'self': the check with buttons */
 let RX=null;
-const range=()=>{const s=sObj(V.id),n=s.v.length,p=S.surahs[V.id]||{};if(IL)return IL.phase==='listen'?[0,n-1]:IL.phase==='link'?[0,IL.ay]:[IL.ay,IL.ay];if(p.stage==='rep')return p.link?[0,p.ay]:[p.ay,p.ay];return[0,n-1]};
+const range=()=>{const s=sObj(V.id),n=s.v.length,p=S.surahs[V.id]||{};if(IL)return ['listen','final','done'].includes(IL.phase)?[0,n-1]:IL.phase==='link'?[0,IL.ay]:[IL.ay,IL.ay];if(p.stage==='rep')return p.link?[0,p.ay]:[p.ay,p.ay];return[0,n-1]};
 function open(o){pauseL();stopAu();shh();const [a,b]=range();RX=Object.assign({id:V.id,a,b,was:held},o);held=false;render();top()}
 function shut(){micOff();const w=RX&&RX.was;RX=null;if(w)held=true;render();goOn();top()}
 const startRec=()=>open({k:'mic',st:'ready',ok:[],hide:false});
@@ -65,7 +66,7 @@ let M=null;
 function micOff(){const m=M;M=null;if(m){clearTimeout(m.t);clearTimeout(m.w);try{m.r&&m.r.abort()}catch(e){}}}
 function micOn(){const C=Rec(),x=RX;if(!x||x.k!=='mic')return;if(!C||inClaude){x.st='cant';render();return}micOff();
   const m=M={kept:'',now:'',quiet:0,bad:0,lang:'ar-SA',t0:0};x.st='on';x.ok=[];x.end=false;const vs=sObj(x.id).v.slice(x.a,x.b+1),live=()=>M===m&&RX===x,all=()=>m.kept+' '+m.now;
-  const done=()=>{if(!live())return;const had=all().trim();micOff();x.st=had?'done':'none';if(had){x.ok=match(vs,had);x.right=x.ok.every(Boolean)}render();if(x.st==='done'){if(x.right)praise(true);else{sfx('ok');say(t('حاول مرة أخرى'+nm()+'، أنت تستطيع','Try again'+nm()))}}};
+  const done=()=>{if(!live())return;const had=all().trim();micOff();x.st=had?'done':'none';if(had){x.ok=match(vs,had);x.right=x.ok.every(Boolean)}render();if(x.st==='done'){if(x.right){praise(true);matched(x)}else{sfx('ok');say(t('حاول مرة أخرى'+nm()+'، أنت تستطيع','Try again'+nm()))}}};
   m.done=done;const stop=st=>{if(!live())return;if(all().trim())return done();micOff();x.st=st;render()};
   const go1=()=>{if(!live())return;const r=m.r=new C();m.t0=Date.now();let err='',some=false;r.lang=m.lang;r.interimResults=true;r.maxAlternatives=1;
     /* Chrome on Android repeats its words when it listens on, so there it listens sentence by sentence */
@@ -120,36 +121,162 @@ function selfHtml(){const x=RX,s=sObj(x.id);if(x.over)return bar(s)+rng(x)+'<div
     '<div class="rx-2"><button class="slf-y" data-a="slfO">'+pic('ui-check')+'<b>'+t('قلتها، أرني الآية','I said it, show me')+'</b></button><button class="slf-n" data-a="slfW">'+pic('ui-bulb')+'<b>'+t('ساعدني بكلمة','Give me a word')+'</b></button></div>')+'</div>'}
 
 /* ================= the lesson page ================= */
-const btn=(a,p,x,v,c)=>'<button class="l3b '+(c||'')+'" data-a="'+a+'"'+(v!=null?' data-v="'+v+'"':'')+'>'+pic(p)+'<b>'+x+'</b></button>';
-const wardBtn=()=>'<button class="btn l3w'+((S.ay[day()]||0)>=S.goal?' rdy':'')+'" data-a="wardOk">'+t('أنجزت حفظ ورد اليوم','I finished today\'s portion')+'<small>'+num(Math.min(S.ay[day()]||0,S.goal))+'/'+num(S.goal)+' '+t('آيات، ثم الحديث','ayahs, then the hadith')+'</small></button>';
-const head=(s,id)=>'<div class="row l3h"><button class="soft4" data-a="leave">'+t('الخريطة','Map')+'</button><button class="l3t" data-a="qInfo" data-v="'+id+'"><b>'+esc(sName(s))+'</b><small>'+mk(id)+' · '+ayN(s.v.length)+' · '+t('معلومات','Info')+'</small></button><button class="soft4" data-a="safeHome">'+t('الرئيسية','Home')+'</button></div>';
-const _ih=ilHtml;ilHtml=function(){const h=_ih(),L=IL;if(!L)return h;const s=sObj(L.sid),n=s.v.length,me=L.turn==='c',hid=L.txt==='hide';
-  const a=h.indexOf('<div class="aych">'),b=h.indexOf('<div class="row" style="justify-content:center">',a);if(a<0||b<0)return h;
-  let mid=h.slice(h.indexOf('</div>',a)+6,b);if(hid&&!me)mid=mid.replace(/class="ayc (f|sm f|sm)"/g,'class="ayc $1 hid"');
-  const at=L.phase==='listen'?L.cur:L.ay,p=S.surahs[s.id]||{},far=p.stage==='done'?n:L.phase==='listen'?p.ay||0:Math.max(L.ay,p.ay||0);
-  let ch='<div class="aych l3c">';for(let i=0;i<n;i++)ch+='<button class="'+(L.phase!=='listen'&&i<at?'d':'')+(i===at?' c':'')+'" data-a="ilAt" data-v="'+i+'" aria-label="'+t('الآية ','Ayah ')+num(i+1)+'">'+num(i+1)+'</button>';ch+='</div>';
-  const st=L.paused?t('توقفنا قليلا','A little break'):me?t('دورك الآن'+nm()+'، '+g('كرر','كرري'),'Your turn'+nm()+', repeat'):L.phase==='listen'?t('نستمع للسورة كاملة أولا','First we listen to the whole surah'):L.phase==='link'?t('نربط الآيات من البداية','We link from the start'):t(g('استمع للآية جيدا','استمعي للآية جيدا'),'Listen carefully');
-  let d='';if(L.phase==='rep')for(let i=0;i<5;i++)d+='<i class="'+(i<L.rep?'f':'')+'"></i>';
-  return head(s,L.sid)+'<div class="card l3"><div class="l3s"><img src="'+(me&&!L.paused?chHead():R+'tch-'+(L.paused?'wave':'point')+'.webp')+'" alt=""><p>'+st+'</p>'+(d?'<span class="dots">'+d+'</span>':'')+'</div>'+(me&&!L.paused?'<div class="bar ilbar"><i style="animation-duration:'+Math.round(L.wait*ILK)+'ms"></i></div>':'')+ch+'<div class="l3a">'+mid+'</div>'+
-   '<div class="l3g">'+btn('ilPrev','ui-back',t('السابقة','Previous'),null,'l3fl'+(at>0?'':' off'))+btn('ilPause',L.paused?'ui-play':'ui-pause',L.paused?t('نكمل','Go on'):t('توقف','Pause'),null,'pri')+btn('ilNext','ui-back',t('الآية التالية','Next ayah'),null,at<n-1?'':'off')+btn('ilRestart','ui-repeat',t('من الأول','Start over'))+
-   btn('dwHide',hid?'ui-scroll':'ui-hide',hid?t('أظهر الآية','Show ayah'):t('أخف الآية','Hide ayah'))+btn('dwAll','ui-scroll',t('السورة كاملة','Whole surah'))+btn('recOpen','ui-headphones',t('القارئ','Reciter'))+btn('tfO','ui-question',t('المعاني','Meanings'),L.sid)+'</div>'+
-   '<div class="l3v">'+btn('l3Mic','ui-mic',t('اسمع تلاوتي','Listen to me'),null,'mic')+btn('ilManual','ui-hand',t('أسمع لنفسي بالأزرار','Check myself'),null,'slf')+'</div></div>'+wardBtn()};
+/* One listening turn, then one confirmed child turn. An interrupted recording
+   can never count as a repetition. Only the fifth confirmation calls countAyah. */
+const goal=()=>stWird()||!!todayLog().g?.w;
+const at=L=>L.phase==='listen'?L.cur:L.ay;
+function restore(id,ph,ay){
+  const p=S.surahs[id]||{},n=sObj(id).v.length;
+  const phase=ay!=null?'rep':ph||(p.stage==='done'?'done':p.stage==='final'?'final':p.stage==='rep'?p.link?'link':'rep':'listen');
+  const pos=Math.min(n-1,Math.max(0,ay??(ph?0:p.ay||0)));
+  return {sid:id,phase,cur:phase==='listen'?0:pos,ay:pos,turn:phase==='final'?'c':'ready',
+    rep:ay!=null||ph?0:Math.min(4,p.rep||0),txt:'all',paused:false,failed:false}
+}
+function begin(id,ph,ay){
+  ilStop();shh();stopAu();held=false;IL=restore(id,ph,ay);top();render()
+}
+function remember(L){
+  const p=S.surahs[L.sid];if(!p||p.stage==='done')return;
+  p.stage=L.phase==='listen'?'read':L.phase==='final'?'final':'rep';
+  p.rep=L.rep;p.ay=L.ay;p.link=L.phase==='link';save()
+}
+function detach(L){
+  if(!L)return;clearTimeout(L.timer);
+  if(L.a){L.a.onended=L.a.onerror=L.a.ontimeupdate=null;L.a.pause();L.a=null}
+}
+function hint(L){
+  const line=L.phase==='done'||L.finished?'أحسنت':g('دورك الآن كرر','دورك الآن كرري');
+  if(!S.mute&&window.saraHas?.(line))sayL(line,'ar',()=>{});
+}
+function childTurn(L,failed=false){
+  detach(L);L.turn='c';L.failed=failed;L.paused=false;render();
+  if(!L.rep&&L.phase!=='listen')hint(L)
+}
+function listen(L,from){
+  if(!L||IL!==L||RX)return;
+  shh();stopAu();detach(L);L.failed=false;L.paused=false;L.turn='t';
+  const n=sObj(L.sid).v.length;
+  L.cur=from??(L.phase==='rep'?L.ay:0);
+  const end=L.phase==='listen'||L.phase==='final'?n-1:L.ay;
+  const a=L.a=new Audio(recUrl(L.sid,L.cur)),live=()=>IL===L&&L.a===a;
+  const fail=()=>{if(live())childTurn(L,true)};
+  a.onerror=fail;
+  a.onended=()=>{
+    if(!live())return;
+    if(L.cur<end)return listen(L,L.cur+1);
+    if(L.phase==='listen'){
+      L.phase='rep';L.ay=L.cur=L.rep=0;remember(L);listen(L);return
+    }
+    childTurn(L)
+  };
+  L.resume=()=>{
+    clearTimeout(L.timer);
+    const start=a.currentTime;L.timer=setTimeout(()=>{if(live()&&!L.paused&&a.currentTime===start)fail()},8000);
+    try{a.play()?.catch(fail)}catch(e){fail()}
+  };
+  render();L.resume()
+}
+function pauseTurn(L){
+  if(!L.a)return;
+  L.paused=true;clearTimeout(L.timer);L.a.pause()
+}
+function nextTurn(L){
+  if(L!==IL||RX)return;
+  shh();detach(L);L.paused=false;
+  const s=sObj(L.sid),p=S.surahs[L.sid];
+  if(L.phase==='listen'){L.phase='rep';L.ay=L.rep=0}
+  else if(L.phase==='rep'){
+    if(++L.rep===5){
+      L.earned=L.ay;
+      if(L.ay>0)L.phase='link';
+      else if(s.v.length===1)L.phase='final';
+      else L.ay++;
+      L.rep=0;remember(L);countAyah();
+      if(goal()&&!L.extra){L.finished=true;L.turn='ready';render();return}
+    }
+  }else if(L.phase==='link'){
+    if(L.ay===s.v.length-1)L.phase='final';else{L.ay++;L.phase='rep'}
+  }else if(L.phase==='final'){
+    L.phase='done';L.turn='ready';
+    if(p.stage!=='done'){p.stage='done';p.done=day();save();K.keepStars(L.sid);reward(t('أتممت حفظ ','You memorized ')+sName(s))}
+    render();return
+  }else return startSelf();
+  remember(L);
+  if(L.phase==='final'){L.turn='c';render();hint(L)}
+  else listen(L)
+}
+function primary(L){
+  if(L.finished)return ['wardOk','ui-check',t('أنجزت · إلى الحديث','Done · Hadith')];
+  if(L.phase==='done')return ['ilManual','ui-medal',t('أراجع','Review')];
+  if(L.turn==='t')return ['qTurn',L.paused?'ui-play':'ui-pause',L.paused?t('أكمل','Resume'):t('توقف','Pause')];
+  if(L.turn==='ready')return ['qTurn','ui-headphones',t('أستمع','Listen')];
+  return ['qTurn','ui-check',L.phase==='listen'?t('قرأت السورة','I read it'):L.phase==='final'?t('سمّعت السورة','I recited it'):L.phase==='link'?t('الآية التالية','Next ayah'):t('ردّدت','I repeated it')]
+}
+function tool(a,p,label,v='',off=false){
+  return '<button class="soft4" data-a="'+a+'" data-v="'+v+'" '+(off?'disabled':'')+'>'+pic(p)+'<b>'+label+'</b></button>'
+}
+function tray(){
+  const L=IL,s=sObj(L.sid),i=at(L),k=L.sid,hide=L.txt==='hide';
+  pauseTurn(L);shh();render();
+  modal('<section class="kit4"><button class="soft4" data-a="qClose">'+t('العودة للدرس','Back to lesson')+'</button><div>'+
+    tool('recOpen','ui-headphones',t('القارئ','Reciter'))+tool('dwAll','ui-scroll',t('السورة كاملة','Whole surah'))+
+    tool('dwHide',hide?'ui-scroll':'ui-hide',hide?t('أظهر النص','Show text'):t('أخف النص','Hide text'))+
+    tool('ilRestart','ui-repeat',t('من الأول','Start over'))+
+    tool('ilPrev','ui-back',t('السابقة','Previous'),'',!i)+tool('ilNext','ui-back',t('التالية','Next'),'',i>=s.v.length-1)+
+    tool('qJump','ui-flag',t('اختر آية','Jump to ayah'))+tool('qInfo','ui-bulb',t('عن السورة','About'),k)+
+    tool('l3Mic','ui-mic',t('سمّع بصوتك','Recite aloud'))+tool('ilManual','ui-hand',t('تسميع بالأزرار','Check myself'))+
+    tool('tfO','ui-question',t('المعاني','Meanings'),k)+tool('qAgain','ui-ear',t('أعد الاستماع','Listen again'))+
+    tool('qRead','rt-mem',t('أقرأ بنفسي','Read myself'))+tool('leave','ui-back',t('خريطة السور','Surah map'))+
+    (goal()?tool(L.finished?'qMore':'wardOk',L.finished?'ui-plus':'ui-check',L.finished?t('أحفظ المزيد','Keep going'):t('إلى الحديث','To hadith')):'')+
+    (S.surahs[k].stage==='done'?tool('dwCert','ui-medal',t('شهادتي','Certificate'),k)+tool('dwRace','ui-flag',t('اختبر نفسك','Test yourself'),k):'')+
+    '</div></section>')
+}
+act('qTray',tray);
+act('qClose',()=>{closeModal();render()});
+act('qJump',()=>modal('<section class="kit4"><button class="soft4" data-a="qTray">'+t('رجوع','Back')+'</button><div class="jump4">'+sObj(V.id).v.map((v,i)=>'<button class="soft4" data-a="ilAt" data-v="'+i+'">'+num(i+1)+'</button>').join('')+'</div></section>'));
+act('qHint',()=>{if(!IL)return;if(IL.a&&!IL.paused){pauseTurn(IL);render()}
+  if(IL.turn==='c'||IL.finished||IL.phase==='done')hint(IL);
+  else if(IL.a){shh();IL.paused=false;IL.resume();render()}else listen(IL)
+});
+act('qTurn',()=>{
+  const L=IL;if(!L)return;
+  if(L.turn==='t'){if(L.paused){L.paused=false;L.resume()}else pauseTurn(L);render()}
+  else if(L.turn==='c')nextTurn(L);else listen(L)
+});
+act('qMore',()=>{closeModal();IL.extra=true;IL.finished=false;render()});
+act('qRead',()=>{closeModal();if(IL.phase==='done')return startSelf();IL.finished=false;IL.extra=goal();childTurn(IL)});
+act('qAgain',()=>{closeModal();if(IL.phase==='done')begin(V.id,'listen');IL.extra=goal();IL.finished=false;listen(IL)});
 act('l3Mic',startRec);
-act('ilNext',()=>{if(IL)ilStart(IL.sid,null,Math.min(sObj(IL.sid).v.length-1,(IL.phase==='listen'?IL.cur:IL.ay)+1))});
-act('ilAt',v=>{if(IL)ilStart(IL.sid,null,+v)});
+function jump(i){closeModal();begin(V.id,null,i);IL.extra=goal();remember(IL);listen(IL)}
+act('ilNext',()=>jump(at(IL)+1));act('ilAt',v=>jump(+v));
+function verse(s,i){
+  return '<div class="ayc" dir="rtl" lang="ar" data-i="'+i+'">'+wds(s.v[i]).map(w=>'<span class="aw" data-w="'+((norm(w).length||0)+1)+'">'+w+'</span>').join(' ')+' <span class="seal4">﴿'+anum(i+1)+'﴾</span></div>'
+}
+function room(){
+  const L=IL,s=sObj(V.id),i=L.finished?L.earned??at(L):at(L),[action,icon,title]=primary(L);
+  const full=!L.finished&&(L.phase==='final'||L.phase==='done'||L.turn==='c'&&L.phase==='listen');
+  const verses=full?s.v:L.turn==='c'&&L.phase==='link'?s.v.slice(0,L.ay+1):null;
+  const text=L.txt==='hide'?pic('ui-hide'):verses?verses.map((_,j)=>verse(s,j)).join(''):verse(s,i);
+  const filled=L.finished?5:L.rep,beads=L.phase==='rep'||L.finished?'<span class="beads4" aria-label="'+num(filled)+'/5">'+[0,1,2,3,4].map(k=>'<i class="'+(filled>k?'lit':'')+'"></i>').join('')+'</span>':'';
+  return '<section class="lesson4"><header><button data-a="safeHome" aria-label="'+t('الرئيسية','Home')+'">'+pic('ui-back')+'</button><b>'+esc(sName(s))+(full?'':' · '+num(i+1))+'</b><button data-a="qTray" aria-label="'+t('أدوات الدرس','Lesson tools')+'">'+pic('ui-bulb')+'</button></header>'+
+    '<div class="verse4"><div class="ink4">'+text+'</div></div>'+
+    '<button class="sara4" data-a="qHint" aria-label="'+t('المعلمة سارة','Teacher Sara')+'">'+pic('tch-'+(L.finished||L.phase==='done'?'cheer':L.turn==='c'?'listen':'point'))+
+    '<b>'+(L.finished||L.phase==='done'?t('أحسنت','Well done'):L.failed?t('تعذر الصوت · اقرأ','Audio unavailable · Read'):L.turn==='c'?t('دورك الآن','Your turn'):L.paused?t('متابعة','Resume'):t('استمع','Listen'))+'</b></button>'+
+    '<button class="sunBtn" data-a="'+action+'">'+pic(icon)+'<span>'+title+beads+'</span></button></section>'
+}
 /* the whole surah is only looked at, so the lesson waits for it */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
-  if(a==='ilManual'){e.stopImmediatePropagation();e.preventDefault();sfx('tick');startSelf()}
-  else if(a==='dwAll'&&IL){e.stopImmediatePropagation();pauseL();const s=sObj(IL.sid);modal('<h2>'+esc(sName(s))+'</h2><div class="page small" style="max-height:62vh;overflow:auto">'+s.v.map((x,i)=>'<span class="'+(i===IL.ay&&IL.phase!=='listen'?'l3n':'')+'">'+x+'</span> <span class="n">﴿'+anum(i+1)+'﴾</span>').join(' ')+'</div><button class="btn" data-a="qInfoX">'+t('إلى الدرس','To the lesson')+'</button>')}
-  else if(a==='ilPrev'&&IL&&IL.phase==='listen'){e.stopImmediatePropagation();ilStart(IL.sid,null,Math.max(0,IL.cur-1))}
-  else if(a==='recOpen'&&IL){held=!IL.paused}
-  else if(a==='recEnd'){setTimeout(()=>{if(held){held=true;goOn()}},0)}},true);
+  if(V.v!=='lesson'||!IL)return;
+  if(b.closest('.kit4')&&!['qJump','qTray','qClose'].includes(a))closeModal();
+  if(['safeHome','leave','wardOk'].includes(a)){pauseTurn(IL);shh();render()}
+  if(a==='ilManual'){e.stopImmediatePropagation();e.preventDefault();startSelf()}
+  else if(a==='ilPrev'){e.stopImmediatePropagation();jump(at(IL)-1)}
+  else if(a==='ilRestart'){e.stopImmediatePropagation();begin(V.id,'listen');IL.extra=goal();remember(IL);listen(IL)}
+  else if(a==='dwAll'){e.stopImmediatePropagation();const s=sObj(IL.sid);modal('<section class="kit4"><button class="soft4" data-a="qClose">'+t('الدرس','Lesson')+'</button><article class="ink4">'+s.v.map((_,i)=>verse(s,i)).join('')+'</article></section>')}
+},true);
 
 /* Confirm every departure, including a completed portion. */
-act('wardOk',()=>{const n=S.ay[day()]||0,ok=n>=S.goal;pauseL();const h0=held;held=false;RX&&(RX=null);
-  if(ok||jState().w){wardEnd();return}held=h0;
-  modal('<div class="qi"><h2>'+t('هل حفظت ورد اليوم؟','Did you memorize today\'s portion?')+'</h2><p>'+t('سمعت في الدرس '+num(n)+' من '+num(S.goal)+'.','In the lesson: '+num(n)+' of '+num(S.goal)+'.')+'</p><button class="btn" data-a="wardY">'+t('نعم، أنجزته','Yes, I did')+'</button><button class="btn ghost" data-a="qInfoX">'+t('أكمل الحفظ','Keep memorizing')+'</button></div>')});
-act('wardY',()=>{held=false;closeModal();wardEnd()});
+act('wardOk',()=>{if(goal())wardEnd()});
 function wardEnd(){mark();lessonExit4(completeWard,t('حديث اليوم','Today’s hadith'))}
 function completeWard(){const j=jState();j.w=1;const first=S.goalDay!==day();if(first)S.goalDay=day();save();const i=Math.max(0,HN.findIndex((_,j)=>!S.naw?.[j]));
   V={v:'home',sub:'nawH',h:i};top();nwRead(i);
@@ -164,11 +291,9 @@ const goCard=()=>{
 const _r=render;render=function(){
   if(V.v!=='lesson'&&RX){micOff();RX=null}
   _r();const a=A();if(!a)return;
-  if(V.v==='lesson'){document.body.classList.add('l3on');if(RX){a.innerHTML=RX.k==='mic'?micHtml():selfHtml();return}mark();
-    if(IL){a.querySelectorAll('.rb-rec,.tf-b').forEach(e=>e.remove());const c=a.querySelector('.aych .c');if(c){const w=c.parentNode;w.scrollLeft=c.offsetLeft-w.clientWidth/2+20}}
-    else{const s=sObj(V.id),p=S.surahs[V.id];if(!p)return;const r=[...a.children].find(x=>x.classList.contains('row'));if(r)r.outerHTML=head(s,V.id);
-      const m=a.querySelector('[data-a="mic"]'),acts=a.querySelector('.card .row[style*="justify-content"]');if(acts&&!m)acts.insertAdjacentHTML('beforeend','<button class="btn ghost" data-a="l3Mic">'+t('اسمع تلاوتي','Listen to me')+'</button>');if(acts)acts.insertAdjacentHTML('beforeend','<button class="btn ghost" data-a="rxSelf">'+t('أسمع لنفسي بالأزرار','Check myself with buttons')+'</button>'+(p.stage==='rep'&&p.ay<s.v.length-1?'<button class="btn ghost" data-a="mNext">'+t('الآية التالية','Next ayah')+'</button>':''));
-      const tf=a.querySelector('.tf-b');if(tf)tf.remove();if(!a.querySelector('.l3w'))a.insertAdjacentHTML('beforeend',wardBtn())}}
+  if(V.v==='lesson'){document.body.classList.add('l3on');
+    if(RX){a.innerHTML=RX.k==='mic'?micHtml():selfHtml();return}
+    mark();K.keepStars(V.id)}
   else document.body.classList.remove('l3on');
   if(V.v==='surahs'&&!V.race&&!V.cert&&!V.lr){const m=a.querySelector('.map,.list');if(!m)return;a.querySelectorAll('.teach').forEach(e=>e.remove());[...a.children].forEach(e=>{if(e.matches('p.mute')||(!S.listView&&e.matches('.bnr')))e.remove()});
     const tg=a.querySelector('[data-a="mapT"]'),stars=[...a.querySelectorAll('.pill')].find(x=>x.textContent.includes('★')),rc=a.querySelector('.rb-rec'),w=document.createElement('div');w.className='q-tl';
@@ -188,6 +313,26 @@ window.FULLH=FH;
 act('h14',v=>{const f=FH[+v]||FH[13];nwStop();askPin(()=>modal('<div class="qi"><h2>'+t(f[0],f[1])+'</h2><p>'+t(f[2],f[3])+'</p><div class="page small" lang="ar" dir="rtl">'+f[4]+'</div><small class="src">'+t(f[5],f[6])+'</small><p>'+t('اشرحوه لطفلكم بما يناسب عمره.','Explain it in words that suit your child\'s age.')+'</p><button class="btn" data-a="close">'+t('إغلاق','Close')+'</button></div>'))});
 act('mNext',()=>{const p=S.surahs[V.id];if(p.ay<sObj(V.id).v.length-1){p.ay++;p.rep=0;p.link=false;save();check=null;render();if(auOk)playAy([[V.id,p.ay]])}});
 const _go=go;go=function(v,o){micOff();RX=null;held=false;_go(v,o)};
-window.QRN={test(id){closeModal();V={v:'lesson',id:+id};held=false;ilStop();render();top();const n=sObj(id).v.length;open(Object.assign({k:'self'},selfNew(0,n-1)))},match,about,NZ,MAD,rx:()=>RX,has:hasAbout};
+function view(){
+  if(!IL){IL=restore(V.id);IL.finished=goal()&&IL.phase!=='done'}
+  if(!history.state?.lesson4)history.pushState({lesson4:true},'');
+  return room()
+}
+function matched(x){
+  if(!IL||RX!==x||x.id!==IL.sid||IL.finished||IL.phase==='done')return;
+  const [a,b]=range();if(x.a!==a||x.b!==b)return;
+  setTimeout(()=>{if(IL&&RX===x&&V.v==='lesson'&&!$('modal').firstChild&&x.a===a&&x.b===b&&x.right){RX=null;held=false;nextTurn(IL)}},900)
+}
+addEventListener('popstate',()=>{
+  if(V.v!=='lesson')return;
+  history.pushState({lesson4:true},'');
+  if($('modal').firstChild){
+    const back=$('modal').querySelector('[data-a="close"],[data-a="recEnd"],[data-a="qClose"],[data-a="qInfoX"]');
+    if(back)back.click();
+    return
+  }
+  if(RX)shut();else A().querySelector('[data-a="safeHome"]')?.click()
+});
+window.QRN={view,begin,listen,detach,test(id){closeModal();V={v:'lesson',id:+id};held=false;ilStop();render();top();const n=sObj(id).v.length;open(Object.assign({k:'self'},selfNew(0,n-1)))},match,about,NZ,MAD,rx:()=>RX,has:hasAbout};
 if($('splash').hidden)render();
 })();

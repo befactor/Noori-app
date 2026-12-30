@@ -8,6 +8,9 @@ const {b,p}=await start({w,h});
 const tap=async(a,v)=>{await p.locator(a.startsWith('#')||a.startsWith('.')||a.startsWith('[')?a:'[data-a="'+a+'"]'+(v==null?'':'[data-v="'+v+'"]')).first().tap({timeout:3500});await p.waitForTimeout(140)};
 const pin=async()=>p.fill('#pinIn','1234');
 const routes={
+  repeat:async()=>{await routes.lessonTools();await tap('qRead')},
+  fullSurah:async()=>{await routes.lessonTools();await tap('dwAll')},
+  lessonTools:async()=>{await routes.lesson();await tap('qTray')},
   readyDay:async()=>{await routes.day();await tap('rtReady');await p.waitForSelector('[data-a=rtT]')},
   day:async()=>{await tap('.shelf4 [data-v=habits]')},
   adhkar:async()=>{await routes.explore();await tap('go','habits');await p.waitForSelector('#rbAdh')},
@@ -15,7 +18,7 @@ const routes={
   hadith:async()=>{await routes.hadithMap();await tap('.lantern4 .sunBtn')},
   hadithMap:async()=>{await routes.explore();await tap('sub','naw')},
   reciteResult:async()=>{await routes.recite();await tap('slfO');await tap('slfY')},
-  recite:async()=>{await routes.lesson();await tap('[data-a="rxSelf"],[data-a="ilManual"]')},
+  recite:async()=>{await routes.lessonTools();await tap('ilManual')},
   lessonPin:async()=>{await routes.lesson();await tap('safeHome')},
   lesson:async()=>{await routes.indexQ();await tap('.book4 .sunBtn')},
   indexQ:async()=>{await tap('sub','explore');await tap('go','surahs')},
