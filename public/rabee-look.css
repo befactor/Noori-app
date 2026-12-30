@@ -401,3 +401,7 @@ html body .welcome button[aria-pressed=true]{border-color:var(--teal4);backgroun
 .prompt4>img{width:88px;margin:auto}
 .prompt4 p{margin:0;color:#a32d43}
 .prompt4 p:empty{display:none}
+
+.person4{display:flex;align-items:center;gap:10px;text-align:start;font:inherit;color:var(--ink4);background:white;border:2px solid #30276b;border-radius:22px;padding:6px;overflow-wrap:anywhere}
+.person4 svg{width:62px;flex:none;border-radius:16px}.person4 span{margin-inline-start:auto;padding:8px;color:#00685c;font-weight:bold}
+.person4[data-a=avEdit]{background:#ffedac}
