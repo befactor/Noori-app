@@ -28,12 +28,12 @@ Web files are in `public/`, phone files in `app/lib/screens/`. **Same** = same l
 | A book | companions.js | stories.dart | Same (the phrase being read is lit) |
 | Games | rabee.js | games.dart | Same (topics on the screen, opens at the level reached) |
 | Level map | rabee.js | levels.dart | Same |
-| Inside the small games | games2.js | sports.dart, shops.dart, play.dart | Skin (next work) |
+| Inside the small games | games2.js | sports.dart, shops.dart, play.dart | Same style: each game in its own painted place, gold edges, solid cards; ChatGPT may still make the ball games and the run richer |
 | Funk and Funk's river | their own | web_game.dart | Not touched, on purpose |
 | My room | play.js | room_boy.dart | Same |
 | Wardrobe, room activities | play.js | room*.dart | Skin |
 | Wudu and prayer | rabee.js | salah.dart | Skin |
-| Drawing | rabee.js | draw.dart | Skin (the web opens on the picture, with the others in the bulb) |
+| Drawing | rabee.js | draw.dart | Different on purpose: opens on all pictures, because the child's own coloured pictures show there |
 | Printables | rabee.js | printables.dart, write.dart | Skin (the web opens on the sheet) |
 | Stickers and places | rabee.js | stickers.dart, scenes.dart | Skin |
 | Parents | rabee2.js | parents.dart | Skin (the web edits inside the tabs, the phone opens a page) |

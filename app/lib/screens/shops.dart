@@ -103,7 +103,7 @@ class GiveButton extends StatelessWidget {
             decoration: BoxDecoration(
               color: w.acc,
               borderRadius: BorderRadius.circular(h * .36),
-              border: Border.all(color: Colors.white, width: 5),
+              border: Border.all(color: goldLine, width: 4),
               boxShadow: [BoxShadow(color: ink.withValues(alpha: .22), blurRadius: 12, offset: const Offset(0, 6))],
             ),
             child: Row(
@@ -135,7 +135,7 @@ class _Shop extends StatelessWidget {
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(34),
-      border: Border.all(color: Colors.white, width: 5),
+      border: Border.all(color: goldLine, width: 4),
       image: DecorationImage(image: AssetImage(img(picture)), fit: BoxFit.cover, alignment: Alignment.bottomCenter),
       boxShadow: [BoxShadow(color: ink.withValues(alpha: .12), blurRadius: 14, offset: const Offset(0, 5))],
     ),
@@ -196,6 +196,8 @@ class IceScreen extends StatefulWidget {
 }
 
 class _IceState extends GameState<IceScreen> {
+  @override
+  String get place => 'sc-city';
   late List<String> _order;
   late List<String> _scoops;
   int _done = 1;
@@ -317,6 +319,8 @@ class JuiceScreen extends StatefulWidget {
 }
 
 class _JuiceState extends GameState<JuiceScreen> {
+  @override
+  String get place => 'sc-farm';
   late Map<String, int> _order;
   late List<String> _tray;
   final _in = <String>[];
@@ -547,7 +551,7 @@ class _BlenderState extends State<Blender> with SingleTickerProviderStateMixin {
                       height: h * .14,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 4),
+                        border: Border.all(color: goldLine, width: 4),
                         color: on ? const Color(0xFFFFD544) : const Color(0xFF1FB9AE),
                         boxShadow: on ? const [BoxShadow(color: Color(0xFFFFF597), blurRadius: 14)] : null,
                       ),
@@ -564,7 +568,7 @@ class _BlenderState extends State<Blender> with SingleTickerProviderStateMixin {
                     clipBehavior: Clip.antiAlias,
                     decoration: BoxDecoration(
                       color: const Color(0xE6D5F6FF),
-                      border: Border.all(color: Colors.white, width: 5),
+                      border: Border.all(color: goldLine, width: 4),
                       borderRadius: BorderRadius.vertical(top: Radius.circular(w * .05), bottom: Radius.circular(w * .13)),
                       boxShadow: const [BoxShadow(color: Color(0xFF65C4D9), offset: Offset(0, 3))],
                     ),

@@ -41,6 +41,9 @@ abstract class GameState<T extends StatefulWidget> extends State<T> {
 
   (String, String) get title;
 
+  /// The painted place around the game.
+  String get place => 'br-room-pm';
+
   /// The recorded lines that tell the child what to do.
   List<String> get call => const [];
   int get rounds => rule('rounds', level);
@@ -129,7 +132,7 @@ abstract class GameState<T extends StatefulWidget> extends State<T> {
     final app = App.of(context), t = app.t, s = app.store, short = isShort(context);
     return Scaffold(
       body: Sky(
-        place: 'br-room-pm',
+        place: place,
         child: SafeArea(
           child: Column560(
             max: 700,
@@ -202,10 +205,14 @@ class PicTile extends StatelessWidget {
       alignment: Alignment.center,
       padding: EdgeInsets.all(pad),
       decoration: BoxDecoration(
-        color: on ? const Color(0xFFD9F8EC) : color,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: on ? const [Color(0xFFF0FFF8), Color(0xFFC4F3DF)] : [color, Color.lerp(color, const Color(0xFFFFE9B8), .6)!],
+        ),
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: on ? good : Colors.white, width: 5),
-        boxShadow: [BoxShadow(color: ink.withValues(alpha: .13), blurRadius: 12, offset: const Offset(0, 5))],
+        border: Border.all(color: on ? good : goldLine, width: 4),
+        boxShadow: [BoxShadow(color: on ? const Color(0xFF1C8A66) : const Color(0xFFB9683F), offset: const Offset(0, 5))],
       ),
       child: child ?? Image.asset(img(picture)),
     ),
@@ -263,6 +270,8 @@ class PairsScreen extends StatefulWidget {
 class _PairsState extends GameState<PairsScreen> {
   late PairsGame g;
   @override
+  String get place => 'sc-sea';
+  @override
   (String, String) get title => ('الأزواج', 'Matching pairs');
   @override
   List<String> get call => const ['اقلب بطاقتين وابحث عن المتشابهتين'];
@@ -318,16 +327,20 @@ class _PairsState extends GameState<PairsScreen> {
               alignment: Alignment.center,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: v < .5
-                    ? app.world.pri
-                    : g.done.contains(i)
-                    ? const Color(0xFFD9F8EC)
-                    : Colors.white,
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: v < .5
+                      ? const [Color(0xFF6A5FC4), Color(0xFF3A2F8C)]
+                      : g.done.contains(i)
+                      ? const [Color(0xFFF0FFF8), Color(0xFFC4F3DF)]
+                      : const [Colors.white, Color(0xFFFFF0CC)],
+                ),
                 borderRadius: BorderRadius.circular(26),
-                border: Border.all(color: v > .5 && g.done.contains(i) ? good : Colors.white, width: 5),
-                boxShadow: [BoxShadow(color: ink.withValues(alpha: .14), blurRadius: 10, offset: const Offset(0, 5))],
+                border: Border.all(color: v > .5 && g.done.contains(i) ? good : const Color(0xFFFFC952), width: 4),
+                boxShadow: [BoxShadow(color: v < .5 ? const Color(0xFF241B63) : const Color(0xFFB9683F), offset: const Offset(0, 5))],
               ),
-              child: v < .5 ? FractionallySizedBox(widthFactor: .6, child: Image.asset(img('r/ui-question'))) : Image.asset(img(g.cards[i])),
+              child: v < .5 ? FractionallySizedBox(widthFactor: .6, child: Image.asset(img('r/ui-star'))) : Image.asset(img(g.cards[i])),
             ),
           ),
         ),
@@ -347,6 +360,8 @@ class OddScreen extends StatefulWidget {
 class _OddState extends GameState<OddScreen> {
   late ({List<String> items, int answer}) q;
   int _miss = -1;
+  @override
+  String get place => 'sc-jungle';
   @override
   (String, String) get title => ('أين المختلف؟', 'Which one is different?');
   @override
@@ -389,6 +404,8 @@ class _CountState extends GameState<CountScreen> {
   String _pic = things.first;
   final _counted = <int>[];
   int _miss = -1;
+  @override
+  String get place => 'sc-farm';
   @override
   (String, String) get title => ('كم العدد؟', 'How many?');
   @override
@@ -500,6 +517,8 @@ class _NextState extends GameState<NextScreen> {
   late Ask<String> q;
   String _miss = '';
   @override
+  String get place => 'sc-beach';
+  @override
   (String, String) get title => ('ماذا يأتي بعد؟', 'What comes next?');
   @override
   List<String> get call => score == 0 ? const ['ما الشكل الذي يكمل النمط'] : const [];
@@ -583,6 +602,8 @@ class OrderScreen extends StatefulWidget {
 class OrderState extends GameState<OrderScreen> {
   late OrderGame g;
   int _lit = -1;
+  @override
+  String get place => 'sc-space';
   @override
   (String, String) get title => ('تذكر الترتيب', 'Remember the order');
   @override
@@ -702,6 +723,8 @@ class WuduScreen extends StatefulWidget {
 class _WuduState extends GameState<WuduScreen> {
   late List<int> _choices;
   int _miss = -1;
+  @override
+  String get place => 'sc-mosque';
   @override
   (String, String) get title => ('خطوات الوضوء', 'Wudu steps');
   @override

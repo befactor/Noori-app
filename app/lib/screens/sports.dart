@@ -14,6 +14,8 @@ import 'room_play.dart' show hueShift;
 
 /// Balloons, football, basketball and the run: the teacher asks for what the child chose to learn.
 abstract class QuizState<T extends StatefulWidget> extends GameState<T> {
+  @override
+  String get place => 'sc-sky';
   QuizAsk? _q;
   QuizAsk get q => _q!;
   late final _names = app.content.sara.keys.toList().sublist(39, 67);

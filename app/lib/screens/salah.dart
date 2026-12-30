@@ -202,6 +202,8 @@ class PrayOrderScreen extends StatefulWidget {
 }
 
 class _PrayOrderState extends GameState<PrayOrderScreen> {
+  @override
+  String get place => 'sc-mosque';
   late final _steps = app.content.prayer;
   late List<PrayStep> _options;
   int _miss = -1;
