@@ -219,6 +219,30 @@ Offset _curve(Offset a, Offset b, Offset c, double t) => Offset.lerp(Offset.lerp
 
 // ---------------------------------------------------------------- letter balloons
 
+class _FestivalSky extends CustomPainter {
+  const _FestivalSky();
+  @override
+  void paint(Canvas canvas, Size z) {
+    final w = z.width, h = z.height;
+    _glow(canvas, Offset(w * .8, h * .12), w * .45, const Color(0xbbfffbcb));
+    _garland(canvas, z);
+    for (final (x, y, r) in const [(.04, .31, .1), (.94, .54, .08), (.2, .8, .09)]) {
+      final o = Offset(x * w, y * h);
+      for (final d in const [Offset(-1, .2), Offset(1, .2), Offset(0, -.1)]) {
+        final c = o + d * w * r;
+        canvas.drawOval(Rect.fromCenter(center: c, width: w * r * 2.4, height: w * r * (d.dx == 0 ? 1.7 : 1.1)), Paint()..color = const Color(0x88ffffff));
+      }
+    }
+    for (var i = 0; i < 12; i++) {
+      final c = Offset(w * ((i * 37) % 97) / 97, h * (.14 + .7 * ((i * 73) % 89) / 89));
+      canvas.drawPath(starPath(c, w * (i.isEven ? .02 : .01)), Paint()..color = const Color(0xbffff9c7));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FestivalSky old) => false;
+}
+
 class BalloonsScreen extends StatefulWidget {
   const BalloonsScreen({super.key});
   @override
@@ -269,8 +293,12 @@ class _BalloonsState extends QuizState<BalloonsScreen> with SingleTickerProvider
                 final n = q.options.length, w = min(c.maxWidth / max(3, n) * .96, c.maxHeight * .36), h = w * 1.21;
                 return AnimatedBuilder(
                   animation: _rise,
-                  builder: (_, _) => Stack(
+                  child: const RepaintBoundary(
+                    child: CustomPaint(painter: _FestivalSky(), size: Size.infinite),
+                  ),
+                  builder: (_, sky) => Stack(
                     children: [
+                      Positioned.fill(child: sky!),
                       for (final (i, x) in q.options.indexed)
                         () {
                           // each balloon rises in its own lane; all of them can be reached from the start
@@ -501,6 +529,46 @@ class _FootballState extends QuizState<FootballScreen> with TickerProviderStateM
   );
 }
 
+// Static scenery stays outside the moving game pieces.
+void _glow(Canvas canvas, Offset center, double radius, Color color) {
+  final box = Rect.fromCircle(center: center, radius: radius);
+  canvas.drawOval(box, Paint()..shader = RadialGradient(colors: [color, color.withValues(alpha: 0)]).createShader(box));
+}
+
+void _garland(Canvas canvas, Size z, {bool lights = false}) {
+  final w = z.width, h = z.height;
+  Offset at(double x) => Offset(x * w, h * (.003 + .029 * sin(pi * x)));
+  final rope = Path()..moveTo(0, 0);
+  for (int i = 0; i <= 40; i++) {
+    final o = at(i / 40);
+    rope.lineTo(o.dx, o.dy);
+  }
+  canvas.drawPath(
+    rope,
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..color = const Color(0x88073457)
+      ..strokeWidth = 1.6,
+  );
+  const colors = [Color(0xffff7972), Color(0xffffda54), Color(0xff57e4cc), Color(0xfffffbdf)];
+  for (int i = 1; i < 16; i++) {
+    final o = at(i / 16);
+    if (lights) {
+      _glow(canvas, o, w * .055, const Color(0x99ffe1a8));
+      canvas.drawCircle(o, w * .01, Paint()..color = const Color(0xfffffada));
+    } else {
+      canvas.drawPath(
+        Path()
+          ..moveTo(o.dx - w * .023, o.dy)
+          ..lineTo(o.dx + w * .023, o.dy)
+          ..lineTo(o.dx - w * .007, o.dy + h * .032)
+          ..close(),
+        Paint()..color = colors[i % 4],
+      );
+    }
+  }
+}
+
 class _Pitch extends CustomPainter {
   const _Pitch(this.goal, this.happy);
   final Rect goal;
@@ -514,13 +582,20 @@ class _Pitch extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF7FD4FF), Color(0xFFE3F8FF)],
+          colors: [Color(0xFF35B5F9), Color(0xFFFFF2BA)],
           stops: [0, .5],
         ).createShader(all),
     );
+    _glow(canvas, Offset(z.width * .78, 0), z.width * .34, const Color(0xbffffdda));
+    _garland(canvas, z);
     canvas.drawRRect(
       RRect.fromRectAndRadius(Rect.fromLTRB(-20, goal.top - z.height * .02, z.width + 20, line), const Radius.circular(18)),
-      Paint()..color = const Color(0xFF4FA9DE),
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [happy ? const Color(0xffffbc52) : const Color(0xff3390bd), const Color(0xff164a84)],
+        ).createShader(goal),
     );
     // grass in stripes that get wider towards the child
     var y = line, h = z.height * .05, i = 0;
@@ -529,6 +604,16 @@ class _Pitch extends CustomPainter {
       y += h;
       h *= 1.35;
     }
+    final grass = Rect.fromLTRB(0, line, z.width, z.height);
+    canvas.drawRect(
+      grass,
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment(0, -.7),
+          radius: 1.25,
+          colors: [Color(0x66fff979), Color(0x003be5aa), Color(0x88308361)],
+        ).createShader(grass),
+    );
     final white = Paint()
       ..color = Colors.white.withValues(alpha: .85)
       ..style = PaintingStyle.stroke
@@ -541,6 +626,25 @@ class _Pitch extends CustomPainter {
         ..lineTo(goal.right - goal.width * .06, line + 4),
       white,
     );
+    canvas.drawArc(Rect.fromCenter(center: Offset(z.width / 2, line + z.height * .15), width: z.width * .46, height: z.height * .12), 0, pi, false, white);
+    // Foreshortened kick spot and blades of grass along the sidelines.
+    for (var i = 0; i < 38; i++) {
+      final x = ((i * 47) % 101) / 100, y = ((i * 31) % 41) / 41;
+      if ((x - .5).abs() < .22) continue;
+      final o = Offset(x * z.width, line + grass.height * y);
+      canvas.drawPath(
+        Path()
+          ..moveTo(o.dx - 4, o.dy - 4)
+          ..relativeLineTo(4, 2)
+          ..relativeLineTo(3, -4)
+          ..relativeLineTo(-2, 6)
+          ..close(),
+        Paint()..color = const Color(0x66eeff9d),
+      );
+    }
+    final spot = Rect.fromCenter(center: Offset(z.width / 2, z.height * .915), width: z.width * .39, height: z.height * .076);
+    canvas.drawOval(spot, Paint()..color = const Color(0x55279462));
+    canvas.drawOval(spot, white..strokeWidth = 2.5);
     canvas.drawOval(
       Rect.fromCenter(center: Offset(z.width / 2, z.height * .925), width: z.width * .3, height: z.height * .05),
       Paint()..color = const Color(0x33143B2A),
@@ -711,7 +815,7 @@ class _BasketState extends QuizState<BasketScreen> with SingleTickerProviderStat
         );
         return Stack(
           children: [
-            Positioned.fill(child: CustomPaint(painter: const _Court())),
+            Positioned.fill(child: CustomPaint(painter: _Court(_hit))),
             Positioned(
               left: 0,
               top: h * .6 - h * .11,
@@ -765,7 +869,8 @@ class BasketBall extends CustomPainter {
 }
 
 class _Court extends CustomPainter {
-  const _Court();
+  const _Court(this.hit);
+  final bool hit;
   @override
   void paint(Canvas canvas, Size z) {
     final all = Offset.zero & z, floor = z.height * .6;
@@ -775,10 +880,26 @@ class _Court extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF8E7BFF), Color(0xFFFFC7DD)],
+          colors: [Color(0xFF393694), Color(0xFFFF9EAC)],
           stops: [0, .6],
         ).createShader(all),
     );
+    _glow(canvas, Offset(z.width * .5, floor * .48), z.width * .65, hit ? const Color(0xffffdd67) : const Color(0x99ffafcf));
+    _garland(canvas, z, lights: true);
+    // Rooftops recede into the sunset behind the bleachers.
+    for (var layer = 0; layer < 2; layer++) {
+      final dx = z.width / (10 + layer * 3);
+      for (var i = 0; i < 14; i++) {
+        final x = dx * i - dx * .25, top = floor * (.52 + layer * .16 + (i * 7 % 11) * .022);
+        canvas.drawRRect(
+          RRect.fromLTRBR(x, top, x + dx + 1, floor, const Radius.circular(4)),
+          Paint()..color = layer == 0 ? const Color(0x888059aa) : const Color(0xff524994),
+        );
+        for (var j = 0; j < 3; j++) {
+          if ((i + j) % 3 != 0) canvas.drawRect(Rect.fromLTWH(x + dx * .2, top + 6 + j * 9, dx * .22, 4), Paint()..color = const Color(0xaaffde93));
+        }
+      }
+    }
     final glow = Paint()..color = Colors.white.withValues(alpha: .16);
     for (final x in [.12, .88]) {
       canvas.drawPath(
@@ -799,6 +920,23 @@ class _Court extends CustomPainter {
           colors: [Color(0xFFE9A55C), Color(0xFFFFD08A)],
         ).createShader(Rect.fromLTRB(0, floor, z.width, z.height)),
     );
+    final wood = Rect.fromLTRB(0, floor, z.width, z.height);
+    canvas.drawRect(wood, Paint()..shader = const LinearGradient(colors: [Color(0x88702844), Color(0x55fff9cc), Color(0x88702844)]).createShader(wood));
+    for (final f in [.19, .48, .85]) {
+      final y = floor + f * wood.height;
+      canvas.drawLine(
+        Offset(0, y),
+        Offset(z.width, y),
+        Paint()
+          ..color = const Color(0x44854b20)
+          ..strokeWidth = 1.5,
+      );
+    }
+    final ball = min(z.width * .29, z.height * .23);
+    for (var i = 0; i < 3; i++) {
+      final o = Offset(z.width * (.18 + i * .32), z.height - ball * .165);
+      canvas.drawOval(Rect.fromCenter(center: o, width: ball * .85, height: ball * .18), Paint()..color = const Color(0x55472246));
+    }
     final line = Paint()
       ..color = const Color(0x33A35B1E)
       ..strokeWidth = 2;
@@ -818,7 +956,7 @@ class _Court extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Court old) => false;
+  bool shouldRepaint(_Court old) => old.hit != hit;
 }
 
 /// The board and the ring. The front half of the ring and the net are drawn over the ball.
@@ -1108,17 +1246,39 @@ class _Road extends CustomPainter {
       ..lineTo(x(b, q), y(q))
       ..lineTo(x(a, q), y(q))
       ..close();
+    for (int i = 0; i < 2; i++) {
+      final hill = Path()..moveTo(0, top + 6);
+      for (var k = 0; k <= 40; k++) {
+        final f = k / 40;
+        hill.lineTo(f * z.width, top - top * (.06 + .2 * (f - .5).abs() + .09 * cos(f * 13 + i * 3)) * (1 - i * .38));
+      }
+      hill.lineTo(z.width, top + 6);
+      canvas.drawPath(hill, Paint()..color = i == 0 ? const Color(0xff57bda8) : const Color(0xffa6e682));
+    }
+    _glow(canvas, Offset(z.width * .5, top), top * .55, const Color(0x99fffcba));
     canvas.drawPath(strip(-.72, 2.72, 0, 1.2), Paint()..color = const Color(0xFFFFFFFF));
-    canvas.drawPath(strip(-.62, 2.62, 0, 1.2), Paint()..color = const Color(0xFFFFD9A0));
+    canvas.drawPath(
+      strip(-.62, 2.62, 0, 1.2),
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xffffefb3), Color(0xffe59858)],
+        ).createShader(all),
+    );
     canvas.drawPath(strip(lane - .5, lane + .5, 0, 1.2), Paint()..color = const Color(0x55FFFFFF));
     for (var i = 0; i < 9; i++) {
       final p = ((i + t * 1.35) % 9) / 9 * 1.15;
+      for (final edge in [-.68, 2.68]) {
+        canvas.drawPath(strip(edge - .047, edge + .047, p, min(1.2, p + .057)), Paint()..color = const Color(0xfff37569));
+      }
       for (final l in [.5, 1.5]) {
         canvas.drawPath(strip(l - .03, l + .03, p, min(1.2, p + .05 + .03 * p)), Paint()..color = Colors.white);
       }
       // round bushes with flowers on both sides
       for (final side in [-1.15, 3.15]) {
         final o = Offset(x(side, p), y(p)), r = z.width * .085 * size(p);
+        canvas.drawOval(Rect.fromCenter(center: o + Offset(0, r * .75), width: r * 2.7, height: r * .72), Paint()..color = const Color(0x44316652));
         canvas.drawCircle(o + Offset(0, r * .25), r, Paint()..color = const Color(0xFF2E9A57));
         for (final d in const [Offset(-.55, .1), Offset(.55, .1), Offset(0, -.35)]) {
           canvas.drawCircle(o + d * r, r * .68, Paint()..color = const Color(0xFF3DB768));
