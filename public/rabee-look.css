@@ -952,6 +952,17 @@ html #app .parent4 .par5 :is(.q5,#rbLock) :is(h2,p.mute){margin:0;line-height:1.
 .foot6{flex:none;display:flex;align-items:center;gap:10px}#app .foot6 .sunBtn{flex:1;min-width:0;min-height:72px;font-size:25px;margin:0}
 .ar6{width:60px;height:60px;flex:none;border-radius:50%;background:#fff8e7;border:2px solid #ffda79;box-shadow:0 4px #884139;padding:6px}.ar6 img{width:40px;height:40px;object-fit:contain}.ar6:disabled{opacity:.35}
 html[dir=rtl] .ar6:not(.nx6) img,html[dir=ltr] .nx6 img{transform:scaleX(-1)}
+#app .o-names .par5>.mo-day{padding:7px 8px 10px;border:4px solid #ffd47a!important;background:#fff9e8!important}
+#app .o-names .mo-day .mo-sky{background:linear-gradient(90deg,#47288188,#22174eb3,#47288188),url(img/r/sc-mosque.webp) center 60%/cover;padding:10px 8px 13px;border-radius:20px 20px 50% 50%/20px 20px 18px 18px}
+#app .o-names .mo-sky b{color:#fff1a1;font-size:clamp(38px,12vw,58px);line-height:1.55;text-shadow:0 3px #6d3b44}
+.o-names .mo-day .mo-m{font-size:clamp(18px,5vw,23px);line-height:1.45}
+#app .o-names .mo-day .mo-h{display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px;min-height:54px;border-radius:22px;background:linear-gradient(#ffef93,#ffc432)!important;color:#29204c!important;border:2px solid #fff3b8;box-shadow:0 4px #c47533}
+#app .o-names .mo-day+.card{padding:8px;background:#30275dcc!important}
+.o-names .mo-n{background:#fff8e7;min-height:68px;border-bottom:3px solid #e1b475}
+.o-names .mo-n.on{background:#ffdb6b}
+.o-names .mo-n b{font-size:clamp(18px,5vw,24px)}
+.o-names .mo-n small{font-size:12px}
+#app .o-names .mo-nv .mute{color:#fff}
 .o-aft .par5>.card{flex:1 0 auto!important;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px}
 #app .par5>.mute{background:#fff8e7;border-radius:18px;color:#4a5075;padding:8px 14px;flex:none;margin:0}#app .par5>button:not(.sunBtn),.par5>*{flex:none}
 #app .par5>.card.rm-c{color:#fff}
