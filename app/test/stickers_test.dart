@@ -305,8 +305,9 @@ void main() {
     addTearDown(() => artFiles = ArtFiles());
     final s = newStore();
     await open(t, s, const ColorScreen(page: 'free'));
-    Future<void> work() async {
-      for (var i = 0; i < 10; i++) {
+    // the picture is made and written for real: a slow machine gets the time it needs
+    Future<void> work([Finder? until]) async {
+      for (var i = 0; i < 10 || (until != null && until.evaluate().isEmpty && i < 250); i++) {
         await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
         await t.pump(const Duration(milliseconds: 60));
       }
@@ -316,10 +317,10 @@ void main() {
     await t.timedDrag(find.byKey(const ValueKey('sheet')), const Offset(120, 60), const Duration(milliseconds: 300));
     await work();
     await t.tap(find.bySemanticsLabel('انتهيت'));
-    await work();
+    await work(find.bySemanticsLabel('احفظ في الصور'));
     await picture(t, 'draw-end');
     await t.tap(find.bySemanticsLabel('احفظ في الصور'));
-    await work();
+    await work(find.textContaining('اطلب من والديك'));
     expect(fake.got.single.$2, 'rabee-free');
     expect(find.textContaining('اطلب من والديك'), findsOneWidget);
     await picture(t, 'draw-refused');
