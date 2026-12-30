@@ -20,7 +20,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}:focus-visible{outline:3px solid var(--light);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="noori.css?v=court2144"><link rel="stylesheet" href="rabee.css?v=court2144"><link rel="stylesheet" href="rabee-look.css?v=court2144"><link rel="stylesheet" href="room3.css?v=court2144"><link rel="stylesheet" href="rabee2.css?v=court2144"><link rel="stylesheet" href="more.css?v=court2144"><link rel="stylesheet" href="quran.css?v=court2144"><link rel="stylesheet" href="stickers.css?v=court2144"></head>
+<link rel="stylesheet" href="noori.css?v=court215"><link rel="stylesheet" href="rabee.css?v=court215"><link rel="stylesheet" href="rabee-look.css?v=court215"><link rel="stylesheet" href="room3.css?v=court215"><link rel="stylesheet" href="rabee2.css?v=court215"><link rel="stylesheet" href="more.css?v=court215"><link rel="stylesheet" href="quran.css?v=court215"><link rel="stylesheet" href="stickers.css?v=court215"></head>
 <body>
 
 <style>
@@ -606,7 +606,7 @@ const _go=go;go=function(v,o){ilStop();_go(v,o)};
 /* surah map */
 const _vs=vSurahs;vSurahs=function(){const tg='<div class="row" style="justify-content:center"><button class="btn ghost sm" data-a="mapT">'+(S.listView?t('عرض الخريطة','Show the map'):t('عرض كقائمة','Show as a list'))+'</button></div>';
   if(S.listView){const h=_vs(),i=h.indexOf('</div>')+6;return h.slice(0,i)+tg+h.slice(i)}
-  const k=thKey(),T=TH[k],gap=126,H=Q.length*gap+30;const cur=Q.indexOf(saved4());
+  const k=thKey(),T=TH[k],gap=154,H=Q.length*gap+30;const cur=Q.indexOf(saved4());
   const xs=Q.map((s,i)=>50+21*Math.sin(i*1.15));
   return back(t('خريطة السور','Surah map'))+'<p class="mute" style="text-align:center;margin:0">'+t('اضغط على المحطة المضيئة لتبدأ درسك.','Tap the glowing stop to start your lesson.')+'</p>'+tg+'<div class="map" style="height:'+H+'px"><svg class="pth" viewBox="0 0 100 '+H+'" preserveAspectRatio="none"><polyline points="'+xs.map((x,i)=>x.toFixed(1)+','+(i*gap+44)).join(' ')+'" fill="none" stroke="'+T.path+'" stroke-width="5" stroke-dasharray="'+T.dash+'" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>'+Q.map((s,i)=>{const p=S.surahs[s.id],dn=p&&p.stage==='done';return '<button class="nd'+(dn?' done':'')+(i===cur?' cur':'')+'" style="left:'+xs[i].toFixed(1)+'%;top:'+(i*gap+10)+'px" data-a="lesson" data-v="'+s.id+'"><span class="c">'+(dn?rIcon(k,i):num(i+1))+'</span><b>'+esc(t(s.ar,s.en))+'</b></button>'}).join('')+'</div>'};
 /* tracing: both letter cases, and the name is spoken when the child finishes */
@@ -1617,6 +1617,6 @@ if($('splash')&&$('splash').hidden)render();
 window.addEventListener('pagehide',save);
 render();
 </script>
-<script src="additions.js?v=court2144"></script><script src="draw.js?v=court2144"></script><script src="noori.js?v=court2144"></script><script src="games2.js?v=court2144"></script><script src="joy.js?v=court2144"></script><script src="rabee.js?v=court2144"></script><script src="have.js?v=court2144"></script><script src="rabee2.js?v=court2144"></script><script src="ramadan.js?v=court2144"></script><script src="room.js?v=court2144"></script><script src="day.js?v=court2144"></script><script src="play.js?v=court2144"></script><script src="boy.js?v=court2144"></script><script src="sheets.js?v=court2144"></script><script src="en.js?v=court2144"></script><script src="voice.js?v=court2144"></script><script src="tafsir.js?v=court2144"></script><script src="prayer.js?v=court2144"></script><script src="companions.js?v=court2144"></script>
-<script src="uipics.js?v=court2144"></script><script src="sara.js?v=court2144"></script><script src="more.js?v=court2144"></script><script src="quran.js?v=court2144"></script><script src="stickers.js?v=court2144"></script><script src="parents.js?v=court2144"></script><script src="small.js?v=court2144"></script></body>
+<script src="additions.js?v=court215"></script><script src="draw.js?v=court215"></script><script src="noori.js?v=court215"></script><script src="games2.js?v=court215"></script><script src="joy.js?v=court215"></script><script src="rabee.js?v=court215"></script><script src="have.js?v=court215"></script><script src="rabee2.js?v=court215"></script><script src="ramadan.js?v=court215"></script><script src="room.js?v=court215"></script><script src="day.js?v=court215"></script><script src="play.js?v=court215"></script><script src="boy.js?v=court215"></script><script src="sheets.js?v=court215"></script><script src="en.js?v=court215"></script><script src="voice.js?v=court215"></script><script src="tafsir.js?v=court215"></script><script src="prayer.js?v=court215"></script><script src="companions.js?v=court215"></script>
+<script src="uipics.js?v=court215"></script><script src="sara.js?v=court215"></script><script src="more.js?v=court215"></script><script src="quran.js?v=court215"></script><script src="stickers.js?v=court215"></script><script src="parents.js?v=court215"></script><script src="small.js?v=court215"></script></body>
 </html>
