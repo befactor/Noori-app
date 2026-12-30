@@ -914,6 +914,30 @@ html[data-th] body:has(.parent4) #top{display:none!important}
 #app .par5>.card{flex:none;margin:0;border:4px solid #ffc458;border-radius:28px;background:#fff8e7;box-shadow:0 4px #b86b43;color:#182550;padding:14px}#app .par5>.card[hidden]{display:none!important}
 #app .par5 .card h2{font:800 20px/1.45 var(--disp);color:#182550;margin:0 0 6px}#app .par5 .mute{color:#4a5075;font-size:15px;margin:6px 0 0}
 #app .par5 .btn:not(.ghost){background:linear-gradient(#ffe885,#ffce44)!important;color:#182550!important;border:2px solid #fff5aa;box-shadow:0 5px #ba682c;border-radius:22px;font:800 19px/1.4 var(--disp);min-height:58px}
+/* Keep the three daily settings together, with the existing actions and units. */
+.parent4 .par5:has(.q5){gap:9px;padding-bottom:8px;scrollbar-width:thin}
+html #app .parent4 .par5 :is(.q5,#rbLock){
+ display:grid;gap:6px;grid-template-columns:1fr auto;align-items:center;
+ border-radius:22px!important;border:2px solid #ffcf6b!important;padding:10px 12px!important;
+ background:#fff9e9!important;box-shadow:0 3px #bb6936!important}
+html #app .parent4 .par5 :is(.q5,#rbLock) :is(h2,p.mute){margin:0;line-height:1.3}
+#app .parent4 .par5 :is(.q5,#rbLock) h2{font-size:clamp(16px,4.7vw,20px)}
+#app .parent4 .par5 :is(.q5,#rbLock) p.mute{font-size:14px}
+#app .parent4 .par5 #rbLock{background:#ddf8ef!important;border-color:#64d5bf!important}
+#app .parent4 #rbLock p{grid-column:1}
+#app .parent4 #rbLock .btn{grid-column:2;grid-row:1/3;max-width:36vw;min-height:54px;padding:7px 5px;font-size:16px;line-height:1.25;margin:0}
+.q5 .lm5,.q5 p{grid-column:1/-1}
+.q5 .st6{grid-template-columns:44px 42px 44px}
+.q5 .st6 b{font-size:24px}
+.q5 .lm5{gap:5px;margin-top:0}
+.q5 .lm5 button,.q5 .st6 button{min-height:46px;border-radius:14px;padding:2px}
+.q5 .lm5 b{font-size:14px!important}
+.q5 .lm5 button{font-size:18px}
+@media(max-height:710px){
+ .lesson4.parent4{gap:6px}
+ .parent4 .picks4 button{font-size:13px;padding:2px;min-height:50px}
+ html #app .parent4 .par5 :is(.q5,#rbLock){gap:4px;padding:7px 9px!important}
+}
 .par5 label:has(#cLim),.par5 .row:has(#cCnt),.par5 .row:has(#cCnt)+.mute{display:none!important}
 .lm5{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.lm5.u5{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px}
 .lm5 button,.st6 button{min-height:58px;border:2px solid #dce1f2;border-radius:18px;background:#fff;color:#182550;font:800 21px/1.15 var(--disp);padding:2px}.lm5 small{display:block;font:600 12px/1.3 var(--disp)}.lm5 b,.u5 button{font-size:16px!important}.lm5 .on{background:#30276b;color:#fff;border-color:#30276b}
