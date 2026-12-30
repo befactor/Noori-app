@@ -57,6 +57,7 @@ class _StickersState extends State<StickersScreen> {
     final app = App.of(context), t = app.t, s = app.store, short = isShort(context), z = short ? 48.0 : 56.0;
     return Scaffold(
       body: Sky(
+        place: 'br-room-nt',
         child: SafeArea(
           child: Stack(
             children: [
@@ -212,7 +213,9 @@ class _StickersState extends State<StickersScreen> {
             children: [
               Image.asset(img(pic), width: 34, height: 34),
               const SizedBox(width: 6),
-              Expanded(child: FitText(text, lines: 2, max: 17, min: 9, style: (z) => disp(z, w: FontWeight.w600, h: 1.2))),
+              Expanded(
+                child: FitText(text, lines: 2, max: 17, min: 9, style: (z) => disp(z, w: FontWeight.w600, h: 1.2)),
+              ),
             ],
           ),
         ),
@@ -320,7 +323,10 @@ class _Page extends StatelessWidget {
       }
       final e = l[i], name = nameOf(app, e);
       Widget pic = LayoutBuilder(
-        builder: (_, c) => Transform.rotate(angle: (i % 3 - 1) * .05, child: CutPic(e.picture, size: min(c.maxWidth * .86, c.maxHeight - 14).clamp(20, 190))),
+        builder: (_, c) => Transform.rotate(
+          angle: (i % 3 - 1) * .05,
+          child: CutPic(e.picture, size: min(c.maxWidth * .86, c.maxHeight - 14).clamp(20, 190)),
+        ),
       );
       if (i == fresh) {
         pic = TweenAnimationBuilder<double>(
@@ -483,6 +489,7 @@ class _AddState extends State<AddStickerScreen> {
       },
       child: Scaffold(
         body: Sky(
+          place: 'br-room-nt',
           child: SafeArea(
             child: Column560(
               child: Column(
@@ -549,7 +556,9 @@ class _AddState extends State<AddStickerScreen> {
               children: [
                 Image.asset(img('r/hb-quran'), width: 38, height: 38),
                 const SizedBox(width: 6),
-                Expanded(child: FitText(app.t(s.ar, s.en), lines: 1, max: 24, min: 10, style: (z) => disp(z, w: FontWeight.w600, h: 1.25))),
+                Expanded(
+                  child: FitText(app.t(s.ar, s.en), lines: 1, max: 24, min: 10, style: (z) => disp(z, w: FontWeight.w600, h: 1.25)),
+                ),
               ],
             ),
           ),
@@ -579,7 +588,8 @@ class _AddState extends State<AddStickerScreen> {
               const SizedBox(height: 4),
               ListenableBuilder(
                 listenable: _words,
-                builder: (_, _) => BigButton(text: app.t('التالي', 'Next'), picture: 'r/ui-check', height: 62, onTap: _words.text.trim().isEmpty ? null : _typed),
+                builder: (_, _) =>
+                    BigButton(text: app.t('التالي', 'Next'), picture: 'r/ui-check', height: 62, onTap: _words.text.trim().isEmpty ? null : _typed),
               ),
             ],
           ),
@@ -606,9 +616,7 @@ class _AddState extends State<AddStickerScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Flexible(
-              child: FitText(t(l[i].ar, l[i].en), hug: true, lines: 1, max: 24, min: 12, style: (z) => disp(z, h: 1.25)),
-            ),
+            Flexible(child: FitText(t(l[i].ar, l[i].en), hug: true, lines: 1, max: 24, min: 12, style: (z) => disp(z, h: 1.25))),
             const SizedBox(height: 4),
             // a star for each day
             SizedBox(
@@ -627,13 +635,13 @@ class _AddState extends State<AddStickerScreen> {
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
       child: Column(
         children: [
-          Expanded(
-            flex: 3,
-            child: Floaty(child: Image.asset(stickerImg(_a!.picture))),
-          ),
+          Expanded(flex: 3, child: Floaty(child: Image.asset(stickerImg(_a!.picture)))),
           Text(t('كم مدة؟', 'For how long?'), style: disp(28)),
           const SizedBox(height: 8),
-          Expanded(flex: 2, child: SizedBox(width: double.infinity, child: button(0))),
+          Expanded(
+            flex: 2,
+            child: SizedBox(width: double.infinity, child: button(0)),
+          ),
           const SizedBox(height: 10),
           Expanded(
             flex: 5,
@@ -661,7 +669,10 @@ class Tile extends StatelessWidget {
         children: [
           Expanded(flex: 3, child: Image.asset(stickerImg(picture))),
           const SizedBox(height: 2),
-          Expanded(flex: 2, child: FitText(text, lines: 3, max: 18, min: 8, style: (z) => disp(z, w: FontWeight.w600, h: 1.2))),
+          Expanded(
+            flex: 2,
+            child: FitText(text, lines: 3, max: 18, min: 8, style: (z) => disp(z, w: FontWeight.w600, h: 1.2)),
+          ),
         ],
       ),
     ),
@@ -722,7 +733,13 @@ class _ChooserState extends State<PictureChooser> {
         children: [
           SizedBox(
             height: short ? 28 : 40,
-            child: FitText(widget.name, lines: 1, max: 23, min: 11, style: (z) => disp(z, color: app.world.pri, w: FontWeight.w600, h: 1.25)),
+            child: FitText(
+              widget.name,
+              lines: 1,
+              max: 23,
+              min: 11,
+              style: (z) => disp(z, color: app.world.pri, w: FontWeight.w600, h: 1.25),
+            ),
           ),
           if (wide) row(0, l.length) else ...[row(0, 5), const SizedBox(height: 6), row(5, l.length)],
           SizedBox(height: short ? 8 : 12),
@@ -766,6 +783,7 @@ class PickPicture extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     body: Sky(
+      place: 'br-room-nt',
       child: SafeArea(
         child: Column560(
           child: Column(

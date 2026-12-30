@@ -129,6 +129,7 @@ abstract class GameState<T extends StatefulWidget> extends State<T> {
     final app = App.of(context), t = app.t, s = app.store, short = isShort(context);
     return Scaffold(
       body: Sky(
+        place: 'br-room-pm',
         child: SafeArea(
           child: Column560(
             max: 700,
@@ -646,12 +647,7 @@ class OrderState extends GameState<OrderScreen> {
     children: [
       SizedBox(
         height: 40,
-        child: FitText(
-          wait ? app.t('انظر جيدا', 'Look well') : app.t('دورك الآن', 'Your turn'),
-          lines: 1,
-          max: 26,
-          style: (z) => white(z, h: 1.3),
-        ),
+        child: FitText(wait ? app.t('انظر جيدا', 'Look well') : app.t('دورك الآن', 'Your turn'), lines: 1, max: 26, style: (z) => white(z, h: 1.3)),
       ),
       Expanded(
         child: Shake(

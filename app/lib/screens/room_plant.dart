@@ -436,9 +436,21 @@ class _WiggleState extends State<_Wiggle> with SingleTickerProviderStateMixin {
 ColorFilter hueShift(double deg) {
   final a = deg * pi / 180, c = cos(a), s = sin(a);
   return ColorFilter.matrix([
-    .213 + c * .787 - s * .213, .715 - c * .715 - s * .715, .072 - c * .072 + s * .928, 0, 0, //
-    .213 - c * .213 + s * .143, .715 + c * .285 + s * .140, .072 - c * .072 - s * .283, 0, 0,
-    .213 - c * .213 - s * .787, .715 - c * .715 + s * .715, .072 + c * .928 + s * .072, 0, 0,
+    .213 + c * .787 - s * .213,
+    .715 - c * .715 - s * .715,
+    .072 - c * .072 + s * .928,
+    0,
+    0, //
+    .213 - c * .213 + s * .143,
+    .715 + c * .285 + s * .140,
+    .072 - c * .072 - s * .283,
+    0,
+    0,
+    .213 - c * .213 - s * .787,
+    .715 - c * .715 + s * .715,
+    .072 + c * .928 + s * .072,
+    0,
+    0,
     0, 0, 0, 1, 0,
   ]);
 }

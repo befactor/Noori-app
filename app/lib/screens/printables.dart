@@ -109,12 +109,15 @@ class _PrintablesState extends State<PrintablesScreen> {
     final app = App.of(context), t = app.t, k = _kind, p = _page;
     final deep = p != null ? widget.page == null : (k != null && widget.kind == null);
     return PopScope(
-      canPop: !deep,
-      onPopInvokedWithResult: (done, _) {
-        if (!done) _back();
+      canPop: !deep && (widget.parents || widget.kind != null || !app.store.asksPin),
+      onPopInvokedWithResult: (done, _) async {
+        if (done) return;
+        if (deep) return _back();
+        if (await askParents(context) && context.mounted) Navigator.pop(context);
       },
       child: Scaffold(
         body: Sky(
+          place: 'br-room-am',
           child: SafeArea(
             child: Column560(
               max: 900,

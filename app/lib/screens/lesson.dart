@@ -179,7 +179,10 @@ class _LessonScreenState extends State<LessonScreen> {
                 ? surahLine(s, widget.surah)
                 : l.phase == Phase.link
                 ? t('الآيات 1 إلى ${s.num(l.ay + 1)}', 'Ayahs 1 to ${l.ay + 1}')
-                : t('الآية ${s.num(l.cur + 1)} من ${s.num(n)}', 'Ayah ${l.cur + 1} of $n'),
+                : t(
+                    'الآية ${s.num(l.cur + 1)} من ${s.num(n)} · ${revealed(s, widget.surah)} · رقمها ${s.num(widget.surah.id)}',
+                    'Ayah ${l.cur + 1} of $n · ${revealed(s, widget.surah)} · No. ${widget.surah.id}',
+                  ),
             style: white(15, w: FontWeight.w600, h: 1.2),
           ),
           onBack: _leave,
@@ -270,10 +273,14 @@ class _LessonScreenState extends State<LessonScreen> {
         }
 
         final items = <(String, String, VoidCallback?)>[
-          (l.hides ? 'r/ui-scroll' : 'r/ui-hide', l.hides ? t('أظهر الآية', 'Show ayah') : t('أخف الآية', 'Hide ayah'), () {
-            _peek.clear();
-            l.toggleHide();
-          }),
+          (
+            l.hides ? 'r/ui-scroll' : 'r/ui-hide',
+            l.hides ? t('أظهر الآية', 'Show ayah') : t('أخف الآية', 'Hide ayah'),
+            () {
+              _peek.clear();
+              l.toggleHide();
+            },
+          ),
           ('r/ui-back', t('الآية التالية', 'Next ayah'), l.hasNext ? l.next : null),
           ('r/ui-repeat', t('من الأول', 'Start over'), l.restart),
           ('r/ui-scroll', t('السورة كاملة', 'Whole surah'), () => _whole(l)),
@@ -500,7 +507,9 @@ class _LessonScreenState extends State<LessonScreen> {
         ),
         child: Row(
           children: [
-            Expanded(child: FittedBox(child: _Waves(rounds: many ? _rounds(app, l, 26) : null))),
+            Expanded(
+              child: FittedBox(child: _Waves(rounds: many ? _rounds(app, l, 26) : null)),
+            ),
             Image.asset(img('r/ui-pause'), width: h * .5),
           ],
         ),
@@ -627,7 +636,10 @@ class _WavesState extends State<_Waves> with SingleTickerProviderStateMixin {
         bars(0),
         const SizedBox(width: 12),
         Column(
-          children: [Image.asset(img('r/ui-headphones'), width: widget.rounds == null ? 84 : 60, height: widget.rounds == null ? 84 : 60), ?widget.rounds],
+          children: [
+            Image.asset(img('r/ui-headphones'), width: widget.rounds == null ? 84 : 60, height: widget.rounds == null ? 84 : 60),
+            ?widget.rounds,
+          ],
         ),
         const SizedBox(width: 12),
         bars(4),

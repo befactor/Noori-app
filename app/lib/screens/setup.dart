@@ -137,11 +137,7 @@ class _SetupScreenState extends State<SetupScreen> {
                             child: Column(
                               children: [
                                 Expanded(flex: 3, child: FitText(title, lines: 1, max: 28, style: (z) => white(z, h: 1.3))),
-                                if (sub != null)
-                                  Expanded(
-                                    flex: 3,
-                                    child: FitText(sub, lines: 2, max: 16, min: 9, style: (z) => white(z, h: 1.3)),
-                                  ),
+                                if (sub != null) Expanded(flex: 3, child: FitText(sub, lines: 2, max: 16, min: 9, style: (z) => white(z, h: 1.3))),
                               ],
                             ),
                           ),

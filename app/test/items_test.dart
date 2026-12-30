@@ -234,8 +234,17 @@ void main() {
 
   testWidgets('the sunnahs of Friday are shown on Friday only', (t) async {
     await open(t, newStore(), const AdhkarScreen());
+    await t.tap(find.bySemanticsLabel('خيارات'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 600));
     expect(find.text('سنن الجمعة'), findsNothing);
+    await t.tap(find.bySemanticsLabel('إغلاق'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 600));
     await open(t, newStore(now: () => DateTime(2027, 1, 8, 10)), AdhkarScreen(key: UniqueKey()));
+    await t.tap(find.bySemanticsLabel('خيارات'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 600));
     expect(find.text('سنن الجمعة'), findsOneWidget);
     await close(t);
   });

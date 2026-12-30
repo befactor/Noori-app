@@ -289,6 +289,9 @@ void main() {
     final e = ear = FakeEar();
     final s = newStore();
     await open(t, s, LessonScreen(surah: ikhlas));
+    await t.tap(find.bySemanticsLabel('خيارات'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
     await t.tap(find.bySemanticsLabel('اسمع تلاوتي'));
     await t.pump();
     await t.pump(const Duration(seconds: 1));

@@ -499,6 +499,7 @@ class _NamesState extends State<NamesScreen> {
       },
       child: Scaffold(
         body: Sky(
+          place: 'sc-sky',
           child: SafeArea(
             child: Column560(
               max: 800,

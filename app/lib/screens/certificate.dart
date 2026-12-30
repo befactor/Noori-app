@@ -17,8 +17,18 @@ VoidCallback? paperOf(BuildContext context, Surah surah) =>
     App.read(context).store.memorized(surah.id) ? () => Navigator.push(context, rise<void>(CertificateScreen(surah: surah))) : null;
 
 const _months = [
-  ('كانون الثاني', 'January'), ('شباط', 'February'), ('آذار', 'March'), ('نيسان', 'April'), ('أيار', 'May'), ('حزيران', 'June'), //
-  ('تموز', 'July'), ('آب', 'August'), ('أيلول', 'September'), ('تشرين الأول', 'October'), ('تشرين الثاني', 'November'), ('كانون الأول', 'December'),
+  ('كانون الثاني', 'January'),
+  ('شباط', 'February'),
+  ('آذار', 'March'),
+  ('نيسان', 'April'),
+  ('أيار', 'May'),
+  ('حزيران', 'June'), //
+  ('تموز', 'July'),
+  ('آب', 'August'),
+  ('أيلول', 'September'),
+  ('تشرين الأول', 'October'),
+  ('تشرين الثاني', 'November'),
+  ('كانون الأول', 'December'),
 ];
 
 /// The certificate of a memorized surah, to look at and to print.

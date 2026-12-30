@@ -22,6 +22,7 @@ class MeaningsScreen extends StatelessWidget {
     ];
     return Scaffold(
       body: Sky(
+        place: 'sc-farm',
         child: SafeArea(
           child: Column560(
             max: 760,
@@ -97,6 +98,7 @@ class _MeaningScreenState extends State<MeaningScreen> {
     return QuietExit(
       child: Scaffold(
         body: Sky(
+          place: 'sc-farm',
           child: SafeArea(
             child: Column560(
               child: Column(

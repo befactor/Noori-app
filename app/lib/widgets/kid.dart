@@ -52,7 +52,18 @@ class _PressState extends State<Press> {
 
 /// The one main action of a screen: large, with a picture and a thick lower edge.
 class BigButton extends StatelessWidget {
-  const BigButton({super.key, required this.text, required this.onTap, this.picture, this.sub, this.color, this.textColor, this.height = 78, this.wide = true, this.below});
+  const BigButton({
+    super.key,
+    required this.text,
+    required this.onTap,
+    this.picture,
+    this.sub,
+    this.color,
+    this.textColor,
+    this.height = 78,
+    this.wide = true,
+    this.below,
+  });
 
   /// Something small under the words, like the rounds that were said.
   final Widget? below;
@@ -67,7 +78,8 @@ class BigButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final soft = color != null && color!.computeLuminance() > .7, f = textColor ?? (color == null || soft ? ink : Colors.white), off = onTap == null;
-    final top = color == null ? const Color(0xFFFFE885) : (soft ? Colors.white : Color.lerp(color, Colors.white, .18)!), low = color == null ? sun : (soft ? const Color(0xFFFFF3D6) : color!);
+    final top = color == null ? const Color(0xFFFFE885) : (soft ? Colors.white : Color.lerp(color, Colors.white, .18)!),
+        low = color == null ? sun : (soft ? const Color(0xFFFFF3D6) : color!);
     return Press(
       onTap: onTap,
       label: sub == null ? text : '$text، $sub',
@@ -173,8 +185,15 @@ class Panel extends StatelessWidget {
     decoration: BoxDecoration(
       color: color,
       borderRadius: BorderRadius.circular(radius),
+      boxShadow: const [
+        BoxShadow(color: Color(0x44301C54), blurRadius: 16, offset: Offset(0, 10)),
+        BoxShadow(color: Color(0xFFC57146), offset: Offset(0, 4)),
+      ],
+    ),
+    // drawn over the padding, so that the edge takes no room from the words
+    foregroundDecoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(radius),
       border: Border.all(color: edge ?? goldLine, width: 3),
-      boxShadow: const [BoxShadow(color: Color(0x44301C54), blurRadius: 16, offset: Offset(0, 10)), BoxShadow(color: Color(0xFFC57146), offset: Offset(0, 4))],
     ),
     child: child,
   );
@@ -436,7 +455,12 @@ class Sky extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           stops: const [0, .22, .6, 1],
-          colors: [indigo.withValues(alpha: scene ? .35 : .8), indigo.withValues(alpha: scene ? 0 : .3), indigo.withValues(alpha: scene ? 0 : .18), indigo.withValues(alpha: scene ? .1 : .45)],
+          colors: [
+            indigo.withValues(alpha: scene ? .35 : .8),
+            indigo.withValues(alpha: scene ? 0 : .3),
+            indigo.withValues(alpha: scene ? 0 : .18),
+            indigo.withValues(alpha: scene ? .1 : .45),
+          ],
         ),
       ),
       child: child,

@@ -12,10 +12,46 @@ import '../widgets/pin.dart';
 
 /// Pictures to choose from for a thing of the child's own (the web app's list).
 const ownPictures = [
-  'sk:star', 'sk:moon', 'sk:heart', 'sk:flower', 'sk:sun', 'sk:butterfly', 'p:rt-pray', 'p:rt-wudu', 'p:hb-quran', 'p:rt-adhkar', //
-  'p:rt-charity', 'p:rt-wake', 'p:hb-bed', 'p:hb-teeth', 'p:hb-bath', 'p:hb-clothes', 'p:hb-breakfast', 'p:rt-lunch', 'p:rt-snack', 'p:rt-dinner',
-  'p:hb-water', 'p:hb-toys', 'p:rt-room', 'p:rt-nap', 'p:hb-sleep', 'p:hb-bag', 'p:rt-school', 'p:hb-homework', 'p:hb-story', 'p:rt-draw',
-  'p:hb-help', 'p:rt-kind', 'p:rt-family', 'p:rt-play', 'p:hb-ball', 'p:rt-walk', 'p:rt-gym', 'p:rt-swim', 'p:hb-plant', 'p:rt-garden',
+  'sk:star',
+  'sk:moon',
+  'sk:heart',
+  'sk:flower',
+  'sk:sun',
+  'sk:butterfly',
+  'p:rt-pray',
+  'p:rt-wudu',
+  'p:hb-quran',
+  'p:rt-adhkar', //
+  'p:rt-charity',
+  'p:rt-wake',
+  'p:hb-bed',
+  'p:hb-teeth',
+  'p:hb-bath',
+  'p:hb-clothes',
+  'p:hb-breakfast',
+  'p:rt-lunch',
+  'p:rt-snack',
+  'p:rt-dinner',
+  'p:hb-water',
+  'p:hb-toys',
+  'p:rt-room',
+  'p:rt-nap',
+  'p:hb-sleep',
+  'p:hb-bag',
+  'p:rt-school',
+  'p:hb-homework',
+  'p:hb-story',
+  'p:rt-draw',
+  'p:hb-help',
+  'p:rt-kind',
+  'p:rt-family',
+  'p:rt-play',
+  'p:hb-ball',
+  'p:rt-walk',
+  'p:rt-gym',
+  'p:rt-swim',
+  'p:hb-plant',
+  'p:rt-garden',
   'p:rt-cook', 'p:rt-sew', 'p:rt-screen', 'p:ed-gift', 'p:ed-visit',
 ];
 
@@ -101,6 +137,7 @@ class _Page extends StatelessWidget {
     // the keyboard covers the lower part only while a name is written
     resizeToAvoidBottomInset: false,
     body: Sky(
+      place: 'sc-sky',
       child: SafeArea(
         child: Column560(
           max: 700,
@@ -425,7 +462,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                               lines: 1,
                               max: 20,
                               min: 9,
-                              style: (z) => disp(z, w: FontWeight.w600, h: 1.2),
+                              style: (z) => white(z, w: FontWeight.w600, h: 1.2),
                             ),
                           ),
                         ],
@@ -523,6 +560,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
     final t = app.t, s = app.store;
     return Scaffold(
       body: Sky(
+        place: 'sc-sky',
         child: SafeArea(
           child: Column560(
             child: WinView(
@@ -626,6 +664,7 @@ class RewardScreen extends StatelessWidget {
     if (mine != null) {
       return Scaffold(
         body: Sky(
+          place: 'sc-sky',
           child: SafeArea(
             child: Column560(
               child: WinView(

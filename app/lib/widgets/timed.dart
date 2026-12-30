@@ -82,10 +82,7 @@ class _TimedState extends State<Timed> with WidgetsBindingObserver {
                     onPressed: () async {
                       if (await askParents(context)) s.moreTime(15);
                     },
-                    child: Text(
-                      t('للوالدين: ${s.num(15)} دقيقة أخرى', 'Parents: 15 more minutes'),
-                      style: white(16, w: FontWeight.w600),
-                    ),
+                    child: Text(t('للوالدين: ${s.num(15)} دقيقة أخرى', 'Parents: 15 more minutes'), style: white(16, w: FontWeight.w600)),
                   ),
                 ],
               ),

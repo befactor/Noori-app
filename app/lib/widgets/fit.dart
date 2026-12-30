@@ -123,7 +123,11 @@ class TopBar extends StatelessWidget {
                         child: FitText(title, lines: sub == null ? 2 : 1, max: short ? 24 : 27, min: 11, style: (s) => white(s, h: 1.2)),
                       ),
                     ),
-                    if (sub != null) Flexible(flex: 2, child: FittedBox(fit: BoxFit.scaleDown, child: sub)),
+                    if (sub != null)
+                      Flexible(
+                        flex: 2,
+                        child: FittedBox(fit: BoxFit.scaleDown, child: sub),
+                      ),
                   ],
                 ),
               ),
@@ -475,7 +479,13 @@ class Cover extends StatelessWidget {
             height: big ? 46 : 34,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6),
-              child: FitText(title, lines: 1, max: big ? 27 : 19, min: 11, style: (s) => disp(s, w: FontWeight.w600, h: 1.3)),
+              child: FitText(
+                title,
+                lines: 1,
+                max: big ? 27 : 19,
+                min: 11,
+                style: (s) => disp(s, w: FontWeight.w600, h: 1.3),
+              ),
             ),
           ),
         ],
@@ -541,16 +551,15 @@ class PicTab extends StatelessWidget {
       duration: const Duration(milliseconds: 220),
       height: isShort(context) ? 56 : 68,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-      decoration: BoxDecoration(
-        color: on ? sun : indigo.withValues(alpha: .92),
-        borderRadius: BorderRadius.circular(20),
-      ),
+      decoration: BoxDecoration(color: on ? sun : indigo.withValues(alpha: .92), borderRadius: BorderRadius.circular(20)),
       child: LayoutBuilder(
         builder: (context, c) => Row(
           children: [
             Image.asset(img(picture), width: (c.maxWidth * .32).clamp(20, isShort(context) ? 34 : 46)),
             const SizedBox(width: 6),
-            Expanded(child: FitText(text, lines: 2, max: 21, min: 10, style: (s) => disp(s, color: on ? ink : Colors.white, h: 1.25))),
+            Expanded(
+              child: FitText(text, lines: 2, max: 21, min: 10, style: (s) => disp(s, color: on ? ink : Colors.white, h: 1.25)),
+            ),
           ],
         ),
       ),

@@ -24,11 +24,7 @@ class CutPic extends StatelessWidget {
       alignment: Alignment.center,
       children: [
         Transform.translate(offset: Offset(0, rim + 3), child: pic(ink.withValues(alpha: .16))),
-        for (var i = 0; i < 8; i++)
-          Transform.translate(
-            offset: Offset(cos(i * pi / 4), sin(i * pi / 4)) * rim,
-            child: pic(Colors.white),
-          ),
+        for (var i = 0; i < 8; i++) Transform.translate(offset: Offset(cos(i * pi / 4), sin(i * pi / 4)) * rim, child: pic(Colors.white)),
         pic(),
       ],
     );
@@ -57,7 +53,9 @@ void cheer(BuildContext context, String picture, String text, {int seconds = 3})
               children: [
                 Image.asset(img(picture), width: 52, height: 52),
                 const SizedBox(width: 12),
-                Expanded(child: Text(text, style: disp(19, w: FontWeight.w600, h: 1.3))),
+                Expanded(
+                  child: Text(text, style: disp(19, w: FontWeight.w600, h: 1.3)),
+                ),
               ],
             ),
           ),
@@ -112,7 +110,10 @@ Future<Saved> saveToPhotos(BuildContext context, Uint8List png, String name) asy
   app.sound.fx(r == Saved.yes ? Fx.ok : Fx.no);
   final (pic, text) = switch (r) {
     Saved.yes => ('r/ui-check', app.t('حفظت الصورة في صور الهاتف', 'The picture is in your photos')),
-    Saved.refused => ('r/ui-lock', app.t('اطلب من والديك أن يسمحا بحفظ الصور من إعدادات الهاتف', 'Ask your parents to allow saving photos in the phone settings')),
+    Saved.refused => (
+      'r/ui-lock',
+      app.t('اطلب من والديك أن يسمحا بحفظ الصور من إعدادات الهاتف', 'Ask your parents to allow saving photos in the phone settings'),
+    ),
     Saved.failed => ('r/ui-repeat', app.t('لم تحفظ الصورة، حاول مرة أخرى', 'The picture was not saved, try again')),
   };
   cheer(context, pic, text, seconds: r == Saved.refused ? 5 : 3);

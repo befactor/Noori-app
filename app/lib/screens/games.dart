@@ -74,10 +74,18 @@ class _GamesScreenState extends State<GamesScreen> {
   static List<List<(String, String, String, String, Widget Function())>> _boxes(AppStore s) {
     List<(String, String, String, String, Widget Function())> pick(List<String> k) => [for (final x in k) gameList.firstWhere((g) => g.$1 == x)];
     return [
-      [s.girl ? roomGame : boyRoomGame, if (!kIsWeb) ...webGames, drawGame, ...pick(['ice', 'juice'])],
+      [
+        s.girl ? roomGame : boyRoomGame,
+        if (!kIsWeb) ...webGames,
+        drawGame,
+        ...pick(['ice', 'juice']),
+      ],
       pick(['pairs', 'odd', 'seq', 'count', 'next']),
       pick(['balloons', 'football', 'basket', 'run']),
-      [...pick(['pray', 'wudu']), afterGame],
+      [
+        ...pick(['pray', 'wudu']),
+        afterGame,
+      ],
     ];
   }
 
@@ -93,11 +101,7 @@ class _GamesScreenState extends State<GamesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final app = App.of(context),
-        t = app.t,
-        s = app.store,
-        box = _boxes(s)[_box],
-        short = isShort(context);
+    final app = App.of(context), t = app.t, s = app.store, box = _boxes(s)[_box], short = isShort(context);
     return Timed(
       'games',
       child: ParentsLeave(
@@ -160,7 +164,11 @@ class _GamesScreenState extends State<GamesScreen> {
       child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFE6F6FF), Color(0xFFFFFDF6), Color(0xFFFFF3D2)]),
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFE6F6FF), Color(0xFFFFFDF6), Color(0xFFFFF3D2)],
+          ),
           image: room ? DecorationImage(image: AssetImage(img('r/br-room-am')), fit: BoxFit.cover) : null,
           borderRadius: BorderRadius.circular(24),
           border: Border.all(color: room ? goldLine : Colors.white, width: 3),

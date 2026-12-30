@@ -71,6 +71,7 @@ class _DrawingsScreenState extends State<DrawingsScreen> {
       'draw',
       child: Scaffold(
         body: Sky(
+          place: 'sc-farm',
           child: SafeArea(
             child: Column560(
               max: 900,
@@ -350,6 +351,7 @@ class _ColorScreenState extends State<ColorScreen> {
     if (_win) {
       return Scaffold(
         body: Sky(
+          place: 'sc-farm',
           child: SafeArea(
             child: Column560(
               child: Column(
@@ -384,6 +386,7 @@ class _ColorScreenState extends State<ColorScreen> {
     }
     return Scaffold(
       body: Sky(
+        place: 'sc-farm',
         child: SafeArea(
           child: Column560(
             max: 760,
@@ -391,7 +394,12 @@ class _ColorScreenState extends State<ColorScreen> {
               children: [
                 TopBar(
                   title: t(name.$1, name.$2),
-                  end: RoundPic(picture: 'r/ui-check', size: short ? 48 : 56, label: t('انتهيت', 'Finished'), onTap: _undo.isEmpty && _old == null ? null : _finish),
+                  end: RoundPic(
+                    picture: 'r/ui-check',
+                    size: short ? 48 : 56,
+                    label: t('انتهيت', 'Finished'),
+                    onTap: _undo.isEmpty && _old == null ? null : _finish,
+                  ),
                 ),
                 Expanded(
                   child: Padding(

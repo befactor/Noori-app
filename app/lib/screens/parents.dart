@@ -10,6 +10,7 @@ import '../core/theme.dart';
 import 'day.dart' show weekHabits;
 import 'printables.dart';
 import '../widgets/age.dart';
+import '../widgets/court.dart';
 import '../widgets/fit.dart';
 import '../widgets/gear.dart';
 import '../widgets/kid.dart';
@@ -34,6 +35,7 @@ class ParentsScreen extends StatefulWidget {
 
 class _ParentsScreenState extends State<ParentsScreen> {
   late int? _tab = widget.tab;
+  int _box = 0;
   int? _leaving;
   bool _refused = false;
   String _pin = '', _first = '', _pinSays = '';
@@ -61,6 +63,19 @@ class _ParentsScreenState extends State<ParentsScreen> {
       ('n/ic-print', t('المطبوعات', 'Printables'), () => const []),
     ];
     final at = _tab;
+    // four boxes, as on the web: today, the week, the family, and what is safe
+    const boxes = [
+      ['n/ic-quran', 'n/ic-games', 'r/tm-am', 'r/ui-headphones'],
+      ['n/badge-star', 'r/ed-gift', 'n/ic-habits', 'r/ui-flag'],
+      ['me', 'kids', 'r/ui-spark', 'r/ui-ear'],
+      ['r/ui-lock', 'r/ui-mic', 'n/ic-parents', 'n/ic-print', 'r/ui-gift'],
+    ];
+    String key(int i) => i == 0 ? 'me' : (subjects[i].$1.startsWith('r/ch-') ? 'kids' : subjects[i].$1);
+    final box = [
+      for (final k in boxes[_box])
+        for (var i = 0; i < subjects.length; i++)
+          if (key(i) == k) i,
+    ];
     return PopScope(
       canPop: at == null || widget.tab != null,
       onPopInvokedWithResult: (done, _) {
@@ -80,28 +95,49 @@ class _ParentsScreenState extends State<ParentsScreen> {
                     child: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 240),
                       child: at == null
-                          ? Pages(
-                              count: subjects.length,
-                              tile: isShort(context) ? const Size(92, 96) : const Size(100, 120),
-                              maxCols: 4,
-                              item: (_, i) => Press(
-                                label: subjects[i].$2,
-                                onTap: () => subjects[i].$1 == 'n/ic-print'
-                                    ? Navigator.push(context, rise<void>(const PrintablesScreen(parents: true)))
-                                    : setState(() => _tab = i),
-                                child: Panel(
-                                  padding: const EdgeInsets.fromLTRB(6, 10, 6, 4),
-                                  child: Column(
-                                    children: [
-                                      Expanded(child: Image.asset(img(subjects[i].$1))),
-                                      SizedBox(
-                                        height: isShort(context) ? 34 : 42,
-                                        child: FitText(subjects[i].$2, lines: 2, max: 18, min: 10, style: (z) => disp(z, w: FontWeight.w600, h: 1.15)),
-                                      ),
-                                    ],
+                          ? Column(
+                              children: [
+                                Picks(
+                                  at: _box,
+                                  onPick: (i) => setState(() => _box = i),
+                                  items: [
+                                    ('n/ic-home', t('اليوم', 'Today')),
+                                    ('n/badge-star', t('الأسبوع', 'Week')),
+                                    ('r/rt-family', t('العائلة', 'Family')),
+                                    ('n/ic-parents', t('الأمان', 'Safety')),
+                                  ],
+                                ),
+                                Expanded(
+                                  child: Pages(
+                                    key: ValueKey(_box),
+                                    count: box.length,
+                                    tile: const Size(120, 120),
+                                    maxCols: 2,
+                                    tall: 1.15,
+                                    item: (_, k) {
+                                      final x = subjects[box[k]];
+                                      return Press(
+                                        label: x.$2,
+                                        onTap: () => x.$1 == 'n/ic-print'
+                                            ? Navigator.push(context, rise<void>(const PrintablesScreen(parents: true)))
+                                            : setState(() => _tab = box[k]),
+                                        child: Panel(
+                                          padding: const EdgeInsets.fromLTRB(8, 14, 8, 8),
+                                          child: Column(
+                                            children: [
+                                              Expanded(child: Image.asset(img(x.$1))),
+                                              SizedBox(
+                                                height: isShort(context) ? 32 : 40,
+                                                child: FitText(x.$2, lines: 1, max: 23, min: 11, style: (z) => disp(z, h: 1.2)),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      );
+                                    },
                                   ),
                                 ),
-                              ),
+                              ],
                             )
                           : Align(
                               key: ValueKey(at),

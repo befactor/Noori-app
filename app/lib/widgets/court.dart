@@ -13,13 +13,31 @@ class Dock extends StatelessWidget {
   final void Function(int) onGo;
   @override
   Widget build(BuildContext context) {
-    final app = App.of(context), t = app.t, short = isShort(context);
-    final items = [
-      ('n/ic-home', t('اليوم', 'Today')),
-      ('r/ui-bulb', t('أكتشف', 'Explore')),
-      ('n/ic-stories', t('قصص', 'Stories')),
-      ('n/ic-games', t('ألعب', 'Play')),
-    ];
+    final app = App.of(context), t = app.t;
+    return DockBar(
+      at: at,
+      onGo: onGo,
+      locked: app.store.playOpen ? null : 3,
+      items: [
+        ('n/ic-home', t('اليوم', 'Today')),
+        ('r/ui-bulb', t('أكتشف', 'Explore')),
+        ('n/ic-stories', t('قصص', 'Stories')),
+        ('n/ic-games', t('ألعب', 'Play')),
+      ],
+    );
+  }
+}
+
+/// A paper bar at the bottom with a few places; the open one is raised.
+class DockBar extends StatelessWidget {
+  const DockBar({super.key, required this.items, required this.at, required this.onGo, this.locked});
+  final List<(String, String)> items;
+  final int at;
+  final int? locked;
+  final void Function(int) onGo;
+  @override
+  Widget build(BuildContext context) {
+    final short = isShort(context);
     return Container(
       decoration: const BoxDecoration(
         color: paper,
@@ -58,8 +76,7 @@ class Dock extends StatelessWidget {
                                 clipBehavior: Clip.none,
                                 children: [
                                   Image.asset(img(x.$1)),
-                                  if (i == 3 && !app.store.playOpen)
-                                    PositionedDirectional(bottom: -2, end: -8, child: Image.asset(img('r/ui-lock'), width: 22, height: 22)),
+                                  if (i == locked) PositionedDirectional(bottom: -2, end: -8, child: Image.asset(img('r/ui-lock'), width: 22, height: 22)),
                                 ],
                               ),
                             ),

@@ -112,10 +112,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       child: Column(
         children: [
           Expanded(
-            child: SafeArea(
-              bottom: false,
-              child: Column560(child: _tab == 0 ? _today(App.of(context)) : _explore(App.of(context))),
-            ),
+            child: SafeArea(bottom: false, child: Column560(child: _tab == 0 ? _today(App.of(context)) : _explore(App.of(context)))),
           ),
           Dock(at: _tab, onGo: _dock),
         ],
@@ -203,7 +200,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     top: h * .12,
                     bottom: foot,
                     child: const DecoratedBox(
-                      decoration: BoxDecoration(gradient: RadialGradient(colors: [Color(0xE6FFFDEA), Color(0x66FFFDEA), Color(0x00FFFDEA)], stops: [0, .5, 1])),
+                      decoration: BoxDecoration(
+                        gradient: RadialGradient(colors: [Color(0xE6FFFDEA), Color(0x66FFFDEA), Color(0x00FFFDEA)], stops: [0, .5, 1]),
+                      ),
                     ),
                   ),
                   PositionedDirectional(
@@ -348,7 +347,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                   ),
                   Flexible(
-                    child: FittedBox(fit: BoxFit.scaleDown, child: Text(s.name, maxLines: 1, style: disp(19, color: Colors.white))),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(s.name, maxLines: 1, style: disp(19, color: Colors.white)),
+                    ),
                   ),
                 ],
               ),
@@ -433,7 +435,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                     SizedBox(
                       height: short ? 24 : 32,
-                      child: FittedBox(child: Text(x.$2, style: disp(19, color: Colors.white, h: 1.4))),
+                      child: FittedBox(
+                        child: Text(x.$2, style: disp(19, color: Colors.white, h: 1.4)),
+                      ),
                     ),
                   ],
                 ),
@@ -463,7 +467,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     ];
     Widget tile(int i, {bool wide = false}) {
       final x = d[i], c = looks[i % 3], pic = x.$1.isEmpty ? const NameSky('الله') : Image.asset(img(x.$1)) as Widget;
-      final word = FittedBox(fit: BoxFit.scaleDown, child: Text(x.$2, style: disp(24, h: 1.3)));
+      final word = FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(x.$2, style: disp(24, h: 1.3)),
+      );
       return Press(
         label: x.$2,
         onTap: x.$3,
@@ -493,7 +500,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
     return Column(
       children: [
-        Padding(padding: EdgeInsets.only(top: short ? 8 : 14, bottom: 2), child: Text(t('أكتشف', 'Explore'), style: white(short ? 26 : 32))),
+        Padding(
+          padding: EdgeInsets.only(top: short ? 8 : 14, bottom: 2),
+          child: Text(t('أكتشف', 'Explore'), style: white(short ? 26 : 32)),
+        ),
         Expanded(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(9, 0, 9, 8),
@@ -504,10 +514,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     flex: 5,
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [Expanded(child: tile(r)), Expanded(child: tile(r + 1))],
+                      children: [
+                        Expanded(child: tile(r)),
+                        Expanded(child: tile(r + 1)),
+                      ],
                     ),
                   ),
-                if (d.length > 6) Expanded(flex: 2, child: SizedBox(width: double.infinity, child: tile(6, wide: true))),
+                if (d.length > 6)
+                  Expanded(
+                    flex: 2,
+                    child: SizedBox(width: double.infinity, child: tile(6, wide: true)),
+                  ),
               ],
             ),
           ),

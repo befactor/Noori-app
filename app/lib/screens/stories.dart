@@ -53,10 +53,7 @@ class _StoriesScreenState extends State<StoriesScreen> {
                           Picks(
                             at: _comp ? 1 : 0,
                             onPick: (i) => setState(() => _comp = i == 1),
-                            items: [
-                              ('n/ic-stories', t('قصص ربيع', 'Rabee stories')),
-                              ('r/br-street', t('قصص الصحابة', 'Companions')),
-                            ],
+                            items: [('n/ic-stories', t('قصص ربيع', 'Rabee stories')), ('r/br-street', t('قصص الصحابة', 'Companions'))],
                           ),
                           // the next story is ready behind one gold button
                           Expanded(
@@ -173,6 +170,7 @@ class _BookScreenState extends State<BookScreen> {
     final app = App.of(context), t = app.t;
     return Scaffold(
       body: Sky(
+        place: 'br-room-nt',
         child: SafeArea(
           child: Column560(
             child: _end
@@ -216,17 +214,49 @@ class _BookScreenState extends State<BookScreen> {
                   children: [
                     ConstrainedBox(
                       constraints: BoxConstraints(maxHeight: box.maxHeight * (short ? .48 : .54)),
-                      child: Padding(padding: const EdgeInsets.fromLTRB(12, 4, 12, 0), child: Framed(_pic(_p))),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+                        child: Stack(
+                          children: [
+                            Framed(_pic(_p)),
+                            if (_voice != null)
+                              PositionedDirectional(
+                                bottom: 12,
+                                end: 12,
+                                child: Press(
+                                  label: _on ? t('توقف', 'Pause') : t('احكي لي القصة', 'Tell me the story'),
+                                  onTap: _on ? _pause : _read,
+                                  child: Container(
+                                    height: short ? 44 : 52,
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                    decoration: BoxDecoration(
+                                      color: paper,
+                                      borderRadius: BorderRadius.circular(99),
+                                      border: Border.all(color: goldLine, width: 2),
+                                    ),
+                                    child: Row(
+                                      spacing: 6,
+                                      children: [
+                                        Image.asset(img(_on ? 'r/ui-pause' : 'r/ui-headphones')),
+                                        Text(_on ? t('توقف', 'Pause') : t('استمع', 'Listen'), style: disp(18, h: 1.2)),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                     ),
                     Expanded(
                       child: Container(
                         margin: const EdgeInsets.fromLTRB(12, 10, 12, 4),
                         padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: paper,
                           borderRadius: BorderRadius.circular(28),
-                          border: Border.all(color: _on ? app.world.acc : Colors.white, width: 4),
-                          boxShadow: [BoxShadow(color: ink.withValues(alpha: .10), blurRadius: 14, offset: const Offset(0, 5))],
+                          border: Border.all(color: _on ? sun : const Color(0xFFFFC85C), width: 4),
+                          boxShadow: const [BoxShadow(color: Color(0xFFA4543D), offset: Offset(0, 5))],
                         ),
                         child: Column(
                           children: [
@@ -251,22 +281,17 @@ class _BookScreenState extends State<BookScreen> {
         Padding(
           padding: EdgeInsets.fromLTRB(14, 2, 14, short ? 8 : 16),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            spacing: 10,
             children: [
-              Arrow(next: false, size: short ? 58 : 74, onTap: _p == 0 ? null : () => _turnTo(_p - 1)),
-              if (_voice != null)
-                RoundPic(
-                  picture: _on ? 'r/ui-pause' : 'r/ui-play',
-                  size: short ? 64 : 84,
-                  label: _on ? t('توقف', 'Pause') : t('احكي لي القصة', 'Tell me the story'),
-                  onTap: _on ? _pause : _read,
+              if (_p > 0) Arrow(next: false, size: short ? 50 : 60, onTap: () => _turnTo(_p - 1)),
+              Expanded(
+                child: Pulse(
+                  on: last && !_on,
+                  child: last
+                      ? BigButton(text: t('انتهيت', 'Finished'), picture: 'r/ui-check', height: short ? 56 : 74, onTap: () => _turnTo(_n))
+                      : BigButton(text: t('التالي', 'Next'), height: short ? 56 : 74, onTap: () => _turnTo(_p + 1)),
                 ),
-              last
-                  ? Pulse(
-                      on: !_on,
-                      child: RoundPic(picture: 'r/ui-check', size: short ? 58 : 74, label: t('انتهيت', 'Finished'), onTap: () => _turnTo(_n)),
-                    )
-                  : Arrow(next: true, size: short ? 58 : 74, onTap: () => _turnTo(_p + 1)),
+              ),
             ],
           ),
         ),

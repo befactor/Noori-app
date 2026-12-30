@@ -8,6 +8,7 @@ import '../core/sound.dart';
 import '../core/store.dart';
 import '../core/theme.dart';
 import 'after.dart';
+import '../widgets/court.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
 
@@ -99,6 +100,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
     final app = App.of(context), t = app.t, s = app.store;
     return Scaffold(
       body: Sky(
+        place: _evening ? 'sc-mosque' : 'br-street',
         child: SafeArea(
           child: Column560(
             child: _win
@@ -126,25 +128,19 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
       children: [
         TopBar(
           title: _evening ? t('أذكار المساء', 'Evening adhkar') : t('أذكار الصباح', 'Morning adhkar'),
-          end: Image.asset(img(_evening ? 'r/pr-3' : 'r/pr-0'), width: short ? 48 : 56),
+          end: MoreBulb([
+            ('r/rt-pray', t('بعد الصلاة', 'After prayer'), () => _aside(const AfterScreen())),
+            // the sunnahs of Friday are shown on Friday only
+            if (s.isFriday) ('r/pr-1', t('سنن الجمعة', 'Friday'), () => _aside(const FridayScreen())),
+          ]),
         ),
         Semantics(
           label: '${s.num(five)} / ${s.num(AppStore.adhkarADay)}',
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _side('r/rt-pray', t('بعد الصلاة', 'After prayer'), short, const AfterScreen()),
-              Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Row(
-                    children: [for (var i = 0; i < AppStore.adhkarADay; i++) WinStar(on: i < five, size: short ? 34 : 44)],
-                  ),
-                ),
-              ),
-              // the sunnahs of Friday are shown on Friday only
-              if (s.isFriday) _side('r/pr-1', t('سنن الجمعة', 'Friday'), short, const FridayScreen()),
-            ],
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              children: [for (var i = 0; i < AppStore.adhkarADay; i++) WinStar(on: i < five, size: short ? 32 : 40)],
+            ),
           ),
         ),
         Expanded(
@@ -161,10 +157,10 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                 duration: const Duration(milliseconds: 260),
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                 decoration: BoxDecoration(
-                  color: mushaf,
-                  borderRadius: BorderRadius.circular(34),
-                  border: Border.all(color: _playing ? app.world.acc : Colors.white, width: 5),
-                  boxShadow: [BoxShadow(color: ink.withValues(alpha: .12), blurRadius: 18, offset: const Offset(0, 8))],
+                  gradient: const RadialGradient(radius: 1, colors: [Colors.white, paper]),
+                  borderRadius: const BorderRadius.vertical(top: Radius.elliptical(120, 40), bottom: Radius.circular(30)),
+                  border: Border.all(color: _playing ? sun : const Color(0xFFFFC85C), width: 5),
+                  boxShadow: const [BoxShadow(color: Color(0xFFA4543D), offset: Offset(0, 6))],
                 ),
                 child: Column(
                   children: [
@@ -183,63 +179,40 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-          child: Pulse(
-            on: _heard,
-            child: BigButton(text: t('قلتها', 'I said it'), picture: 'r/ui-check', height: short ? 62 : 82, color: const Color(0xFF2E9E2A), onTap: _said),
-          ),
+        // hear it, or look at another one; the big button is what the child does
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: 18,
+          children: [
+            Arrow(next: false, size: short ? 44 : 52, onTap: () => _go(_at + _list.length - 1)),
+            RoundPic(
+              picture: _playing ? 'r/ui-pause' : 'r/ui-ear',
+              size: short ? 52 : 64,
+              label: _playing ? t('توقف', 'Pause') : t('استمع', 'Listen'),
+              onTap: _d.voice == null
+                  ? null
+                  : _playing
+                  ? _stop
+                  : _play,
+            ),
+            Arrow(next: true, size: short ? 44 : 52, onTap: () => _go(_at + 1)),
+          ],
         ),
         Padding(
-          padding: EdgeInsets.fromLTRB(12, 0, 12, short ? 8 : 14),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              Arrow(next: false, size: short ? 52 : 62, onTap: () => _go(_at + _list.length - 1)),
-              RoundPic(
-                picture: _playing ? 'r/ui-pause' : 'r/ui-ear',
-                size: short ? 58 : 72,
-                label: _playing ? t('توقف', 'Pause') : t('استمع', 'Listen'),
-                onTap: _d.voice == null
-                    ? null
-                    : _playing
-                    ? _stop
-                    : _play,
-              ),
-              Arrow(next: true, size: short ? 52 : 62, onTap: () => _go(_at + 1)),
-            ],
+          padding: EdgeInsets.fromLTRB(12, short ? 6 : 10, 12, short ? 6 : 12),
+          child: Pulse(
+            on: _heard,
+            child: BigButton(text: t('قلتها', 'I said it'), picture: 'r/ui-check', height: short ? 58 : 82, onTap: _said),
           ),
         ),
       ],
     );
   }
 
-  /// A small door at the side to the other adhkar.
-  Widget _side(String pic, String name, bool short, Widget to) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 12),
-    child: Press(
-      label: name,
-      onTap: () {
-        _stop();
-        Navigator.push(context, rise<void>(to));
-      },
-      child: Container(
-        width: short ? 58 : 70,
-        height: short ? 48 : 62,
-        padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
-        child: Column(
-          children: [
-            Expanded(child: Image.asset(img(pic))),
-            SizedBox(
-              height: short ? 16 : 20,
-              child: FitText(name, lines: 1, max: 14, min: 7, style: (z) => disp(z, w: FontWeight.w600, h: 1.2)),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
+  void _aside(Widget to) {
+    _stop();
+    Navigator.push(context, rise<void>(to));
+  }
 
   /// One bead for each time it is said.
   Widget _beads(App app, int n) => Row(

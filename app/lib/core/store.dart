@@ -712,9 +712,36 @@ class AppStore extends ChangeNotifier {
 
   /// The first book of this app gave each earned sticker the next of these pictures and kept only its place ('stBook').
   static const _firstBook = [
-    'sk-star', 'dy-rab', 'dy-lantern', 'sk-butterfly', 'g/panda', 'ho-flower', 'sk-sun', 'ui-funk', 'g/strawberry', 'dy-crescent', //
-    'dy-teddy', 'g/balloon', 'sk-moon', 'g/cat', 'ho-cake', 'dy-house', 'ho-star', 'sk-heart', 'g/cone', 'dy-plant', //
-    'ho-jelly', 'dy-dates', 'sk-flower', 'ui-gift', 'g/grapes', 'ho-ring', 'dy-pot', 'ui-medal', 'ho-heart', 'dy-rab-joy', //
+    'sk-star',
+    'dy-rab',
+    'dy-lantern',
+    'sk-butterfly',
+    'g/panda',
+    'ho-flower',
+    'sk-sun',
+    'ui-funk',
+    'g/strawberry',
+    'dy-crescent', //
+    'dy-teddy',
+    'g/balloon',
+    'sk-moon',
+    'g/cat',
+    'ho-cake',
+    'dy-house',
+    'ho-star',
+    'sk-heart',
+    'g/cone',
+    'dy-plant', //
+    'ho-jelly',
+    'dy-dates',
+    'sk-flower',
+    'ui-gift',
+    'g/grapes',
+    'ho-ring',
+    'dy-pot',
+    'ui-medal',
+    'ho-heart',
+    'dy-rab-joy', //
   ];
 
   /// Pictures of old stickers of the web app, which kept only the world.
@@ -751,8 +778,7 @@ class AppStore extends ChangeNotifier {
   List _inAlbum() => _stk().where(_isIn).toList();
 
   List<AlbumSticker> get album => [
-    for (final e in _inAlbum())
-      (picture: e['i'] as String? ?? _worlds[e['t']] ?? 'sk-star', name: e['n'] as String?, day: e['d'] as String?, own: e['f'] == 1),
+    for (final e in _inAlbum()) (picture: e['i'] as String? ?? _worlds[e['t']] ?? 'sk-star', name: e['n'] as String?, day: e['d'] as String?, own: e['f'] == 1),
   ];
 
   /// Earned stickers that wait for the name of an achievement and a picture.

@@ -37,6 +37,7 @@ class _TopicScreenState extends State<TopicScreen> {
     final app = App.of(context), t = app.t, s = app.store;
     return Scaffold(
       body: Sky(
+        place: 'sc-farm',
         child: SafeArea(
           child: Column560(
             max: 760,

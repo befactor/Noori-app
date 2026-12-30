@@ -36,6 +36,11 @@ void main() {
   }
 
   Future<void> tap(WidgetTester t, String label) async {
+    // in the lesson, all but the one big button waits behind the light bulb
+    if (find.bySemanticsLabel(label).evaluate().isEmpty) {
+      await t.tap(find.bySemanticsLabel(RegExp(r'^(خيارات|Options)$')).last);
+      await go(t);
+    }
     await t.tap(find.bySemanticsLabel(label).last);
     await go(t);
   }
@@ -112,7 +117,7 @@ void main() {
     final s = newStore()..keepPlace(114, heard: true);
     await open(t, s, LessonScreen(surah: nas));
     final l = lesson(t);
-    expect(find.text('مكية · 6 آيات · رقمها 114'), findsOneWidget);
+    expect(find.textContaining('مكية · رقمها 114'), findsOneWidget);
     await tap(t, 'الآية التالية');
     expect((l.phase, l.ay, l.cur, s.ayahOf(114)), (Phase.repeat, 1, 1, 1));
     await tap(t, 'الآية 5');
@@ -149,7 +154,7 @@ void main() {
   testWidgets('the portion: a question when it is not reached, no code, then the hadith', (t) async {
     final s = newStore(), sound = SilentSound();
     await open(t, s, HomeScreen(onNewChild: () {}), sound: sound);
-    await t.tap(find.text('هيا نحفظ'));
+    await t.tap(find.text('أحفظ القرآن'));
     await go(t);
     expect(find.byType(MapScreen), findsOneWidget);
     await tap(t, 'سورة الناس');

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/app.dart';
 import '../core/sound.dart';
 import '../core/theme.dart';
+import '../widgets/court.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
 import 'adhkar.dart';
@@ -169,26 +170,49 @@ class _DayScreenState extends State<DayScreen> {
   Widget build(BuildContext context) {
     final app = App.of(context), t = app.t, s = app.store, p = s.plan;
     return Scaffold(
-      body: Sky(
-        child: SafeArea(
-          child: Column560(
-            max: 760,
-            child: _win
-                ? WinView(
-                    title: t('أكملت يومك يا ${s.name}', 'You finished your day'),
-                    sub: t(s.bg('ما شاء الله، أنجزت كل ما خططت له', 'ما شاء الله، أنجزت كل ما خططت له'), 'You did everything you planned'),
-                    lines: ['ما شاء الله', s.bg('أنت بطل', 'أنت بطلة')],
-                    button: t('الحمد لله', 'Alhamdulillah'),
-                    buttonPicture: 'r/ui-check',
-                    onTap: () => Navigator.pop(context),
-                  )
-                : p == null && !_edit
-                ? _choose(app)
-                : _week
-                ? _weekView(app)
-                : _day(app, p ?? List.filled(6, const <String>[])),
+      body: Column(
+        children: [
+          Expanded(
+            child: Sky(
+              place: 'sc-sky',
+              child: SafeArea(
+                bottom: _edit || _win,
+                child: Column560(
+                  max: 760,
+                  child: _win
+                      ? WinView(
+                          title: t('أكملت يومك يا ${s.name}', 'You finished your day'),
+                          sub: t(s.bg('ما شاء الله، أنجزت كل ما خططت له', 'ما شاء الله، أنجزت كل ما خططت له'), 'You did everything you planned'),
+                          lines: ['ما شاء الله', s.bg('أنت بطل', 'أنت بطلة')],
+                          button: t('الحمد لله', 'Alhamdulillah'),
+                          buttonPicture: 'r/ui-check',
+                          onTap: () => Navigator.pop(context),
+                        )
+                      : _week
+                      ? _weekView(app)
+                      : p == null && !_edit
+                      ? _choose(app)
+                      : _day(app, p ?? List.filled(6, const <String>[])),
+                ),
+              ),
+            ),
           ),
-        ),
+          if (!_edit && !_win)
+            DockBar(
+              at: _week ? 1 : 0,
+              onGo: (i) => switch (i) {
+                0 || 1 => setState(() => _week = i == 1),
+                2 => Navigator.push(context, rise<void>(const GoalsScreen())),
+                _ => Navigator.push(context, rise<void>(const AdhkarScreen())),
+              },
+              items: [
+                ('r/rt-wake', t('يومي', 'My day')),
+                ('n/ic-habits', t('أسبوعي', 'My week')),
+                ('r/tf-goal', t('هدفي', 'My goal')),
+                ('r/rt-adhkar', t('أذكاري', 'Adhkar')),
+              ],
+            ),
+        ],
       ),
     );
   }
@@ -242,21 +266,6 @@ class _DayScreenState extends State<DayScreen> {
         TopBar(
           title: _edit ? t('ماذا أفعل وقت ${daySlots[_slot].$1}؟', '${daySlots[_slot].$2}: what will I do?') : t('يومي', 'My day'),
           onBack: _edit ? () => setState(() => _edit = false) : null,
-          end: _edit
-              ? null
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    RoundPic(
-                      picture: 'r/tf-goal',
-                      size: short ? 48 : 56,
-                      label: t('هدفي', 'My goal'),
-                      onTap: () => Navigator.push(context, rise<void>(const GoalsScreen())),
-                    ),
-                    const SizedBox(width: 8),
-                    RoundPic(picture: 'r/ui-medal', size: short ? 48 : 56, label: t('أسبوعي', 'My week'), onTap: () => setState(() => _week = true)),
-                  ],
-                ),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -303,7 +312,7 @@ class _DayScreenState extends State<DayScreen> {
                         ),
                         SizedBox(
                           height: 24,
-                          child: FitText(t(daySlots[i].$1, daySlots[i].$2), lines: 1, max: 15, min: 9, style: (z) => disp(z, w: FontWeight.w600, h: 1.3)),
+                          child: FitText(t(daySlots[i].$1, daySlots[i].$2), lines: 1, max: 15, min: 9, style: (z) => white(z, w: FontWeight.w600, h: 1.3)),
                         ),
                       ],
                     ),
@@ -426,12 +435,7 @@ class _DayScreenState extends State<DayScreen> {
               children: [
                 Floaty(child: Image.asset(img('r/ed-gift'), width: 120, height: 120)),
                 Text(t('وصلت إلى هدف الأسبوع يا ${s.name}', 'You reached the weekly goal, ${s.name}'), textAlign: TextAlign.center, style: white(24)),
-                if (s.reward != null)
-                  Text(
-                    t('مكافأتك: ${s.reward}', 'Your reward: ${s.reward}'),
-                    textAlign: TextAlign.center,
-                    style: white(20),
-                  ),
+                if (s.reward != null) Text(t('مكافأتك: ${s.reward}', 'Your reward: ${s.reward}'), textAlign: TextAlign.center, style: white(20)),
                 const SizedBox(height: 12),
                 BigButton(text: t('الحمد لله', 'Alhamdulillah'), height: 60, onTap: () => Navigator.pop(c)),
               ],

@@ -168,6 +168,7 @@ class _HadithScreenState extends State<HadithScreen> {
     final app = App.of(context), t = app.t;
     return Scaffold(
       body: Sky(
+        place: 'sc-space',
         child: Stack(
           children: [
             SafeArea(
@@ -226,17 +227,10 @@ class _HadithScreenState extends State<HadithScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: strong ? mushaf : Colors.white,
+        color: strong ? paper : Colors.white,
         borderRadius: BorderRadius.circular(26),
-        border: Border.all(
-          color: _part == part
-              ? app.world.acc
-              : strong
-              ? mushafEdge
-              : Colors.white,
-          width: 4,
-        ),
-        boxShadow: [BoxShadow(color: ink.withValues(alpha: .09), blurRadius: 14, offset: const Offset(0, 5))],
+        border: Border.all(color: _part == part ? sun : (strong ? const Color(0xFFFFC85C) : goldLine), width: 4),
+        boxShadow: const [BoxShadow(color: Color(0xFFA4543D), offset: Offset(0, 5))],
       ),
       child: strong
           ? FitText(x, dir: TextDirection.rtl, max: max, min: simple.isEmpty ? 15 : 12, style: (s) => disp(s, h: 1.6))
@@ -262,17 +256,35 @@ class _HadithScreenState extends State<HadithScreen> {
         TopBar(
           title: _h.title,
           end: RoundPic(
-            picture: 'n/ic-hadith',
+            picture: 'r/ui-scroll',
             size: short ? 48 : 56,
             label: t('كل الأحاديث', 'All hadiths'),
             onTap: () => Navigator.pushReplacement(context, rise<void>(const HadithsScreen())),
           ),
         ),
         Expanded(
-          flex: simple.isEmpty ? (short && _h.i == 7 ? 6 : 10) : 8,
+          flex: simple.isEmpty ? (short && _h.i == 7 ? 6 : 10) : (short ? 7 : 8),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Center(child: Framed(_h.picture, ratio: 800 / 520)),
+            child: Center(
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Framed(_h.picture, ratio: 800 / 520),
+                  if (_h.voice != null || _h.meaningVoice != null)
+                    PositionedDirectional(
+                      bottom: 6,
+                      end: 10,
+                      child: RoundPic(
+                        picture: _part == 0 ? 'r/ui-ear' : 'r/ui-pause',
+                        size: short ? 50 : 64,
+                        label: _part == 0 ? t('أسمعه مرة أخرى', 'Hear it again') : t('توقف', 'Pause'),
+                        onTap: _part == 0 ? _read : _quiet,
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
         if (_h.text.isNotEmpty)
@@ -297,24 +309,9 @@ class _HadithScreenState extends State<HadithScreen> {
         ),
         Padding(
           padding: EdgeInsets.fromLTRB(12, 12, 12, short ? 8 : 16),
-          child: Row(
-            children: [
-              if (_h.voice != null || _h.meaningVoice != null) ...[
-                RoundPic(
-                  picture: _part == 0 ? 'r/ui-ear' : 'r/ui-pause',
-                  size: short ? 60 : 74,
-                  label: _part == 0 ? t('أسمعه مرة أخرى', 'Hear it again') : t('توقف', 'Pause'),
-                  onTap: _part == 0 ? _read : _quiet,
-                ),
-                const SizedBox(width: 12),
-              ],
-              Expanded(
-                child: Pulse(
-                  on: _heard,
-                  child: BigButton(text: t('فهمت', 'I got it'), picture: 'r/ui-check', height: short ? 62 : 78, onTap: _ask),
-                ),
-              ),
-            ],
+          child: Pulse(
+            on: _heard,
+            child: BigButton(text: t('فهمت', 'I got it'), picture: 'r/ui-check', height: short ? 58 : 80, onTap: _ask),
           ),
         ),
       ],
@@ -392,6 +389,7 @@ class HadithsScreen extends StatelessWidget {
     final app = App.of(context), s = app.store, all = app.content.hadithsIn(s.isAr);
     return Scaffold(
       body: Sky(
+        place: 'sc-space',
         child: SafeArea(
           child: Column560(
             max: 900,

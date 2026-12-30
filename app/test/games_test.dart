@@ -144,6 +144,8 @@ void main() {
     }
 
     await settle();
+    await t.tap(find.bySemanticsLabel('أتعلم'));
+    await settle();
     await t.tap(find.bySemanticsLabel('كرة القدم'));
     await settle();
     await t.tap(find.bySemanticsLabel('الأرقام'));

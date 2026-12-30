@@ -43,7 +43,11 @@ class ScenesList extends StatelessWidget {
                           child: FittedBox(
                             fit: BoxFit.cover,
                             alignment: const Alignment(0, .5),
-                            child: SizedBox(width: 320, height: 400, child: SceneView(scene: s, stickers: app.store.scene(s.id))),
+                            child: SizedBox(
+                              width: 320,
+                              height: 400,
+                              child: SceneView(scene: s, stickers: app.store.scene(s.id)),
+                            ),
                           ),
                         ),
                       ),
@@ -94,7 +98,10 @@ class SceneView extends StatelessWidget {
 
   /// The children are drawn standing (2 to 3); everything else is about as wide as it is tall.
   static double _tall(Stuck e) => e.size * (e.picture.startsWith('ch-') ? 1.5 : 1);
-  static Widget _pic(Stuck e) => Transform.flip(flipX: e.turned, child: Image.asset(stickerImg(e.picture), fit: BoxFit.contain, gaplessPlayback: true));
+  static Widget _pic(Stuck e) => Transform.flip(
+    flipX: e.turned,
+    child: Image.asset(stickerImg(e.picture), fit: BoxFit.contain, gaplessPlayback: true),
+  );
 }
 
 /// The finished scene as one picture, 1080 by 1350.
@@ -212,6 +219,7 @@ class _SceneState extends State<SceneScreen> {
     final app = App.of(context), t = app.t, short = isShort(context), s = widget.scene;
     return Scaffold(
       body: Sky(
+        place: 'sc-farm',
         child: SafeArea(
           child: Column560(
             max: 760,
@@ -239,14 +247,21 @@ class _SceneState extends State<SceneScreen> {
                           Expanded(
                             child: Padding(
                               padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
-                              child: Center(child: AspectRatio(aspectRatio: StickerScene.ratio, child: _scene(app))),
+                              child: Center(
+                                child: AspectRatio(aspectRatio: StickerScene.ratio, child: _scene(app)),
+                              ),
                             ),
                           ),
                           SizedBox(height: tools, child: _tools(app)),
                           const SizedBox(height: 6),
                           SizedBox(
                             height: cell * rows,
-                            child: _Tray(pictures: s.pictures, rows: rows, onTap: (k) => _put(k, Offset(30 + _random.nextDouble() * 40, 45 + _random.nextDouble() * 30)), board: _board),
+                            child: _Tray(
+                              pictures: s.pictures,
+                              rows: rows,
+                              onTap: (k) => _put(k, Offset(30 + _random.nextDouble() * 40, 45 + _random.nextDouble() * 30)),
+                              board: _board,
+                            ),
                           ),
                           Padding(
                             padding: EdgeInsets.fromLTRB(12, 6, 12, short ? 6 : 12),
@@ -376,8 +391,14 @@ class _SceneState extends State<SceneScreen> {
                       decoration: BoxDecoration(color: on ? app.world.acc : Colors.white, borderRadius: BorderRadius.circular(18)),
                       child: Column(
                         children: [
-                          Expanded(flex: 3, child: FittedBox(child: Icon(icon, color: ink))),
-                          Expanded(flex: 2, child: FitText(name, lines: 1, max: 17, min: 9, style: (z) => disp(z, w: FontWeight.w600, h: 1.1))),
+                          Expanded(
+                            flex: 3,
+                            child: FittedBox(child: Icon(icon, color: ink)),
+                          ),
+                          Expanded(
+                            flex: 2,
+                            child: FitText(name, lines: 1, max: 17, min: 9, style: (z) => disp(z, w: FontWeight.w600, h: 1.1)),
+                          ),
                           const SizedBox(height: 3),
                         ],
                       ),
@@ -428,7 +449,9 @@ class _Tray extends StatelessWidget {
           z = sizeOn(board, app, k);
           return Offset(z.width / 2, z.height / 2 + _SceneState._lift);
         },
-        feedback: Builder(builder: (_) => Image.asset(stickerImg(k), width: z.width, height: z.height)),
+        feedback: Builder(
+          builder: (_) => Image.asset(stickerImg(k), width: z.width, height: z.height),
+        ),
         childWhenDragging: Opacity(opacity: .4, child: cell),
         child: Press(label: app.t('ملصق جديد ${app.store.num(i + 1)}', 'New sticker ${i + 1}'), onTap: () => onTap(k), child: cell),
       );
