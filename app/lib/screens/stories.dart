@@ -190,6 +190,21 @@ class _BookScreenState extends State<BookScreen> {
     );
   }
 
+  /// The phrase that is being read has a light behind it. Its time is told from its length.
+  static List<InlineSpan> _lit(String x, double at) {
+    final parts = RegExp(r'[^،,.؟?!؛:]+[،,.؟?!؛:\s"»]*').allMatches(x).map((m) => m[0]!).toList();
+    if (parts.join() != x) return [TextSpan(text: x)];
+    var end = 0;
+    final now = parts.indexWhere((p) => (end += p.length) >= at * x.length);
+    return [
+      for (final (i, p) in parts.indexed)
+        TextSpan(
+          text: p,
+          style: i == now ? const TextStyle(backgroundColor: Color(0xFFFFE39A)) : null,
+        ),
+    ];
+  }
+
   Widget _page(App app) {
     final t = app.t, short = isShort(context), last = _p == _n - 1;
     return Column(
@@ -260,7 +275,15 @@ class _BookScreenState extends State<BookScreen> {
                         ),
                         child: Column(
                           children: [
-                            Expanded(child: FitText(_s?.page(_p, _girl) ?? _c!.pages[_p], max: 27, style: (z) => txt(z, h: 1.65))),
+                            Expanded(
+                              child: ValueListenableBuilder(
+                                valueListenable: app.sound.progress,
+                                builder: (_, at, _) {
+                                  final x = _s?.page(_p, _girl) ?? _c!.pages[_p];
+                                  return FitText(x, max: 27, style: (z) => txt(z, h: 1.65), spans: _on ? _lit(x, at) : null);
+                                },
+                              ),
+                            ),
                             if (last && _c != null)
                               Text(
                                 '${t('المصدر', 'Source')}: ${_c.source}',

@@ -8,6 +8,7 @@ import '../core/theme.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
 import '../widgets/quran.dart';
+import 'lesson.dart';
 import 'surah.dart';
 
 /// All surahs with their pictures: a touch opens what the surah is about.
@@ -53,7 +54,10 @@ class MeaningsScreen extends StatelessWidget {
 
 /// What a surah is about, then its hard words in small pages. A touch on a word opens its meaning.
 class MeaningScreen extends StatefulWidget {
-  const MeaningScreen({super.key, required this.surah});
+  const MeaningScreen({super.key, required this.surah, this.inLesson = false});
+
+  /// Opened from the lesson of this surah: the last button goes back to it.
+  final bool inLesson;
   final Surah surah;
   @override
   State<MeaningScreen> createState() => _MeaningScreenState();
@@ -123,23 +127,23 @@ class _MeaningScreenState extends State<MeaningScreen> {
                       children: [_first(app, s), for (var p = 0; p < pages - 1; p++) _words(app, s, p * per, per)],
                     ),
                   ),
-                  if (last)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                      child: BigButton(text: t('فهمت', 'I got it'), picture: 'r/ui-check', height: short ? 56 : 72, onTap: () => Navigator.pop(context)),
-                    ),
+                  Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Dots(pages, _at)),
                   Padding(
-                    padding: EdgeInsets.fromLTRB(16, 6, 16, short ? 8 : 16),
+                    padding: EdgeInsets.fromLTRB(14, 2, 14, short ? 8 : 16),
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                      spacing: 10,
                       children: [
-                        Arrow(next: false, size: short ? 52 : 68, onTap: _at > 0 ? () => _go(-1) : null),
-                        const SizedBox(width: 20),
-                        Dots(pages, _at),
-                        const SizedBox(width: 20),
-                        Pulse(
-                          on: _at == 0,
-                          child: Arrow(next: true, size: short ? 52 : 68, onTap: last ? null : () => _go(1)),
+                        if (_at > 0) Arrow(next: false, size: short ? 50 : 60, onTap: () => _go(-1)),
+                        Expanded(
+                          child: last
+                              ? BigButton(
+                                  text: t('هيا نحفظ السورة', 'Let\'s memorize it'),
+                                  picture: 'n/ic-quran',
+                                  height: short ? 56 : 74,
+                                  onTap: () =>
+                                      widget.inLesson ? Navigator.pop(context) : Navigator.pushReplacement(context, rise<void>(LessonScreen(surah: s))),
+                                )
+                              : BigButton(text: _at == 0 ? t('معاني الكلمات', 'The words') : t('التالي', 'Next'), height: short ? 56 : 74, onTap: () => _go(1)),
                         ),
                       ],
                     ),

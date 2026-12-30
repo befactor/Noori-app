@@ -123,38 +123,7 @@ class _SelfScreenState extends State<SelfScreen> {
 
   List<Widget> _question(App app, bool short) {
     final t = app.t, s = app.store, i = _ask[_at], n = s.num(i + 1);
-    Widget big(String pic, String text, Color color, VoidCallback f) => Expanded(
-      child: Press(
-        label: text,
-        onTap: f,
-        child: Container(
-          height: short ? 92 : 124,
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: Colors.white, width: 4),
-            boxShadow: [BoxShadow(color: ink.withValues(alpha: .13), blurRadius: 12, offset: const Offset(0, 5))],
-          ),
-          child: Column(
-            children: [
-              Expanded(flex: 5, child: Image.asset(img(pic))),
-              Expanded(flex: 4, child: FitText(text, lines: 2, max: 22, min: 11, style: (z) => disp(z, h: 1.2))),
-            ],
-          ),
-        ),
-      ),
-    );
     return [
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: TeacherSays(
-          size: short ? 58 : 88,
-          pose: 'listen',
-          text: _open ? t('هل قلتها مثلها؟', 'Did you say it like this?') : t(s.bg('قل الآية $n من حفظك', 'قولي الآية $n من حفظك'), 'Say ayah $n from memory'),
-          onTap: () {},
-        ),
-      ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: ClipRRect(
@@ -218,18 +187,33 @@ class _SelfScreenState extends State<SelfScreen> {
         ),
       ),
       Padding(
-        padding: EdgeInsets.fromLTRB(12, 0, 12, short ? 12 : 20),
-        child: Row(
-          spacing: 10,
-          children: _open
-              ? [
-                  big('r/ui-check', t('قلتها صحيحة', 'I was right'), const Color(0xFFD9F6EA), () => _judge(true)),
-                  big('r/ui-repeat', t('أعيدها', 'Once more'), const Color(0xFFFFEFC2), () => _judge(false)),
-                ]
-              : [
-                  big('r/ui-check', t('قلتها، أرني الآية', 'I said it, show me'), const Color(0xFFD9F6EA), _show),
-                  big('r/ui-bulb', t('ساعدني بكلمة', 'Give me a word'), const Color(0xFFFFEFC2), _help),
-                ],
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: TeacherSays(
+          size: short ? 70 : 128,
+          pose: 'listen',
+          text: _open ? t('هل قلتها مثلها؟', 'Did you say it like this?') : t(s.bg('قل الآية $n من حفظك', 'قولي الآية $n من حفظك'), 'Say ayah $n from memory'),
+          onTap: () {},
+        ),
+      ),
+      Padding(
+        padding: EdgeInsets.fromLTRB(14, 4, 14, short ? 8 : 16),
+        child: Column(
+          spacing: short ? 8 : 12,
+          children: [
+            BigButton(
+              text: _open ? t('قلتها صحيحة', 'I was right') : t('قلتها، أرني الآية', 'I said it, show me'),
+              picture: 'r/ui-check',
+              height: short ? 54 : 72,
+              onTap: _open ? () => _judge(true) : _show,
+            ),
+            ActionTile(
+              picture: _open ? 'r/ui-repeat' : 'r/ui-bulb',
+              text: _open ? t('أعيدها', 'Once more') : t('ساعدني بكلمة', 'Give me a word'),
+              wide: true,
+              height: short ? 44 : 54,
+              onTap: _open ? () => _judge(false) : _help,
+            ),
+          ],
         ),
       ),
     ];

@@ -9,7 +9,6 @@ import 'package:rabee/core/sound.dart';
 import 'package:rabee/core/store.dart';
 import 'package:rabee/main.dart';
 import 'package:rabee/screens/games.dart';
-import 'package:rabee/screens/levels.dart';
 import 'package:rabee/screens/play.dart';
 import 'package:rabee/screens/salah.dart';
 import 'package:rabee/widgets/doll.dart';
@@ -286,7 +285,7 @@ void main() {
       await touch(t, 'غرفتي');
       expect(find.byType(RoomScreen), findsOneWidget);
       // the same morning for both, each with their own figure and clothes
-      expect([for (final x in t.widgetList<Press>(find.byType(Press))) x.label].where(morning.contains), morning);
+      expect({for (final x in t.widgetList<Press>(find.byType(Press))) x.label}.where(morning.contains), morning);
       Room(s).mark('bwake');
       await open(t, RoomScreen(key: UniqueKey(), time: 0), store: s);
       expect(t.widget<Doll>(find.byType(Doll)).boy, !girl);
@@ -697,7 +696,7 @@ void main() {
     await close(t);
     await open(t, SalahScreen(key: UniqueKey()));
     await touch(t, names[1]);
-    expect(find.byType(LevelMap), findsOneWidget);
+    expect(find.byType(WuduScreen), findsOneWidget);
     await close(t);
   });
 

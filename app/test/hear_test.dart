@@ -143,7 +143,7 @@ void main() {
     await open(t, s, const DayScreen(slot: 1));
     final offer = find.text('هيا نقول أذكار بعد الصلاة');
     Future<void> tick(String what) async {
-      await t.tap(find.text(what));
+      await t.tap(find.text(what).last);
       await t.pump();
       await t.pump(const Duration(milliseconds: 700));
       await t.pump(const Duration(milliseconds: 700));

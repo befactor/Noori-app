@@ -217,9 +217,11 @@ void main() {
           await open(t, size, s, SelfScreen(surah: content.surah(108), from: 0, to: 2));
           fits(t);
           expect(s.stars(108), 2);
+          await picture(t, n('09-self'));
           for (var i = 0; i < 3; i++) {
             await t.tap(find.text(lang == 'ar' ? 'قلتها، أرني الآية' : 'I said it, show me'));
             await t.pump(const Duration(milliseconds: 400));
+            if (i == 0) await picture(t, n('09-self-open'));
             await t.tap(find.text(lang == 'ar' ? 'قلتها صحيحة' : 'I was right'));
             await t.pump(const Duration(milliseconds: 400));
           }
@@ -738,9 +740,9 @@ void main() {
             fits(t);
             await picture(t, n('61-meaning-$id'));
             for (var k = 0; k < 9; k++) {
-              final next = t.widgetList<Arrow>(find.byType(Arrow)).last.onTap;
-              if (next == null) break;
-              next();
+              final next = find.text(lang == 'ar' ? (k == 0 ? 'معاني الكلمات' : 'التالي') : (k == 0 ? 'The words' : 'Next'));
+              if (next.evaluate().isEmpty) break;
+              await t.tap(next);
               await t.pump();
               await t.pump(const Duration(seconds: 1));
               for (final w
@@ -756,7 +758,7 @@ void main() {
               fits(t);
               if (k == 0) await picture(t, n('62-words-$id'));
             }
-            expect(find.text(lang == 'ar' ? 'فهمت' : 'I got it'), findsOneWidget);
+            expect(find.text(lang == 'ar' ? 'هيا نحفظ السورة' : 'Let\'s memorize it'), findsOneWidget);
             expect(s.meaningRead(id), true);
           }
           await close(t);
@@ -811,7 +813,7 @@ void main() {
               ],
             DayScreen(key: UniqueKey(), slot: 1),
           );
-          await t.tap(find.text(lang == 'ar' ? 'أصلي الفجر' : 'Pray Fajr'));
+          await t.tap(find.text(lang == 'ar' ? 'أصلي الفجر' : 'Pray Fajr').last);
           await t.pump();
           await t.pump(const Duration(milliseconds: 700));
           await t.pump(const Duration(milliseconds: 700));

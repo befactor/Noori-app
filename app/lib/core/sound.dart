@@ -125,6 +125,7 @@ class DeviceSound implements Sound {
   @override
   Future<bool> voice(String asset, {double? from, double? to}) async {
     final my = ++_turn;
+    _progress.value = 0;
     try {
       Duration at(double s) => Duration(milliseconds: (s * 1000).round());
       final whole = AudioSource.asset(asset), part = from != null && to != null;

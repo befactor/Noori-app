@@ -195,10 +195,7 @@ class _ReciteScreenState extends State<ReciteScreen> {
                     children: [
                       TopBar(title: t('سورة ${widget.surah.ar}', 'Surah ${widget.surah.en}')),
                       PartChips(surah: widget.surah, ay: widget.ay ?? PartChips.here(app, widget.surah), from: _from, to: _to - 1, onPick: _part),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
-                        child: TeacherSays(size: short ? 62 : 92, pose: pose, text: says, onTap: () {}),
-                      ),
+                      const SizedBox(height: 8),
                       Expanded(
                         child: Container(
                           width: double.infinity,
@@ -211,6 +208,10 @@ class _ReciteScreenState extends State<ReciteScreen> {
                           ),
                           child: LayoutBuilder(builder: (_, box) => _text(app, box)),
                         ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+                        child: TeacherSays(size: short ? 62 : 92, pose: pose, text: says, onTap: () {}),
                       ),
                       SizedBox(
                         height: short ? 116 : 158,
@@ -369,7 +370,7 @@ class _ReciteScreenState extends State<ReciteScreen> {
         children: [
           on ? Floaty(amount: 0, tilt: 0, scale: .1, period: const Duration(milliseconds: 1100), child: ball) : Opacity(opacity: busy ? .6 : 1, child: ball),
           const SizedBox(height: 4),
-          Text(text, style: disp(19, h: 1.25)),
+          Text(text, style: white(19, h: 1.25)),
         ],
       ),
     );

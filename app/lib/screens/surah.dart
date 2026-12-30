@@ -19,7 +19,7 @@ Future<bool> showSurah(BuildContext context, Surah q, {bool words = true}) async
   final go = await showCard<bool>(context, (c) => _About(q, words: words));
   if (app.teacher.hears(aboutLine(q))) await app.sound.stop();
   if (go != true || !context.mounted) return false;
-  await Navigator.push(context, rise<void>(MeaningScreen(surah: q)));
+  await Navigator.push(context, rise<void>(MeaningScreen(surah: q, inLesson: true)));
   return true;
 }
 
