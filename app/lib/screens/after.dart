@@ -170,7 +170,14 @@ class _AfterState extends State<AfterScreen> {
       children: [
         TopBar(
           title: t('أذكار بعد الصلاة', 'Adhkar after the prayer'),
-          end: Image.asset(img('r/rt-pray'), width: short ? 48 : 56),
+          end: _heard
+              ? RoundPic(
+                  picture: _playing ? 'r/ui-pause' : 'r/ui-ear',
+                  size: short ? 48 : 56,
+                  label: _playing ? t('توقف', 'Pause') : t('استمع', 'Listen'),
+                  onTap: _playing ? _stop : _play,
+                )
+              : Image.asset(img('r/rt-pray'), width: short ? 48 : 56),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -202,18 +209,21 @@ class _AfterState extends State<AfterScreen> {
                 decoration: BoxDecoration(
                   color: mushaf,
                   borderRadius: BorderRadius.circular(34),
-                  border: Border.all(color: _playing ? app.world.acc : Colors.white, width: 5),
-                  boxShadow: [BoxShadow(color: ink.withValues(alpha: .12), blurRadius: 18, offset: const Offset(0, 8))],
+                  border: Border.all(color: _playing ? sun : goldLine, width: 3),
+                  boxShadow: const [
+                    BoxShadow(color: Color(0xffb9683e), offset: Offset(0, 4)),
+                    BoxShadow(color: Color(0x33301c54), blurRadius: 18, offset: Offset(0, 9)),
+                  ],
                 ),
                 child: Column(
                   children: [
                     if (title != null) Text(t(title, d.en), style: disp(short ? 17 : 21, h: 1.3)),
                     Expanded(
-                      flex: many ? 2 : 6,
+                      flex: many ? 3 : 7,
                       child: FitText(
                         d.text,
                         dir: TextDirection.rtl,
-                        max: 44,
+                        max: 52,
                         style: (z) => d.verse ? ayah(z) : disp(z, w: FontWeight.w600, h: 1.7),
                       ),
                     ),
@@ -236,7 +246,7 @@ class _AfterState extends State<AfterScreen> {
                                   Text(s.num(n), style: disp(short ? 40 : 58, h: 1.1)),
                                   Text(
                                     t('من ${s.num(d.times)}', 'of ${s.num(d.times)}'),
-                                    style: disp(short ? 15 : 19, color: mute, w: FontWeight.w600, h: 1.2),
+                                    style: disp(short ? 15 : 19, color: ink, w: FontWeight.w600, h: 1.2),
                                   ),
                                 ],
                               ),
@@ -264,33 +274,28 @@ class _AfterState extends State<AfterScreen> {
             ),
           ),
         ),
-        if (!many)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: Pulse(
-              on: !_playing,
-              child: BigButton(
-                text: d.verse ? t('قرأتها', 'I read it') : t('قلتها', 'I said it'),
-                picture: 'r/ui-check',
-                height: short ? 58 : 78,
-                onTap: _said,
-              ),
-            ),
-          ),
         Padding(
-          padding: EdgeInsets.fromLTRB(12, 0, 12, short ? 8 : 14),
+          padding: EdgeInsets.fromLTRB(12, 6, 12, short ? 10 : 16),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              Arrow(next: false, size: short ? 52 : 62, onTap: _at > 0 ? () => _go(_at - 1) : null),
-              if (_heard)
-                RoundPic(
-                  picture: _playing ? 'r/ui-pause' : 'r/ui-ear',
-                  size: short ? 56 : 70,
-                  label: _playing ? t('توقف', 'Pause') : t('استمع', 'Listen'),
-                  onTap: _playing ? _stop : _play,
-                ),
-              Arrow(next: true, size: short ? 52 : 62, onTap: _at < _list.length - 1 ? () => _go(_at + 1) : null),
+              Arrow(next: false, size: short ? 48 : 58, onTap: _at > 0 ? () => _go(_at - 1) : null),
+              Expanded(
+                child: !many
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Pulse(
+                          on: !_playing,
+                          child: BigButton(
+                            text: d.verse ? t('قرأتها', 'I read it') : t('قلتها', 'I said it'),
+                            picture: 'r/ui-check',
+                            height: short ? 58 : 78,
+                            onTap: _said,
+                          ),
+                        ),
+                      )
+                    : Center(child: Image.asset(img('r/rt-pray'), height: short ? 46 : 56)),
+              ),
+              Arrow(next: true, size: short ? 48 : 58, onTap: _at < _list.length - 1 ? () => _go(_at + 1) : null),
             ],
           ),
         ),
@@ -307,6 +312,21 @@ class _Ring extends CustomPainter {
   @override
   void paint(Canvas canvas, Size z) {
     final b = n > 9 ? .074 : .13, r = min(z.width, z.height) / 2 / (1 + b) - 1, c = z.center(Offset.zero);
+    // The counter itself is the repeated action.
+    final button = Rect.fromCircle(center: c, radius: r * .86);
+    canvas.drawOval(button.shift(Offset(0, r * .055)), Paint()..color = const Color(0xffbc6932));
+    canvas.drawOval(
+      button,
+      Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xffffee99), sun]).createShader(button),
+    );
+    canvas.drawCircle(
+      c,
+      r * .84,
+      Paint()
+        ..color = const Color(0xfffff6bc)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3,
+    );
     canvas.drawCircle(
       c,
       r,
