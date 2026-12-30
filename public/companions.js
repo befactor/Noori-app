@@ -16,25 +16,27 @@ const CS=[
 let I=null,P=0;
 /* Sara reads the page that is open and goes on to the next one by itself, the same as the other stories (narPlay) */
 const CN={a:null,tok:0,on:false,auto:false},ctp=()=>window.SARA&&SARA.READY&&(S.lang==='ar'?SARA.CTP:SARA.CTPE)||{},cseg=()=>I!=null&&(ctp()[I]||[])[P]||null;
-function cnUi(){const b=document.querySelector('.nar.cs-n');if(!b)return;b.classList.toggle('talk',CN.on);b.querySelector('.btn').innerHTML=CN.on?'⏸ '+t('إيقاف','Pause'):'🎧 '+t('احكي لي القصة','Tell me the story')}
+function cnUi(){if(V.v==='home'&&V.sub==='sahaba')say4(CN.on)}
 function cnStop(){CN.tok++;CN.on=false;if(CN.a)try{CN.a.pause()}catch(e){}cnUi()}
 function cnPlay(f){cnStop();const sg=cseg();if(!sg||(S.mute&&!f))return;if(window.narStop)narStop();try{kidStop()}catch(e){}
   const my=CN.tok,i=I,k=P,src='st/c'+(S.lang==='ar'?'':'e')+i+'.mp3?v=1';if(!CN.a){CN.a=new Audio();CN.a.preload='auto'}const a=CN.a;CN.on=true;cnUi();
   const seek=()=>{try{if(my===CN.tok&&Math.abs(a.currentTime-sg[0])>.3)a.currentTime=sg[0]}catch(e){}};
-  const tick=()=>{if(my!==CN.tok)return;if(a.currentTime>=sg[1]||a.ended){a.pause();CN.on=false;cnUi();if(CN.auto&&k<CS[i][3].length-1)setTimeout(()=>{if(my!==CN.tok||I!==i||P!==k)return;P=k+1;sfx('flip');render();cnPlay(f)},900);return}requestAnimationFrame(tick)};
+  const tick=()=>{if(my!==CN.tok)return;if(a.currentTime>=sg[1]||a.ended){a.pause();CN.on=false;cnUi();if(CN.auto&&k<CS[i][3].length-1)setTimeout(()=>{if(my!==CN.tok||I!==i||P!==k)return;P=k+1;sfx('flip');render();cnPlay(f)},900);return}follow4((a.currentTime-sg[0])/(sg[1]-sg[0]));requestAnimationFrame(tick)};
   if(!a.src||a.src.indexOf(src)<0){a.src=src;a.addEventListener('loadedmetadata',seek,{once:true})}else seek();
   const p=a.play();if(p&&p.catch)p.catch(()=>{if(my===CN.tok){CN.on=false;cnUi()}});requestAnimationFrame(tick)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&CN.on)cnStop()});
 document.addEventListener('click',e=>{if(e.target.closest('#langBtn')){CN.auto=false;cnStop();if(window.narStop){NA.auto=false;narStop()}}},true);
-const pic=(i,k)=>{const n='cs-'+i+'_'+(k>1?1:0);return HAVE.has(n)?'<img class="cs-im" src="'+R+n+'.webp" alt="" draggable="false">':'<div class="cs-im no"><span>'+CS[i][0]+'</span></div>'};
-const list=()=>'<div class="row"><button class="btn ghost sm" data-a="sub" data-v="stories">'+t('القصص','Stories')+'</button><b style="flex:1">'+t('قصص الصحابة','Stories of the Companions')+'</b></div><div class="bkg">'+CS.map((x0,i)=>{const x=CSX(x0);return '<button class="bkc" data-a="csO" data-v="'+i+'">'+pic(i,0)+'<b>'+t(x[1],x[6])+'</b><span>'+x[2]+'</span>'+((S.cs||{})[i]?'<span class="jn ok">✓</span>':'')+'</button>'}).join('')+'</div>';
-const one=()=>{const x=CSX(CS[I]),n=x[3].length,last=P===n-1;return '<div class="row"><button class="btn ghost sm" data-a="csL">'+t('رجوع','Back')+'</button><b style="flex:1">'+t(x[1],x[6])+'</b></div><div class="card">'+pic(I,P)+'<div class="bkt"'+(S.lang==='ar'?' lang="ar" dir="rtl"':'')+'>'+x[3][P]+'</div>'+(cseg()?'<div class="nar cs-n"><span class="wv"><i></i><i></i><i></i><i></i></span><button class="btn" data-a="csN"></button><span class="wv"><i></i><i></i><i></i><i></i></span></div>':'')+(last?'<div class="bkl">⭐ '+x[4]+'</div><small class="src" style="text-align:center">'+t('المصدر: ','Source: ')+x[5]+'</small>':'')+'<div class="row">'+(P?'<button class="btn ghost sm" data-a="csP" data-v="'+(P-1)+'">'+t('السابق','Back')+'</button>':'<span style="width:74px"></span>')+'<span class="bkd">'+x[3].map((_,j)=>'<i class="'+(j===P?'on':'')+'"></i>').join('')+'</span>'+(last?'<button class="btn" data-a="csD">✨ '+t('انتهيت','Done')+'</button>':'<button class="btn" data-a="csP" data-v="'+(P+1)+'">'+t('التالي','Next')+'</button>')+'</div></div>'};
-act('csO',v=>{I=+v;P=0;CN.auto=true;render();scrollTo(0,0);cnPlay()});act('csN',()=>{if(CN.on){CN.auto=false;cnStop()}else{CN.auto=true;cnPlay(1)}});act('csL',()=>{I=null;render();scrollTo(0,0)});act('csP',v=>{P=+v;sfx('tap');render();scrollTo(0,0);if(CN.auto)cnPlay();else cnStop()});
+const pic=(i,k)=>R+'cs-'+i+'_'+(k>1?1:0)+'.webp';
+const list=()=>{const d=S.cs||{},u=CS.findIndex((_,i)=>!d[i]),i=u<0?new Date().getDate()%CS.length:u;return shelf4({tab:'sahaba',a:'csO',i,books:CS.map((x0,k)=>{const x=CSX(x0);return{img:pic(k,0),name:t(x[1],x[6]),sub:x[2],ok:d[k]}})})};
+const one=()=>{const x=CSX(CS[I]);return book4({bg:'br-street',name:t(x[1],x[6]),i:I,k:P,n:x[3].length,img:pic(I,P),text:x[3][P],lesson:x[4],src:x[5],hear:!!cseg(),say:'csN',pg:'csP',done:'csD',back:'csL',more:'bkMore'})};
+/* the light bulb: page before, from the start, all stories */
+act('bkMore',()=>{const c=V.sub==='sahaba',k=c?P:V.pg||0,g=c?'csP':'stPg';sheet4([k>0&&[g,k-1,'ui-back','الصفحة السابقة','Page before'],k>0&&[g,0,'ui-repeat','من الأول','From the start'],[c?'csL':'stBack','','n/ic-stories','كل القصص','All stories']])});
+act('stMore',()=>sheet4([['sub','stories','n/ic-stories','قصص ربيع','Rabee stories'],['sub','sahaba','br-street','قصص الصحابة','Stories of the Companions']],'<p class="mute">'+t('لكل قصة بطل له اسمه. تحكي سارة القصة وتقلب الصفحات وحدها.','Every story has its own hero. Sara tells it and turns the pages.')+'</p>'));
+act('csO',v=>{I=+v;P=0;CN.auto=true;render();scrollTo(0,0);cnPlay()});act('csN',()=>{if(CN.on){CN.auto=false;cnStop()}else{CN.auto=true;cnPlay(1)}});act('csL',()=>{closeModal();I=null;render();scrollTo(0,0)});act('csP',v=>{closeModal();P=+v;sfx('tap');render();scrollTo(0,0);if(CN.auto)cnPlay();else cnStop()});
 act('csD',()=>{S.cs=S.cs||{};S.cs[I]=1;save();I=null;sfx('win');render();scrollTo(0,0)});
 /* counted with the stories for screen time */
 const _so=secOf;secOf=function(){return V.v==='home'&&V.sub==='sahaba'?'stories':_so.apply(this,arguments)};
-const _r=render;render=function(){if(V.sub!=='sahaba')I=null;_r();const a=A();if(CN.a&&(I==null||V.v!=='home'||a&&a.querySelector('.up-c'))){CN.auto=false;if(CN.on)cnStop();else CN.tok++}if(!a||V.v!=='home')return;if(V.sub==='sahaba'){if($('app').querySelector('.up-c'))return;$('nav').hidden=true;a.innerHTML=I==null?list():one();cnUi();return}
-  if(V.sub==='stories'&&!a.querySelector('.cs-t')){const c=a.querySelector('.bkg');const k=c&&(c.closest('.card')||c);if(k)k.insertAdjacentHTML('beforebegin','<button class="card rm-g cs-t" data-a="sub" data-v="sahaba">'+(HAVE.has('cs-4_0')?'<img class="cs-th" src="'+R+'cs-4_0.webp" alt="">':'<span class="pc-e">🕌</span>')+'<span><b>'+t('قصص الصحابة','Stories of the Companions')+'</b><small>'+t('الشجاعة والقوة والأمانة','Courage, strength and honesty')+'</small></span></button>')}};
+const _r=render;render=function(){if(V.sub!=='sahaba')I=null;_r();const a=A();if(CN.a&&(I==null||V.v!=='home'||a&&a.querySelector('.up-c'))){CN.auto=false;if(CN.on)cnStop();else CN.tok++}if(!a||V.v!=='home')return;if(V.sub==='sahaba'){if($('app').querySelector('.up-c'))return;$('nav').hidden=true;a.innerHTML=I==null?list():one();cnUi();return}};
 window.COMP=CS;
 if($('splash').hidden)render();
 })();

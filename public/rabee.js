@@ -20,7 +20,7 @@ function adhCard(){const m=nowAk(),n=Math.min(ADN,adhCount()),end=!AK.k&&(!m||n>
     return wrap('<div class="won4">'+art4('tch-cheer')+'<b>'+t('أحسنت'+nm()+'! اكتملت أذكارك','Well done'+nm()+'! Your adhkar are complete')+'</b>'+(todayLog().lk===2?'<small>'+t('الألعاب مغلقة من الوالدين اليوم.','Your parents locked the games today.')+'</small>':'')+'</div>'+
       (m?'<button class="soft4" data-a="rbMore">'+t('أكمل بقية الأذكار','Say the rest')+'</button>':'')+gold4(...go))}
   const k=todayLog().adh[m[0]]||0,on=DH&&DH.id===m[0],hear=!!AF[m[0]],len=m[1].replace(/<[^>]+>/g,'').length;
-  return wrap('<div class="verse4"><div class="ink4"><div class="dhikr '+(len<45?'xl':len<130?'lg':'')+'" lang="ar" dir="rtl">'+m[1]+'</div></div></div>'+
+  return wrap('<div class="verse4"><div class="ink4 fit4"><div class="dhikr '+(len<45?'xl':len<130?'lg':'')+'" lang="ar" dir="rtl">'+m[1]+'</div></div></div>'+
     '<button class="sara4'+(hear&&!on&&!k?' call4':'')+'" '+(hear?'data-a="'+(on?'dhStop':'dhL')+'" data-v="'+m[0]+'"':'disabled')+'>'+art4(on?'tch-listen':'tch-point')+(hear?'<b>'+art4(on?'ui-pause':'ui-headphones')+(on?t('توقف','Stop'):t('استمع','Listen'))+'</b>':'<b>'+t('سبح معي','Say it with me')+'</b>')+'</button>'+
     '<button class="sunBtn" data-a="adh" data-v="'+m[0]+'">'+art4('ui-check')+'<span>'+t('قلتها','I said it')+(m[2]>7?'<small dir="ltr">'+num(Math.min(k,m[2]))+' / '+num(m[2])+'</small>':m[2]>1?'<span class="beads4">'+[...Array(m[2])].map((_,i)=>'<i class="'+(i<k?'lit':'')+'"></i>').join('')+'</span>':'')+'</span></button>')}
 act('rbAk',v=>{closeModal();dhStop();AK.k=v;render()});

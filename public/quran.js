@@ -259,7 +259,7 @@ function room(){
   const text=L.txt==='hide'?pic('ui-hide'):verses?verses.map((_,j)=>verse(s,j)).join(''):verse(s,i);
   const filled=L.finished?5:L.rep,beads=L.phase==='rep'||L.finished?'<span class="beads4" aria-label="'+num(filled)+'/5">'+[0,1,2,3,4].map(k=>'<i class="'+(filled>k?'lit':'')+'"></i>').join('')+'</span>':'';
   return '<section class="lesson4"><header><button data-a="safeHome" aria-label="'+t('الرئيسية','Home')+'">'+pic('ui-back')+'</button><b>'+esc(sName(s))+(full?'':' · '+num(i+1))+'</b><button data-a="qTray" aria-label="'+t('أدوات الدرس','Lesson tools')+'">'+pic('ui-bulb')+'</button></header>'+
-    '<div class="verse4"><div class="ink4">'+text+'</div></div>'+
+    '<div class="verse4"><div class="ink4'+(verses?'':' fit4" data-min="27')+'">'+text+'</div></div>'+
     '<button class="sara4" data-a="qHint" aria-label="'+t('المعلمة سارة','Teacher Sara')+'">'+pic('tch-'+(L.finished||L.phase==='done'?'cheer':L.turn==='c'?'listen':'point'))+
     '<b>'+(L.finished||L.phase==='done'?t('أحسنت','Well done'):L.failed?t('تعذر الصوت · اقرأ','Audio unavailable · Read'):L.turn==='c'?t('دورك الآن','Your turn'):L.paused?t('متابعة','Resume'):t('استمع','Listen'))+'</b></button>'+
     '<button class="sunBtn" data-a="'+action+'">'+pic(icon)+'<span>'+title+beads+'</span></button></section>'

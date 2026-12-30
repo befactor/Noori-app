@@ -620,3 +620,36 @@ html[data-th] body:has(.scene4) #top{display:none!important}
 .path5 button{border:0;background:none;padding:0;width:64px}.path5 button img{width:100%}
 @media(max-height:700px){.slot4{font-size:19px}.day4 .tray4{max-height:20svh}.do4>button:first-child{min-height:64px}.now4{padding:8px}}
 @media(prefers-reduced-motion:no-preference){.now4>:first-child{animation:pop4 .4s ease-out}@keyframes pop4{from{transform:scale(.7)}70%{transform:scale(1.06)}}.path5 .rdy{animation:call4 1.2s infinite}.now4.done img{animation:wave4 .5s}}
+/* ---- long texts: the teacher makes room ---- */
+.lesson4.dhikr4.long4{grid-template-rows:auto auto minmax(0,1fr) 96px auto}
+.long4 .sara4 b{top:0;display:flex;align-items:center;gap:8px;max-width:58%}
+/* ---- stories: shelf ---- */
+.lesson4.shelfs4{display:flex;flex-direction:column;padding-bottom:0;gap:clamp(8px,1.4svh,14px)}
+.shelfs4>.dock4{margin:0 -14px;flex:none}
+.shelfs4 .picks4 button{display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;min-height:54px}
+.cover4{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;border:5px solid #ffc458;border-radius:30px;background:#fff8e7;padding:6px 6px 8px;box-shadow:0 5px #b86b43,0 10px 22px #17123a88;color:#182550;overflow:hidden}
+.cover4>img{width:100%;min-height:0;height:clamp(120px,27svh,300px);object-fit:cover;object-position:50% 20%;border-radius:22px}
+.cover4 b{font:800 clamp(22px,6.4vw,30px)/1.45 var(--disp)}.cover4 small{font:600 16px/1.4 var(--disp);color:#00685c}
+#app .shelfs4 .sunBtn{flex:none;min-height:72px}
+.row4{flex:1 1 118px;min-height:112px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,minmax(104px,1fr));grid-auto-columns:128px;gap:8px;overflow-x:auto;overflow-y:hidden;margin:0 -14px;padding:0 14px 4px;scrollbar-width:none;scroll-snap-type:x proximity}
+.row4::-webkit-scrollbar{display:none}
+.row4 button{position:relative;min-height:0;display:flex;flex-direction:column;border:3px solid #fff;border-radius:20px;background:#fff8e7;padding:0 0 3px;overflow:hidden;color:#182550;font:800 15px/1.35 var(--disp);scroll-snap-align:start;box-shadow:0 3px #17123a88}
+.row4 button>img:first-child{flex:1;width:100%;min-height:0;object-fit:cover;border-radius:16px 16px 0 0}
+.row4 span{padding:2px 4px;font-size:14px;line-height:1.3;align-self:center;text-align:center}
+.row4 .ok4{position:absolute;top:4px;inset-inline-end:4px;width:30px;height:30px}
+/* ---- stories: open book ---- */
+.lesson4.book5{grid-template-rows:auto auto minmax(120px,1fr) auto auto}
+.pic5{position:relative}.pic5>img{display:block;width:100%;aspect-ratio:3/2;max-height:38svh;object-fit:cover;border:5px solid #fff8e7;border-radius:28px;box-shadow:0 6px 18px #17123a99}
+.pic5 .sav{position:absolute;bottom:-16px;inset-inline-start:14px;width:72px;height:72px;border-radius:50%;overflow:hidden;border:4px solid #ffc23d;background:#fff}.pic5 .sav svg{width:100%;height:100%;display:block}
+#say4{position:absolute;bottom:-14px;inset-inline-end:12px;display:flex;align-items:center;gap:6px;border:3px solid #ffda79;border-radius:30px;background:#fff8e7;color:#30276b;font:800 17px/1.3 var(--disp);padding:3px 14px 3px 6px;min-height:54px;box-shadow:0 4px #884139}
+[dir=rtl] #say4{padding:3px 6px 3px 14px}#say4 img{width:42px;height:42px}#say4.on{background:#ffe9a3}
+.book5 .verse4{padding:22px 12px 14px;border-radius:32px;margin-top:4px}
+.tx5{font-size:clamp(24px,7.4vw,34px);line-height:1.8;margin:auto 0}.tx5 p{margin:0}.bkt5 span{border-radius:10px;transition:background .15s}.bkt5 .now{background:#ffe07a;box-shadow:0 0 0 3px #ffe07a}
+.les5{color:#00685c;font-weight:800;padding-top:6px}.les5 img{width:1.4em;height:1.4em;vertical-align:-.35em}.tx5 small{font-size:13px;color:#5b5f7d}
+.dots5{display:flex;justify-content:center;gap:10px}.dots5 i{width:14px;height:14px;border-radius:50%;background:#ffffff66}.dots5 .was{background:#ffce44}.dots5 .on{background:#fff;outline:3px solid #ffce44}
+[dir=ltr] .book5 .sunBtn img[src*=ui-back]{transform:scaleX(-1)}
+.book5.long4{gap:6px}.book5.long4 .pic5>img{aspect-ratio:auto;height:25svh;object-position:50% 25%}.book5.long4 .verse4{padding:16px 10px 8px}
+#app .book5.long4 .sunBtn{min-height:66px}
+@media(max-height:620px){.dhikr4.long4 .sara4 img{width:40%}.lesson4.dhikr4.long4{grid-template-rows:auto auto minmax(0,1fr) 62px auto;gap:6px}#app .long4 .sunBtn{min-height:60px}.long4 .verse4{padding:14px 8px 8px}.book5.long4 .pic5>img{height:22svh}}
+.lesson4.long4:not(.scene4){grid-template-rows:auto minmax(0,1fr) 104px auto}
+@media(max-width:350px){.board4{padding:6px 2px}.wr4{grid-template-columns:54px repeat(7,minmax(0,1fr))}#app .wr4 button{min-width:0!important;width:100%;overflow:hidden}.wr4 i{box-sizing:border-box;max-width:27px}.wh4 b{font-size:10px!important;letter-spacing:-.2px}.wr4 span b{font-size:11px}}
