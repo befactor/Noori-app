@@ -20,7 +20,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}:focus-visible{outline:3px solid var(--light);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="noori.css?v=courua"><link rel="stylesheet" href="rabee.css?v=courua"><link rel="stylesheet" href="rabee-look.css?v=courua"><link rel="stylesheet" href="room3.css?v=courua"><link rel="stylesheet" href="rabee2.css?v=courua"><link rel="stylesheet" href="more.css?v=courua"><link rel="stylesheet" href="quran.css?v=courua"><link rel="stylesheet" href="stickers.css?v=courua"></head>
+<link rel="stylesheet" href="noori.css?v=couruf"><link rel="stylesheet" href="rabee.css?v=couruf"><link rel="stylesheet" href="rabee-look.css?v=couruf"><link rel="stylesheet" href="room3.css?v=couruf"><link rel="stylesheet" href="rabee2.css?v=couruf"><link rel="stylesheet" href="more.css?v=couruf"><link rel="stylesheet" href="quran.css?v=couruf"><link rel="stylesheet" href="stickers.css?v=couruf"></head>
 <body>
 
 <style>
@@ -734,7 +734,7 @@ function fit4(){document.querySelectorAll('#app .fit4').forEach(b=>{const s=b.cl
 new MutationObserver(fit4).observe(document.getElementById('app'),{childList:true});addEventListener('resize',fit4);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit4);
 /* the story shelf: the next story is ready behind one gold button, and every other cover opens with one tap */
 function shelf4(o){const f=o.books[o.i];
-  return scene4('scene4 shelfs4','br-room-nt',t('القصص','Stories'),'data-a="go" data-v="home"','stMore',
+  return scene4('scene4 shelfs4','br-room-nt',t('القصص','Stories'),'data-a="leave"','stMore',
     '<nav class="picks4 two">'+[['stories','n/ic-stories','قصص ربيع','Rabee stories'],['sahaba','br-street','قصص الصحابة','Companions']].map(x=>'<button data-a="sub" data-v="'+x[0]+'"'+(x[0]===o.tab?' aria-current="true"':'')+'>'+art4(x[1])+t(x[2],x[3])+'</button>').join('')+'</nav>'+
     '<button class="cover4" data-a="'+o.a+'" data-v="'+o.i+'"><img src="'+f.img+'" alt=""><b>'+f.name+'</b><small>'+f.sub+'</small></button>'+
     gold4('data-a="'+o.a+'" data-v="'+o.i+'"','ui-headphones',t('احكي لي القصة','Tell me the story'))+
@@ -1617,6 +1617,6 @@ if($('splash')&&$('splash').hidden)render();
 window.addEventListener('pagehide',save);
 render();
 </script>
-<script src="additions.js?v=courua"></script><script src="draw.js?v=courua"></script><script src="noori.js?v=courua"></script><script src="games2.js?v=courua"></script><script src="joy.js?v=courua"></script><script src="rabee.js?v=courua"></script><script src="have.js?v=courua"></script><script src="rabee2.js?v=courua"></script><script src="ramadan.js?v=courua"></script><script src="room.js?v=courua"></script><script src="day.js?v=courua"></script><script src="play.js?v=courua"></script><script src="boy.js?v=courua"></script><script src="sheets.js?v=courua"></script><script src="en.js?v=courua"></script><script src="voice.js?v=courua"></script><script src="tafsir.js?v=courua"></script><script src="prayer.js?v=courua"></script><script src="companions.js?v=courua"></script>
-<script src="uipics.js?v=courua"></script><script src="sara.js?v=courua"></script><script src="more.js?v=courua"></script><script src="quran.js?v=courua"></script><script src="stickers.js?v=courua"></script><script src="parents.js?v=courua"></script><script src="small.js?v=courua"></script></body>
+<script src="additions.js?v=couruf"></script><script src="draw.js?v=couruf"></script><script src="noori.js?v=couruf"></script><script src="games2.js?v=couruf"></script><script src="joy.js?v=couruf"></script><script src="rabee.js?v=couruf"></script><script src="have.js?v=couruf"></script><script src="rabee2.js?v=couruf"></script><script src="ramadan.js?v=couruf"></script><script src="room.js?v=couruf"></script><script src="day.js?v=couruf"></script><script src="play.js?v=couruf"></script><script src="boy.js?v=couruf"></script><script src="sheets.js?v=couruf"></script><script src="en.js?v=couruf"></script><script src="voice.js?v=couruf"></script><script src="tafsir.js?v=couruf"></script><script src="prayer.js?v=couruf"></script><script src="companions.js?v=couruf"></script>
+<script src="uipics.js?v=couruf"></script><script src="sara.js?v=couruf"></script><script src="more.js?v=couruf"></script><script src="quran.js?v=couruf"></script><script src="stickers.js?v=couruf"></script><script src="parents.js?v=couruf"></script><script src="small.js?v=couruf"></script></body>
 </html>

@@ -4,7 +4,7 @@ The owner, 30 December: **only the look changes; none of the earlier notes may b
 
 **Checked 30 December, 16:00, branch `ui-redesign`, before round two.** `[x]` = pressed or read in the new build. `[~]` = the entry is there and opens, its full run was not repeated today. How: every action a tap could reach in the old build was collected and compared with the new one (nothing is missing), then the rules below were run one by one.
 
-- Changed on purpose, waiting for the owner's word: leaving the stories shelf, the games shelf and the printables by the back button no longer asks for the parents' code. A lesson, the map, a hadith, an open game, drawing, adhkar and my day still ask.
+- Leaving the stories, the games or the printables asks for the parents' code as before, by the back button and by the bottom bar alike; with the code switched off it goes straight on. (pn.mjs)
 - The chosen world is seen on the child's screens again (scene behind each page).
 
 ## Opening, family, rules

@@ -858,3 +858,6 @@ html:is([data-th=space],[data-th=football],[data-th=garden],[data-th=beads]) .le
 .map6 .path4,.map6 #lampPath{flex:1 1 0!important;height:auto!important;max-height:none!important;min-height:0!important;margin:0!important;width:100%}
 #app .map6 .sunBtn{flex:none;margin:0;width:100%;min-height:76px}.st7{display:block;font:800 15px/1.4 var(--disp);color:#ffce44}
 #app .map6 .sunBtn small{display:block;font-size:.72em;line-height:1.3}#app .map6 .sunBtn{font-size:clamp(20px,5.8vw,27px)}
+#app .lv4{top:4px;inset-inline-end:4px;border-width:2px}@media(max-width:350px){#app .lv4{min-width:36px;min-height:28px;padding:0 4px;font-size:13px;gap:0}#app .lv4 img{width:16px;height:16px}}
+@media(max-width:350px){#app .top4{padding-inline:4px;gap:0}#app .top4 button{min-width:0;padding-inline:0;font-size:11.5px}#app .top4 button>span{zoom:.7}}
+@media(max-width:350px){html[dir=ltr] #app .top4 button{font-size:10.5px}}

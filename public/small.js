@@ -25,6 +25,9 @@ function dress(){const a=A(),k=kind();if(!a||!k||!$('splash').hidden||a.querySel
   if(k==='race'){p.querySelectorAll('.teach').forEach(e=>e.remove());const m=p.querySelector('.card .btn:not(.ghost):not(.sm),:scope>.row .btn:not(.ghost)');if(m)foot(gold(m))}
   if(k==='tafsir'){const m=p.querySelector(':scope>[data-a=lesson]');if(m)foot(gold(m,'rt-mem'))}
   const y=key();p.scrollTop=y===K0?Y:0;K0=y}
+/* leaving the games or the stories asks for the parents' code, by the back button and by the bar below alike */
+let PASS=0;document.addEventListener('click',e=>{const b=e.target.closest('.dock4:not(.days4) [data-a]');if(!b||PASS)return;const st=V.v==='home'&&(V.sub==='stories'||V.sub==='sahaba');if(!(V.v==='games'||st)||b.getAttribute('aria-current'))return;
+  e.stopImmediatePropagation();e.preventDefault();const q='.dock4 [data-a="'+b.dataset.a+'"][data-v="'+b.dataset.v+'"]';askPin(()=>{closeModal();const x=document.querySelector(q);PASS=1;try{x&&x.click()}finally{PASS=0}},b.textContent.trim())},true);
 /* the two maps: one gold button and a tall path; the lesser choices wait behind the light bulb */
 let MP=[];
 document.addEventListener('click',e=>{if(e.target.closest('#modal .kit4 :is([data-a=lesson],[data-a=mapT],[data-a=dwRace])'))setTimeout(()=>{if(document.querySelector('#modal .kit4'))closeModal()},0)},true);act('mpMore',()=>sheet4(MP));
