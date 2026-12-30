@@ -449,3 +449,5 @@ img.latch4{position:absolute;top:24%;inset-inline-end:3%;width:28px;height:28px;
 .places4 button:nth-child(3n){background:linear-gradient(#fff,#f8c3dd);box-shadow:0 5px #a14c83}
 .places4 button:last-child:nth-child(odd){grid-column:1/-1;display:flex;justify-content:center;border-radius:22px;gap:14px}
 .places4 img{height:clamp(65px,12svh,135px);max-width:100%;object-fit:contain}.places4 button:last-child img{height:52px}
+
+.avatar4>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.avatar4 button[data-k]{position:relative;border:2px solid #ddd0dc;border-radius:20px;background:white}.avatar4 button[aria-pressed=true]{border:3px solid #30276b;background:#ffedac}.avatar4 [aria-pressed=true]:after{content:'✓';position:absolute;top:0;inset-inline-start:0;border-radius:50%;background:#00685c;color:white;width:24px;line-height:24px}.avatar4 img{height:clamp(105px,19svh,200px);width:100%;object-fit:contain}
