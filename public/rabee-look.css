@@ -787,12 +787,14 @@ html[data-th] body #app.ing4s.in-room.ing4s{display:flex!important;flex-directio
 #app.ing4 .wu-all{flex:none;background:#fff8e7!important;color:#182550!important;border-radius:22px;min-height:58px}
 #app .steps5 button>.gr-th{width:80%!important;height:auto!important;aspect-ratio:1}
 .cap5{margin:0 0 -4px;text-align:center;color:#fff;font:700 16px/1.4 var(--disp);text-shadow:0 2px 4px #301c54}
-#app.ing4s>.sl-c.sh:has(.sh-v:not(.wu)){border:none!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:0 0 8px;gap:clamp(5px,1svh,10px)}
-#app.ing4s .sh:has(.sh-v:not(.wu)) .sh-t{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;color:#fff;text-shadow:0 2px 5px #341739}
+#app.ing4s>.sl-c.sh{border:none!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:0 0 8px;gap:clamp(5px,1svh,10px)}
+#app.ing4s .sh .sh-t{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;color:#fff;text-shadow:0 2px 5px #341739}
 #app.ing4s .sh-t small{color:#fff6ad;background:#34235d;border-radius:22px;padding:4px 12px}
-#app.ing4s .sh-v:not(.wu){background:radial-gradient(ellipse,#fffbd6aa,transparent 68%);min-height:124px}
+#app.ing4s .sh-v{background:radial-gradient(ellipse,#fffbd6aa,transparent 68%);min-height:124px}
+#app.ing4s .sh-v.wu{background:radial-gradient(ellipse closest-side,#e1ffff,#a5e6fa85 72%,transparent)}
+#app.ing4s .sh-v.wu img{filter:drop-shadow(0 5px 6px #25447755)}
 #app.ing4s .sh-v:not(.wu) img{object-position:bottom;filter:drop-shadow(0 5px 3px #411b2755)}
-#app.ing4s .sh:has(.sh-v:not(.wu)) .sl-d{border-radius:26px;background:#fff8e7;border:3px solid #ffc458;box-shadow:0 3px #b86735;padding:6px 12px;flex:none}
+#app.ing4s .sh .sl-d{border-radius:26px;background:#fff8e7;border:3px solid #ffc458;box-shadow:0 3px #b86735;padding:6px 12px;flex:none}
 #app.ing4s .sh-n:empty{display:none}
 #app.ing4s .sh-n small{background:#fff8e7;border-radius:20px;padding:2px 10px;color:#302660}
 #app.ing4s .sh .bar{flex:none;margin:2px 6px;height:9px}
