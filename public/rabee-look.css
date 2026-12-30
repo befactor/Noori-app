@@ -854,3 +854,7 @@ html[dir=ltr] .old4 .readTop4 b{font-size:19px;line-height:1.25}
 html[data-th=space]{--wd:url(img/r/sc-space.webp)}html[data-th=football]{--wd:url(img/r/br-pitch.webp)}html[data-th=garden]{--wd:url(img/r/sc-farm.webp)}html[data-th=beads]{--wd:url(img/r/sc-sea.webp)}
 html:is([data-th=space],[data-th=football],[data-th=garden],[data-th=beads]) .lesson4.scene4:not(.book5):not(.parent4){--sc:var(--wd)!important}
 html:is([data-th=space],[data-th=football],[data-th=garden],[data-th=beads]) .lesson4:not(.scene4){background-image:linear-gradient(#211c58b8,#211c5833 35%,#26154988),var(--wd)!important;background-size:cover!important;background-position:center!important}
+/* ---- the two maps ---- */
+.map6 .path4,.map6 #lampPath{flex:1 1 0!important;height:auto!important;max-height:none!important;min-height:0!important;margin:0!important;width:100%}
+#app .map6 .sunBtn{flex:none;margin:0;width:100%;min-height:76px}.st7{display:block;font:800 15px/1.4 var(--disp);color:#ffce44}
+#app .map6 .sunBtn small{display:block;font-size:.72em;line-height:1.3}#app .map6 .sunBtn{font-size:clamp(20px,5.8vw,27px)}

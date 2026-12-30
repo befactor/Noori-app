@@ -3,7 +3,7 @@
    Here each one only gets the painted scene, the round back button and one gold action at the bottom. */
 (function(){
 'use strict';
-const A=()=>$('app'),BG={aft:'sc-mosque',fri:'sc-mosque',names:'sc-sky',tafsir:'sc-farm',ramadan:'sc-mosque'};let Y=0,K0='';
+const {act}=window.RB,A=()=>$('app'),BG={aft:'sc-mosque',fri:'sc-mosque',names:'sc-sky',tafsir:'sc-farm',ramadan:'sc-mosque'};let Y=0,K0='';
 const kind=()=>V.v==='home'&&BG[V.sub]?V.sub:V.v==='surahs'&&(V.lr||V.race||V.cert)?'race':V.v==='lesson'&&document.querySelector('#app .card.rx')?'rx':'';
 const key=()=>kind()+(document.querySelector('#app [data-a=tfB]')?1:0);
 function gold(b,ic){b.className='sunBtn';if(ic&&!b.querySelector('img'))b.innerHTML=art4(ic)+'<span>'+b.innerHTML.replace(/^\s*✓\s*/,'')+'</span>';return b}
@@ -25,6 +25,15 @@ function dress(){const a=A(),k=kind();if(!a||!k||!$('splash').hidden||a.querySel
   if(k==='race'){p.querySelectorAll('.teach').forEach(e=>e.remove());const m=p.querySelector('.card .btn:not(.ghost):not(.sm),:scope>.row .btn:not(.ghost)');if(m)foot(gold(m))}
   if(k==='tafsir'){const m=p.querySelector(':scope>[data-a=lesson]');if(m)foot(gold(m,'rt-mem'))}
   const y=key();p.scrollTop=y===K0?Y:0;K0=y}
-const _r=render;render=function(){const o=document.querySelector('.old4 .par5');if(o){Y=o.scrollTop;K0=key()}_r.apply(this,arguments);dress()};
+/* the two maps: one gold button and a tall path; the lesser choices wait behind the light bulb */
+let MP=[];
+document.addEventListener('click',e=>{if(e.target.closest('#modal .kit4 :is([data-a=lesson],[data-a=mapT],[data-a=dwRace])'))setTimeout(()=>{if(document.querySelector('#modal .kit4'))closeModal()},0)},true);act('mpMore',()=>sheet4(MP));
+function maps(){const a=A();if(!a||!$('splash').hidden||a.querySelector('.map6'))return;const ham=V.v==='home'&&V.sub==='naw',pt=a.querySelector(ham?'#lampPath':'.path4');if(!pt||!(ham||V.v==='surahs'))return;
+  const row=a.querySelector('.row [data-a=leave]')?.closest('.row'),au=a.querySelector('.sunBtn');if(!row||!au)return;const stars=[...a.querySelectorAll('.q-tl .pill')][0],q=x=>a.querySelector(x);
+  if(!ham){const rv=q('.book4 .soft4'),ts=q('.dwrv .btn');MP=[rv&&['lesson',rv.dataset.v,'ui-repeat',rv.textContent.trim()],ts&&[ts.dataset.a,ts.dataset.v||'','ui-flag',q('.dwrv b').textContent.trim()+' · '+q('.dwrv .mute').textContent.trim()],['recOpen','','ui-headphones',t('القارئ','Reciter')],['mapT','','ui-scroll',S.listView?t('عرض الخريطة','Show the map'):t('عرض كقائمة','Show as a list')]].filter(Boolean)}
+  const d=document.createElement('div');d.innerHTML=scene4('scene4 old4 map6'+(ham?' ham6':''),ham?'sc-space':'sc-farm',row.querySelector('b').innerHTML,'data-a="leave"','mpMore','');const sec=d.firstChild,h=sec.querySelector('.readTop4').lastElementChild;
+  if(ham){const g=document.createElement('i');g.className='gap6';h.replaceWith(g)}else if(stars){stars.className='st7';sec.querySelector('.readTop4 b').append(stars)}
+  sec.append(au,pt);a.replaceChildren(sec)}
+const _r=render;render=function(){const o=document.querySelector('.old4 .par5');if(o){Y=o.scrollTop;K0=key()}_r.apply(this,arguments);dress();maps()};
 if($('splash').hidden)render();
 })();
