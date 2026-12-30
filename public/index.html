@@ -271,14 +271,25 @@ function reward(title){
   if(rewWeek()){const n=7-new Date().getDay();modal('<h2>'+esc(title)+'</h2><p>'+t('مكافأتك لهذا الأسبوع: ','Your reward this week: ')+'<b>'+esc(S.rewP||S.pending||'')+'</b></p><p class="mute">'+t(n===1?'غدا يبدأ أسبوع جديد وتختار غيرها.':'تختار غيرها في بداية الأسبوع الجديد، يوم الأحد.',n===1?'A new week starts tomorrow, then you choose the next one.':'You choose the next one when the new week starts, on Sunday.')+'</p><button class="btn" data-a="close">'+t('الحمد لله','Alhamdulillah')+'</button>');return}
   modal('<h2>'+esc(title)+'</h2><p>'+t('اختر مكافأة واحدة لهذا الأسبوع:','Choose one reward for this week:')+'</p><div class="list">'+S.rewards.map((r,i)=>'<button class="item" style="background:var(--sky2)" data-a="pick" data-v="'+i+'"><b>'+esc(r)+'</b></button>').join('')+'</div>');
 }
-function modal(h){$('modal').innerHTML='<div class="modal"><div class="card">'+h+'</div></div>'}
+function modal(h){
+  for(const id of ['top','app','nav'])$(id).inert=true;
+  $('modal').innerHTML='<div class="modal" role="dialog" aria-modal="true"><div class="card">'+h+'</div></div>'}
 function closeModal(){
   $('modal').innerHTML='';
   if($('splash').hidden)for(const id of ['top','app','nav'])$(id).inert=false;
 }
 let pinCb=null;
 /* S.pin==='off': the parents chose to have no PIN */
-function askPin(cb){if(!S.pin||S.pin==='off'){cb();return}pinCb=cb;modal('<h2>'+t('رمز الوالدين','Parent PIN')+'</h2><label class="field">'+t('أدخل الرمز','Enter PIN')+'<input id="pinIn" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label><p class="mute" id="pinMsg"></p><div class="row"><button class="btn" data-a="pinOk">'+t('دخول','Enter')+'</button><button class="btn ghost" data-a="close">'+t('إلغاء','Cancel')+'</button></div>');setTimeout(()=>$('pinIn')&&$('pinIn').focus(),30)}
+function askPin(cb,why=t('للوالدين','For parents')){
+  if(!S.pin||S.pin==='off'){cb();return}
+  pinCb=cb;
+  modal('<section class="prompt4"><img src="img/n/ic-parents.webp" alt=""><h2>'+why+'</h2>'+
+    pinField('pinIn',t('رمز الوالدين','Parent PIN'))+'<p id="pinMsg" role="alert"></p>'+
+    '<button class="sunBtn" data-a="pinOk" hidden>'+t('دخول','Enter')+'</button><button class="soft4" data-a="close">'+t('إلغاء','Cancel')+'</button></section>');
+  const input=$('pinIn');
+  input.oninput=()=>{if(digits4(input))document.querySelector('[data-a=pinOk]').click()};
+  input.focus();
+}
 
 /* ---------- games ---------- */
 const GAMES=[['pairs','الأزواج المتشابهة','Matching pairs','اقلب البطاقات وتذكر مكانها','Flip cards and remember them'],['odd','الشكل المختلف','Odd one out','اعثر على الشكل الذي لا يشبه غيره','Find the one that differs'],['seq','تذكر التسلسل','Repeat the sequence','راقب الألوان ثم أعدها بالترتيب','Watch the colors, then repeat'],['count','كم العدد','How many','عد الأشكال واختر الرقم','Count the shapes'],['next','ماذا يأتي بعد','What comes next','أكمل النمط','Complete the pattern']];
@@ -411,7 +422,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   if(a==='go'){if(b.closest('#modal'))closeModal();go(v)}
   else if(a==='lesson')startLesson(+v);
   else if(a==='mark')askPin(()=>{closeModal();const q=S.surahs[v];if(q&&q.stage==='done')delete S.surahs[v];else S.surahs[v]={stage:'done',ay:0,rep:0,link:false,ms:(q&&q.ms)||0,done:day()};save();render()});
-  else if(a==='leave')askPin(()=>{closeModal();go(V.v==='lesson'?'surahs':V.v==='game'?'games':'home')});
+  else if(a==='leave'||a==='safeHome'){
+    const dest=a==='safeHome'?'home':V.v==='lesson'?'surahs':V.v==='game'?'games':'home';
+    askPin(()=>{closeModal();go(dest)},dest==='home'?t('العودة للرئيسية','Return home'):dest==='games'?t('العودة للألعاب','Back to games'):t('خريطة السور','Surah map'));
+  }
   else if(['mic','hide','readDone','rep','linkDone','finish','restart'].includes(a))lessonAct(a);
   else if(a==='game'){newGame(v);go('game');gameAu();render()}
   else if(a==='gMute'){if(auOn){gMute=true;stopAu()}else{gMute=false;gameAu()}render()}
@@ -422,7 +436,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='au'){const L2=lessonTarget();playAy(L2.p.stage==='read'?L2.s.v.map((_,i)=>[L2.s.id,i]):[[L2.s.id,L2.p.ay]])}
   else if(a==='auStop'){stopAu();render()}
   else if(a==='pinNo'){S.pin='off';save();closeModal();render()}
-  else if(a==='pinOk'){if($('pinIn').value===S.pin){const cb=pinCb;pinCb=null;closeModal();cb&&cb()}else $('pinMsg').textContent=t('الرمز غير صحيح. حاول مرة أخرى.','Wrong PIN. Try again.')}
+  else if(a==='pinOk'&&pinCb&&$('pinIn')){
+    if($('pinIn').value===S.pin){const cb=pinCb;pinCb=null;closeModal();cb()}
+    else{$('pinIn').value='';$('pinMsg').textContent=t('رمز غير صحيح، حاول مجددا','Incorrect PIN. Try again');$('pinIn').focus()}
+  }
   else if(a==='ptype'){P.type=v;P.i=0;render()}else if(a==='pitem'){P.i=+v;render()}else if(a==='pcat'){P.cat=v;render()}else if(a==='plevel'){P.level=+v;render()}
   else if(a==='dl'){if(caps.dl&&sheetBlob)caps.dl.save({filename:'noori-sheet.png',data:sheetBlob}).catch(()=>{})}
   else if(a==='printNow'){try{window.print()}catch(e){}}
@@ -447,7 +464,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='sRead'){speak(story.text.slice(0,1900),S.lang)}
   else if(a==='more'){askPin(()=>{S.extra[day()]=(S.extra[day()]||0)+10;save();closeModal();scSync();render()})}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pinIn'){const b=document.querySelector('[data-a="pinOk"]');b&&b.click()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pinIn'&&e.target.value.length===4){const b=document.querySelector('[data-a="pinOk"]');b&&b.click()}});
 $('langBtn').onclick=()=>{S.lang=S.lang==='ar'?'en':'ar';save();render()};
 $('parentBtn').onclick=()=>askPin(()=>{closeModal();go('parent')});
 

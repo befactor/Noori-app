@@ -395,3 +395,9 @@ html body .welcome button[aria-pressed=true]{border-color:var(--teal4);backgroun
 .welcome #ageMsg:empty{display:none}
 .welcome .age-r .on{background:var(--indigo4)}
 @media(max-height:690px){.who4 img{height:48px;width:44px}.world4 img{height:36px}}
+
+#modal .card:has(.prompt4){background:var(--paper4)!important;border:3px solid #efc677!important;box-shadow:0 6px #ca8a39!important;border-radius:30px!important}
+.prompt4{display:grid;gap:14px;text-align:center;color:var(--ink4)}
+.prompt4>img{width:88px;margin:auto}
+.prompt4 p{margin:0;color:#a32d43}
+.prompt4 p:empty{display:none}
