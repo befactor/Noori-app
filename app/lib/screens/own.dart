@@ -100,10 +100,10 @@ class NameTile extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.fromLTRB(6, 6, 6, 4),
       decoration: BoxDecoration(
-        color: on ? const Color(0xFFD9F8EC) : Colors.white,
+        color: on ? const Color(0xFFD9F8EC) : paper,
         borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: on ? good : Colors.white, width: 4),
-        boxShadow: [BoxShadow(color: ink.withValues(alpha: .10), blurRadius: 10, offset: const Offset(0, 4))],
+        border: Border.all(color: on ? good : goldLine, width: 2.5),
+        boxShadow: const [BoxShadow(color: wood, offset: Offset(0, 3))],
       ),
       child: Column(
         children: [
@@ -397,8 +397,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
               child: BigButton(
                 text: today ? t('أنجزته اليوم', 'Done today') : t('أنجزته اليوم', 'I did it today'),
                 picture: today ? 'r/ui-check' : 'r/ui-star',
-                color: today ? good : null,
-                textColor: today ? goodInk : null,
+
                 height: short ? 60 : 80,
                 onTap: today ? app.teacher.praise : () => _mark(app, g, g.at),
               ),
@@ -420,7 +419,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                         margin: const EdgeInsets.symmetric(horizontal: 6),
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: x.id == g.id ? app.world.acc : Colors.white,
+                          color: x.id == g.id ? sun : paper,
                           shape: BoxShape.circle,
                           border: Border.all(color: Colors.white, width: 3),
                         ),
@@ -433,43 +432,54 @@ class _GoalsScreenState extends State<GoalsScreen> {
           Expanded(
             flex: 3,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      children: [
-                        Expanded(child: Floaty(amount: 3, child: OwnPic(g.picture))),
-                        SizedBox(height: 30, child: FitText(s.of(g.done, g.days), lines: 1, max: 24, style: (z) => white(z, h: 1.2))),
-                      ],
-                    ),
-                  ),
-                  Expanded(
-                    child: Press(
-                      label: g.prize == null
-                          ? t('الجائزة: يختارها الوالدان', 'The prize: parents choose it')
-                          : t('الجائزة: ${g.prize}', 'The prize: ${g.prize}'),
-                      onTap: () => _prize(app, g),
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+              child: Panel(
+                color: paper,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
                       child: Column(
                         children: [
-                          Expanded(
-                            child: Pulse(on: g.prize != null, child: Image.asset(img('r/ui-gift'))),
-                          ),
-                          SizedBox(
-                            height: 30,
-                            child: FitText(
-                              g.prize ?? t('يختارها الوالدان', 'Parents choose it'),
-                              lines: 1,
-                              max: 20,
-                              min: 9,
-                              style: (z) => white(z, w: FontWeight.w600, h: 1.2),
-                            ),
+                          Expanded(child: Floaty(amount: 3, child: OwnPic(g.picture))),
+                          SizedBox(height: 26, child: FitText(s.of(g.done, g.days), lines: 1, max: 21, style: (z) => disp(z, h: 1.2))),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: LinearProgressIndicator(value: g.done / g.days, minHeight: 7, color: good, backgroundColor: goldLine.withValues(alpha: .5)),
                           ),
                         ],
                       ),
                     ),
-                  ),
-                ],
+                    const VerticalDivider(width: 20, indent: 6, endIndent: 6, color: goldLine),
+                    Expanded(
+                      flex: 2,
+                      child: Press(
+                        label: g.prize == null
+                            ? t('الجائزة: يختارها الوالدان', 'The prize: parents choose it')
+                            : t('الجائزة: ${g.prize}', 'The prize: ${g.prize}'),
+                        onTap: () => _prize(app, g),
+                        child: Column(
+                          children: [
+                            Expanded(
+                              child: Pulse(on: g.prize != null, child: Image.asset(img('r/ui-gift'))),
+                            ),
+                            SizedBox(
+                              height: 30,
+                              child: FitText(
+                                g.prize ?? t('يختارها الوالدان', 'Parents choose it'),
+                                lines: 1,
+                                max: 20,
+                                min: 9,
+                                style: (z) => disp(z, w: FontWeight.w600, h: 1.2),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -488,6 +498,8 @@ class _GoalsScreenState extends State<GoalsScreen> {
             child: Padding(
               padding: const EdgeInsets.all(12),
               child: Panel(
+                color: indigo.withValues(alpha: .86),
+                edge: goldLine,
                 padding: const EdgeInsets.all(8),
                 child: LayoutBuilder(
                   builder: (_, c) {
@@ -533,14 +545,16 @@ class _GoalsScreenState extends State<GoalsScreen> {
             color: on
                 ? const Color(0xFFFFF1C9)
                 : now
-                ? Colors.white
-                : const Color(0xFFEDF3F8),
+                ? sun
+                : past
+                ? const Color(0xff817da8)
+                : const Color(0xfff0ecff),
             border: Border.all(
               color: on
                   ? star
                   : now
-                  ? app.world.acc
-                  : const Color(0xFFD5E1EA),
+                  ? Colors.white
+                  : const Color(0xffbbb5db),
               width: now || on ? 4 : 2,
             ),
           ),
