@@ -487,3 +487,9 @@ html[data-th] body:has(.lantern4,.hadith4,#rbAdh,#rtCard,.shelfPage4) #top{displ
 #app .hadith4 .page{font-size:24px!important;line-height:2!important;padding:12px}
 .hadith4 .daily4 img{width:54px}.hadith4 .sunBtn{width:100%}.hadith4 [role=alert]{color:#a32d43}
 .hadith4 .row .ghost{flex:1;font-size:16px}
+
+#app #rbAdh .rb-one .dhikr{max-height:40svh;overflow:auto;font-size:24px;line-height:2;padding:8px}
+#app #rbAdh .rb-one .row:not(.rb-nav){display:grid;grid-template-columns:1fr 1.5fr;margin-block:10px}
+#app #rbAdh .rb-said{background:#ffce44!important;color:#182550!important;min-height:56px;font-size:17px}
+#app #rbAdh .rb-five i{border:3px solid #d7a655;border-radius:50%;background:radial-gradient(circle at 30% 20%,white,#ffdd9a);color:#30276b}
+#app #rbAdh .rb-five .on{background:#00685c}

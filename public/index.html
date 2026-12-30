@@ -434,7 +434,7 @@ document.addEventListener('change',e=>{if(e.target.id==='sPhoto')story.photo=e.t
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;const L=todayLog();
-  if(a==='go'){if(b.closest('#modal'))closeModal();go(v)}
+  if(a==='go'){if(b.closest('#modal'))closeModal();go(v,v==='habits'&&b.classList.contains('daily4')?{section:'adh'}:undefined)}
   else if(a==='lesson')startLesson(+v);
   else if(a==='mark')askPin(()=>{closeModal();const q=S.surahs[v];if(q&&q.stage==='done')delete S.surahs[v];else S.surahs[v]={stage:'done',ay:0,rep:0,link:false,ms:(q&&q.ms)||0,done:day()};save();render()});
   else if(a==='leave'||a==='safeHome'){

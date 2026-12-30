@@ -118,11 +118,11 @@ act('fgR',v=>{const g=fgs().find(x=>x.id===v);if(g){g.x=1;fgs().push({id:'g'+Dat
 act('fgX',(v,b)=>{if(!b.dataset.sure){b.dataset.sure=1;b.classList.add('ask');b.textContent=t('إنهاء؟','End?');return}const g=fgs().find(x=>x.id===v);if(g)g.x=1;save();render()});
 
 let WKO=false;
-vHabits=function(){adhSync();return back(t('يومي وأذكاري','My day and adhkar'))+dayCard()+fgCard()+adhCard()+(WKO?weekCard()+'<button class="btn ghost sm" data-a="wkO">'+t('أخف جدول الأسبوع','Hide the weekly chart')+'</button>':'<button class="card rm-g" data-a="wkO">'+pic('tm-am','📅','rm-i')+'<span><b>'+t('جدول الأسبوع والمكافأة','Weekly chart and reward')+'</b><small>'+t('كل ما أنجزته من قبل محفوظ هنا','Everything you did before is saved here')+'</small></span></button>')};
+vHabits=function(){adhSync();if(V.section==='adh')return back(t('أذكاري','My adhkar'))+adhCard();return back(t('يومي وأذكاري','My day and adhkar'))+dayCard()+fgCard()+adhCard()+(WKO?weekCard()+'<button class="btn ghost sm" data-a="wkO">'+t('أخف جدول الأسبوع','Hide the weekly chart')+'</button>':'<button class="card rm-g" data-a="wkO">'+pic('tm-am','📅','rm-i')+'<span><b>'+t('جدول الأسبوع والمكافأة','Weekly chart and reward')+'</b><small>'+t('كل ما أنجزته من قبل محفوظ هنا','Everything you did before is saved here')+'</small></span></button>')};
 act('wkO',()=>{WKO=!WKO;render();if(WKO){const c=$('rbWeek');if(c)c.scrollIntoView({block:'start'})}});
 const _go=go;go=function(v,o){DY=0;ED=false;MV=null;if(v!=='habits')WKO=false;_go(v,o)};
 /* the step "adhkar" on the home page opens the adhkar, not the top of the page */
-document.addEventListener('click',e=>{const b=e.target.closest('.daily4[data-v="habits"]');if(b)setTimeout(()=>{const c=$('rbAdh');if(c)c.scrollIntoView({block:'start'})},60)});
+
 
 window.RB2={pic,emo,HAVE,item,SL,READY,nmS};
 if($('splash').hidden)render();

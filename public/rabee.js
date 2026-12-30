@@ -12,20 +12,20 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&
 let AK={i:null,all:false};
 const said=m=>(todayLog().adh[m[0]]||0)>=adhNeed(m);
 function dhRow(a){const L=todayLog(),n=L.adh[a[0]]||0,on=DH&&DH.id===a[0];
-  return '<div class="item dh"><div class="g"><div class="dhikr" lang="ar" dir="rtl">'+a[1]+'</div><div class="row"><button class="btn ghost sm" data-a="'+(on?'dhStop':'dhL')+'" data-v="'+a[0]+'">'+(on?t('أوقف','Stop'):t('استمع','Listen'))+'</button><button class="btn sm rb-said" data-a="adh" data-v="'+a[0]+'">✓ '+t('قلتها','I said it')+'</button></div></div><span class="pill '+(n>=a[2]?'ok':'')+'">'+num(Math.min(n,a[2]))+'/'+num(a[2])+'</span></div>'}
+  return '<div class="item dh"><div class="g"><div class="dhikr" lang="ar" dir="rtl">'+a[1]+'</div><div class="row"><button class="btn ghost sm" data-a="'+(on?'dhStop':'dhL')+'" data-v="'+a[0]+'">'+(on?t('أوقف','Stop'):t('استمع','Listen'))+'</button><button class="btn sm rb-said" data-a="adh" data-v="'+a[0]+'">✓ '+t('قلتها','I said it')+' <bdi dir="ltr">'+num(Math.min(n,a[2]))+'/'+num(a[2])+'</bdi></button></div></div></div>'}
 function adhCard(){const list=adhSync(),n=Math.min(ADN,adhCount()),done=n>=ADN;
   let i=DH?list.findIndex(m=>m[0]===DH.id):-1;if(i<0)i=AK.i!=null?AK.i:list.findIndex(m=>!said(m));if(i<0||i>=list.length)i=0;
   const dots='<div class="rb-five" role="img" aria-label="'+num(n)+'/'+num(ADN)+'">'+[0,1,2,3,4].map(k=>'<i class="'+(k<n?'on':'')+'">'+(k<n?rIcon(thKey(),k):num(k+1))+'</i>').join('')+'</div>';
   const g=jState(),left=[g.w?'':t('الحفظ','memorizing'),g.h?'':t('الحديث','the hadith')].filter(Boolean);
   const end=done?'<div class="rb-done"><b>'+t('اكتمل ذكرك اليومي','Your daily dhikr is complete')+'</b><span>'+(unlocked()?t('الألعاب مفتوحة الآن.','The games are open now.'):todayLog().lk===2?t('الألعاب مغلقة من الوالدين اليوم.','Your parents locked the games today.'):t('بقي لفتح الألعاب: ','Left to open the games: ')+left.join(t(' و',' and ')))+'</span>'+(unlocked()?'<button class="btn" data-a="go" data-v="games">'+t('هيا نلعب','Let us play')+'</button>':'')+'</div>':'';
   return '<div class="card" id="rbAdh"><div class="row"><h2 style="flex:1">'+(isEve()?t('أذكار المساء','Evening adhkar'):t('أذكار الصباح','Morning adhkar'))+'</h2><span class="pill '+(done?'ok':'go')+'">'+num(n)+'/'+num(ADN)+'</span></div>'+dots+end+
-   (AK.all?'<div class="list">'+list.map(dhRow).join('')+'</div><h3>'+t('التسبيح','Tasbeeh')+'</h3><div class="list">'+ADH.map(dhRow).join('')+'</div>':
+   (done&&!AK.all?'':AK.all?'<div class="list">'+list.map(dhRow).join('')+'</div><h3>'+t('التسبيح','Tasbeeh')+'</h3><div class="list">'+ADH.map(dhRow).join('')+'</div>':
     '<div class="rb-one">'+dhRow(list[i])+'<div class="row rb-nav"><button class="btn ghost sm" data-a="rbAk" data-v="'+((i+list.length-1)%list.length)+'">'+t('السابق','Previous')+'</button><span class="mute">'+num(i+1)+t(' من ',' of ')+num(list.length)+'</span><button class="btn ghost sm" data-a="rbAk" data-v="'+((i+1)%list.length)+'">'+t('التالي','Next')+'</button></div></div>')+
    '<button class="btn ghost sm" data-a="rbAll">'+(AK.all?t('اعرض ذكرا واحدا','Show one at a time'):t('كل الأذكار والتسبيح','All adhkar and tasbeeh'))+'</button></div>'}
 act('rbAk',v=>{dhStop();AK.i=+v;render()});
 act('rbAll',()=>{dhStop();AK.all=!AK.all;render()});
 let was5=null;
-act('adh',v=>{const m=MORN.concat(ADH).find(x=>x[0]===v);if(!m)return;if(said(m)){AK.i=null;if(!AK.all)render()}sfx('ok')});
+act('adh',v=>{const m=MORN.concat(ADH).find(x=>x[0]===v);if(!m)return;if(said(m)){dhStop();AK.i=null;if(!AK.all)render()}sfx('ok')});
 
 /* ================= weekly habits table ================= */
 const HB=[['bed','am','أرتب سريري','Make my bed','🛏️'],['teeth','am','أنظف أسناني','Brush my teeth','🪥'],['breakfast','am','أتناول فطوري','Eat breakfast','🥣'],['clothes','am','ألبس وأرتب ملابسي','Dress and fold clothes','👕'],['bag','am','أجهز حقيبتي','Pack my bag','🎒'],
