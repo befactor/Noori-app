@@ -475,3 +475,10 @@ html[data-th] body:has(.book4) #top{display:none!important}
 .l3on #app .rx .slf-y,.l3on #app .rx-mic:not(.on){background:#ffce44;color:#182550;box-shadow:0 5px #bd763a}
 .l3on #app .result4 .rx-s{background:#00685c;flex-direction:column;text-align:center}.result4 .rx-s img{width:120px}
 .l3on #app .rx-r{justify-content:center}
+
+html[data-th] body:has(.lantern4,.hadith4,#rbAdh,#rtCard,.shelfPage4) #top{display:none!important}
+.lantern4{background:linear-gradient(#30276b88,#271952cc),url(img/r/sc-space.webp) center/cover;padding:16px;border-radius:32px;display:grid;gap:18px}
+.lantern4 img{width:58px}.lantern4>div:first-of-type{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lantern4 .soft4[data-a=nwOpen]{border-radius:60px 60px 16px 16px;background:#fff8e7;border:3px solid #ffc452;padding:8px;display:grid;justify-items:center;align-content:center;font-size:16px;min-height:134px}
+.pager4{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#30276b;border-radius:22px;color:white;padding:6px}
+.pager4 button:disabled{opacity:.5}

@@ -8,6 +8,7 @@ const {b,p}=await start({w,h});
 const tap=async(a,v)=>{await p.locator(a.startsWith('#')||a.startsWith('.')||a.startsWith('[')?a:'[data-a="'+a+'"]'+(v==null?'':'[data-v="'+v+'"]')).first().tap({timeout:3500});await p.waitForTimeout(140)};
 const pin=async()=>p.fill('#pinIn','1234');
 const routes={
+  hadithMap:async()=>{await routes.explore();await tap('sub','naw')},
   reciteResult:async()=>{await routes.recite();await tap('slfO');await tap('slfY')},
   recite:async()=>{await routes.lesson();await tap('[data-a="rxSelf"],[data-a="ilManual"]')},
   lessonPin:async()=>{await routes.lesson();await tap('safeHome')},

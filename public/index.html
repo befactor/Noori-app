@@ -739,8 +739,16 @@ function nwRead(i){shh();const my=++nwTok,h=HN[i];nwOn=true;render();sayL('ال�
 const NN2=n=>anum(n);
 function nwStop(){nwTok++;nwOn=false;shh()}
 function tBar(txt){return '<div class="teach">'+kidSvg('teacher')+'<p>'+esc(txt)+'</p></div>'}
-function nwMap(){const k=thKey(),T=TH[k],gap=118,H=HN.length*gap+30,d=S.naw||{};let cur=HN.findIndex((h,i)=>!d[i]);const xs=HN.map((h,i)=>50+21*Math.sin(i*1.15));
-  return back(t('الأربعون النووية','Forty Nawawi hadiths'))+tBar(t('اضغط على محطة لأقرأ لك الحديث'+nm()+'.','Tap a stop and I will read the hadith to you'+nm()+'.'))+'<div class="map" style="height:'+H+'px"><svg class="pth" viewBox="0 0 100 '+H+'" preserveAspectRatio="none"><polyline points="'+xs.map((x,i)=>x.toFixed(1)+','+(i*gap+44)).join(' ')+'" fill="none" stroke="'+T.path+'" stroke-width="5" stroke-dasharray="'+T.dash+'" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>'+HN.map((h,i)=>'<button class="nd'+(d[i]?' done':'')+(i===cur?' cur':'')+'" style="left:'+xs[i].toFixed(1)+'%;top:'+(i*gap+10)+'px" data-a="nwOpen" data-v="'+i+'"><span class="c">'+(d[i]?rIcon(k,i):num(i+1))+'</span><b>'+esc(HNX(i)[0])+'</b></button>').join('')+'</div>'}
+function nwMap(){
+  const d=S.naw||{},i=Math.max(0,HN.findIndex((_,j)=>!d[j]));
+  const page=V.hPage??Math.floor(i/6),last=Math.ceil(HN.length/6)-1;
+  return back(t('الأربعون النووية','Forty Nawawi hadiths'))+'<section class="lantern4"><button class="sunBtn" data-a="nwOpen" data-v="'+i+'">'+art4('ui-scroll')+t('أسمع الحديث ','Listen to hadith ')+num(i+1)+'</button><div>'+
+    HN.slice(page*6,page*6+6).map((_,k)=>{const j=page*6+k;return '<button class="soft4" data-a="nwOpen" data-v="'+j+'">'+art4(d[j]?'ui-check':'ic-ramadan')+'<b>'+num(j+1)+' · '+esc(HNX(j)[0])+'</b></button>'}).join('')+'</div>'+pager4('hPage',page,last)+'</section>'
+}
+function pager4(a,i,end){
+  return '<div class="pager4"><button class="soft4" data-a="'+a+'" data-v="'+(i-1)+'" '+(!i?'disabled':'')+'>'+t('السابق','Previous')+'</button><b dir="ltr">'+num(i+1)+' / '+num(end+1)+'</b><button class="soft4" data-a="'+a+'" data-v="'+(i+1)+'" '+(i===end?'disabled':'')+'>'+t('التالي','Next')+'</button></div>'
+}
+
 function nwCard(i){const h=HNX(i),A=HN[i];return '<div class="row"><button class="btn ghost sm" data-a="sub" data-v="naw">'+t('الخريطة','Map')+'</button><b style="flex:1">'+t('الحديث ','Hadith ')+num(i+1)+t(' من ',' of ')+num(HN.length)+'</b></div>'+tBar(nwOn?t('أقرأ لك الحديث الآن، استمع جيدا.','I am reading the hadith now, listen carefully.'):t('اضغط «أعد الاستماع» لأقرأه لك مرة أخرى.','Press Listen again and I will read it once more.'))+'<div class="card"><h2>'+esc(h[0])+'</h2>'+(S.lang!=='ar'&&h[1]?'<p class="hd-en"><b>The hadith in simple words: </b>'+esc(h[1])+'</p>':'')+(A[1]?'<div class="page hd'+(S.lang==='ar'?'':' sm-ar')+'" lang="ar" dir="rtl">'+esc(A[1])+'</div>':'')+'<p><b>'+t('المعنى: ','Meaning: ')+'</b>'+esc(h[2])+'</p><div class="row" style="justify-content:center">'+(nwOn?'<button class="btn" data-a="nwStop">'+t('أوقف القراءة','Stop reading')+'</button>':'<button class="btn" data-a="nwOpen" data-v="'+i+'">'+t('أعد الاستماع','Listen again')+'</button>')+(i>0?'<button class="btn ghost" data-a="nwOpen" data-v="'+(i-1)+'">'+t('الحديث السابق','Previous hadith')+'</button>':'')+(i<HN.length-1?'<button class="btn ghost" data-a="nwOpen" data-v="'+(i+1)+'">'+t('الحديث التالي','Next hadith')+'</button>':'')+'</div></div>'}
 /* sticker book */
 let SEL=null;const stIcon=e=>TH[e.t]?rIcon(e.t,e.c):shp(e.t,BC[e.c%4]);
@@ -780,7 +788,8 @@ const _r5=render;render=function(){stkSync();_r5();
 document.addEventListener('click',e=>{const tb=e.target.closest('.teach');if(tb&&!e.target.closest('button')){const p=tb.querySelector('p');if(p)say(p.textContent);return}
   const bk=e.target.closest('.book');if(bk&&!e.target.closest('.s')&&SEL!=null&&S.stk[SEL]){const r=bk.getBoundingClientRect();S.stk[SEL].x=Math.round(Math.max(9,Math.min(91,(e.clientX-r.left)/r.width*100)));S.stk[SEL].y=Math.round(Math.max(9,Math.min(91,(e.clientY-r.top)/r.height*100)));SEL=null;save();sfx('ok');render();return}
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v,L=todayLog();
-  if(a==='sub'){if(b.closest('#modal'))closeModal();dhStop();nwStop();stopAu();SEL=null;V={v:'home',sub:v};render();window.scrollTo(0,0)}
+  if(a==='sub'){if(b.closest('#modal'))closeModal();dhStop();nwStop();stopAu();SEL=null;V={v:'home',sub:v,hPage:v==='naw'&&V.sub==='nawH'?Math.floor(V.h/6):undefined};render();window.scrollTo(0,0)}
+  else if(a==='hPage'){V.hPage=+v;render();scrollTo(0,0)}
   else if(a==='nwOpen'){V={v:'home',sub:'nawH',h:+v};window.scrollTo(0,0);nwRead(+v)}
   else if(a==='nwStop'){nwStop();render()}
   else if(a==='stkPut'){const k=S.stk.filter(x=>x.in).length,e2=S.stk[+v];e2.in=1;e2.x=14+(k%4)*24;e2.y=12+(Math.floor(k/4)%5)*19;save();render();cheer(t('وضعت الملصق في دفترك'+nm(),'Sticker added to your book'+nm()))}
