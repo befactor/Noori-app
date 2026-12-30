@@ -963,6 +963,14 @@ html[dir=rtl] .ar6:not(.nx6) img,html[dir=ltr] .nx6 img{transform:scaleX(-1)}
 .o-names .mo-n b{font-size:clamp(18px,5vw,24px)}
 .o-names .mo-n small{font-size:12px}
 #app .o-names .mo-nv .mute{color:#fff}
+#app .o-tafsir .tf-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;padding:2px 3px 10px}
+#app .o-tafsir .tf-g button{position:relative;display:flex;flex-direction:column;align-items:stretch;padding:6px 6px 9px;gap:7px;border-radius:18px;border:0;border-inline-start:7px solid #439f94;background:#fff9e9;box-shadow:0 3px #ecbc77,0 6px white,0 9px #9a5b3f}
+#app .o-tafsir .tf-g button:nth-child(3n){border-color:#8c75cb}
+#app .o-tafsir .tf-g button:nth-child(3n+2){border-color:#fc905e}
+#app .o-tafsir .tf-g button.ok{outline:3px solid #72efd5}
+#app .o-tafsir .tf-g img{border-radius:12px;width:100%;height:auto;aspect-ratio:1.42;object-fit:contain;background:#ffedcd}
+#app .o-tafsir .tf-g b{margin:auto 0;text-wrap:balance;font-size:clamp(16px,4.6vw,21px)}
+#app .o-tafsir .tf-g small{position:absolute;top:3px;inset-inline-start:4px;background:#37255a;color:white;border:2px solid #ffe87f;border-radius:14px;padding:2px 6px}
 .o-aft .par5>.card{flex:1 0 auto!important;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px}
 #app .par5>.mute{background:#fff8e7;border-radius:18px;color:#4a5075;padding:8px 14px;flex:none;margin:0}#app .par5>button:not(.sunBtn),.par5>*{flex:none}
 #app .par5>.card.rm-c{color:#fff}
