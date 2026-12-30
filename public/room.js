@@ -43,13 +43,20 @@ const dressed=o=>!!(o.d||o.u||(o.b&&o.k));
 const pic=(id,c)=>{if(!have(id))return '<span class="pc-e">'+(OF(id[0])||['','👗'])[1]+'</span>';const b=BB[id]||[0,0,100,100],w=id==='g1'?b[2]*.62:b[2],h=b[3]*1.5,s=Math.max(w,h);/* square window around the garment */
   return '<span class="gr-th"><img src="'+R+file(id)+GV+'" alt="" draggable="false" style="aspect-ratio:2/3;width:'+(9200/s)+'%;left:'+(50-(b[0]+w/2)*92/s)+'%;top:'+(50-(b[1]*1.5+h/2)*92/s)+'%"></span>'};
 const lay=(id,k)=>'<img class="gl" data-k="'+(k||id[0])+'" src="'+R+file(id)+GV+'" alt="" draggable="false">';
-/* what she wears when nothing is chosen: pyjama top b0, trousers k0, slippers s0, and her own hair r0, which hides under a hood */
-const layers=o=>{if(!boy()&&TM>0&&TM<4){const no=k=>![...k].some(x=>o[x]);if(no('kbduwpy'))o=Object.assign({},o,{d:'2'},o.s?{}:{s:'2'},no('hr')?{h:'2'}:{})} /* outside bedtime, until the child has chosen clothes she waits in a dress and hijab; what the child chooses (a hijab or a hairstyle) always stays */
+/* what she wears when nothing is chosen: pyjama top b0, trousers k0, slippers s0, and a lined headscarf */
+const layers=outfit=>{
+  // Display layers only. Keep the chosen hairstyle, wardrobe and task checks intact.
+  const o={...outfit};
+  if(!boy()){
+    if(TM>0&&TM<4&&![...'kbduwpy'].some(k=>o[k])){o.d='2';o.s=o.s||'2'}
+    delete o.r;
+    if(!o.p&&!o.w&&!o.h)o.h='2'
+  }
   const any=k=>[...k].some(x=>o[x]),w=[];if(!any('kduwpy'))w.push('k0');if(!any('bduwpy'))w.push('b0');if(!any('hpw'))w.push('r0');
   const tr=w.includes('k0')?'k0':o.u==='2'?'u2':o.y&&o.y!=='3'?'y'+o.y:'',bt=o.s==='5'||o.s==='6',bo=bt&&tr?lay('s'+o.s,'s'):'',cut=x=>x.replace('class="gl"','class="gl cut"'); /* boots go over trousers and under skirts */
   return {under:bo?'':lay(o.s?'s'+o.s:'s0','s'),over:w.filter(x=>x!=='b0').map(x=>x==='k0'&&bo?cut(lay(x))+bo:lay(x)).join('')+(TUCK[o.b]&&o.k?Z2:Z).map(k=>{const id=k+o[k];return(o[k]&&have(id)?(bo&&id===tr?cut(lay(id))+bo:lay(id)):'')+(k==='b'&&w.includes('b0')?lay('b0'):'')}).join('')}};
 const mini=o=>'<span class="gr-g mn-d">'+dress(o)+'</span>',setB=i=>{const x=SETS[i],on=setOn(x);return '<button class="gr-i '+(on?'on':'')+'" data-a="grQ" data-v="'+i+'" aria-label="'+t(x[1],x[2])+'" aria-pressed="'+on+'">'+mini(x[0])+'<b>'+t(x[1],x[2])+'</b></button>'};
-const dress=(o,base)=>{const l=layers(o);return l.under+'<img class="'+(o.g==='3'?'nohand':'')+'" src="'+R+(base&&HAVE.has(base)?base:'gr-girl')+GV+'" alt="'+t('البنت','The girl')+'">'+l.over};
+const dress=(o,base)=>{const l=layers(o);return l.under+'<img class="'+(o.g==='3'?'nohand':'')+'" src="'+R+(base&&HAVE.has(base)?base:'gr-girl')+GV+'" alt="'+t('البنت','The girl')+'"><i class="scarfLining"></i>'+l.over};
 const girl=(base,o,c)=>boy()?BOY.girl(base,o,(JOY&&!base?'joy ':'')+(c||'')):'<div class="gr-g'+(JOY&&!base?' joy':'')+(c?' '+c:'')+'" id="grG">'+dress(o||st().on,base||(JOY?'gr-girl-joy':''))+'</div>';
 function wear(id,on){const o=st().on,k=id[0],n=id.slice(1),is=o[k]===n;if(is&&!on){delete o[k];if(k==='k'&&TUCK[o.b])delete o.b;save();return false}
   o[k]=n;if(FULL.includes(k)){[...FULL,'b','k'].forEach(x=>{if(x!==k)delete o[x]});delete o.a;if('pwy'.includes(k))['o','f','t','l'].forEach(x=>delete o[x]);if(k==='p'||k==='w'){delete o.h;delete o.r;delete o.e;delete o.n;if(k==='w'){delete o.s;delete o.g;delete o.c}}}
