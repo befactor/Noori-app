@@ -8,6 +8,7 @@ const {b,p}=await start({w,h});
 const tap=async(a,v)=>{await p.locator(a.startsWith('#')||a.startsWith('.')||a.startsWith('[')?a:'[data-a="'+a+'"]'+(v==null?'':'[data-v="'+v+'"]')).first().tap({timeout:3500});await p.waitForTimeout(140)};
 const pin=async()=>p.fill('#pinIn','1234');
 const routes={
+  expiry:async()=>{await p.evaluate(()=>upMsg())},
   paused:async()=>{await p.evaluate(()=>{todayLog().lk=2;lockMsg()})},
   lock:async()=>{await p.evaluate(()=>{todayLog().lk=0;todayLog().open=0;lockMsg()})},
   profiles:async()=>{await tap('profiles')},

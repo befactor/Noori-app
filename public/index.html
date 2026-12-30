@@ -478,7 +478,9 @@ function counts(k){return !!k&&!!(S.sc&&k in S.sc?S.sc[k]:SCD[k])}
 function isUp(){const d=day();return !!S.limit&&(S.cu[d]||0)>=(S.limit+(S.extra[d]||0))*60}
 function scSync(){timeUp=isUp()&&counts('games')}
 function upMsg(){const free=[['quran','القرآن','Quran','data-a="go" data-v="surahs"'],['hadith','الأحاديث','Hadith','data-a="sub" data-v="naw"'],['habits','العادات والأذكار','Habits and adhkar','data-a="go" data-v="habits"']].filter(x=>!counts(x[0]));
-  modal('<h2>'+t('انتهى وقت اللعب اليوم','Play time is over for today')+'</h2><p>'+(free.length?t('أحسنت'+nm()+'. ما زال مفتوحا لك: ','Well done'+nm()+'. Still open for you: ')+free.map(x=>t(x[1],x[2])).join(t(' و',', '))+'.':t('أحسنت اليوم. نلتقي غدا إن شاء الله.','Well done today. See you tomorrow, insha Allah.'))+'</p><div class="up-go">'+free.map(x=>'<button class="btn" '+x[3]+'>'+t(x[1],x[2])+'</button>').join('')+'</div><button class="btn ghost" data-a="more">'+t('للوالدين: إضافة 10 دقائق','Parents: add 10 minutes')+'</button>')}
+  modal('<section class="prompt4"><img src="img/r/rt-nap.webp" alt=""><h2>'+t('انتهى وقت اليوم','Time for a break')+'</h2><b>'+(free.length?t('يمكنك الآن اختيار','Still available'):t('نلتقي غدا إن شاء الله','See you tomorrow, insha Allah'))+'</b>'+
+    free.map(x=>'<button class="person4" '+x[3]+'><img width="48" alt="" src="img/n/ic-'+x[0]+'.webp">'+t(x[1],x[2])+'</button>').join('')+
+    '<button class="soft4" data-a="close">'+t('رجوع','Back')+'</button><button class="soft4" data-a="more">'+t('للوالدين · إضافة ١٠ دقائق','Parents · Add 10 minutes')+'</button></section>')}
 /* a counted section closes when the time is up; the others stay open */
 function scGate(){scSync();if(!isUp()||!counts(secOf()))return false;stopAu();G=null;if(typeof DR!=='undefined')DR.on=false;V={v:'home'};render();upMsg();return true}
 function scTick(d){if(!counts(secOf()))return;S.cu[d]=(S.cu[d]||0)+1;if(isUp()&&!pinCb){save();scGate()}}
