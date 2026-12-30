@@ -227,7 +227,7 @@ function tray(){
     tool('l3Mic','ui-mic',t('سمّع بصوتك','Recite aloud'))+tool('ilManual','ui-hand',t('تسميع بالأزرار','Check myself'))+
     tool('tfO','ui-question',t('المعاني','Meanings'),k)+tool('qAgain','ui-ear',t('أعد الاستماع','Listen again'))+
     tool('qRead','rt-mem',t('أقرأ بنفسي','Read myself'))+tool('leave','ui-back',t('خريطة السور','Surah map'))+
-    (goal()?tool(L.finished?'qMore':'wardOk',L.finished?'ui-plus':'ui-check',L.finished?t('أحفظ المزيد','Keep going'):t('إلى الحديث','To hadith')):'')+
+    (L.finished?tool('qMore','ui-plus',t('أحفظ المزيد','Keep going')):tool('wardOk','ui-check',t('أنجزت حفظ ورد اليوم','I finished today\'s portion')))+
     (S.surahs[k].stage==='done'?tool('dwCert','ui-medal',t('شهادتي','Certificate'),k)+tool('dwRace','ui-flag',t('اختبر نفسك','Test yourself'),k):'')+
     '</div></section>')
 }
@@ -275,9 +275,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='dwAll'){e.stopImmediatePropagation();const s=sObj(IL.sid);modal('<section class="kit4"><button class="soft4" data-a="qClose">'+t('الدرس','Lesson')+'</button><article class="ink4">'+s.v.map((_,i)=>verse(s,i)).join('')+'</article></section>')}
 },true);
 
-/* Confirm every departure, including a completed portion. */
-act('wardOk',()=>{if(goal())wardEnd()});
-function wardEnd(){mark();lessonExit4(completeWard,t('حديث اليوم','Today’s hadith'))}
+/* A finished portion leads the child on without the parents' code. A portion learned elsewhere is confirmed first. */
+act('wardOk',()=>{const n=S.ay[day()]||0;if(goal()||jState().w){wardEnd();return}
+  modal('<div class="qi"><h2>'+t('هل حفظت ورد اليوم؟','Did you memorize today\'s portion?')+'</h2><p>'+t('سمعت في الدرس '+num(n)+' من '+num(S.goal)+'.','In the lesson: '+num(n)+' of '+num(S.goal)+'.')+'</p><button class="btn" data-a="wardY">'+t('نعم، أنجزته','Yes, I did')+'</button><button class="btn ghost" data-a="qInfoX">'+t('أكمل الحفظ','Keep memorizing')+'</button></div>')});
+act('wardY',()=>{closeModal();wardEnd()});
+function wardEnd(){mark();ilStop();completeWard()}
 function completeWard(){const j=jState();j.w=1;const first=S.goalDay!==day();if(first)S.goalDay=day();save();const i=Math.max(0,HN.findIndex((_,j)=>!S.naw?.[j]));
   V={v:'home',sub:'nawH',h:i};top();nwRead(i);
   if(first)setTimeout(()=>{if(V.sub==='nawH'&&!$('modal').firstChild)reward(t('أتممت هدف اليوم','You reached today’s goal'))},1500)}

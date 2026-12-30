@@ -547,3 +547,5 @@ html body :is(#app,#modal) .ink4 .ayc{font:400 clamp(40px,12vw,58px)/1.95 var(--
 @media(prefers-reduced-motion:no-preference){.sara4 img{animation:wave4 .45s ease-out}.beads4 i.lit{animation:bead4 .28s ease-out}@keyframes wave4{from{transform:translateY(5px) rotate(-1deg)}}@keyframes bead4{from{transform:scale(.7)}}}
 .kit4 [data-a=ilNext] img,[dir=rtl] .kit4 [data-a=ilPrev] img,[dir=rtl] .lesson4 header button:first-child img{transform:scaleX(-1)}
 [dir=rtl] .kit4 [data-a=ilNext] img{transform:none}
+
+html[dir="rtl"] .readTop4 > button:first-child img { transform: scaleX(-1); }
