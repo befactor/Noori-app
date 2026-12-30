@@ -88,8 +88,7 @@ const _tip=tip;tip=function(){return V.v==='home'&&MY.includes(V.sub)?null:_tip(
 const _r=render;render=function(){if(!at('aft')){apStop();clearTimeout(ATM);ATM=0;AI=null}_r();const a=A();if(!a||!$('splash').hidden)return;
   const s=sumP();if(PS&&PS[0]===day()&&PS[2]===PM.cur&&s>PS[1])setTimeout(offer,500);PS=[day(),s,PM.cur];
   if(V.v==='home'&&MY.includes(V.sub)){$('nav').hidden=true;a.innerHTML=V.sub==='aft'?aftPage():V.sub==='fri'?friPage():nmPage();return}
-  if(V.v==='home'&&!V.sub){const tl=a.querySelector('.tiles.tl2');if(tl&&!tl.querySelector('[data-a="nmGo"]')){const g=tl.querySelector('[data-v="tafsir"]')||tl.lastElementChild,h='<button class="tile kid" style="--c:#6FB7EE" data-a="nmGo"><span class="tk"><span class="mo-tk" lang="ar">الله</span></span><b>'+t('أسماء الله','Names of Allah')+'</b><span class="mute">'+t('اسم اليوم: ','Today: ')+t(NM[nmDay()].ar,NM[nmDay()].en)+'</span></button>';if(g)g.insertAdjacentHTML('afterend',h)}
-    if(isFri()&&!a.querySelector('#frCard')){const j=$('jcard2')||a.querySelector('.card');if(j)j.insertAdjacentHTML('beforebegin',frCard())}}
+
   if(V.v==='habits'){const c=$('rbAdh');if(c&&!$('apCard'))c.insertAdjacentHTML('afterend',apCard()+(isFri()?frCard():''))}
   if(V.v!=='parent')PE=false;else if(ptab==='set'&&!$('parCard')){const c=$('rbLock')||a.querySelector('.card');if(c)c.insertAdjacentHTML('beforebegin',parCard())}
   if(V.v==='games'&&V.sub==='salah'){const b=[...a.children].find(x=>x.dataset.a==='slGo');if(b&&!a.querySelector('[data-a=apGo]')&&a.querySelector('.sl-c.sh'))b.insertAdjacentHTML('beforebegin','<button class="btn" data-a="apGo">'+t('أذكار بعد الصلاة','Adhkar after the prayer')+'</button>')}};

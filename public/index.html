@@ -189,7 +189,7 @@ function choice4([a,v,p,ar,en,lk],attrs=''){
 function dock4(current){
   return '<nav class="dock4">'+[['go','home','br-room-am','اليوم','Today'],['sub','explore','ui-bulb','أكتشف','Explore'],['sub','stories','n/ic-stories','قصص','Stories'],['go','games','n/ic-games','ألعب','Play',!unlocked()]].map(x=>choice4(x,x[1]===current?'aria-current="page"':'')).join('')+'</nav>'
 }
-function explore4(){return '<section class="courtyard4">'+[['go','surahs','rt-mem','القرآن','Quran'],['sub','naw','ui-scroll','الحديث','Hadith'],['go','habits','rt-adhkar','الأذكار','Adhkar'],['sub','tafsir','n/ic-quran','التفسير','Meanings'],['nmGo','','ui-star','الأسماء','Names'],['sub','ramadan','ic-ramadan','رمضان','Ramadan'],['frGo','','pr-1','الجمعة','Friday']].map(x=>choice4(x)).join('')+dock4('explore')+'</section>'}
+function explore4(){return '<section class="courtyard4 explore4"><h1>'+t('أكتشف','Explore')+'</h1><div class="places4">'+[['go','surahs','rt-mem','القرآن','Quran'],['sub','naw','ui-scroll','الحديث','Hadith'],['go','habits','rt-adhkar','الأذكار','Adhkar'],['sub','tafsir','n/ic-quran','التفسير','Meanings'],['nmGo','','ui-star','الأسماء','Names'],['sub','ramadan','ic-ramadan','رمضان','Ramadan'],['frGo','','pr-1','الجمعة','Friday']].map(x=>choice4(x,x[1]==='habits'?'class="daily4"':'')).join('')+'</div>'+dock4('explore')+'</section>'}
 function saved4(){
   const valid=q=>q&&S.surahs[q.id]&&S.surahs[q.id].stage!=='done';
   return Q.find(q=>q.id===Number(S.last?.id)&&valid(q))||Q.find(valid)||Q.find(q=>!S.surahs[q.id])||Q[0]

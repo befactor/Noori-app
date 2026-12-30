@@ -440,3 +440,12 @@ html[data-th] body:has(#nav[hidden]) #app:has(.courtyard4){padding:0!important;d
 .dock4 [aria-current]{background:#30276b;color:white;box-shadow:0 4px #181448;transform:translateY(-4px)}
 img.latch4{position:absolute;top:24%;inset-inline-end:3%;width:28px;height:28px;background:white;border-radius:50%}
 @media(max-height:700px){.arch4 .hero4,.arch4 .kid4{bottom:34%;height:60%}.trail4{margin-top:5%}.arch4 button{padding-bottom:10px}}
+
+.explore4{background:linear-gradient(#28266099,#30276b88),url(img/r/sc-sky.webp) center/cover}
+.explore4 h1{font:800 30px var(--disp);color:white;margin:10px}
+.places4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:0 16px 18px;flex:1}
+.places4 button{background:linear-gradient(155deg,#fff,#ffebaf);border-radius:44% 44% 22px 22px/32% 32% 22px 22px;box-shadow:0 5px #c57146,inset 0 0 0 4px #fff9;padding:6px;display:grid;place-items:center;align-content:center}
+.places4 button:nth-child(3n+2){background:linear-gradient(#fff,#a5eedf);box-shadow:0 5px #258481}
+.places4 button:nth-child(3n){background:linear-gradient(#fff,#f8c3dd);box-shadow:0 5px #a14c83}
+.places4 button:last-child:nth-child(odd){grid-column:1/-1;display:flex;justify-content:center;border-radius:22px;gap:14px}
+.places4 img{height:clamp(65px,12svh,135px);max-width:100%;object-fit:contain}.places4 button:last-child img{height:52px}

@@ -217,7 +217,7 @@ const scCard=()=>'<div class="card" id="rbSc"><h2>'+t('ما الذي يحسب م
 act('scT',v=>{S.sc=Object.assign({},S.sc);S.sc[v]=counts(v)?0:1;save();scSync();const c=$('rbSc');if(c)c.outerHTML=scCard()});
 const _rr=render;render=function(){if($('splash').hidden&&scGate())return;_rr();const a=A();if(!a)return;
   if(V.v==='home'&&V.sub==='ramadan'){$('nav').hidden=true;a.innerHTML=(window.rmPage||rmHtml)();return}
-  if(V.v==='home'&&!V.sub){const hr=$('hero');if(hr&&!hr.querySelector('.rb-ch'))hr.insertAdjacentHTML('beforeend','<img class="rb-ch" src="'+R+chOf(avOf(S))+'.webp" alt="" draggable="false">');const tl=a.querySelector('.tiles.tl2');if(tl&&!tl.querySelector('[data-v="ramadan"]')){const h='<button class="tile kid" style="--c:#8E7BEF" data-a="sub" data-v="ramadan"><span class="tk">'+im('ic-ramadan')+'</span><b>'+t('رمضان','Ramadan')+'</b><span class="mute">'+rmTile()+'</span></button>',g=tl.querySelector('[data-v="stories"]');if(g)g.insertAdjacentHTML('afterend',h);else tl.insertAdjacentHTML('beforeend',h)}}
+
   if(V.v==='surahs'&&!V.race&&!V.cert&&!a.querySelector('.rb-rec')){const m=a.querySelector('.map,.list');if(m)m.insertAdjacentHTML('beforebegin',recBtn())}
   if(V.v==='surahs'&&V.race&&!V.lr&&!a.querySelector('.lr-sw')){const r=a.querySelector('.row');if(r)r.insertAdjacentHTML('afterend',sw())}
   if(V.v==='lesson'&&!a.querySelector('.rb-rec')){const c=a.querySelector('.card');if(c)c.insertAdjacentHTML('beforebegin',recBtn())}
