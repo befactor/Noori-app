@@ -82,7 +82,7 @@ class _RamadanScreenState extends State<RamadanScreen> {
                 if (_try)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
-                    child: Text(t('هذه تجربة للشكل، ولا يحفظ فيها شيء', 'This is a preview; nothing is saved'), style: txt(15, color: mute)),
+                    child: Text(t('هذه تجربة للشكل، ولا يحفظ فيها شيء', 'This is a preview; nothing is saved'), style: white(15)),
                   ),
                 Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: _head(app, r, short)),
                 if (tabs.length > 1)
@@ -108,6 +108,16 @@ class _RamadanScreenState extends State<RamadanScreen> {
                     _ => _map(app, r),
                   },
                 ),
+                if (r.season == Season.fasting && at == 0)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(16, 4, 16, short ? 8 : 14),
+                    child: BigButton(
+                      text: _dayLabel(app, r.n),
+                      picture: 'r/rm-m${_fasted(app, r.day(r.n - 1))}',
+                      height: short ? 54 : 70,
+                      onTap: () => _day(app, r, r.n - 1, true),
+                    ),
+                  ),
                 if (r.season == Season.before)
                   Padding(
                     padding: EdgeInsets.fromLTRB(18, 4, 18, short ? 10 : 16),
@@ -140,10 +150,12 @@ class _RamadanScreenState extends State<RamadanScreen> {
       _ => (t('بقي على رمضان', 'Until Ramadan'), s.num(r.left), daysLeft(app, r.left)),
     };
     return Container(
-      height: short ? 112 : 150,
+      height: short ? 90 : 132,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(30),
+        border: Border.all(color: goldLine, width: 2),
+        boxShadow: const [BoxShadow(color: Color(0xff673c70), offset: Offset(0, 4))],
         gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF1B2A6B), Color(0xFF5B3FA6)]),
       ),
       child: Stack(
@@ -153,7 +165,7 @@ class _RamadanScreenState extends State<RamadanScreen> {
             child: Row(
               children: [
                 const SizedBox(width: 10),
-                Floaty(child: Image.asset(img(r.season == Season.eid ? 'r/ed-gift' : 'r/ic-ramadan'), width: short ? 88 : 116)),
+                Floaty(child: Image.asset(img(r.season == Season.eid ? 'r/ed-gift' : 'r/ic-ramadan'), width: short ? 60 : 88)),
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.all(8),
@@ -168,7 +180,7 @@ class _RamadanScreenState extends State<RamadanScreen> {
                     ),
                   ),
                 ),
-                Image.asset(img(r.season == Season.eid ? 'r/ed-takbir' : 'r/rm-night'), width: short ? 88 : 116),
+                Image.asset(img(r.season == Season.eid ? 'r/ed-takbir' : 'r/rm-night'), width: short ? 60 : 88),
                 const SizedBox(width: 10),
               ],
             ),
@@ -178,15 +190,17 @@ class _RamadanScreenState extends State<RamadanScreen> {
     );
   }
 
+  String _dayLabel(App app, int day) => app.t('يوم ${app.store.num(day)}', 'Day $day');
+
   /// All thirty days on one screen. A day shows how much of it was fasted, like a moon that fills.
   Widget _map(App app, Ramadan r) {
-    final t = app.t, s = app.store, today = r.season == Season.fasting ? r.n - 1 : (r.season == Season.eid ? 30 : -1);
+    final s = app.store, today = r.season == Season.fasting ? r.n - 1 : (r.season == Season.eid ? 30 : -1);
     return LayoutBuilder(
       builder: (_, c) {
-        const gap = 6.0;
+        final gap = c.maxHeight < 320 ? 3.0 : 6.0;
         var cols = 5, best = 0.0;
         for (final k in [5, 6, 10]) {
-          final z = ((c.maxWidth - 24) / k - gap).clamp(0.0, (c.maxHeight - 12) / (30 / k) - gap);
+          final z = min((c.maxWidth - 24) / k - gap, (c.maxHeight - 12) / (30 / k) - gap);
           if (z > best) (best, cols) = (z, k);
         }
         final w = (c.maxWidth - 24) / cols - gap, h = (c.maxHeight - 12) / (30 / cols) - gap;
@@ -199,23 +213,33 @@ class _RamadanScreenState extends State<RamadanScreen> {
                   children: [
                     for (var i = y * cols; i < (y + 1) * cols; i++)
                       Padding(
-                        padding: const EdgeInsets.all(gap / 2),
+                        padding: EdgeInsets.all(gap / 2),
                         child: SizedBox(
                           width: w,
                           height: h,
                           child: Press(
-                            label: t('يوم ${s.num(i + 1)}', 'Day ${i + 1}'),
+                            label: _dayLabel(app, i + 1),
                             onTap: () => _day(app, r, i, i <= today),
                             child: Container(
                               padding: const EdgeInsets.fromLTRB(2, 2, 2, 4),
                               decoration: BoxDecoration(
-                                color: i > today
-                                    ? Colors.white.withValues(alpha: .7)
+                                color: i == today
+                                    ? sun
+                                    : i > today
+                                    ? const Color(0xffece8fa)
                                     : i > 19
-                                    ? const Color(0xFFFFF0C2)
-                                    : Colors.white,
-                                borderRadius: BorderRadius.circular(18),
-                                border: Border.all(color: i == today ? app.world.acc : Colors.white, width: 4),
+                                    ? const Color(0xffffe8a6)
+                                    : paper,
+                                borderRadius: BorderRadius.circular(min(18, h * .34)),
+                                border: Border.all(
+                                  color: i == today
+                                      ? Colors.white
+                                      : i > today
+                                      ? const Color(0xffc8c5e9)
+                                      : goldLine,
+                                  width: i == today ? 3 : 1.5,
+                                ),
+                                boxShadow: const [BoxShadow(color: Color(0x994a285d), offset: Offset(0, 2))],
                               ),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -347,9 +371,9 @@ class _RamadanScreenState extends State<RamadanScreen> {
           child: Container(
             padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
             decoration: BoxDecoration(
-              color: on ? const Color(0xFFD9F8EC) : Colors.white,
+              color: on ? const Color(0xFFD9F8EC) : paper,
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: on ? good : Colors.white, width: 4),
+              border: Border.all(color: on ? good : goldLine, width: 2),
               boxShadow: [BoxShadow(color: ink.withValues(alpha: .10), blurRadius: 10, offset: const Offset(0, 4))],
             ),
             child: Column(
@@ -431,7 +455,7 @@ class _RamadanScreenState extends State<RamadanScreen> {
                     const SizedBox(height: 12),
                     BigButton(text: t('شاهد يوما من رمضان', 'See a day of Ramadan'), height: 58, picture: 'r/rm-night', onTap: () => look(Season.fasting)),
                     const SizedBox(height: 10),
-                    BigButton(text: t('شاهد يوم العيد', 'See the day of Eid'), height: 58, picture: 'r/ed-gift', onTap: () => look(Season.eid)),
+                    BigButton(text: t('شاهد يوم العيد', 'See the day of Eid'), height: 52, color: paper, picture: 'r/ed-gift', onTap: () => look(Season.eid)),
                   ],
                 ),
               ),
@@ -509,7 +533,7 @@ class _GoodCardsState extends State<GoodCards> {
                   child: widget.wait != null
                       ? SizedBox(
                           height: short ? 58 : 70,
-                          child: FitText(widget.wait!, lines: 3, max: 17, min: 9, style: (z) => disp(z, w: FontWeight.w600, h: 1.3)),
+                          child: FitText(widget.wait!, lines: 3, max: 17, min: 9, style: (z) => white(z, w: FontWeight.w600, h: 1.3)),
                         )
                       : BigButton(
                           text: on ? t('فعلتها', 'Done') : t('فعلت هذا', 'I did this'),
