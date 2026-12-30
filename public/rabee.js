@@ -185,11 +185,29 @@ const WN=['صفر','واحد','اثنان','ثلاثة','أربعة','خمسة',
 window.nWord=n=>S.lang==='ar'?WN[n]||String(n):String(n);
 const TPI={mix:()=>'<i>أ</i><i>B</i><i>3</i>',let:()=>'<i>أ</i><i>ب</i><i>ت</i>',en:()=>'<i>A</i><i>B</i><i>C</i>',num:()=>'<i>1</i><i>2</i><i>3</i>',shp:()=>[0,1,2].map(i=>shp(SH[i],['#FF7EB6','#4FC3F7','#FFB74D'][i])).join(''),col:()=>[0,1,3].map(i=>'<u style="background:'+CLR[i][2]+'"></u>').join('')};
 const TPO=['mix','let','en','num','shp','col'],tpOf=()=>TOP2.find(x=>x[0]===S.topic)||TOP2[0],spk='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg>';
-const lnCard=()=>'<div class="card" id="lnPick"><h2>'+t('ماذا تحب أن تتعلم باللعب اليوم؟','What would you like to learn by playing today?')+'</h2><div class="ln-g">'+TPO.map((k,i)=>{const x=TOP2.find(y=>y[0]===k);return '<button class="ln-t c'+i+'" data-a="lnT" data-v="'+k+'"><span dir="ltr">'+TPI[k]()+'</span><b>'+t(x[1],x[2])+'</b></button>'}).join('')+'</div></div>';
-const lnPage=()=>{const x=tpOf(),i=TPO.indexOf(x[0]);return '<div class="row"><button class="btn ghost sm" data-a="lnB">'+t('رجوع','Back')+'</button><b style="flex:1">'+t('ألعاب الحركة والتعلم','Action games that teach')+'</b></div><div class="ln-t ln-h c'+i+'"><span dir="ltr">'+TPI[x[0]]()+'</span><b>'+t(x[1],x[2])+'</b></div><div class="card"><h2>'+t('اختر اللعبة','Choose the game')+'</h2><div class="list">'+Object.keys(ARC).map(k=>'<button class="item" data-a="game" data-v="'+k+'"><span class="g"><b>'+t(ARC[k][0],ARC[k][1])+'</b><span class="mute">'+t(ARC[k][2],ARC[k][3])+'</span></span></button>').join('')+'</div></div>'};
-const _vg=vGames;vGames=function(){return V.sub==='learn'?lnPage():_vg()+lnCard()};
-act('lnT',v=>{if(!unlocked()){lockMsg();return}S.topic=v;save();V={v:'games',sub:'learn'};render();window.scrollTo(0,0)});
-act('lnB',()=>{V={v:'games'};render();const c=$('lnPick');if(c)c.scrollIntoView({block:'center'})});
+/* the toy shelf: four boxes, big pictures, and one tap starts the level the child reached */
+let GT='toys';
+const lvOf=id=>Math.min(10,((S.glv||{})[id]||{}).u||1),stOf=id=>{const x=((S.glv||{})[id]||{}).s||{};return Object.values(x).reduce((a,b)=>a+b,0)};
+const gm4=(id,cl)=>{const g=GAMES.find(x=>x[0]===id)||ARC[id]&&[id,...ARC[id]];if(!g)return '';return '<div class="toy4 '+(cl||'')+'"><button data-a="game" data-v="'+id+'"><img src="img/n/ic-game-'+id+'.webp" alt="" draggable="false"><b>'+t(g[1],g[2])+'</b></button><button class="lv4" data-a="gmap" data-v="'+id+'" aria-label="'+t('خريطة المراحل','Level map')+'">'+art4('n/badge-star')+num(lvOf(id))+'</button></div>'};
+const pl4=(a,v,img,ar,en,cl)=>'<div class="toy4 '+(cl||'')+'"><button data-a="'+a+'" data-v="'+v+'"><img src="img/'+img+'.webp" alt="" draggable="false"><b>'+t(ar,en)+'</b></button></div>';
+const GTB=[['toys','n/ic-games','ألعاب','Toys'],['think','n/ic-game-next','أفكر','Think'],['learn','ty-blocks','أتعلم','Learn'],['pray','pr-1','أصلي','Pray']];
+const play4=()=>{const girl=avOf(S).g==='girl',h=new Date().getHours(),B={
+  toys:()=>'<div class="g2-tiles toys4 t3">'+pl4('grGo','','r/'+chOf(avOf(S)),girl?'غرفتي':'يومي',girl?'My room':'My day','wide room4 mine4')+pl4('draw','','n/ic-draw','أرسم وألون','Draw')+['ice','juice','balloons','lantern'].map(x=>gm4(x)).join('')+'</div>',
+  think:()=>'<div class="toys4 t2">'+['pairs','odd','seq','count','next'].map((x,i)=>gm4(x,i?'':'wide')).join('')+'</div>',
+  learn:()=>'<nav class="picks4 top4">'+TPO.map(k=>{const x=TOP2.find(y=>y[0]===k);return '<button data-a="lnT" data-v="'+k+'"'+(tpOf()[0]===k?' aria-current="true"':'')+' aria-label="'+t(x[1],x[2])+'"><span dir="ltr">'+TPI[k]()+'</span>'+t(x[1],x[2]).replace(/^حروف /,'').replace(/ letters$/i,'')+'</button>'}).join('')+'</nav><div class="toys4 t2">'+Object.keys(ARC).map((x,i)=>gm4(x,i?'':'wide')).join('')+'</div>',
+  pray:()=>'<div class="toys4 t2">'+pl4('slOpen','','r/ps-2-'+(girl?'g':'b'),'أتعلم الوضوء والصلاة','Learn wudu and prayer','wide tall room4')+gm4('wudu')+pl4('apGo','','r/rt-pray','أذكار بعد الصلاة','After the prayer')+'</div>'};
+  return scene4('scene4 play4','br-room-pm',t('ألعب','Play'),'data-a="go" data-v="home"','gmMore','<nav class="picks4">'+GTB.map(x=>'<button data-a="gmT" data-v="'+x[0]+'"'+(x[0]===GT?' aria-current="true"':'')+'>'+art4(x[1])+t(x[2],x[3])+'</button>').join('')+'</nav>'+B[GT]()+dock4('games'))};
+const _vg=vGames;vGames=function(){if(V.sub==='learn'){GT='learn';delete V.sub}return V.sub||typeof DR!=='undefined'&&DR.on?_vg():play4()};
+const _tpg=tip;tip=function(){return V.v==='games'||V.v==='game'?null:_tpg()};
+act('gmT',v=>{GT=v;sfx('tap');render()});
+act('gmap',v=>{if(!unlocked()){lockMsg();return}closeModal();GL.picker(v)});
+act('gmMore',()=>sheet4([['tMute','',S.mute?'ui-headphones':'ui-pause',S.mute?'شغل الصوت':'اكتم الصوت',S.mute?'Sound on':'Mute'],['jLock','','ui-lock','للوالدين: أغلق الألعاب','Parents: lock games']],'<p class="mute">'+t('الرقم على كل لعبة هو المرحلة. اضغط عليه لترى كل المراحل. الصعوبة حسب العمر: ','The number on each game is its level. Tap it to see all levels. Difficulty by age: ')+num(S.child.age)+'</p>'));
+/* inside a game: the same round buttons, and the light bulb holds the rest */
+const _vgm=vGame;vGame=function(){const h=_vgm(),i=h.indexOf('</div>'),x=h.slice(0,i).match(/<b(?: [^>]*)?>([\s\S]*?)<\/b>/);if(!/^<div class="row">/.test(h)||!x)return h;return '<div class="row readTop4"><button data-a="leave" aria-label="'+t('رجوع','Back')+'">'+art4('ui-back')+'</button><b>'+x[1]+'</b><button data-a="gmHelp" aria-label="'+t('خيارات','Options')+'">'+art4('ui-bulb')+'</button></div>'+h.slice(i+6)};
+act('gmHelp',()=>{const id=G&&G.id;if(!id)return;sheet4([['gmAgain',id,'ui-repeat','من الأول','Start again'],['gmap',id,'ui-flag','كل المراحل','All levels'],['tMute','',S.mute?'ui-headphones':'ui-pause',S.mute?'شغل الصوت':'اكتم الصوت',S.mute?'Sound on':'Mute']])});
+act('gmAgain',v=>{closeModal();GL.start(v,window.GLN==null?lvOf(v)-1:window.GLN)});
+{const _rg=render;render=function(){_rg.apply(this,arguments);const a=$('app');if(a){const g=V.v==='game'&&!!G;a.classList.toggle('ing4',g);document.body.classList.toggle('ingame4',g);if(g)a.dataset.g=G.id;else delete a.dataset.g}}}
+act('lnT',v=>{if(!unlocked()){lockMsg();return}S.topic=v;save();sfx('tap');GT='learn';V={v:'games'};render()});
 const _go=go;go=function(v,o){const back=v==='games'&&V.v==='game'&&G&&G.arc;_go(v,o);if(back&&V.v==='games'){V.sub='learn';render()}};
 /* true when the teacher really has a voice for the whole sentence */
 const canSay=x=>{if(S.mute)return false;if(S.lang!=='ar')return canSpeak();try{if(window.saraHas&&saraHas(x)&&VC&&VC.state==='running')return true;const p=VC&&VC.state==='running'&&vParse2(x);return !!p&&!p.rest}catch(e){return false}};

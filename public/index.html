@@ -20,7 +20,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}:focus-visible{outline:3px solid var(--light);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="noori.css?v=court9"><link rel="stylesheet" href="rabee.css?v=court9"><link rel="stylesheet" href="rabee-look.css?v=court9"><link rel="stylesheet" href="room3.css?v=court9"><link rel="stylesheet" href="rabee2.css?v=court9"><link rel="stylesheet" href="more.css?v=court9"><link rel="stylesheet" href="quran.css?v=court9"><link rel="stylesheet" href="stickers.css?v=court9"></head>
+<link rel="stylesheet" href="noori.css?v=courte"><link rel="stylesheet" href="rabee.css?v=courte"><link rel="stylesheet" href="rabee-look.css?v=courte"><link rel="stylesheet" href="room3.css?v=courte"><link rel="stylesheet" href="rabee2.css?v=courte"><link rel="stylesheet" href="more.css?v=courte"><link rel="stylesheet" href="quran.css?v=courte"><link rel="stylesheet" href="stickers.css?v=courte"></head>
 <body>
 
 <style>
@@ -734,10 +734,10 @@ function fit4(){document.querySelectorAll('#app .fit4').forEach(b=>{const s=b.cl
 new MutationObserver(fit4).observe(document.getElementById('app'),{childList:true});addEventListener('resize',fit4);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit4);
 /* the story shelf: the next story is ready behind one gold button, and every other cover opens with one tap */
 function shelf4(o){const f=o.books[o.i];
-  return scene4('scene4 shelfs4','br-room-nt',t('القصص','Stories'),'data-a="leave"','stMore',
+  return scene4('scene4 shelfs4','br-room-nt',t('القصص','Stories'),'data-a="go" data-v="home"','stMore',
     '<nav class="picks4 two">'+[['stories','n/ic-stories','قصص ربيع','Rabee stories'],['sahaba','br-street','قصص الصحابة','Companions']].map(x=>'<button data-a="sub" data-v="'+x[0]+'"'+(x[0]===o.tab?' aria-current="true"':'')+'>'+art4(x[1])+t(x[2],x[3])+'</button>').join('')+'</nav>'+
     '<button class="cover4" data-a="'+o.a+'" data-v="'+o.i+'"><img src="'+f.img+'" alt=""><b>'+f.name+'</b><small>'+f.sub+'</small></button>'+
-    gold4('data-a="'+o.a+'" data-v="'+o.i+'"','ui-headphones',t('احك لي القصة','Tell me the story'))+
+    gold4('data-a="'+o.a+'" data-v="'+o.i+'"','ui-headphones',t('احكي لي القصة','Tell me the story'))+
     '<div class="row4">'+o.books.map((x,i)=>i===o.i?'':'<button data-a="'+o.a+'" data-v="'+i+'"><img src="'+x.img+'" alt="" loading="lazy" draggable="false"><span>'+x.name+'</span>'+(x.ok?art4('ui-check','ok4'):'')+'</button>').join('')+'</div>'+dock4('stories'))}
 /* the open book: Sara reads and turns the pages by herself; the gold button is always the next step */
 const phr4=x=>(x.match(/[^،.:؟!,?;]+[،.:؟!,?;»"”]*\s*/g)||[x]).map(q=>'<span>'+esc(q)+'</span>').join('');
@@ -1407,7 +1407,7 @@ window.boom=function(){const C=['#FFC23D','#5FD6B5','#FF8FB8','#7FB8FF','#C89BFF
 /* reward window: treasure chest + confetti */
 const _md=modal;modal=function(h){_md(h);const c=document.querySelector('#modal .card');if(c&&(c.querySelector('[data-a="pick"]')||c.querySelector('.stk'))&&!c.querySelector('.rwimg')){c.insertAdjacentHTML('afterbegin','<img class="rwimg" src="'+IM('chest')+'" alt="">');boom();try{sfx('win')}catch(e){}}};
 const TIMG={surahs:'quran',naw:'hadith',habits:'habits',stories:'stories',games:'games',draw:'draw',print:'print',book:'chest'};
-const BNR={habits:['habits','يومي وأذكاري','My day'],games:['games','وقت اللعب','Play time'],print:['print','المطبوعات','Printables'],naw:null,nawH:['hadith','',''],book:['chest','ملصقاتي','My stickers'],game:null};
+const BNR={habits:['habits','يومي وأذكاري','My day'],print:['print','المطبوعات','Printables'],naw:null,nawH:['hadith','',''],book:['chest','ملصقاتي','My stickers'],game:null};
 const _rN=render;render=function(){if(!S.v18){S.v18=1;if(S.theme)S.theme='noor';save()}_rN();const A=$('app');if(!A)return;
   if(V.v==='home'&&!V.sub){const h=$('hero');if(h){const L=nLevel(),st=streak(),hg=h.querySelector('.hg');if(hg){const old=hg.querySelectorAll('.hs');if(old[1])old[1].remove();hg.insertAdjacentHTML('beforeend','<div class="chips"><span>🔥 '+num(st)+' '+t('يوم','days')+'</span><span>⭐ '+num(stars())+'</span><span>🏅 '+num(S.stickers||0)+'</span></div><div class="lvl"><b>'+t(L.name[0],L.name[1])+'</b><span class="xb"><i style="width:'+L.pc+'%"></i></span></div>')}}
     A.querySelectorAll('#jcard2 .jst .jb').forEach((j,i)=>{const tx=j.textContent.trim(),n=['quran','hadith','adhkar','games'][i];if(!n||/[✓✔✅]/.test(tx))return;const lk=tx==='🔒';j.classList.toggle('lk',lk);j.innerHTML='<img src="'+IM(n)+'" alt="">'+(lk?'<em>🔒</em>':'')});
@@ -1617,6 +1617,6 @@ if($('splash')&&$('splash').hidden)render();
 window.addEventListener('pagehide',save);
 render();
 </script>
-<script src="additions.js?v=court9"></script><script src="draw.js?v=court9"></script><script src="noori.js?v=court9"></script><script src="games2.js?v=court9"></script><script src="joy.js?v=3"></script><script src="rabee.js?v=court9"></script><script src="have.js?v=court9"></script><script src="rabee2.js?v=court9"></script><script src="ramadan.js?v=court9"></script><script src="room.js?v=court9"></script><script src="day.js?v=court9"></script><script src="play.js?v=court9"></script><script src="boy.js?v=court9"></script><script src="sheets.js?v=court9"></script><script src="en.js?v=court9"></script><script src="voice.js?v=court9"></script><script src="tafsir.js?v=court9"></script><script src="prayer.js?v=court9"></script><script src="companions.js?v=court9"></script>
-<script src="uipics.js?v=court9"></script><script src="sara.js?v=court9"></script><script src="more.js?v=court9"></script><script src="quran.js?v=court9"></script><script src="stickers.js?v=court9"></script></body>
+<script src="additions.js?v=courte"></script><script src="draw.js?v=courte"></script><script src="noori.js?v=courte"></script><script src="games2.js?v=courte"></script><script src="joy.js?v=3"></script><script src="rabee.js?v=courte"></script><script src="have.js?v=courte"></script><script src="rabee2.js?v=courte"></script><script src="ramadan.js?v=courte"></script><script src="room.js?v=courte"></script><script src="day.js?v=courte"></script><script src="play.js?v=courte"></script><script src="boy.js?v=courte"></script><script src="sheets.js?v=courte"></script><script src="en.js?v=courte"></script><script src="voice.js?v=courte"></script><script src="tafsir.js?v=courte"></script><script src="prayer.js?v=courte"></script><script src="companions.js?v=courte"></script>
+<script src="uipics.js?v=courte"></script><script src="sara.js?v=courte"></script><script src="more.js?v=courte"></script><script src="quran.js?v=courte"></script><script src="stickers.js?v=courte"></script></body>
 </html>
