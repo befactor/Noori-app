@@ -134,7 +134,31 @@ cap('downloads').then(x=>{caps.dl=x;if(V.v==='print')render()});
 const DUA=$('dua').textContent;
 function speak(){}
 $('startBtn').onclick=()=>{$('splash').hidden=true;if(!S.pin)setupPin()};
-function setupPin(){modal('<h2>'+t('للوالدين: ضعوا رمزا سريا','Parents: set a PIN')+'</h2><p class="mute">'+t('رمز من 4 أرقام. يطلبه التطبيق عند كل رجوع أو تغيير للنشاط، وعند فتح الإعدادات. احتفظوا به لأنه لا يمكن استرجاعه. ويمكنكم الاستغناء عنه الآن أو لاحقا من الإعدادات.','A 4-digit code. The app asks for it on every back step or change of activity, and to open the settings. Keep it safe: it cannot be recovered. You can go without one, now or later in the settings.')+'</p><label class="field">'+t('الرمز','PIN')+'<input id="newPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label><label class="field">'+t('أعد كتابة الرمز','Repeat the PIN')+'<input id="newPin2" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label><p class="mute" id="pinMsg"></p><button class="btn" data-a="pinSet">'+t('حفظ الرمز','Save PIN')+'</button><button class="btn ghost" data-a="pinNo">'+t('المتابعة بلا رمز','Go on without a PIN')+'</button>');setTimeout(()=>$('newPin')&&$('newPin').focus(),30)}
+function beginSetup(html){
+  $('modal').innerHTML='<section class="welcome" role="dialog" aria-modal="true"><div>'+html+'</div></section>';
+  for(const id of ['top','app','nav'])$(id).inert=true;
+}
+function digits4(el){
+  el.value=el.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9]/g,'').slice(0,4);
+  return el.value.length===4;
+}
+function pinField(id,label){
+  return '<label class="code4">'+label+'<input id="'+id+'" type="password" inputmode="numeric" dir="ltr" autocomplete="off" maxlength="4" placeholder="○ ○ ○ ○"></label>';
+}
+function setupPin(){
+  beginSetup('<button id="setupLang" class="soft4">'+t('English','العربية')+'</button><img class="setupArt" src="img/n/ic-parents.webp" alt="">'+
+    '<h2>'+t('رمز الوالدين','Parent PIN')+'</h2><p>'+t('للخروج من الدرس وتبديل الطفل وفتح الإعدادات. احفظوا الرمز، فلا يمكن استعادته.','Protect lessons, profiles and settings. Keep this code safe. It cannot be recovered.')+'</p>'+
+    pinField('newPin',t('الرمز من أربعة أرقام','Choose four digits'))+pinField('newPin2',t('أعد الرمز','Repeat your PIN'))+
+    '<p id="pinMsg" role="alert"></p><button class="sunBtn" data-a="pinSet">'+t('احفظ الرمز','Save PIN')+'</button>'+
+    '<button class="soft4" data-a="pinNo">'+t('المتابعة بلا رمز','Continue without PIN')+'</button>');
+  $('setupLang').onclick=()=>{$('langBtn').click();setupPin()};
+  $('newPin').oninput=e=>{if(digits4(e.target))$('newPin2').focus()};
+  $('newPin2').oninput=e=>{
+    if(!digits4(e.target))return;
+    if($('newPin').value===e.target.value)document.querySelector('[data-a="pinSet"]').click();
+    else{$('pinMsg').textContent=t('الرمزان مختلفان، أعد الرمز','Codes differ. Repeat your PIN');e.target.select()}
+  };
+}
 
 /* ---------- shapes ---------- */
 const COL=()=>S.child.gender==='girl'?['#FF8A73','#FFD15C','#C89BFF','#5FD6B5','#FF7EB6','#7FB8FF']:['#7FB8FF','#FFD15C','#5FD6B5','#FF8A73','#C89BFF','#9BE36B'];
@@ -248,7 +272,10 @@ function reward(title){
   modal('<h2>'+esc(title)+'</h2><p>'+t('اختر مكافأة واحدة لهذا الأسبوع:','Choose one reward for this week:')+'</p><div class="list">'+S.rewards.map((r,i)=>'<button class="item" style="background:var(--sky2)" data-a="pick" data-v="'+i+'"><b>'+esc(r)+'</b></button>').join('')+'</div>');
 }
 function modal(h){$('modal').innerHTML='<div class="modal"><div class="card">'+h+'</div></div>'}
-function closeModal(){$('modal').innerHTML=''}
+function closeModal(){
+  $('modal').innerHTML='';
+  if($('splash').hidden)for(const id of ['top','app','nav'])$(id).inert=false;
+}
 let pinCb=null;
 /* S.pin==='off': the parents chose to have no PIN */
 function askPin(cb){if(!S.pin||S.pin==='off'){cb();return}pinCb=cb;modal('<h2>'+t('رمز الوالدين','Parent PIN')+'</h2><label class="field">'+t('أدخل الرمز','Enter PIN')+'<input id="pinIn" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label><p class="mute" id="pinMsg"></p><div class="row"><button class="btn" data-a="pinOk">'+t('دخول','Enter')+'</button><button class="btn ghost" data-a="close">'+t('إلغاء','Cancel')+'</button></div>');setTimeout(()=>$('pinIn')&&$('pinIn').focus(),30)}
