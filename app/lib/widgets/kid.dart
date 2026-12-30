@@ -63,7 +63,8 @@ class BigButton extends StatelessWidget {
   final bool wide;
   @override
   Widget build(BuildContext context) {
-    final c = color ?? App.of(context).world.pri, f = textColor ?? Colors.white, off = onTap == null;
+    final soft = color != null && color!.computeLuminance() > .7, f = textColor ?? (color == null || soft ? ink : Colors.white), off = onTap == null;
+    final top = color == null ? const Color(0xFFFFE885) : (soft ? Colors.white : Color.lerp(color, Colors.white, .18)!), low = color == null ? sun : (soft ? const Color(0xFFFFF3D6) : color!);
     return Press(
       onTap: onTap,
       label: sub == null ? text : '$text، $sub',
@@ -74,16 +75,16 @@ class BigButton extends StatelessWidget {
         child: Container(
           width: wide ? double.infinity : null,
           constraints: BoxConstraints(minHeight: height),
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+          margin: const EdgeInsets.only(bottom: 6),
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(height * .38),
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              stops: const [0, .88, .88, 1],
-              colors: [Color.lerp(c, Colors.white, .14)!, c, Color.lerp(c, Colors.black, .28)!, Color.lerp(c, Colors.black, .28)!],
-            ),
-            boxShadow: [BoxShadow(color: c.withValues(alpha: .28), blurRadius: 18, offset: const Offset(0, 8))],
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [top, low]),
+            border: Border.all(color: soft ? goldLine : const Color(0xFFFFF5AA), width: 3),
+            boxShadow: [
+              const BoxShadow(color: Color(0x55341432), blurRadius: 14, offset: Offset(0, 11)),
+              BoxShadow(color: color == null || soft ? const Color(0xFFBA682C) : Color.lerp(color, Colors.black, .35)!, offset: Offset(0, soft ? 4 : 6)),
+            ],
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -137,15 +138,16 @@ class RoundPic extends StatelessWidget {
             padding: EdgeInsets.all(size * .13),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.white,
-              boxShadow: [BoxShadow(color: ink.withValues(alpha: .14), blurRadius: 10, offset: const Offset(0, 4))],
+              color: paper,
+              border: Border.all(color: goldLine, width: 2),
+              boxShadow: const [BoxShadow(color: Color(0xFF884139), offset: Offset(0, 3.5))],
             ),
             child: Transform.flip(flipX: flip, child: Image.asset(img(picture))),
           ),
           if (showLabel)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text(label, style: txt(13, w: FontWeight.w600, h: 1.2)),
+              child: Text(label, style: white(14, w: FontWeight.w600, h: 1.2)),
             ),
         ],
       ),
@@ -155,7 +157,7 @@ class RoundPic extends StatelessWidget {
 
 /// White rounded panel.
 class Panel extends StatelessWidget {
-  const Panel({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.color = Colors.white, this.edge, this.radius = 26});
+  const Panel({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.color = const Color(0xFFFFFCF3), this.edge, this.radius = 28});
   final Widget child;
   final EdgeInsets padding;
   final Color color;
@@ -167,8 +169,8 @@ class Panel extends StatelessWidget {
     decoration: BoxDecoration(
       color: color,
       borderRadius: BorderRadius.circular(radius),
-      border: edge == null ? null : Border.all(color: edge!, width: 3),
-      boxShadow: [BoxShadow(color: ink.withValues(alpha: .10), blurRadius: 18, offset: const Offset(0, 7))],
+      border: Border.all(color: edge ?? goldLine, width: 3),
+      boxShadow: const [BoxShadow(color: Color(0x44301C54), blurRadius: 16, offset: Offset(0, 10)), BoxShadow(color: Color(0xFFC57146), offset: Offset(0, 4))],
     ),
     child: child,
   );
@@ -409,24 +411,33 @@ class _Paper extends CustomPainter {
   bool shouldRepaint(_Paper old) => old.v != v;
 }
 
-/// The sky behind a screen, in the colours of the child's world.
+/// The painted place behind a screen. Each world has its own; a screen may name another with [place].
 class Sky extends StatelessWidget {
-  const Sky({super.key, required this.child, this.scene = false});
+  const Sky({super.key, required this.child, this.scene = false, this.place});
   final Widget child;
+  final String? place;
 
-  /// The full home scene with the crescent and the city.
+  /// The place itself, without the indigo veil that keeps a title readable.
   final bool scene;
+  static const _of = {'noor': 'sc-mosque', 'space': 'sc-space', 'football': 'br-pitch', 'garden': 'sc-farm', 'beads': 'sc-sea'};
   @override
-  Widget build(BuildContext context) {
-    final w = App.of(context).world, pic = scene && w.key == 'noor' ? 'n/bg-home' : 'r/bg-${w.key}';
-    return DecoratedBox(
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: indigo,
+      image: DecorationImage(image: AssetImage(img('r/${place ?? _of[App.of(context).world.key] ?? 'sc-mosque'}')), fit: BoxFit.cover),
+    ),
+    child: DecoratedBox(
       decoration: BoxDecoration(
-        color: w.bg2,
-        image: DecorationImage(image: AssetImage(img(pic)), fit: BoxFit.cover, alignment: Alignment.bottomCenter),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: const [0, .22, .6, 1],
+          colors: [indigo.withValues(alpha: scene ? .35 : .8), indigo.withValues(alpha: scene ? 0 : .3), indigo.withValues(alpha: scene ? 0 : .18), indigo.withValues(alpha: scene ? .1 : .45)],
+        ),
       ),
       child: child,
-    );
-  }
+    ),
+  );
 }
 
 /// Short phones get smaller helpers, so the main thing keeps its room.

@@ -36,7 +36,16 @@ class World {
   static World of(String? key) => all.firstWhere((w) => w.key == key, orElse: () => all.first);
 }
 
-const ink = Color(0xFF142E48);
+const ink = Color(0xFF182550);
+
+/// The courtyard: warm paper, one gold action, indigo bands over a painted place (public/rabee-look.css).
+const paper = Color(0xFFFFF8E7);
+const sun = Color(0xFFFFCE44);
+const goldLine = Color(0xFFFFDA79);
+const wood = Color(0xFF9A4F3C);
+const indigo = Color(0xFF30276B);
+const teal = Color(0xFF00685C);
+const onScene = [Shadow(color: Color(0xCC201848), blurRadius: 7, offset: Offset(0, 2))];
 const mute = Color(0xFF45617A);
 const good = Color(0xFF5FD6B5);
 const goodInk = Color(0xFF084835);
@@ -51,6 +60,9 @@ const quran = 'RabeeQuran';
 
 TextStyle disp(double size, {Color color = ink, FontWeight w = FontWeight.w800, double h = 1.35}) =>
     TextStyle(fontFamily: display, fontSize: size, color: color, fontWeight: w, height: h);
+
+/// A title or a few words straight on the painted place.
+TextStyle white(double size, {FontWeight w = FontWeight.w800, double h = 1.35}) => disp(size, color: Colors.white, w: w, h: h).copyWith(shadows: onScene);
 TextStyle txt(double size, {Color color = ink, FontWeight w = FontWeight.w400, double h = 1.55}) =>
     TextStyle(fontFamily: body, fontSize: size, color: color, fontWeight: w, height: h);
 TextStyle ayah(double size, {Color color = ink}) => TextStyle(fontFamily: quran, fontSize: size, color: color, height: 2.1);

@@ -107,7 +107,7 @@ class TopBar extends StatelessWidget {
           Expanded(
             child: SizedBox(
               height: short ? 40 : 48,
-              child: FitText(title, lines: 2, max: short ? 26 : 30, min: 11, style: (s) => disp(s, h: 1.2)),
+              child: FitText(title, lines: 2, max: short ? 24 : 27, min: 11, style: (s) => white(s, h: 1.2)),
             ),
           ),
           const SizedBox(width: 10),
@@ -158,7 +158,7 @@ class Dots extends StatelessWidget {
                 width: i == at ? 24 : 11,
                 height: 11,
                 margin: const EdgeInsets.symmetric(horizontal: 3),
-                decoration: BoxDecoration(color: i == at ? App.of(context).world.pri : ink.withValues(alpha: .2), borderRadius: BorderRadius.circular(9)),
+                decoration: BoxDecoration(color: i == at ? sun : Colors.white.withValues(alpha: .75), borderRadius: BorderRadius.circular(9)),
               ),
           ],
         );
@@ -397,8 +397,8 @@ class Framed extends StatelessWidget {
     child: Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: Colors.white, width: 4),
-        boxShadow: [BoxShadow(color: ink.withValues(alpha: .14), blurRadius: 14, offset: const Offset(0, 6))],
+        border: Border.all(color: const Color(0xFFFFC85C), width: 4),
+        boxShadow: const [BoxShadow(color: Color(0xFFA4543D), offset: Offset(0, 5))],
         image: DecorationImage(image: AssetImage(img(picture)), fit: BoxFit.cover),
       ),
     ),
@@ -419,9 +419,10 @@ class Cover extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: paper,
         borderRadius: BorderRadius.circular(26),
-        boxShadow: [BoxShadow(color: ink.withValues(alpha: .12), blurRadius: 12, offset: const Offset(0, 5))],
+        border: Border.all(color: goldLine, width: 2),
+        boxShadow: const [BoxShadow(color: Color(0xFFA4543D), offset: Offset(0, 4))],
       ),
       child: Column(
         children: [
@@ -521,17 +522,15 @@ class PicTab extends StatelessWidget {
       height: isShort(context) ? 56 : 68,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
-        color: on ? App.of(context).world.acc : Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white, width: 4),
-        boxShadow: [BoxShadow(color: ink.withValues(alpha: .10), blurRadius: 10, offset: const Offset(0, 4))],
+        color: on ? sun : indigo.withValues(alpha: .92),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: LayoutBuilder(
         builder: (context, c) => Row(
           children: [
             Image.asset(img(picture), width: (c.maxWidth * .32).clamp(20, isShort(context) ? 34 : 46)),
             const SizedBox(width: 6),
-            Expanded(child: FitText(text, lines: 2, max: 21, min: 10, style: (s) => disp(s, h: 1.25))),
+            Expanded(child: FitText(text, lines: 2, max: 21, min: 10, style: (s) => disp(s, color: on ? ink : Colors.white, h: 1.25))),
           ],
         ),
       ),
