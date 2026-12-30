@@ -9,23 +9,25 @@ const act=(name,fn)=>{ACT[name]=fn},ACT={};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&ACT[b.dataset.a])ACT[b.dataset.a](b.dataset.v,b)});
 
 /* ================= adhkar: one at a time, five complete the day ================= */
-let AK={i:null,all:false};
-const said=m=>(todayLog().adh[m[0]]||0)>=adhNeed(m);
-function dhRow(a){const L=todayLog(),n=L.adh[a[0]]||0,on=DH&&DH.id===a[0];
-  return '<div class="item dh"><div class="g"><div class="dhikr" lang="ar" dir="rtl">'+a[1]+'</div><div class="row"><button class="btn ghost sm" data-a="'+(on?'dhStop':'dhL')+'" data-v="'+a[0]+'">'+(on?t('أوقف','Stop'):t('استمع','Listen'))+'</button><button class="btn sm rb-said" data-a="adh" data-v="'+a[0]+'">✓ '+t('قلتها','I said it')+'</button></div></div><span class="pill '+(n>=a[2]?'ok':'')+'">'+num(Math.min(n,a[2]))+'/'+num(a[2])+'</span></div>'}
-function adhCard(){const list=adhSync(),n=Math.min(ADN,adhCount()),done=n>=ADN;
-  let i=DH?list.findIndex(m=>m[0]===DH.id):-1;if(i<0)i=AK.i!=null?AK.i:list.findIndex(m=>!said(m));if(i<0||i>=list.length)i=0;
-  const dots='<div class="rb-five" role="img" aria-label="'+num(n)+'/'+num(ADN)+'">'+[0,1,2,3,4].map(k=>'<i class="'+(k<n?'on':'')+'">'+(k<n?rIcon(thKey(),k):num(k+1))+'</i>').join('')+'</div>';
-  const g=jState(),left=[g.w?'':t('الحفظ','memorizing'),g.h?'':t('الحديث','the hadith')].filter(Boolean);
-  const end=done?'<div class="rb-done"><b>'+t('اكتمل ذكرك اليومي','Your daily dhikr is complete')+'</b><span>'+(unlocked()?t('الألعاب مفتوحة الآن.','The games are open now.'):todayLog().lk===2?t('الألعاب مغلقة من الوالدين اليوم.','Your parents locked the games today.'):t('بقي لفتح الألعاب: ','Left to open the games: ')+left.join(t(' و',' and ')))+'</span>'+(unlocked()?'<button class="btn" data-a="go" data-v="games">'+t('هيا نلعب','Let us play')+'</button>':'')+'</div>':'';
-  return '<div class="card" id="rbAdh"><div class="row"><h2 style="flex:1">'+(isEve()?t('أذكار المساء','Evening adhkar'):t('أذكار الصباح','Morning adhkar'))+'</h2><span class="pill '+(done?'ok':'go')+'">'+num(n)+'/'+num(ADN)+'</span></div>'+dots+end+
-   (AK.all?'<div class="list">'+list.map(dhRow).join('')+'</div><h3>'+t('التسبيح','Tasbeeh')+'</h3><div class="list">'+ADH.map(dhRow).join('')+'</div>':
-    '<div class="rb-one">'+dhRow(list[i])+'<div class="row rb-nav"><button class="btn ghost sm" data-a="rbAk" data-v="'+((i+list.length-1)%list.length)+'">'+t('السابق','Previous')+'</button><span class="mute">'+num(i+1)+t(' من ',' of ')+num(list.length)+'</span><button class="btn ghost sm" data-a="rbAk" data-v="'+((i+1)%list.length)+'">'+t('التالي','Next')+'</button></div></div>')+
-   '<button class="btn ghost sm" data-a="rbAll">'+(AK.all?t('اعرض ذكرا واحدا','Show one at a time'):t('كل الأذكار والتسبيح','All adhkar and tasbeeh'))+'</button></div>'}
-act('rbAk',v=>{dhStop();AK.i=+v;render()});
-act('rbAll',()=>{dhStop();AK.all=!AK.all;render()});
-let was5=null;
-act('adh',v=>{const m=MORN.concat(ADH).find(x=>x[0]===v);if(!m)return;if(said(m)){AK.i=null;if(!AK.all)render()}sfx('ok')});
+let AK={k:null,more:false};
+const said=m=>(todayLog().adh[m[0]]||0)>=adhNeed(m),every=()=>adhSync().concat(ADH),brief=x=>x.replace(/<br>.*/s,'').replace(/<[^>]+>/g,'');
+const nowAk=()=>{const l=every();return l.find(m=>m[0]===(DH&&DH.id))||l.find(m=>m[0]===AK.k)||adhSync().find(m=>!said(m))||null};
+/* five beads that turn into the child's own prizes */
+const five4=n=>'<div class="five4" role="img" aria-label="'+num(n)+'/'+num(ADN)+'">'+[0,1,2,3,4].map(k=>'<i class="'+(k<n?'on':k===n?'now':'')+'">'+(k<n?rIcon(thKey(),k):'')+'</i>').join('')+'</div>';
+function adhCard(){const m=nowAk(),n=Math.min(ADN,adhCount()),end=!AK.k&&(!m||n>=ADN&&!AK.more),eve=isEve();
+  const wrap=x=>scene4('scene4 dhikr4'+(end?' end4':''),eve?'sc-mosque':'br-street',eve?t('أذكار المساء','Evening adhkar'):t('أذكار الصباح','Morning adhkar'),'data-a="leave"','rbAll',five4(n)+x);
+  if(end){const g=jState(),open=unlocked(),go=!g.w?['data-a="go" data-v="surahs"','rt-mem',t('أحفظ القرآن','Memorize')]:!g.h?['data-a="sub" data-v="naw"','ui-scroll',t('أسمع الحديث','Hear the hadith')]:open?['data-a="go" data-v="games"','ty-box',t('هيا نلعب','Let us play')]:['data-a="go" data-v="home"','ui-check',t('الرئيسية','Home')];
+    return wrap('<div class="won4">'+art4('tch-cheer')+'<b>'+t('أحسنت'+nm()+'! اكتملت أذكارك','Well done'+nm()+'! Your adhkar are complete')+'</b>'+(todayLog().lk===2?'<small>'+t('الألعاب مغلقة من الوالدين اليوم.','Your parents locked the games today.')+'</small>':'')+'</div>'+
+      (m?'<button class="soft4" data-a="rbMore">'+t('أكمل بقية الأذكار','Say the rest')+'</button>':'')+gold4(...go))}
+  const k=todayLog().adh[m[0]]||0,on=DH&&DH.id===m[0],hear=!!AF[m[0]],len=m[1].replace(/<[^>]+>/g,'').length;
+  return wrap('<div class="verse4"><div class="ink4 fit4"><div class="dhikr '+(len<45?'xl':len<130?'lg':'')+'" lang="ar" dir="rtl">'+m[1]+'</div></div></div>'+
+    '<button class="sara4'+(hear&&!on&&!k?' call4':'')+'" '+(hear?'data-a="'+(on?'dhStop':'dhL')+'" data-v="'+m[0]+'"':'disabled')+'>'+art4(on?'tch-listen':'tch-point')+(hear?'<b>'+art4(on?'ui-pause':'ui-headphones')+(on?t('توقف','Stop'):t('استمع','Listen'))+'</b>':'<b>'+t('سبح معي','Say it with me')+'</b>')+'</button>'+
+    '<button class="sunBtn" data-a="adh" data-v="'+m[0]+'">'+art4('ui-check')+'<span>'+t('قلتها','I said it')+(m[2]>7?'<small dir="ltr">'+num(Math.min(k,m[2]))+' / '+num(m[2])+'</small>':m[2]>1?'<span class="beads4">'+[...Array(m[2])].map((_,i)=>'<i class="'+(i<k?'lit':'')+'"></i>').join('')+'</span>':'')+'</span></button>')}
+act('rbAk',v=>{closeModal();dhStop();AK.k=v;render()});
+act('rbMore',()=>{AK.more=true;AK.k=null;render()});
+act('rbAll',()=>{const cur=nowAk();sheet4([['apGo','','rt-pray','بعد الصلاة','After the prayer'],['frGo','','pr-1','سنن الجمعة','Friday sunnahs']],
+  [[isEve()?t('أذكار المساء','Evening adhkar'):t('أذكار الصباح','Morning adhkar'),adhSync()],[t('التسبيح','Tasbeeh'),ADH]].map(g=>'<h3>'+g[0]+'</h3><div class="pick4">'+g[1].map(m=>'<button data-a="rbAk" data-v="'+m[0]+'"'+(cur&&cur[0]===m[0]?' aria-current="true"':'')+'><span lang="ar" dir="rtl">'+brief(m[1])+'</span>'+(said(m)?art4('ui-check'):m[2]>1?'<small>×'+num(m[2])+'</small>':'')+'</button>').join('')+'</div>').join('')+'<p class="mute">'+t('القارئ: مشاري العفاسي','Reciter: Mishary Alafasy')+'</p>')});
+act('adh',v=>{const m=every().find(x=>x[0]===v);if(!m)return;const full=(todayLog().adh[v]||0)>=m[2];sfx('ok');if(said(m)&&(full||m[2]<=7)){dhStop();AK.k=null;if(adhCount()>=ADN&&ADH.includes(m))AK.more=false;render()}});
 
 /* ================= weekly habits table ================= */
 const HB=[['bed','am','أرتب سريري','Make my bed','🛏️'],['teeth','am','أنظف أسناني','Brush my teeth','🪥'],['breakfast','am','أتناول فطوري','Eat breakfast','🥣'],['clothes','am','ألبس وأرتب ملابسي','Dress and fold clothes','👕'],['bag','am','أجهز حقيبتي','Pack my bag','🎒'],
@@ -47,20 +49,17 @@ function rowsOf(){return {pr:PR.map((p,i)=>({k:'p|'+i,n:t(p[0],p[1]),ic:ico('pr-
 const goalN=()=>S.wg||40,rewT=()=>S.wr&&S.rewards.includes(S.wr)?S.wr:S.rewards[0]||'';
 function total(ds){const r=rowsOf(),all=r.pr.concat(r.h('am'),r.h('pm'),r.h('nt'));let n=0;ds.forEach(d=>{const l=S.log[day(d)];if(l)all.forEach(x=>{if(x.f(l))n++})});return n}
 const CHK='<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7"/></svg>';
-function weekCard(){const ds=week(WK),now=day(),r=rowsOf();
-  const line=x=>{let c=0;const cs=ds.map((d,i)=>{const k=day(d),l=S.log[k],on=!!(l&&x.f(l)),fu=k>now;if(on)c++;return '<button class="wc c'+i+(on?' on':'')+(k===now?' td':'')+(fu?' fu':'')+'" '+(fu?'disabled':'data-a="wk" data-v="'+esc(x.k)+'|'+k+'"')+' aria-label="'+esc(x.n)+' '+t(DN[i][0],DN[i][1])+'" aria-pressed="'+on+'">'+(on?rIcon(thKey(),i%4):k===now?CHK:'')+'</button>'}).join('');
-    return '<div class="wr"><span class="wn">'+x.ic+'<b>'+esc(x.n)+'</b></span>'+cs+'<span class="wp">'+num(c)+'/'+num(7)+'</span></div>'};
-  const head=(cls,ic,n)=>'<div class="wg '+cls+'">'+ic+'<b>'+n+'</b></div>';
-  const tot=total(ds),go=goalN(),rng=num(ds[0].getDate())+'/'+num(ds[0].getMonth()+1)+' – '+num(ds[6].getDate())+'/'+num(ds[6].getMonth()+1);
-  return '<div class="card" id="rbWeek"><h2 class="wt">'+t('جدولي الأسبوعي','My weekly chart')+'</h2><div class="row wk-nav"><button class="btn ghost sm" data-a="wkGo" data-v="-1" aria-label="'+t('الأسبوع السابق','Previous week')+'">'+t('السابق','Previous')+'</button><b dir="rtl">'+(WK===0?t('هذا الأسبوع','This week'):rng)+'</b><button class="btn ghost sm" data-a="wkGo" data-v="1" '+(WK>=0?'disabled':'')+' aria-label="'+t('الأسبوع التالي','Next week')+'">'+t('التالي','Next')+'</button></div>'+
-   '<p class="wk-how"><i class="on">'+rIcon(thKey(),0)+'</i><span>'+t('اضغط الدائرة عندما تنجز','Tap the circle when you have done it')+'</span></p>'+
-   '<div class="wtb"><div class="wr wh"><span class="wn"><b>'+esc(S.child.name||t('عاداتي','My habits'))+'</b></span>'+ds.map((d,i)=>'<span class="wd c'+i+(day(d)===now?' td':'')+'">'+(day(d)===now?'<em>'+t('اليوم','Today')+'</em>':'')+t(DN[i][0],DN[i][1])+'<i>'+num(d.getDate())+'</i></span>').join('')+'<span class="wp">'+t('المجموع','Total')+'</span></div>'+
-   head('pr',ico('pr-1','🕌'),t('صلواتي وصيامي','Prayers and fasting'))+r.pr.map(line).join('')+
-   GR.map(g=>{const x=r.h(g[0]);return x.length?head(g[0],ico(g[3],g[4]),t(g[1],g[2]))+x.map(line).join(''):''}).join('')+'</div>'+
-   '<div class="wf"><div class="a"><span>'+t('المكافأة','Reward')+'</span><b>'+esc(rewT()||t('يختارها الوالدان','Parents choose'))+'</b></div><div class="b"><span>'+t('الهدف','Goal')+'</span><b>'+num(go)+'</b></div><div class="c"><span>'+t('المجموع','Total')+'</span><b>'+num(tot)+'</b></div></div>'+
-   '<div class="bar"><i style="width:'+Math.min(100,Math.round(tot/go*100))+'%"></i></div>'+(tot>=go?'<p class="rb-win">'+t('وصلت إلى هدف الأسبوع، اطلب مكافأتك','You reached the weekly goal, ask for your reward')+'</p>':'')+
-   '<button class="btn ghost sm" data-a="wkEdit">'+t('للوالدين: تعديل الجدول والمكافأة','Parents: edit the chart and reward')+'</button></div>'}
-act('wkGo',v=>{WK=Math.min(0,WK+ +v);render()});
+let WG='pr';
+const wkGroups=()=>{const r=rowsOf();return [['pr','pr-1','صلاتي','Prayers',r.pr]].concat(GR.map(g=>[g[0],g[3],g[1],g[2],r.h(g[0])])).filter(g=>g[4].length)};
+function weekCard(){const ds=week(WK),now=day(),gs=wkGroups(),g=gs.find(x=>x[0]===WG)||gs[0],tot=total(ds),go=goalN(),win=tot>=go;
+  const line=x=>'<div class="wr4"><span>'+x.ic+'<b>'+esc(x.n)+'</b></span>'+ds.map((d,i)=>{const k=day(d),l=S.log[k],on=!!(l&&x.f(l)),fu=k>now;return '<button class="'+(on?'on':'')+(k===now?' td':'')+'" '+(fu?'disabled':'data-a="wk" data-v="'+esc(x.k)+'|'+k+'"')+' aria-label="'+esc(x.n)+' '+t(DN[i][0],DN[i][1])+'" aria-pressed="'+on+'"><i>'+(on?rIcon(thKey(),i%4):'')+'</i></button>'}).join('')+'</div>';
+  return scene4('scene4 week4','br-street',WK===0?t('هذا الأسبوع','This week'):'<bdi dir="ltr">'+num(ds[0].getDate())+'/'+num(ds[0].getMonth()+1)+'</bdi>','data-a="leave"','wkMore',
+    '<nav class="picks4">'+gs.map(x=>'<button data-a="wkTab" data-v="'+x[0]+'"'+(x===g?' aria-current="true"':'')+'>'+art4(x[1])+t(x[2],x[3])+'</button>').join('')+'</nav>'+
+    '<div class="board4"><div class="wr4 wh4"><span></span>'+ds.map((d,i)=>'<b class="'+(day(d)===now?'td':'')+'">'+t(DN[i][0],DN[i][1])+'<small>'+num(d.getDate())+'</small></b>').join('')+'</div>'+g[4].map(line).join('')+'</div>'+
+    '<div class="prize4'+(win?' won':'')+'">'+art4('ui-gift')+'<span><b>'+(win?t('وصلت! اطلب مكافأتك','You did it! Ask for your reward'):esc(rewT()||t('يختارها الوالدان','Parents choose')))+'</b><i><em style="width:'+Math.min(100,Math.round(tot/go*100))+'%"></em></i></span><strong dir="ltr">'+num(tot)+' / '+num(go)+'</strong></div>'+dayDock4())}
+act('wkTab',v=>{WG=v;sfx('tap');render()});
+act('wkMore',()=>sheet4([['wkEdit','','ui-gift','للوالدين: الجدول والمكافأة','Parents: chart and reward'],WK<0&&['wkGo',-WK,'ui-repeat','هذا الأسبوع','This week'],['wkGo',-1,'tm-am','الأسبوع السابق','Previous week']]));
+act('wkGo',v=>{closeModal();WK=Math.min(0,WK+ +v);render()});
 act('wk',v=>{const p=v.split('|'),k=p[0],id=p[1],d=p[2];if(!/^\d{4}-\d\d-\d\d$/.test(d)||d>day())return;const l=lg(d);let on;
   if(k==='p'){l.p=l.p||[0,0,0,0,0];on=l.p[+id]=l.p[+id]?0:1}else if(k==='c'){l.c=l.c||{};on=l.c[id]=!l.c[id]}else on=l.fast=l.fast?0:1;
   save();render();if(!on){sfx('tap');return}sfx('ok');
@@ -87,7 +86,6 @@ act('wkG',v=>{S.wg=Math.max(5,Math.min(200,goalN()+ +v));save();wkModal()});
 act('wkR',v=>{S.wr=S.rewards[+v];save();wkModal()});
 act('wkEnd',()=>{closeModal();render()});
 
-vHabits=function(){adhSync();return back(t('أذكاري وعاداتي','My adhkar and habits'))+adhCard()+weekCard()};
 
 /* ================= choice of reciter ================= */
 function recBtn(){return '<button class="btn ghost sm rb-rec" data-a="recOpen">🎧 '+t('القارئ: ','Reciter: ')+esc(recName())+'</button>'}
@@ -137,7 +135,7 @@ function html(){const s=K.sObj(L.id),car=S.car||0;
   else b='<button class="lr-ear lr-q '+(L.ph==='ask'&&L.lit<0?'on':'')+'" data-a="lrAgain" aria-label="'+t('اسمع الآية مرة أخرى','Hear the ayah again')+'">👂<i></i><i></i><i></i></button><div class="lr-lamps n'+L.opt.length+'">'+L.opt.map((o,i)=>'<button class="lr-lamp '+(L.lit===i?'lit':'')+'" style="--k:'+LC[i][1]+'" data-a="lrPick" data-v="'+i+'" '+(L.ph==='pick'?'':'disabled')+' aria-label="'+t('الفانوس ','Lantern ')+num(i+1)+'"><img src="'+R+'lr-lamp-'+LC[i][0]+'.webp" alt="" onerror="this.outerHTML=\'<span class=lr-lf>🏮</span>\'"></button>').join('')+'</div><p class="mute">'+(L.ph==='pick'?t('أي فانوس قال الآية التي سمعتها؟','Which lantern said the ayah you heard?'):t('استمع إلى الفوانيس','Listen to the lanterns'))+'</p>';
   return hd+road+'<div class="card lr-card">'+b+'</div>'}
 const _vs=vSurahs;vSurahs=function(){return V.lr&&L?html():_vs()};
-const _goL=go;go=function(v,o){if(!(o&&o.lr))quiet();_goL(v,o);AK.i=null;if(v!=='habits')WK=0};
+const _goL=go;go=function(v,o){if(!(o&&o.lr))quiet();_goL(v,o);AK={k:null,more:false};if(v!=='habits')WK=0};
 act('lrMode',v=>{const id=V.lr&&L?L.id:(window.dwR()||{}).id;S.rmode=v;save();if(!id)return;quiet();if(v==='l')start(id);else{L=null;K.raceFull(id)}});
 act('lrGo',v=>start(+v));act('dwOut',()=>{quiet();L=null});
 act('lrAgain',()=>{if(L){quiet();step()}});
@@ -180,18 +178,41 @@ window.chHead=()=>R+chOf(avOf(S))+'-h.webp';
 const _av=avOf;avOf=function(s){const a=_av(s);a.ch=(s&&s.av&&s.av.ch)||1;return a};
 avSvg=function(a){return '<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="'+(a.g==='girl'?'#FFE3EE':'#D5F0FF')+'"/><image href="'+R+chOf(a)+'-h.webp" x="2" y="4" width="96" height="96"/></svg>'};
 avModal=function(){const a=AVT,g=a.g==='girl'?'girl':'boy';
-  modal('<h2>'+t('اختر شخصيتك','Choose your character')+'</h2><div class="avrow ch-g"><button class="chip '+(g==='boy'?'on':'')+'" data-a="avSet" data-k="g" data-v="boy">'+t('ولد','Boy')+'</button><button class="chip '+(g==='girl'?'on':'')+'" data-a="avSet" data-k="g" data-v="girl">'+t('بنت','Girl')+'</button></div><div class="ch-grid">'+[1,2,3,4].map(i=>'<button class="ch-c '+((a.ch||1)===i?'on':'')+'" data-a="avSet" data-k="ch" data-v="'+i+'" aria-label="'+t(CHN[g][i-1][0],CHN[g][i-1][1])+'"><img src="'+R+'ch-'+g[0]+i+'.webp" alt=""></button>').join('')+'</div><div class="row"><button class="btn" data-a="avSave">'+t('هذا أنا','This is me')+'</button><button class="btn ghost" data-a="close">'+t('إلغاء','Cancel')+'</button></div>')};
+  modal('<section class="prompt4 avatar4"><h2>'+t('شخصيتي','My character')+'</h2><div>'+['boy','girl'].map(k=>'<button class="soft4" aria-pressed="'+(k===g)+'" data-a="avSet" data-k="g" data-v="'+k+'">'+(k==='girl'?t('بنت','Girl'):t('ولد','Boy'))+'</button>').join('')+'</div><div>'+CHN[g].map((n,j)=>'<button aria-pressed="'+(a.ch===j+1)+'" data-a="avSet" data-k="ch" data-v="'+(j+1)+'" aria-label="'+t(...n)+'">'+art4('ch-'+g[0]+(j+1))+'</button>').join('')+'</div><button class="sunBtn" data-a="avSave">'+t('هذا أنا','This is me')+'</button><button class="soft4" data-a="close">'+t('إلغاء','Cancel')+'</button></section>')};
 
 /* ================= learning games: choose what to learn, then the game; the question is heard before play ================= */
 const WN=['صفر','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة','أحد عشر','اثنا عشر','ثلاثة عشر','أربعة عشر','خمسة عشر','ستة عشر','سبعة عشر','ثمانية عشر','تسعة عشر','عشرون'];
 window.nWord=n=>S.lang==='ar'?WN[n]||String(n):String(n);
 const TPI={mix:()=>'<i>أ</i><i>B</i><i>3</i>',let:()=>'<i>أ</i><i>ب</i><i>ت</i>',en:()=>'<i>A</i><i>B</i><i>C</i>',num:()=>'<i>1</i><i>2</i><i>3</i>',shp:()=>[0,1,2].map(i=>shp(SH[i],['#FF7EB6','#4FC3F7','#FFB74D'][i])).join(''),col:()=>[0,1,3].map(i=>'<u style="background:'+CLR[i][2]+'"></u>').join('')};
 const TPO=['mix','let','en','num','shp','col'],tpOf=()=>TOP2.find(x=>x[0]===S.topic)||TOP2[0],spk='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg>';
-const lnCard=()=>'<div class="card" id="lnPick"><h2>'+t('ماذا تحب أن تتعلم باللعب اليوم؟','What would you like to learn by playing today?')+'</h2><div class="ln-g">'+TPO.map((k,i)=>{const x=TOP2.find(y=>y[0]===k);return '<button class="ln-t c'+i+'" data-a="lnT" data-v="'+k+'"><span dir="ltr">'+TPI[k]()+'</span><b>'+t(x[1],x[2])+'</b></button>'}).join('')+'</div></div>';
-const lnPage=()=>{const x=tpOf(),i=TPO.indexOf(x[0]);return '<div class="row"><button class="btn ghost sm" data-a="lnB">'+t('رجوع','Back')+'</button><b style="flex:1">'+t('ألعاب الحركة والتعلم','Action games that teach')+'</b></div><div class="ln-t ln-h c'+i+'"><span dir="ltr">'+TPI[x[0]]()+'</span><b>'+t(x[1],x[2])+'</b></div><div class="card"><h2>'+t('اختر اللعبة','Choose the game')+'</h2><div class="list">'+Object.keys(ARC).map(k=>'<button class="item" data-a="game" data-v="'+k+'"><span class="g"><b>'+t(ARC[k][0],ARC[k][1])+'</b><span class="mute">'+t(ARC[k][2],ARC[k][3])+'</span></span></button>').join('')+'</div></div>'};
-const _vg=vGames;vGames=function(){return V.sub==='learn'?lnPage():_vg()+lnCard()};
-act('lnT',v=>{if(!unlocked()){lockMsg();return}S.topic=v;save();V={v:'games',sub:'learn'};render();window.scrollTo(0,0)});
-act('lnB',()=>{V={v:'games'};render();const c=$('lnPick');if(c)c.scrollIntoView({block:'center'})});
+/* the toy shelf: four boxes, big pictures, and one tap starts the level the child reached */
+let GT='toys';
+const lvOf=id=>Math.min(10,((S.glv||{})[id]||{}).u||1),stOf=id=>{const x=((S.glv||{})[id]||{}).s||{};return Object.values(x).reduce((a,b)=>a+b,0)};
+const gm4=(id,cl)=>{const g=GAMES.find(x=>x[0]===id)||ARC[id]&&[id,...ARC[id]];if(!g)return '';return '<div class="toy4 '+(cl||'')+'"><button data-a="game" data-v="'+id+'"><img src="img/n/ic-game-'+id+'.webp" alt="" draggable="false"><b>'+t(g[1],g[2])+'</b></button><button class="lv4" data-a="gmap" data-v="'+id+'" aria-label="'+t('خريطة المراحل','Level map')+'">'+art4('n/badge-star')+num(lvOf(id))+'</button></div>'};
+const pl4=(a,v,img,ar,en,cl)=>'<div class="toy4 '+(cl||'')+'"><button data-a="'+a+'" data-v="'+v+'"><img src="img/'+img+'.webp" alt="" draggable="false"><b>'+t(ar,en)+'</b></button></div>';
+const GTB=[['toys','n/ic-games','ألعاب','Toys'],['think','n/ic-game-next','أفكر','Think'],['learn','ty-blocks','أتعلم','Learn'],['pray','pr-1','أصلي','Pray']];
+const play4=()=>{const girl=avOf(S).g==='girl',h=new Date().getHours(),B={
+  toys:()=>'<div class="g2-tiles toys4 t3">'+pl4('grGo','','r/'+chOf(avOf(S)),girl?'غرفتي':'يومي',girl?'My room':'My day','wide room4 mine4')+pl4('draw','','n/ic-draw','أرسم وألون','Draw')+['ice','juice','balloons','lantern'].map(x=>gm4(x)).join('')+'</div>',
+  think:()=>'<div class="toys4 t2">'+['pairs','odd','seq','count','next'].map((x,i)=>gm4(x,i?'':'wide')).join('')+'</div>',
+  learn:()=>'<nav class="picks4 top4">'+TPO.map(k=>{const x=TOP2.find(y=>y[0]===k);return '<button data-a="lnT" data-v="'+k+'"'+(tpOf()[0]===k?' aria-current="true"':'')+' aria-label="'+t(x[1],x[2])+'"><span dir="ltr">'+TPI[k]()+'</span>'+t(x[1],x[2]).replace(/^حروف /,'').replace(/ letters$/i,'')+'</button>'}).join('')+'</nav><div class="toys4 t2">'+Object.keys(ARC).map((x,i)=>gm4(x,i?'':'wide')).join('')+'</div>',
+  pray:()=>'<p class="cap5">'+t('أشاهد الصلاة كاملة','Watch the whole prayer')+'</p><nav class="picks4 pr5" aria-label="'+t('أشاهد الصلاة كاملة','Watch the whole prayer')+'">'+[['الفجر','Fajr'],['الظهر','Dhuhr'],['العصر','Asr'],['المغرب','Maghrib'],['العشاء','Isha']].map((x,i)=>'<button data-a="slShow" data-v="'+i+'">'+art4('pr-'+i)+t(x[0],x[1])+'</button>').join('')+'</nav><div class="toys4 t2">'+pl4('wuShow',0,'g/drop','الوضوء خطوة بخطوة','Wudu, step by step','wide')+gm4('wudu')+pl4('slGo',0,'r/ps-2-'+(girl?'g':'b'),'أرتب خطوات الصلاة','Put the prayer in order')+pl4('slGo',1,'r/ps-5-'+(girl?'g':'b'),'ماذا نقول في الصلاة؟','What do we say in prayer?')+pl4('apGo','','r/rt-pray','أذكار بعد الصلاة','After the prayer')+'</div>'};
+  return scene4('scene4 play4','br-room-pm',t('ألعب','Play'),'data-a="leave"','gmMore','<nav class="picks4">'+GTB.map(x=>'<button data-a="gmT" data-v="'+x[0]+'"'+(x[0]===GT?' aria-current="true"':'')+'>'+art4(x[1])+t(x[2],x[3])+'</button>').join('')+'</nav>'+B[GT]()+dock4('games'))};
+const _vg=vGames;vGames=function(){if(V.sub==='learn'){GT='learn';delete V.sub}return V.sub||typeof DR!=='undefined'&&DR.on?_vg():play4()};
+const _tpg=tip;tip=function(){return V.v==='games'||V.v==='game'||V.v==='print'?null:_tpg()};
+window.toyTab=v=>{GT=v;delete V.sub};
+act('gmT',v=>{GT=v;sfx('tap');render()});
+act('gmap',v=>{if(!unlocked()){lockMsg();return}closeModal();GL.picker(v)});
+act('gmMore',()=>sheet4([['tMute','',S.mute?'ui-headphones':'ui-pause',S.mute?'شغل الصوت':'اكتم الصوت',S.mute?'Sound on':'Mute'],['jLock','','ui-lock','للوالدين: أغلق الألعاب','Parents: lock games']],'<p class="mute">'+t('الرقم على كل لعبة هو المرحلة. اضغط عليه لترى كل المراحل. الصعوبة حسب العمر: ','The number on each game is its level. Tap it to see all levels. Difficulty by age: ')+num(S.child.age)+'</p>'));
+/* inside a game: the same round buttons, and the light bulb holds the rest */
+const _vgm=vGame;vGame=function(){const h=_vgm(),i=h.indexOf('</div>'),x=h.slice(0,i).match(/<b(?: [^>]*)?>([\s\S]*?)<\/b>/);if(!/^<div class="row">/.test(h)||!x)return h;return '<div class="row readTop4"><button data-a="leave" aria-label="'+t('رجوع','Back')+'">'+art4('ui-back')+'</button><b>'+x[1]+'</b><button data-a="gmHelp" aria-label="'+t('خيارات','Options')+'">'+art4('ui-bulb')+'</button></div>'+h.slice(i+6)};
+/* drawing: what is not needed at every moment waits behind the light bulb */
+const DRM=[['dSave','','n/ic-draw','احفظ الصورة','Save picture'],['dClr','','ui-hide','امسح الكل','Clear all']];
+act('drMore',()=>sheet4(DRM,'<h3>'+t('اختر صورة للتلوين','Pick a picture to color')+'</h3><div class="pg4">'+DPG.map(p=>'<button data-a="dPage" data-v="'+p[0]+'">'+(p[0]==='free'?'<i></i>':'<img src="img/r/cp-'+p[0]+'.webp" alt="" loading="lazy">')+'<b>'+t(p[2],p[3])+'</b></button>').join('')+'</div>'));
+document.addEventListener('click',e=>{const b=e.target.closest('#modal .kit4 [data-a]');if(b&&/^(dSave|dClr|dPage|pitem|ptype)$/.test(b.dataset.a))closeModal()},true);
+act('gmHelp',()=>{const id=G&&G.id;if(!id)return;sheet4([['gmAgain',id,'ui-repeat','من الأول','Start again'],['gmap',id,'ui-flag','كل المراحل','All levels'],['tMute','',S.mute?'ui-headphones':'ui-pause',S.mute?'شغل الصوت':'اكتم الصوت',S.mute?'Sound on':'Mute']].concat(id==='lantern'?DRM:[]))});
+act('gmAgain',v=>{closeModal();GL.start(v,window.GLN==null?lvOf(v)-1:window.GLN)});
+{const _rg=render;render=function(){_rg.apply(this,arguments);const a=$('app');if(a){const g=V.v==='game'&&!!G;a.classList.toggle('ing4',g);document.body.classList.toggle('ingame4',g);if(g)a.dataset.g=G.id;else delete a.dataset.g}}}
+act('lnT',v=>{if(!unlocked()){lockMsg();return}S.topic=v;save();sfx('tap');GT='learn';V={v:'games'};render()});
 const _go=go;go=function(v,o){const back=v==='games'&&V.v==='game'&&G&&G.arc;_go(v,o);if(back&&V.v==='games'){V.sub='learn';render()}};
 /* true when the teacher really has a voice for the whole sentence */
 const canSay=x=>{if(S.mute)return false;if(S.lang!=='ar')return canSpeak();try{if(window.saraHas&&saraHas(x)&&VC&&VC.state==='running')return true;const p=VC&&VC.state==='running'&&vParse2(x);return !!p&&!p.rest}catch(e){return false}};
@@ -217,7 +238,7 @@ const scCard=()=>'<div class="card" id="rbSc"><h2>'+t('ما الذي يحسب م
 act('scT',v=>{S.sc=Object.assign({},S.sc);S.sc[v]=counts(v)?0:1;save();scSync();const c=$('rbSc');if(c)c.outerHTML=scCard()});
 const _rr=render;render=function(){if($('splash').hidden&&scGate())return;_rr();const a=A();if(!a)return;
   if(V.v==='home'&&V.sub==='ramadan'){$('nav').hidden=true;a.innerHTML=(window.rmPage||rmHtml)();return}
-  if(V.v==='home'&&!V.sub){const hr=$('hero');if(hr&&!hr.querySelector('.rb-ch'))hr.insertAdjacentHTML('beforeend','<img class="rb-ch" src="'+R+chOf(avOf(S))+'.webp" alt="" draggable="false">');const tl=a.querySelector('.tiles.tl2');if(tl&&!tl.querySelector('[data-v="ramadan"]')){const h='<button class="tile kid" style="--c:#8E7BEF" data-a="sub" data-v="ramadan"><span class="tk">'+im('ic-ramadan')+'</span><b>'+t('رمضان','Ramadan')+'</b><span class="mute">'+rmTile()+'</span></button>',g=tl.querySelector('[data-v="stories"]');if(g)g.insertAdjacentHTML('afterend',h);else tl.insertAdjacentHTML('beforeend',h)}}
+
   if(V.v==='surahs'&&!V.race&&!V.cert&&!a.querySelector('.rb-rec')){const m=a.querySelector('.map,.list');if(m)m.insertAdjacentHTML('beforebegin',recBtn())}
   if(V.v==='surahs'&&V.race&&!V.lr&&!a.querySelector('.lr-sw')){const r=a.querySelector('.row');if(r)r.insertAdjacentHTML('afterend',sw())}
   if(V.v==='lesson'&&!a.querySelector('.rb-rec')){const c=a.querySelector('.card');if(c)c.insertAdjacentHTML('beforebegin',recBtn())}

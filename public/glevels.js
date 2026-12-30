@@ -114,15 +114,15 @@
       try{sfx('tap')}catch(err){}start(id,n)});
     document.body.appendChild(m);const c=m.querySelector('.gln.cur');if(c)c.scrollIntoView({block:'center'})}
 
-  // Open the level map instead of the game when a game is picked from the games list.
+  // A game picked from the shelf starts at once on the level the child reached; its star opens the map.
   document.addEventListener('click',e=>{if(pass)return;const b=e.target.closest('[data-a="game"]');if(!b)return;
     let v;try{v=V}catch(err){return}if(!v||v.v!=='games'||!ok())return;
-    e.preventDefault();e.stopImmediatePropagation();picker(b.dataset.v)},true);
+    e.preventDefault();e.stopImmediatePropagation();const id=b.dataset.v;try{sfx('tap')}catch(err){}start(id,Math.min(N,rec(id).u)-1)},true);
 
   // After each render: level badges on tiles, the level in the game header, saving the result and the Next button.
   function after(){let v;try{v=V}catch(e){return}const app=document.getElementById('app');if(!app)return;
     if(v.v==='games'){window.GLV=null;window.GLN=null;
-      app.querySelectorAll('[data-a="game"][data-v]').forEach(b=>{if(b.querySelector('.gl-tile'))return;const r=(S.glv||{})[b.dataset.v];const u=r?Math.min(N,r.u):1;
+      app.querySelectorAll('[data-a="game"][data-v]').forEach(b=>{if(b.querySelector('.gl-tile')||b.closest('.toy4'))return;const r=(S.glv||{})[b.dataset.v];const u=r?Math.min(N,r.u):1;
         if(getComputedStyle(b).position==='static')b.style.position='relative';b.insertAdjacentHTML('beforeend','<span class="gl-tile">'+T('مرحلة ','Lv ')+NUM(u)+'</span>')});return}
     if(v.v!=='game'||!G||window.GLID!==G.id||window.GLN==null)return;
     const n=window.GLN;
