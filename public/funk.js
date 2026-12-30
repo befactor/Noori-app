@@ -5,7 +5,7 @@
   function ok(){try{return unlocked()&&!timeUp}catch(e){return false}}
   function prof(){try{return (S.child&&S.child.name)||'me'}catch(e){return 'me'}}
   function ar(){try{return S.lang!=='en'}catch(e){return true}}
-  var ICON='<img class="cv-p" src="img/r/cv-funk.webp" alt="" draggable="false">';
+  var ICON='<img class="cv-p" src="img/n/ic-game-funk.webp" alt="" draggable="false">';
   var css=document.createElement('style');
   css.textContent='.cv-t{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;border:0;border-radius:24px;padding:7px 7px 11px;box-shadow:0 6px 0 rgba(0,0,0,.12);font:inherit;cursor:pointer;min-width:0}.cv-p{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:18px;margin-bottom:4px}.cv-t b{font-size:19px}.cv-t span{font-size:13.5px;line-height:1.5;opacity:.9}.fk-tile{background:linear-gradient(160deg,#ffe0a8,#ffb866);color:#3c1905}'+
     '#fk{position:fixed;inset:0;z-index:9999;background:#3c1905}#fk iframe{width:100%;height:100%;border:0;display:block}'+

@@ -586,7 +586,7 @@ html[data-th] body:has(.scene4) #top{display:none!important}
 .do4.sel>button{border-color:#ffce44;background:#fff0a5}
 .edit4 .tray4{flex:1;max-height:none;align-content:start;grid-template-columns:repeat(3,minmax(0,1fr))}
 .edit4 .do4>button:first-child{min-height:112px}.edit4 .do4 :is(img,.pc-e,svg){width:62px;height:62px;font-size:46px}.edit4 .do4 b{font-size:15px}
-.x4{position:absolute;top:-4px;inset-inline-start:-4px;width:36px;height:36px;border-radius:50%;border:2px solid #fff;background:#a32d43;color:#fff;font-size:22px;line-height:1;padding:0}
+.do4 .x4{position:absolute;top:-4px;inset-inline-start:-4px;width:36px;height:36px;border-radius:50%;border:2px solid #fff;background:#a32d43;color:#fff;font-size:22px;line-height:1;padding:0}
 .do4.add>button:first-child{border-style:dashed;border-color:#30276b;background:#ffffffcc}
 .tip4{margin:0;text-align:center;background:#fff8e7;border-radius:16px;padding:8px;font-weight:700}
 .new4 .won4{flex:1}.won4 img.board{height:auto;width:min(76vw,38svh);border-radius:36px;border:5px solid #ffc458}
@@ -663,7 +663,7 @@ html[data-th] body:has(.scene4) #top{display:none!important}
 #app .toy4>button:first-child,#app .toys4 .cv-t{width:100%;height:100%;min-height:0!important;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding:6px 4px 7px;margin:0;border:4px solid #fff;border-radius:24px;background:linear-gradient(#e2f6ff,#fff8e7 70%);box-shadow:0 5px #b86b43,0 8px 16px #17123a66;color:#182550;overflow:hidden}
 #app .toy4:nth-child(3n+2)>button:first-child{background:linear-gradient(#ffe5f0,#fff8e7 70%)}#app .toy4:nth-child(3n)>button:first-child{background:linear-gradient(#e3f8dc,#fff8e7 70%)}
 #app .toy4>button:first-child>img,#app .toys4 .cv-t>img{flex:1;min-height:0;width:100%;height:auto;object-fit:contain;border-radius:18px}
-#app .toys4 .cv-t{padding:0 0 7px}#app .toys4 .cv-t>img{object-fit:cover}
+
 #app .toys4 b{font:800 clamp(14px,4vw,18px)/1.3 var(--disp);color:#182550;text-align:center}#app .toys4 .cv-t span{display:none}
 #app .toy4.wide b{font-size:clamp(18px,5.4vw,24px)}
 #app .toy4>button:active,#app .toys4 .cv-t:active{transform:translateY(3px)}
@@ -708,3 +708,52 @@ html[data-th] body.ingame4 #app.ing4{display:flex!important;flex-direction:colum
 #app.ing4>.gplay>.v3-instruction{max-width:calc(100% - 130px);text-align:center;line-height:1.5}
 #app.ing4 .v3-arun>.row .btn{background:linear-gradient(#ffe885,#ffce44)!important;color:#182550!important;min-height:66px;font-size:20px;border-radius:24px;box-shadow:0 5px #ba682c!important}
 #app.ing4 .v3-arun>.v3-instruction{font-size:16px}
+/* ---- my room ---- */
+.lesson4.room5{display:flex;flex-direction:column;gap:clamp(8px,1.3svh,12px)}
+html[data-th] body.gr-one:has(#nav[hidden]) #app.in-room:has(.room5){padding:0!important}
+.gr-say:empty{display:none!important}
+.room5 .picks4{flex:none}.room5 .picks4 button{position:relative;padding:4px 1px;font-size:13px;min-height:58px}.room5 .picks4 .ok::after{content:"";position:absolute;top:-4px;inset-inline-end:2px;width:22px;height:22px;background:url(img/r/ui-star.webp) center/contain no-repeat}
+.room5 .gr-s{border:5px solid #ffc458;border-radius:30px;box-shadow:0 5px #b86b43,0 10px 22px #17123a88}
+#app .room5 .gr-g{height:calc(100% - 14px)}
+.cor5{position:absolute;bottom:10px;z-index:3;width:76px;height:80px;display:grid;justify-items:center;align-content:center;border:3px solid #ffda79;border-radius:24px;background:#fff8e7f2;color:#182550;box-shadow:0 4px #884139;padding:2px}
+.cor5.l{left:10px}.cor5.r{right:10px}.cor5 img{width:44px;height:44px;object-fit:contain}.cor5 b{font:700 14px/1.25 var(--disp)}.cor5.hi{background:#ffe07a}
+#app .steps5{display:flex!important;justify-content:center;align-items:center;height:auto!important;gap:6px;background:#30276be6;border-radius:26px;padding:7px 8px;margin:0;flex:none;box-shadow:none}
+#app .steps5 button{position:relative;flex:1 1 0;min-width:0;max-width:62px;height:auto!important;aspect-ratio:1;border:0;border-radius:50%;background:#fff8e7;padding:3px;display:grid;place-items:center;min-height:0!important;box-shadow:inset 0 -3px 5px #c9b98a88}
+#app .steps5 button>:is(img,span){width:76%!important;height:76%!important;object-fit:contain;overflow:hidden;border-radius:12px}
+#app .steps5 .nx{outline:4px solid #ffce44;background:#fff3c0}
+#app .steps5 .ok{background:#cdeed6}#app .steps5 .ok::after{content:"";position:absolute;bottom:-3px;inset-inline-end:-3px;width:22px;height:22px;background:url(img/r/ui-check.webp) center/contain no-repeat;top:auto;border:0;box-shadow:none}
+#app .room5 .sunBtn{flex:none;min-height:76px}
+.st5{width:58px;height:58px;display:grid;place-items:center;overflow:hidden}.st5>*{width:56px!important;height:56px!important;object-fit:contain}
+.rm5{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rm5 .soft4{display:flex;align-items:center;gap:6px;min-height:58px;font-size:16px;text-align:start}.rm5 .soft4>:first-child{width:40px!important;height:40px!important;flex:none;object-fit:contain;overflow:hidden;margin:0}.rm5 .soft4 span{flex:1}.rm5 .soft4>img:last-child:not(:first-child){width:26px;height:26px;margin:0}
+/* activities of the room */
+html[data-th] body.gr-one:has(#nav[hidden]) #app.in-room:not(:has(.room5)){background:linear-gradient(#211c58cc,#211c5844 40%,#26154999),url(img/r/gr-room-am.webp) center/cover;padding-inline:14px!important}
+.gr-one .dy-h{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff;background:none;box-shadow:none;padding:0}.gr-one .dy-h>b{flex:1;text-align:center;font:800 21px/1.35 var(--disp);color:#fff;text-shadow:0 2px 4px #301c54}
+.gr-one .dy-h>i{width:54px}
+.gr-one .dy-h .gr-x{width:54px;height:54px;flex:none;background:#fff8e7;border:2px solid #ffda79;border-radius:50%;box-shadow:0 4px #884139;color:#00806f}
+.gr-one .in-room>.gr-s{border:5px solid #ffc458;border-radius:30px;box-shadow:0 5px #b86b43,0 10px 22px #17123a88}
+#app.in-room .dy-ok{background:linear-gradient(#ffe885,#ffce44)!important;color:#182550!important;border:3px solid #fff5aa;box-shadow:0 6px #ba682c;border-radius:28px;min-height:70px;font:800 23px/1.4 var(--disp)}
+#app .steps5 .gr-th{width:80%!important;height:80%!important}
+.al-butter{display:none}
+[dir=ltr] .room5 .picks4 button{font-size:11.5px}
+/* ---- prayer lessons ---- */
+.pr5 img{width:40px!important;height:40px!important}
+html[data-th] body:has(#app.ing4s) #top{display:none!important}
+html[data-th] body #app.ing4s.in-room.ing4s{display:flex!important;flex-direction:column;height:100svh;height:100dvh;padding:calc(10px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))!important;gap:12px;background:linear-gradient(#211c58cc,#211c5833 40%,#26154999),url(img/r/sc-mosque.webp) center/cover;box-sizing:border-box;max-width:none;margin:0}
+#app.ing4s .readTop4{flex:none;margin:0;padding:0;background:none!important;border:0;box-shadow:none}#app.ing4s .readTop4 b{color:#fff;flex:1}
+.pg5{min-width:54px;text-align:center;font:800 17px/1.4 var(--disp);color:#ffe07a;font-style:normal}
+#app.ing4s>.card{flex:1;min-height:0;margin:0;border:5px solid #ffc458!important;border-radius:32px!important;box-shadow:0 5px #b86b43,0 10px 22px #17123a88!important;background:radial-gradient(ellipse,#fffef7 42%,#ffefc1)!important;overflow:auto}
+#app.ing4s .btn:not(.ghost){background:linear-gradient(#ffe885,#ffce44)!important;color:#182550!important;border:3px solid #fff5aa;box-shadow:0 6px #ba682c;border-radius:28px;min-height:70px;font:800 23px/1.4 var(--disp)}
+#app.ing4s .btn.ghost{background:#fff!important;color:#182550!important;border:2px solid #dce1f2;border-radius:20px;min-height:52px}
+#app.ing4 .wu-all{flex:none;background:#fff8e7!important;color:#182550!important;border-radius:22px;min-height:58px}
+#app .steps5 button>.gr-th{width:80%!important;height:auto!important;aspect-ratio:1}
+.cap5{margin:0 0 -4px;text-align:center;color:#fff;font:700 16px/1.4 var(--disp);text-shadow:0 2px 4px #301c54}
+#app.ing4s>.sl-c:not(.sh){display:flex;flex-direction:column;justify-content:space-evenly;gap:10px}
+#app.ing4s .sl-o{flex:1;min-height:0;display:grid;grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr);gap:10px}
+#app.ing4s .sl-o button{min-height:0;border-radius:24px;border:3px solid #fff;box-shadow:0 4px #c9b98a}
+#app.ing4s .sl-o:not(.tx) button{display:flex;align-items:center;justify-content:center;gap:12px}#app.ing4s .sl-o:not(.tx) img{height:100%;width:auto;max-width:80%;object-fit:contain}
+#app.ing4s .sl-o.tx{flex:1.4;grid-auto-rows:auto;align-content:center}#app.ing4s .sl-o.tx b{font-size:20px;line-height:1.7}#app.ing4s .sl-o.tx .lg5{font-size:16px;line-height:1.75}
+#app .toys4 .rv-tile{background:linear-gradient(#dff6ff,#fff8e7 70%)}#app .toys4 .fk-tile{background:linear-gradient(#ffeed2,#fff8e7 70%)}
+#app.in-room>.mg{flex:1;min-height:0;margin:0;overflow:auto;border:5px solid #ffc458;border-radius:30px;box-shadow:0 5px #b86b43,0 10px 22px #17123a88;display:flex;flex-direction:column;justify-content:center;gap:12px;align-items:center}
+#app.in-room>.mg.k-read .rd-g{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr);gap:10px}#app.in-room>.mg.k-read .rd-g button{min-height:0;padding:0;overflow:hidden;border-radius:22px}#app.in-room>.mg.k-read .rd-g img{width:100%;height:100%;object-fit:cover}
+#app.in-room>.gr-end .btn:not(.ghost){background:linear-gradient(#ffe885,#ffce44)!important;color:#182550!important;border-radius:26px;min-height:66px;font-size:22px;box-shadow:0 6px #ba682c}
+#app.in-room>.mg .sew{height:100%;width:auto;max-width:100%;flex:0 1 auto;min-height:0;aspect-ratio:1}
