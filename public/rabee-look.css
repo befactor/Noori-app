@@ -954,7 +954,17 @@ html #app .parent4 .par5 :is(.q5,#rbLock) :is(h2,p.mute){margin:0;line-height:1.
 html[dir=rtl] .ar6:not(.nx6) img,html[dir=ltr] .nx6 img{transform:scaleX(-1)}
 .o-aft .par5>.card{flex:1 0 auto!important;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px}
 #app .par5>.mute{background:#fff8e7;border-radius:18px;color:#4a5075;padding:8px 14px;flex:none;margin:0}#app .par5>button:not(.sunBtn),.par5>*{flex:none}
-#app .par5>.card.rm-c{color:#fff}#app .par5>.card.rm-c .mute{color:#fffd}
+#app .par5>.card.rm-c{color:#fff}
+/* Ramadan and Eid keep the date and preview banner first. */
+#app .o-ramadan .par5>.rm-sim{order:-3}
+#app .o-ramadan .par5>.rm-c{order:-2;gap:6px;padding:14px 10px;background:linear-gradient(#3018688a,#292052e0),url(img/r/sc-space.webp) 50% 56%/cover!important;border:3px solid #f7c969!important}
+.o-ramadan .rm-n:not(.eid){display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+#app .o-ramadan .rm-n:not(.eid) b{font-size:clamp(46px,13vw,68px)}
+#app .o-ramadan .par5>[data-a=rmDraw]{order:-1;padding:10px;background:linear-gradient(#fff3a6,#ffc347)!important;border:3px solid #fff7cc!important;box-shadow:0 5px #a95827!important}
+#app .o-ramadan .rm-g[data-a=rmDraw] small{color:#4a3046}
+#app .o-ramadan .rm-g[data-a=rmDraw] .rm-i{width:30%;height:auto;filter:drop-shadow(0 4px 3px #9b502855)}
+#app .o-ramadan #rmMap h2{text-align:center}
+#app .o-ramadan #rmMap{background:#fff7e6!important;border:3px solid #ffce75!important}#app .par5>.card.rm-c .mute{color:#fffd}
 #app .o-aft .par5>.card{display:grid!important;align-content:center;justify-items:center;gap:clamp(12px,3svh,26px)}.o-aft .mo-tx:not(.q):not(.lg){font-size:36px}.o-aft .mo-tx.lg{font-size:24px}
 html[dir=ltr] .old4 .readTop4 b{font-size:19px;line-height:1.25}
 .o-rx .par5{gap:10px}.o-rx .rx-r{flex:none;margin:0}
