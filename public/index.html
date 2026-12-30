@@ -20,16 +20,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}:focus-visible{outline:3px solid var(--light);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="noori.css?v=20261229d"><link rel="stylesheet" href="rabee.css?v=20261229d"><link rel="stylesheet" href="rabee-look.css?v=20261229d"><link rel="stylesheet" href="room3.css?v=20261229d"><link rel="stylesheet" href="rabee2.css?v=20261229d"><link rel="stylesheet" href="more.css?v=20261229d"><link rel="stylesheet" href="quran.css?v=20261229d"><link rel="stylesheet" href="stickers.css?v=20261229d"></head>
+<link rel="stylesheet" href="noori.css?v=court1"><link rel="stylesheet" href="rabee.css?v=court1"><link rel="stylesheet" href="rabee-look.css?v=court1"><link rel="stylesheet" href="room3.css?v=court1"><link rel="stylesheet" href="rabee2.css?v=court1"><link rel="stylesheet" href="more.css?v=court1"><link rel="stylesheet" href="quran.css?v=court1"><link rel="stylesheet" href="stickers.css?v=court1"></head>
 <body>
 
 <style>
-#splash{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 30%,#3a3f7a 0,#1D2752 35%,#131A3A 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;overflow:auto}
-#splash .lantern{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle,#fff6d6 0,#FFD15C 45%,rgba(255,209,92,0) 72%);animation:glow 3s ease-in-out infinite}
-@keyframes glow{50%{transform:scale(1.12);opacity:.85}}
-#splash h1{font-size:34px;color:var(--light)}
-#splash h1 small{display:block;font-family:var(--body);font-weight:300;font-size:15px;color:var(--mute);letter-spacing:.2em}
-#dua{max-width:420px;background:var(--page);color:var(--pageink);border-radius:22px;padding:20px 22px;font-family:var(--quran);font-size:21px;line-height:2.1;box-shadow:0 0 60px rgba(255,209,92,.25)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .btn{border:0;border-radius:999px;padding:12px 22px;background:var(--light);color:#2a1f00;font-weight:600;min-height:48px}
 .btn.ghost{background:transparent;border:2px solid var(--sky2);color:var(--ink)}
@@ -37,12 +31,16 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--light);outline-offs
 .btn:disabled{opacity:.45}
 [hidden]{display:none!important}
 </style>
-<div id="splash">
-    <h1>ربيع <small>تعلم والعب</small></h1>
+<div id="splash" role="dialog" aria-modal="true" aria-label="ربيع">
+  <div class="dawn">
+    <h1>ربيع</h1>
+    <img class="guide" src="img/n/mascot.webp" alt="" fetchpriority="high">
+    <div id="duaBar" role="progressbar" aria-label="الدعاء" aria-valuenow="0" dir="rtl">
+      <i></i><i></i><i></i><i></i><i></i>
+    </div>
   <div id="dua" lang="ar" dir="rtl">اللهم اجعل في قلبي نورا، وفي لساني نورا، وفي سمعي نورا، وفي بصري نورا، ومن فوقي نورا، ومن تحتي نورا، وعن يميني نورا، وعن شمالي نورا، ومن أمامي نورا، ومن خلفي نورا، واجعل في نفسي نورا، وأعظم لي نورا.</div>
-  <div class="row" style="justify-content:center">
-    <button class="btn ghost" id="duaSpeak" hidden>استمع للدعاء</button>
-    <button class="btn" id="startBtn">هيا نبدأ</button>
+    <button id="duaSpeak" class="sunBtn">استمع للدعاء</button>
+    <button id="startBtn" hidden disabled></button>
   </div>
 </div>
 
@@ -135,7 +133,6 @@ cap('sample').then(x=>{caps.sample=x;if(V.v==='parent')render()});
 cap('downloads').then(x=>{caps.dl=x;if(V.v==='print')render()});
 const DUA=$('dua').textContent;
 function speak(){}
-$('duaSpeak').onclick=()=>speak(DUA);
 $('startBtn').onclick=()=>{$('splash').hidden=true;if(!S.pin)setupPin()};
 function setupPin(){modal('<h2>'+t('للوالدين: ضعوا رمزا سريا','Parents: set a PIN')+'</h2><p class="mute">'+t('رمز من 4 أرقام. يطلبه التطبيق عند كل رجوع أو تغيير للنشاط، وعند فتح الإعدادات. احتفظوا به لأنه لا يمكن استرجاعه. ويمكنكم الاستغناء عنه الآن أو لاحقا من الإعدادات.','A 4-digit code. The app asks for it on every back step or change of activity, and to open the settings. Keep it safe: it cannot be recovered. You can go without one, now or later in the settings.')+'</p><label class="field">'+t('الرمز','PIN')+'<input id="newPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label><label class="field">'+t('أعد كتابة الرمز','Repeat the PIN')+'<input id="newPin2" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label><p class="mute" id="pinMsg"></p><button class="btn" data-a="pinSet">'+t('حفظ الرمز','Save PIN')+'</button><button class="btn ghost" data-a="pinNo">'+t('المتابعة بلا رمز','Go on without a PIN')+'</button>');setTimeout(()=>$('newPin')&&$('newPin').focus(),30)}
 
@@ -717,13 +714,11 @@ document.addEventListener('click',e=>{const tb=e.target.closest('.teach');if(tb&
   else if(a==='hab'&&L.c[v])say(t('بارك الله فيك'+nm(),'Well done'+nm()))});
 setInterval(()=>{if(document.hidden||!$('splash').hidden||IL||auOn||DH||nwOn||V.v==='parent'||$('modal').firstChild||(G&&G.id==='arun'&&!G.over))return;idle++;if(idle===25||idle===70){const p=document.querySelector('.teach p');if(p)say(t('هل تحتاج مساعدة'+nm()+'؟ ','Do you need help'+nm()+'? ')+p.textContent)}},1000);
 /* ---------- v6: recorded child voice for the opening dua and the encouragement phrases ---------- */
-let kidOk=false,KT=0,KI=null;const KA=inClaude?null:new Audio('cheer.mp3'),DU=inClaude?null:new Audio('dua.mp3');
+let kidOk=false,KT=0,KI=null;const KA=inClaude?null:new Audio('cheer.mp3'),DU=new Audio('dua.mp3');
 const KS=[['أحسنت',0,1,1],['ممتاز',1.07,2.13,1],['رائع',2.19,3.72,1],['ما شاء الله',3.79,5.1,1],['بارك الله فيك',5.15,6.62,1],['أنت بطل',6.67,7.9,1],['حاول مرة أخرى',7.95,10.66,0],['دورك الآن',10.75,99,0]];
 function kidStop(){KT++;clearInterval(KI);try{KA&&KA.pause()}catch(e){}}
 function duStop(){try{if(DU){DU.pause();DU.currentTime=0}}catch(e){}const b=$('duaSpeak');if(b)b.classList.remove('on')}
 if(KA){KA.preload='auto';KA.addEventListener('canplaythrough',()=>{kidOk=true});KA.addEventListener('error',()=>{kidOk=false});try{KA.load()}catch(e){}}
-if(DU){DU.preload='auto';DU.addEventListener('canplaythrough',()=>{const b=$('duaSpeak');b.hidden=false;b.onclick=()=>{if(DU.paused){shh();b.classList.add('on');const q=DU.play();q&&q.catch(()=>duStop())}else duStop()}});DU.addEventListener('ended',duStop);try{DU.load()}catch(e){}
-  $('startBtn').addEventListener('click',duStop)}
 const _shh6=shh;shh=function(){kidStop();_shh6()};
 const _sl6=sayL;sayL=function(txt,lang,done,force){kidStop();
   if(kidOk&&lang==='ar'&&!(S.mute&&!force)&&!auOn){const k=KS.find(x=>txt.startsWith(x[0]));
@@ -776,19 +771,43 @@ sayL=function(txt,lang,done,force){kidStop();clearTimeout(vWait);
         last.onended=()=>{if(my!==VT)return;VS=[];if(p.rest)_sl6(p.rest,lang,done,force);else done&&done()};return}catch(e){vStop()}}}
   _sl6(txt,lang,done,force)};
 /* ---------- v9: start only after the whole dua was heard; adhkar only in the reciter's voice ---------- */
-if(DU){const sb=$('startBtn'),db=$('duaSpeak'),sp=$('splash');let heard=false,go1=0;
-  sb.hidden=true;db.hidden=false;
-  sb.parentNode.insertAdjacentHTML('beforebegin','<div id="duaBar" aria-hidden="true"><i></i></div>');
-  const manual=()=>{if(heard)return;heard=true;sb.hidden=false;sb.disabled=false};
-  /* the app opens by itself as soon as the dua has been heard */
-  const open=()=>{if(heard)return;heard=true;$('duaBar').firstChild.style.width='100%';setTimeout(()=>{if(!sp.hidden)sb.click()},450)};
-  const play=()=>{if(heard||sp.hidden||!DU.paused)return;shh();if(!go1)go1=setTimeout(()=>{if(!heard&&!DU.currentTime)manual()},8000);const q=DU.play();q&&q.then(()=>{db.hidden=true;sp.classList.add('hearing')}).catch(()=>{db.hidden=false;clearTimeout(go1);go1=0})};
-  db.onclick=play;sp.addEventListener('pointerup',play);
-  DU.addEventListener('canplaythrough',()=>{db.onclick=play;db.hidden=!DU.paused});
-  DU.addEventListener('timeupdate',()=>{if(DU.duration&&!heard)$('duaBar').firstChild.style.width=(DU.currentTime/DU.duration*100)+'%'});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!heard&&!sp.hidden){DU.pause();sp.classList.remove('hearing');db.hidden=false}});
-  DU.addEventListener('ended',open);DU.addEventListener('error',manual);
-  setTimeout(play,60)}
+// Only the end of the recording can open a new session.
+function dawn(){
+  const sp=$('splash'),btn=$('duaSpeak'),bar=$('duaBar'),start=$('startBtn');
+  const behind=['top','nav','app','modal'].map($);
+  behind.forEach(e=>e.inert=true);
+  let finished=false;
+  function prompt(){
+    if(finished)return;
+    btn.hidden=false;
+    btn.textContent=DU.error?t('أعد المحاولة','Try again'):t('استمع للدعاء','Listen');
+  }
+  function play(){
+    if(finished||document.hidden||!DU.paused)return;
+    if(DU.error)DU.load();
+    DU.play().catch(prompt);
+  }
+  sp.addEventListener('click',play);
+  DU.onplaying=()=>btn.hidden=true;
+  DU.onerror=prompt;
+  DU.onpause=()=>{if(!DU.ended)prompt()};
+  DU.ontimeupdate=()=>{
+    const f=DU.duration?DU.currentTime/DU.duration:0;
+    bar.setAttribute('aria-valuenow',Math.round(f*100));
+    [...bar.children].forEach((el,i)=>el.style.setProperty('--light-up',Math.min(1,Math.max(0,5*f-i))*100+'%'));
+  };
+  document.addEventListener('visibilitychange',()=>{
+    if(!finished){if(document.hidden)DU.pause();else play()}
+  });
+  DU.onended=()=>{
+    finished=true;DU.ontimeupdate();
+    setTimeout(()=>{
+      behind.forEach(e=>e.inert=false);
+      start.disabled=false;start.click();
+    },380);
+  };
+  play();
+}
 const AF={m1:1,m2:1,m3:1,m4:1,m5:1,m6:1,m8:1,q112:1,q113:1,q114:1};
 const _dh9=dhPlay;dhPlay=function(id){if(inClaude||!AF[id])return _dh9(id);dhStop();stopAu();const m=MORN.concat(ADH).find(x=>x[0]===id),my=++dhTok,n=m[2]>7?1:m[2],a=new Audio('af_'+id+'.mp3');let k=0;DH={id,a};
   const step=()=>{if(my!==dhTok)return;if(k>=n){DH=null;if(V.v==='habits')render();return}if(V.v==='habits')render();try{a.currentTime=0}catch(e){}const q=a.play();q&&q.catch(()=>{})};
@@ -860,7 +879,7 @@ gameAu=function(){};reviewStrip=function(){return ''};
   const next=()=>{if(!S.pin)setupPin();else if(!S.child.name)askName();else if(!TH[S.theme]&&S.theme!=='noor')askTheme()};
   const hello=()=>setTimeout(()=>{if(V.v==='home'&&!V.sub&&!$('modal').firstChild){const p=document.querySelector('.teach p');if(p)say(p.textContent)}},400);
   $('startBtn').addEventListener('click',()=>{try{sessionStorage.setItem(DK,'1');localStorage.setItem(DK,'1')}catch(e){}if(S.pin)next();render();hello()});
-  if(seen){$('splash').hidden=true;try{duStop()}catch(e){}next();document.addEventListener('pointerdown',hello,{once:true})}}
+  if(seen){$('splash').hidden=true;try{duStop()}catch(e){}next();document.addEventListener('pointerdown',hello,{once:true})}else window.addEventListener('DOMContentLoaded',dawn,{once:true})}
 
 /* up to three children, each with separate progress; the active child lives in the main store, the others in their own slots */
 const PMK='noori.pm',PSK=i=>'noori.p'+i,lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -1223,7 +1242,6 @@ document.head.insertAdjacentHTML('beforeend','<style>'+
 '[data-th=noor] #nav{background:#fff;border-top:0;box-shadow:0 -6px 20px rgba(60,40,120,.1);border-radius:24px 24px 0 0}'+
 '[data-th=noor] .modal{background:rgba(46,42,92,.55);backdrop-filter:blur(4px)}'+
 '[data-th=noor] #top{background:rgba(255,255,255,.88)!important;box-shadow:0 4px 18px rgba(60,40,120,.08);border-radius:0 0 22px 22px}'+
-'#splash{background:radial-gradient(circle at 50% 22%,#FFF3C4 0,#BFE6FF 45%,#9CC9FF 100%)!important}#splash h1{color:#3B2F86!important}#splash h1 small{color:#5B57A0!important}#splash .lantern{background:url('+IM('mascot')+') center/contain no-repeat!important;width:180px!important;height:180px!important;border-radius:50%;box-shadow:none!important;animation:dwfl 3s ease-in-out infinite}#splash .lantern:before,#splash .lantern:after{display:none!important}#splash #dua{box-shadow:0 8px 0 #E6D7B0,0 14px 30px rgba(0,0,0,.12)!important}#splash .mute,#splash p{color:#3B2F86!important}'+
 '#hero{min-height:178px}#hero .hg{align-self:stretch;justify-content:flex-end}'+
 '.tiles.tl2 .tile.kid b,.tiles.tl2 .tile.kid .mute{width:100%;text-align:center;display:block}'+
 '.jst .jb{position:relative;overflow:visible}.jst .jb img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.jst .jb.lk img{filter:grayscale(1) brightness(1.1);opacity:.6}.jst .jb em{position:absolute;bottom:-4px;inset-inline-end:-6px;font-style:normal;font-size:16px}'+
@@ -1472,6 +1490,6 @@ if($('splash')&&$('splash').hidden)render();
 window.addEventListener('pagehide',save);
 render();
 </script>
-<script src="additions.js?v=20261229d"></script><script src="draw.js?v=20261229d"></script><script src="noori.js?v=20261229d"></script><script src="games2.js?v=20261229d"></script><script src="joy.js?v=3"></script><script src="rabee.js?v=20261229d"></script><script src="have.js?v=20261229d"></script><script src="rabee2.js?v=20261229d"></script><script src="ramadan.js?v=20261229d"></script><script src="room.js?v=20261229d"></script><script src="day.js?v=20261229d"></script><script src="play.js?v=20261229d"></script><script src="boy.js?v=20261229d"></script><script src="sheets.js?v=20261229d"></script><script src="en.js?v=20261229d"></script><script src="voice.js?v=20261229d"></script><script src="tafsir.js?v=20261229d"></script><script src="prayer.js?v=20261229d"></script><script src="companions.js?v=20261229d"></script>
-<script src="uipics.js?v=20261229d"></script><script src="sara.js?v=20261229d"></script><script src="more.js?v=20261229d"></script><script src="quran.js?v=20261229d"></script><script src="stickers.js?v=20261229d"></script></body>
+<script src="additions.js?v=court1"></script><script src="draw.js?v=court1"></script><script src="noori.js?v=court1"></script><script src="games2.js?v=court1"></script><script src="joy.js?v=3"></script><script src="rabee.js?v=court1"></script><script src="have.js?v=court1"></script><script src="rabee2.js?v=court1"></script><script src="ramadan.js?v=court1"></script><script src="room.js?v=court1"></script><script src="day.js?v=court1"></script><script src="play.js?v=court1"></script><script src="boy.js?v=court1"></script><script src="sheets.js?v=court1"></script><script src="en.js?v=court1"></script><script src="voice.js?v=court1"></script><script src="tafsir.js?v=court1"></script><script src="prayer.js?v=court1"></script><script src="companions.js?v=court1"></script>
+<script src="uipics.js?v=court1"></script><script src="sara.js?v=court1"></script><script src="more.js?v=court1"></script><script src="quran.js?v=court1"></script><script src="stickers.js?v=court1"></script></body>
 </html>

@@ -345,3 +345,22 @@
     }
   }
 }
+
+/* Courtyard: common controls and opening */
+:root{--ink4:#182550;--paper4:#fff8e7;--sun4:#ffce44;--teal4:#00685c;--indigo4:#30276b;--g4:clamp(12px,4vw,18px)}
+html body .sunBtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border:0;padding:8px 18px;border-radius:20px;background:linear-gradient(#ffe885,var(--sun4));box-shadow:0 4px #d3891a;color:var(--ink4);font:800 20px/1.45 var(--disp)}
+html body .sunBtn:active{transform:translateY(2px)}
+body:has(#splash:not([hidden])){overflow:hidden}
+body #splash{position:fixed;inset:0;z-index:99999!important;overflow:auto;text-align:center;background:radial-gradient(ellipse at 50% 33%,#6c5fbc88,transparent 45%),linear-gradient(transparent 45%,#372570 90%),url(img/r/sc-space.webp) center top/cover #102455}
+.dawn{max-width:490px;min-height:100%;margin:auto;padding:4svh var(--g4);display:flex;align-items:center;flex-direction:column;justify-content:center;gap:clamp(10px,2vh,20px)}
+#splash h1{font:800 clamp(34px,6svh,58px)/1.3 var(--disp);color:#ffdf71;text-shadow:0 4px #aa5319,0 7px 16px #17083c}
+.guide{width:min(66vw,32svh,320px);filter:drop-shadow(0 0 30px #ffd26c88);animation:dawnFloat 4s ease-in-out infinite}
+@keyframes dawnFloat{50%{transform:translateY(-8px) rotate(3deg)}}
+#duaBar{display:flex;gap:clamp(8px,3vw,19px);align-items:center}
+#duaBar i{position:relative;width:min(11vw,6svh);aspect-ratio:1}
+#duaBar i:before,#duaBar i:after{content:"";position:absolute;inset:0;background:url(img/r/ui-star.webp) center/contain no-repeat}
+#duaBar i:before{filter:grayscale(1);opacity:.47}
+#duaBar i:after{clip-path:inset(0 0 calc(100% - var(--light-up,0%)));transition:clip-path .25s}
+#dua{font:clamp(17px,2.6svh,23px)/1.75 var(--quran);color:var(--ink4);background:var(--paper4);padding:clamp(12px,2.1vh,23px);border:3px solid #ffda73;box-shadow:inset 0 0 0 4px white,0 6px #241755;border-radius:32px;text-wrap:pretty}
+#duaSpeak:before{content:"";width:36px;height:36px;background:url(img/r/ui-play.webp) center/contain}
+@media(max-height:700px){.guide{width:min(46vw,24svh)}.dawn{padding-block:12px;gap:9px}}

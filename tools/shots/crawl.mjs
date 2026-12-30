@@ -4,8 +4,8 @@ const day=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth(
 const base=(open)=>({lang:'ar',child:{name:'سلمى',age:6,gender:'girl',traits:''},pin:'1234',lock:true,theme:'noor',goal:5,surahs:{1:{stage:'done'},114:{stage:'done'},113:{stage:'learn'}},stickers:4,ay:{[day]:open?5:2},log:{[day]:{p:[1,0,0,0,0],c:{},fast:0,adh:{},open:open?1:0,hd:open?1:0}}});
 const info=[];
 async function shot(p,n){await p.waitForTimeout(700);for(let k=0;k<2;k++)try{await p.screenshot({path:OUT+n+'.png',animations:'disabled',timeout:9000});break}catch(e){console.log('shot fail',n)}info.push([n,...await p.evaluate(()=>[document.documentElement.scrollHeight,[...document.querySelectorAll('button')].filter(e=>e.offsetWidth).length,(document.querySelector('#app').innerText||'').split(/\s+/).length])].join(' '))}
-if(!only||only==='first'){const {b,p}=await start();await p.goto(BASE);await p.waitForTimeout(1500);await shot(p,'01-splash');
- const t0=Date.now();await p.waitForFunction(()=>{const s=document.querySelector('#startBtn');return document.querySelector('#splash').hidden||!s.hidden},{timeout:60000}).catch(()=>{});console.log('splash ms',Date.now()-t0+2200);
+if(!only||only==='first'){const {b,p}=await start();await p.goto(BASE);await p.waitForTimeout(1500);await shot(p,'01-splash');if(await p.isVisible('#duaSpeak'))await p.tap('#duaSpeak');
+ const t0=Date.now();await p.waitForFunction(()=>{const s=document.querySelector('#startBtn');return document.querySelector('#splash').hidden},null,{timeout:60000}).catch(()=>{});console.log('splash ms',Date.now()-t0+2200);
  if(await p.isVisible('#startBtn')){await shot(p,'02-splash-ready');await p.click('#startBtn')}
  await shot(p,'03-pin');for(const [k,sel] of [['04-name','[data-a=pinNo]']]){if(await p.isVisible(sel)){await p.click(sel);await shot(p,k)}}
  if(await p.isVisible('#kidName')){await p.fill('#kidName','سلمى');await p.click('[data-a=nameSet]');await shot(p,'05-theme')}
