@@ -8,8 +8,8 @@ if(!only||only==='first'){const {b,p}=await start();await p.goto(BASE);await p.w
  const t0=Date.now();await p.waitForFunction(()=>{const s=document.querySelector('#startBtn');return document.querySelector('#splash').hidden},null,{timeout:60000}).catch(()=>{});console.log('splash ms',Date.now()-t0+2200);
  if(await p.isVisible('#startBtn')){await shot(p,'02-splash-ready');await p.click('#startBtn')}
  await shot(p,'03-pin');for(const [k,sel] of [['04-name','[data-a=pinNo]']]){if(await p.isVisible(sel)){await p.click(sel);await shot(p,k)}}
- if(await p.isVisible('#kidName')){await p.fill('#kidName','سلمى');await p.click('[data-a=nameSet]');await shot(p,'05-theme')}
- if(await p.isVisible('[data-a=th]')){await p.click('[data-a=th]');await p.waitForTimeout(3000);await shot(p,'06-home-first')}
+ if(await p.isVisible('#kidName')){await p.fill('#kidName','سلمى');await shot(p,'05-theme');await p.tap('[data-a=nameSet]')}
+ {await p.waitForTimeout(3000);await shot(p,'06-home-first')}
  console.log('first errs',p.errs);await b.close()}
 if(!only||/^m/.test(only)){const {b,p}=await start();const part=only||'main',P=k=>part==='main'||part===k;
  const seed=async open=>{await p.goto(BASE+'privacy.html');await p.evaluate(s=>{localStorage.clear();localStorage.setItem('noori.v1',JSON.stringify(s));sessionStorage.setItem('noori.dua','1')},base(open));await p.goto(BASE);await p.waitForTimeout(1200)};

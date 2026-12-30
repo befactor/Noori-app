@@ -502,8 +502,26 @@ let lastTip='';const _r=render;render=function(){if(V.v==='lesson'&&check)hideTx
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;if(a==='pcolor'){P.color=+b.dataset.v;render()}else if(a==='tMute'){S.mute=!S.mute;save();try{shh()}catch(x){}render()}else if(a==='theme'){S.theme=b.dataset.v;save();render()}if(!['rep','g','linkDone','readDone','finish','pick'].includes(a)&&b.id!=='startBtn')sfx('tick')});
 $('startBtn').addEventListener('click',()=>{lastTip='';if(S.pin)setTimeout(render,S.child.name?1800:0)});
 let cutN=0;const _cs=cutShape;cutShape=function(x,cat,cx,cy,r,d){if(!P.color)return _cs(x,cat,cx,cy,r,d);const col=['#FF8A73','#FFD15C','#5FD6B5'][cutN++%3],os=x.stroke;let f=1;x.stroke=function(){if(f){f=0;x.fillStyle=col;x.fill()}os.call(x)};_cs(x,cat,cx,cy,r,d);delete x.stroke};
-function askName(){modal('<h2>'+t('ما اسم الطفل؟','Child name')+'</h2><p class="mute">'+t('لتناديه المعلمة باسمه وتشجعه به.','So the teacher can call and praise the child by name.')+'</p><label class="field">'+t('الاسم','Name')+'<input id="kidName" maxlength="24"></label><div class="row"><label class="field" style="flex:1">'+t('الجنس','Gender')+'<select id="kidGen"><option value="boy">'+t('ولد','Boy')+'</option><option value="girl">'+t('بنت','Girl')+'</option></select></label></div>'+ageRow('kidAge',6)+'<button class="btn" data-a="nameSet">'+t('هيا نبدأ','Start')+'</button>');setTimeout(()=>$('kidName')&&$('kidName').focus(),30)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='pinSet'||a==='pinNo')setTimeout(()=>{if(S.pin&&!S.child.name)askName()},60);else if(a==='nameSet'){const n=$('kidName').value.trim();if(!n)return;const ag=ageOf('kidAge');if(!ag)return;S.child.name=n;S.child.age=ag;S.child.gender=$('kidGen').value;save();closeModal();lastTip='';render();cheer(t('أهلا','Welcome')+nm(),true)}});
+function askName(){
+  const worlds=['noor','space','football','garden','beads'];
+  const art=['n/mascot','r/st-planet','r/hb-ball','r/ho-flower','r/rt-adhkar'];
+  const who=(v,p,l)=>'<button class="soft4" data-choice="'+v+'" aria-pressed="'+(v==='boy')+'"><img src="img/r/ch-'+p+'1-h.webp" alt="">'+l+'</button>';
+  beginSetup('<h2>'+t('من سيلعب اليوم؟','Who is playing?')+'</h2>'+
+    '<div class="who4">'+who('boy','b',t('ولد','Boy'))+who('girl','g',t('بنت','Girl'))+'</div><input type="hidden" id="kidGen" value="boy">'+
+    '<label class="field">'+t('الاسم','Name')+'<input id="kidName" maxlength="24" autocomplete="off" required></label>'+
+    ageRow('kidAge',6)+'<div class="world4"><b id="worldName">'+t(...TH.noor.n)+'</b>'+
+    worlds.map((k,i)=>'<button aria-pressed="'+(!i)+'" data-world="'+k+'" aria-label="'+t(...TH[k].n)+'"><img src="img/'+art[i]+'.webp" alt=""></button>').join('')+
+    '</div><button class="sunBtn" data-a="nameSet">'+t('هيا نبدأ','Let’s begin')+'</button>');
+  for(const key of ['world','choice']){
+    const group=$('modal').querySelectorAll('[data-'+key+']');
+    group.forEach(b=>b.onclick=()=>{
+      group.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+      if(key==='world')$('worldName').textContent=t(...TH[b.dataset.world].n);
+      else $('kidGen').value=b.dataset.choice;
+    });
+  }
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='pinSet'||a==='pinNo')setTimeout(()=>{if(S.pin&&!S.child.name)askName()},60);else if(a==='nameSet'){const n=$('kidName').value.trim();if(!n){$('kidName').value='';$('kidName').reportValidity();return}const ag=ageOf('kidAge');if(!ag)return;S.child.name=n;S.child.age=ag;S.child.gender=$('kidGen').value;S.theme=$('modal').querySelector('[data-world][aria-pressed=true]').dataset.world;save();closeModal();lastTip='';render();cheer(t('أهلا','Welcome')+nm(),true)}});
 $('startBtn').addEventListener('click',()=>{if(S.pin&&!S.child.name)askName()});
 /* ---------- v3: morning adhkar, habit tracking, listen-on-link, teacher voice and look, on-screen tracing ---------- */
 document.head.insertAdjacentHTML('beforeend','<style>.teach>svg{width:86px;height:86px;animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-5px) rotate(-3deg)}}.teach p{font-size:16px}.cheer{display:flex;align-items:center;gap:8px;width:max-content}.cheer svg{width:46px;height:46px;flex:none}.d7{display:flex;gap:4px;flex:none}.d7 i{width:11px;height:11px;border-radius:50%;border:2px solid var(--mute)}.d7 i.f{background:var(--mint);border-color:var(--mint)}#trace{width:100%;max-width:420px;aspect-ratio:1;background:#fff;border-radius:18px;touch-action:none;display:block;margin:0 auto}.dhikr{font-family:var(--quran);font-size:19px;line-height:2}</style>');

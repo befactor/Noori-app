@@ -8,6 +8,7 @@ const {b,p}=await start({w,h});
 const tap=async(a,v)=>{await p.locator(a.startsWith('#')||a.startsWith('.')||a.startsWith('[')?a:'[data-a="'+a+'"]'+(v==null?'':'[data-v="'+v+'"]')).first().tap({timeout:3500});await p.waitForTimeout(140)};
 const pin=async()=>p.fill('#pinIn','1234');
 const routes={
+  setupChild:async()=>{await p.fill('#newPin','١٢٣٤');await p.fill('#newPin2','1234');await tap('[data-choice=girl]');await tap('[data-age="4"]');await p.fill('#kidName','★')},
   setup:async()=>{},
   setupConfirm:async()=>{await p.fill('#newPin','1234');await p.fill('#newPin2','1111')},
 };
