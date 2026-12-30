@@ -458,3 +458,13 @@ html[data-th] body:has(.book4) #top{display:none!important}
 .book4{display:grid;gap:10px}.book4 .sunBtn{width:100%;font-size:22px}.book4 img:not(.mini4){width:70px}.book4 small{display:block;font-size:16px}.book4 .soft4{justify-self:center}
 .path4{border-radius:32px;overflow:auto;max-height:max(330px,calc(100svh - 338px));border:4px solid #ffc75a;position:relative;scroll-padding-top:20px}
 .path4 .nd b{line-height:1.25}.path4 .map{margin:0}
+
+.l3on #app .l3h{background:#fff8e7;border-radius:20px;padding:6px;color:var(--ink4)}
+.l3on #app .l3t,.l3on #app .l3t small{color:var(--ink4);text-align:center}
+.l3on #app .card .page,.l3on #app .l3a{font-size:30px!important;line-height:58px!important;direction:rtl;max-height:max(190px,36svh);overflow:auto;padding:14px 10px!important}
+.l3on #app .card .row>button:is([data-a=readDone],[data-a=rep],[data-a=linkDone],[data-a=finish]){flex-basis:100%;background:#ffce44!important;color:#182550!important;min-height:60px}
+.l3on #app .card h3{font-size:18px}
+.l3on #app .l3h button{min-height:56px;font-weight:bold}
+#app .places4 .mo-tk{width:clamp(60px,10svh,85px);height:clamp(60px,10svh,85px);margin-bottom:4px}
+.trailLesson{display:flex;justify-content:space-around;color:#535572;gap:8px;font-size:14px;margin-bottom:8px}
+.trailLesson .on{color:#00685c}.trailLesson .now{border-bottom:4px solid #efb134;font-weight:bold;color:#182550}

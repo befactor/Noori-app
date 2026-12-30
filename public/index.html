@@ -184,12 +184,12 @@ function render(){
 /* ---------- home ---------- */
 function art4(k,cl=''){return '<img class="'+cl+'" src="img/'+(k.includes('/')?k:'r/'+k)+'.webp" alt="" draggable="false">'}
 function choice4([a,v,p,ar,en,lk],attrs=''){
-  return '<button data-a="'+a+'" data-v="'+v+'" '+attrs+'>'+art4(p)+'<span>'+t(ar,en)+'</span>'+(lk?art4('ui-lock','latch4'):'')+'</button>'
+  return '<button data-a="'+a+'" data-v="'+v+'" '+attrs+'>'+(p?art4(p):'<span class="mo-tk" lang="ar" aria-hidden="true">الله</span>')+'<span>'+t(ar,en)+'</span>'+(lk?art4('ui-lock','latch4'):'')+'</button>'
 }
 function dock4(current){
   return '<nav class="dock4">'+[['go','home','br-room-am','اليوم','Today'],['sub','explore','ui-bulb','أكتشف','Explore'],['sub','stories','n/ic-stories','قصص','Stories'],['go','games','n/ic-games','ألعب','Play',!unlocked()]].map(x=>choice4(x,x[1]===current?'aria-current="page"':'')).join('')+'</nav>'
 }
-function explore4(){return '<section class="courtyard4 explore4"><h1>'+t('أكتشف','Explore')+'</h1><div class="places4">'+[['go','surahs','rt-mem','القرآن','Quran'],['sub','naw','ui-scroll','الحديث','Hadith'],['go','habits','rt-adhkar','الأذكار','Adhkar'],['sub','tafsir','n/ic-quran','التفسير','Meanings'],['nmGo','','ui-star','الأسماء','Names'],['sub','ramadan','ic-ramadan','رمضان','Ramadan'],['frGo','','pr-1','الجمعة','Friday']].map(x=>choice4(x,x[1]==='habits'?'class="daily4"':'')).join('')+'</div>'+dock4('explore')+'</section>'}
+function explore4(){return '<section class="courtyard4 explore4"><h1>'+t('أكتشف','Explore')+'</h1><div class="places4">'+[['go','surahs','rt-mem','القرآن','Quran'],['sub','naw','ui-scroll','الحديث','Hadith'],['go','habits','rt-adhkar','الأذكار','Adhkar'],['sub','tafsir','n/ic-quran','التفسير','Meanings'],['nmGo','','','أسماء الله','Names of Allah'],['sub','ramadan','ic-ramadan','رمضان','Ramadan'],['frGo','','pr-1','الجمعة','Friday']].map(x=>choice4(x,x[1]==='habits'?'class="daily4"':'')).join('')+'</div>'+dock4('explore')+'</section>'}
 function saved4(){
   const valid=q=>q&&S.surahs[q.id]&&S.surahs[q.id].stage!=='done';
   return Q.find(q=>q.id===Number(S.last?.id)&&valid(q))||Q.find(valid)||Q.find(q=>!S.surahs[q.id])||Q[0]
@@ -212,7 +212,7 @@ function vHome(){
 const tile=(v,c,a,b)=>'<button class="tile" style="--c:'+c+'" data-a="go" data-v="'+v+'"><b>'+a+'</b><span class="mute">'+b+'</span></button>';
 
 /* ---------- surah list / tracking ---------- */
-function fmt(ms){const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;return num(m)+':'+String(s).padStart(2,'0')}
+function fmt(ms){if(!Number.isFinite(ms)||ms<0)return '—';const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;return num(m)+':'+String(s).padStart(2,'0')}
 function vSurahs(){
   return back(t('القرآن','Quran'))+'<div class="card"><h2>'+t('سوري','My surahs')+'</h2><p class="mute">'+t('اقرأ السورة كاملة أولا، ثم كرر كل آية خمس مرات، ثم اربط الآيات ببعضها. الدائرة بجانب كل سورة يحددها الوالدان لسورة يحفظها الطفل من قبل.','Read the whole surah first, then repeat each ayah five times, then link the ayahs together. Parents can tick the circle for a surah the child already knows.')+'</p></div><div class="list">'+
   Q.map(s=>{const p=S.surahs[s.id];const st=!p?'<span class="pill">'+t('جديدة','New')+'</span>':p.stage==='done'?'<span class="pill ok">'+t('محفوظة','Memorized')+'</span>':'<span class="pill go">'+t('قيد الحفظ','In progress')+'</span>';
@@ -233,7 +233,7 @@ function vLesson(){
   const mic=caps.dict?'<button class="btn ghost" data-a="mic">'+(listening?t('أنهيت التلاوة','I finished reciting'):t('اسمع تلاوتي','Listen to me'))+'</button>':'';
   const hideBtn='<button class="btn ghost" data-a="hide">'+(hideTx?t('أظهر النص','Show text'):t('أخف النص','Hide text'))+'</button>';
   if(p.stage==='read'){head=t('الخطوة 1: اقرأ السورة كاملة','Step 1: Read the whole surah');
-    body='<div class="page small">'+ayHtml(s,0,n-1)+'</div>';act='<button class="btn" data-a="readDone">'+t('قرأت السورة كاملة','I read the whole surah')+'</button>'+auBtn(true);}
+    body='<div class="page small" lang="ar" dir="rtl">'+ayHtml(s,0,n-1)+'</div>';act='<button class="btn" data-a="readDone">'+t('قرأت السورة كاملة','I read the whole surah')+'</button>'+auBtn(true);}
   else if(p.stage==='rep'&&!p.link){head=t('الخطوة 2: كرر الآية ','Step 2: Repeat ayah ')+num(p.ay+1)+t(' من ',' of ')+num(n);
     let d='';for(let i=0;i<5;i++)d+='<i class="'+(i<p.rep?'f':'')+'"></i>';
     body='<div class="page'+(hideTx?' hide':'')+'">'+ayHtml(s,from,to,check)+'</div><div class="dots" aria-label="'+p.rep+'/5">'+d+'</div>';
@@ -291,6 +291,10 @@ function closeModal(){
 }
 let pinCb=null;
 /* S.pin==='off': the parents chose to have no PIN */
+function lessonExit4(cb,why){
+  if(V.v==='lesson')askPin(()=>{closeModal();ilStop();stopAu();cb()},why);
+  else cb()
+}
 function askPin(cb,why=t('للوالدين','For parents')){
   if(!S.pin||S.pin==='off'){cb();return}
   pinCb=cb;
@@ -524,7 +528,8 @@ const THEMES={night:{'--night':'#131A3A','--sky':'#1D2752','--sky2':'#2A3670','-
 function applyTheme(){const T=THEMES[S.theme]||THEMES.night,r=document.documentElement;for(const k in T)r.style.setProperty(k,T[k]);r.style.colorScheme=S.theme==='day'?'light':'dark'}
 function tip(){const n=nm(),v=V.v;if(v==='home')return null;if(v==='surahs')return['surahs','اختر سورة لنحفظها معا خطوة بخطوة.','Pick a surah and we will memorize it step by step.'];if(v==='games')return['games','اختر لعبة تحبها.','Pick a game you like.'];if(v==='print')return['print','اختر ورقة، ثم اطبعها لنتدرب بالقلم.','Pick a sheet, then print it to practice.'];if(v==='habits')return['habits','ضع علامة على ما أنجزته اليوم.','Tick what you did today.'];
   if(v==='game'&&G){const m={pairs:['اقلب بطاقتين وابحث عن المتشابهتين.','Flip two cards and find the matching pair.'],odd:['أين الشكل المختلف؟ اضغط عليه.','Where is the odd one? Tap it.'],seq:['راقب الألوان جيدا، ثم اضغطها بالترتيب نفسه.','Watch the colors, then tap them in the same order.'],count:['عد الأشكال، ثم اختر الرقم الصحيح.','Count the shapes, then pick the right number.'],next:['ما الشكل الذي يكمل النمط؟','Which shape completes the pattern?']}[G.id];return['g'+G.id,m[0],m[1]]}
-  if(v==='lesson'){const p=S.surahs[V.id];if(!p)return null;if(p.stage==='read')return['read','الخطوة الأولى: اقرأ السورة كاملة، أو استمع للقارئ أولا، ثم اضغط الزر الأصفر.','Step one: read the whole surah, or listen to the reciter first, then press the yellow button.'];if(p.stage==='rep'&&!p.link)return['rep'+p.ay,'استمع للآية ثم كررها خمس مرات. اضغط الزر بعد كل مرة.','Listen to the ayah, then repeat it five times. Press the button after each time.',auOk];if(p.stage==='rep')return['link'+p.ay,'أحسنت. الآن اقرأ من الآية الأولى حتى هذه الآية من حفظك.','Well done. Now recite from the first ayah to this one from memory.',true];if(p.stage==='final')return['final','الخطوة الأخيرة: سمع السورة كاملة من حفظك.','Last step: recite the whole surah from memory.',true];return['done','ما شاء الله'+n+'، حفظت السورة.','Masha Allah'+n+', you memorized the surah.',true]}return null}
+  return null}
+
 function missNote(){if(V.v!=='lesson')return;const pg=document.querySelector('#app .page');if(!pg)return;if(check){const L=lessonTarget(),out=[];let k=0;for(let i=L.from;i<=L.to;i++)L.s.v[i].split(/\s+/).filter(Boolean).forEach(w=>{const r=check[k++];if(r&&!r.ok)out.push(w+' ('+t('آية ','ayah ')+num(i+1)+')')});if(out.length)pg.insertAdjacentHTML('afterend','<div class="miss"><b>'+t('مواضع الخطأ:','Where to fix:')+'</b> '+out.map(esc).join('، ')+'</div>')}else if(noHear)pg.insertAdjacentHTML('afterend','<div class="miss"><b>'+t('لم أسمع تلاوة. اضغط «اسمع تلاوتي» واقرأ بصوت واضح.','I did not hear a recitation. Press Listen to me and recite clearly.')+'</b></div>')}
 let lastTip='';const _r=render;render=function(){if(V.v==='lesson'&&check)hideTx=false;_r();applyTheme();missNote();const tp=tip();if(!tp)return;const txt=t(tp[1],tp[2]);$('app').insertAdjacentHTML('afterbegin','<div class="teach">'+kidSvg('teacher')+'<p>'+esc(txt)+'</p><button class="btn ghost sm" data-a="tMute">'+(S.mute?t('شغل الصوت','Sound on'):t('كتم','Mute'))+'</button></div>');if(tp[0]!==lastTip){lastTip=tp[0];if($('splash').hidden&&!tp[3])say(txt,1.15)}
   if(V.v==='print'&&P.type==='cut'&&$('sheet'))$('sheet').insertAdjacentHTML('beforebegin','<div class="chips"><button class="chip '+(P.color?'':'on')+'" data-a="pcolor" data-v="0">'+t('للتلوين','To color in')+'</button><button class="chip '+(P.color?'on':'')+'" data-a="pcolor" data-v="1">'+t('ملون جاهز','Ready colored')+'</button></div>'+(P.color?'<p class="mute">'+t('قص الأشكال الملونة، ثم طابق المتشابه منها أو الصقها كملصقات.','Cut out the colored shapes, then match the pairs or stick them like stickers.')+'</p>':''));
@@ -665,7 +670,7 @@ function mgPick(v){if(!MG||MG.over)return;const T=TH[MG.k],m=$('mgMsg'),o=$('mgO
   MG.over=true;sfx('win');if(m)m.textContent=t(T.win[0],T.win[1]);const cb=MG.cb;setTimeout(()=>{MG=null;closeModal();cb()},1500*ILK)}
 const _rw3=reward;reward=function(title){miniGame(()=>{_rw3(title);const k=thKey();document.querySelectorAll('#modal .stk').forEach(e=>{e.innerHTML=rIcon(k,S.stickers-1);const p=e.nextElementSibling;if(p)p.textContent=t(TH[k].got[0],TH[k].got[1])})})};
 const _r3=render;render=function(){_r3();applyTheme();const k=thKey(),T=TH[k];
-  if(V.v==='lesson'){if(IL)$('app').innerHTML=ilHtml();else{const c=document.querySelector('#app .card');if(c)c.insertAdjacentHTML('beforebegin',auOk?'<button class="btn" data-a="ilGo">'+t('ابدأ الدرس مع المعلمة: هي تقرأ وأنت تكرر','Start the guided lesson: the teacher reads, you repeat')+'</button>':'<p class="mute">'+t('الدرس مع المعلمة يحتاج صوت القارئ، وهو يعمل على رابط التطبيق العام.','The guided lesson needs the reciter audio, which works on the public app link.')+'</p>')}}
+  if(V.v==='lesson'){if(IL)$('app').innerHTML=ilHtml();else{const c=document.querySelector('#app .card');if(c)c.insertAdjacentHTML('beforebegin',auOk?'<button class="btn" data-a="ilGo">'+t('ابدأ الدرس مع المعلمة: هي تقرأ وأنت تكرر','Start the guided lesson: the teacher reads, you repeat')+'</button>':'')}}
   if(V.v==='home'){document.querySelectorAll('#app .dot').forEach(d=>{const c=d.closest('.card');if(c)c.remove()});const st=document.querySelector('#app .stk');if(st&&S.stickers){let h='';for(let i=0;i<S.stickers;i++)h+=rIcon(k,i);st.innerHTML=h;if(k==='beads')st.classList.add('neck');const hd=st.previousElementSibling;if(hd)hd.textContent=t(T.rw[0],T.rw[1])}}
   if(V.v==='parent'&&ptab==='set')$('app').insertAdjacentHTML('beforeend','<div class="card"><h2>'+t('عالم التطبيق','App world')+'</h2><p class="mute">'+t('يغير الخلفية والألوان والأزرار والمعلمة وخريطة السور والمكافآت.','Changes the background, colors, buttons, teacher, surah map and rewards.')+'</p>'+thPick()+'</div>');
   if(V.v==='print'&&/^(ar|en|num)$/.test(P.type)){const b=document.querySelector('[data-a="trClear"]');if(b)b.insertAdjacentHTML('afterend','<button class="btn ghost" data-a="trNx">'+t('التالي','Next')+'</button>')}};
@@ -1247,7 +1252,7 @@ const boy=()=>(S.av&&S.av.g||S.child.gender)!=='girl';
 /* ---- lesson: one big ayah card, words light up with the recitation ---- */
 const card=(s,i,cls,hide)=>{const ws=wds(s.v[i]);return '<div class="ayc '+cls+(hide?' hid':'')+'" data-i="'+i+'" style="background:'+BGC[i%BGC.length]+'"><span class="an">'+num(i+1)+'</span>'+ws.map(w=>'<span class="aw" data-w="'+((norm(w).length||0)+1)+'">'+w+'</span>').join(' ')+(hide?'<span class="eye">'+t('اقرأها من حفظك','Say it from memory')+'</span>':'')+'</div>'};
 const steps=id=>{const p=S.surahs[id]||{},o=(S.sst||{})[id]||{},l=p.stage&&p.stage!=='read',d=p.stage==='done',r=!!o.r,now=!l?0:!d?1:!r?2:-1;
-  return '<div class="dwst">'+[['🎧',t('استمع','Listen'),l],['🧠',t('احفظ','Memorize'),d],['🏁',t('اختبر نفسك','Test yourself'),r]].map((x,i)=>'<span class="'+(x[2]?'on':'')+(i===now?' now':'')+'">'+x[0]+'<br>'+x[1]+'</span>').join('')+'</div>'};
+  return '<div class="trailLesson">'+[['🎧',t('استمع','Listen'),l],['🧠',t('احفظ','Memorize'),d],['🏁',t('اختبر نفسك','Test yourself'),r]].map((x,i)=>'<span class="'+(x[2]?'on':'')+(i===now?' now':'')+'">'+(x[2]?'✓ ':num(i+1)+' · ')+x[1]+'</span>').join('')+'</div>'};
 const _ih=ilHtml;ilHtml=function(){let h=_ih();const L=IL;if(!L)return h;const s=sObj(L.sid),n=s.v.length,me=L.turn==='c',hide=me&&L.txt==='hide';
   const a=h.indexOf('<div class="page small'),b=h.indexOf('<div class="row" style="justify-content:center">',a);if(a<0||b<0)return h;
   let list;if(L.phase==='link')list=[];else list=[L.phase==='listen'?L.cur:L.ay];
@@ -1312,11 +1317,11 @@ const _rD=render;render=function(){_rD();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
   if(a==='dwHide'&&IL){IL.txt=IL.txt==='hide'?'all':'hide';render()}
   else if(a==='dwAll'&&IL){const s=sObj(IL.sid);modal('<h2>'+esc(sName(s))+'</h2><div class="page small" style="max-height:60vh;overflow:auto">'+s.v.map((x,i)=>x+' <span class="n">﴿'+anum(i+1)+'﴾</span>').join(' ')+'</div><button class="btn" data-a="close">'+t('إغلاق','Close')+'</button>')}
-  else if(a==='dwRace'){closeModal();raceStart(+v)}
+  else if(a==='dwRace')lessonExit4(()=>{closeModal();raceStart(+v)},t('سباق المراجعة','Review race'));
   else if(a==='dwPick')racePick(+v,b);
   else if(a==='dwHint'&&R){const c=R.W[Math.min(R.i,R.W.length-1)];if(c&&auOk)playAy([[R.id,c.ay]])}
   else if(a==='dwCar'){const i=+v;if(allStars()<CARS[i][1]){modal('<h2>🔒</h2><p>'+t('تحتاج ','You need ')+num(CARS[i][1])+t(' نجوم لهذا اللون. اجمع النجوم من السور.',' stars for this color. Collect stars from the surahs.')+'</p><button class="btn" data-a="close">'+t('حسنا','OK')+'</button>');return}S.car=i;save();const c=$('dwCar');if(c)c.innerHTML=carSvg(CARS[i][0]);document.querySelectorAll('.dwsw button').forEach((x,j)=>x.classList.toggle('on',j===i))}
-  else if(a==='dwCert'){closeModal();go('surahs',{cert:+v})}
+  else if(a==='dwCert')lessonExit4(()=>{closeModal();go('surahs',{cert:+v})},t('شهادتي','Certificate'));
   else if(a==='dwPrint')window.print();
   else if(a==='dwOut'){R=null;go('surahs')}});
 }
