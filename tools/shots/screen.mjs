@@ -8,6 +8,8 @@ const {b,p}=await start({w,h});
 const tap=async(a,v)=>{await p.locator(a.startsWith('#')||a.startsWith('.')||a.startsWith('[')?a:'[data-a="'+a+'"]'+(v==null?'':'[data-v="'+v+'"]')).first().tap({timeout:3500});await p.waitForTimeout(140)};
 const pin=async()=>p.fill('#pinIn','1234');
 const routes={
+  indexQ:async()=>{await tap('sub','explore');await tap('go','surahs')},
+  map:async()=>{await tap('.daily4')},
   avatar:async()=>{await tap('profiles');await tap('avEdit')},
   explore:async()=>{await tap('sub','explore')},
   today:async()=>{},

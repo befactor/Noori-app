@@ -417,7 +417,7 @@ html[data-th] body:has(#nav[hidden]) #app:has(.courtyard4){padding:0!important;d
 .courtyard4 header b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .courtyard4 header img,.mini4{width:32px;height:32px;object-fit:contain;vertical-align:middle}
 .courtyard4 header button:first-child img{width:50px;height:50px;border-radius:50%;background:#ffeeab;border:2px solid #f4aa52}
-.courtyard4 button[aria-pressed=true]:after{content:"";position:absolute;width:80%;height:4px;transform:rotate(-45deg);background:#a32d43}
+
 .arch4{position:relative;isolation:isolate;display:flex;flex-direction:column;flex:1;margin:8px 10px 0;min-height:310px;background-size:cover;background-position:center;border-radius:50% 50% 28px 28px / 26% 26% 28px 28px;border:5px solid #ffc85c;box-shadow:inset 0 0 0 4px #fffa,0 6px #a4543d}
 .trail4{background:#261e5eea;border-radius:40px;align-self:center;display:flex;margin:7% auto 0;padding:7px;gap:9px}
 .trail4 i{position:relative;background:#a2a0cc;border-radius:50%;width:clamp(36px,10vw,50px);aspect-ratio:1}
@@ -451,3 +451,10 @@ img.latch4{position:absolute;top:24%;inset-inline-end:3%;width:28px;height:28px;
 .places4 img{height:clamp(65px,12svh,135px);max-width:100%;object-fit:contain}.places4 button:last-child img{height:52px}
 
 .avatar4>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.avatar4 button[data-k]{position:relative;border:2px solid #ddd0dc;border-radius:20px;background:white}.avatar4 button[aria-pressed=true]{border:3px solid #30276b;background:#ffedac}.avatar4 [aria-pressed=true]:after{content:'✓';position:absolute;top:0;inset-inline-start:0;border-radius:50%;background:#00685c;color:white;width:24px;line-height:24px}.avatar4 img{height:clamp(105px,19svh,200px);width:100%;object-fit:contain}
+
+.chest4{height:auto!important;aspect-ratio:1;max-height:68%;width:min(61%,32svh)}
+.chest4 img{position:absolute;inset:0;width:100%;height:100%}.chest4 img:nth-child(2){width:44%;height:44%;left:10%;top:23%}.chest4 img:nth-child(3){width:53%;height:62%;left:40%;top:9%;transform:rotate(9deg)}.chest4 img:last-child{clip-path:inset(56% 0 0)}
+html[data-th] body:has(.book4) #top{display:none!important}
+.book4{display:grid;gap:10px}.book4 .sunBtn{width:100%;font-size:22px}.book4 img:not(.mini4){width:70px}.book4 small{display:block;font-size:16px}.book4 .soft4{justify-self:center}
+.path4{border-radius:32px;overflow:auto;max-height:max(330px,calc(100svh - 338px));border:4px solid #ffc75a;position:relative;scroll-padding-top:20px}
+.path4 .nd b{line-height:1.25}.path4 .map{margin:0}

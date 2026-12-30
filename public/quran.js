@@ -32,7 +32,7 @@ const ACTT=n=>v=>{const b=document.createElement('button');b.dataset.a=n;b.datas
 
 /* ================= the place of the last lesson ================= */
 const mark=()=>{const id=V.id,p=S.surahs[id];if(!id||!p)return;const ay=IL&&IL.phase!=='listen'?IL.ay:p.ay||0,l=S.last;if(l&&l.id===id&&l.ay===ay&&l.d===day())return;S.last={id,ay,d:day()};save()};
-const place=()=>{const l=S.last,ok=x=>x&&S.surahs[x]&&S.surahs[x].stage!=='done';let id=l&&ok(l.id)?l.id:null;if(!id){const s=Q.find(x=>ok(x.id));id=s&&s.id}return id?{id,ay:Math.min(S.surahs[id].ay||0,sObj(id).v.length-1)}:null};
+const place=()=>{const q=saved4(),p=S.surahs[q.id];return {id:q.id,ay:Math.max(0,Math.min(Number(p?.ay)||0,q.v.length-1))}};
 const lastDone=()=>{const d=Q.filter(s=>S.surahs[s.id]&&S.surahs[s.id].stage==='done');if(!d.length)return null;return d.sort((a,b)=>String(S.surahs[b.id].done).localeCompare(String(S.surahs[a.id].done)))[0].id};
 /* opening a memorized surah shows its page; going over it again keeps it memorized */
 const _sl=startLesson;startLesson=function(id){const p=S.surahs[id];RX=null;if(p&&p.stage==='done'){ilStop();go('lesson',{id});return}_sl(id)};
@@ -146,10 +146,11 @@ act('wardY',()=>{held=false;closeModal();wardEnd()});
 function wardEnd(){mark();ilStop();const j=jState();j.w=1;const first=S.goalDay!==day();if(first)S.goalDay=day();save();V={v:'home',sub:'naw'};render();top();cheer(t('بارك الله فيك'+nm()+'، والآن حديث اليوم','Well done'+nm()+', now the hadith'),true);if(first)setTimeout(()=>reward(t('أتممت هدف اليوم','You reached today\'s goal')),1500)}
 
 /* ================= the map: at the top the place to go on from, then the surahs ================= */
-const goCard=()=>{const p=place(),d=lastDone(),r=d&&S.rv&&S.rv[d]===day();let h='';
-  if(p){const s=sObj(p.id);h+='<button class="q-go" data-a="lesson" data-v="'+p.id+'">'+pic('ui-play')+'<span><small>'+t(g('أكمل من حيث توقفت','أكملي من حيث توقفت'),'Go on from here')+'</small><b>'+esc(sName(s))+'</b><em>'+t('الآية ','Ayah ')+num(p.ay+1)+t(' من ',' of ')+num(s.v.length)+'</em></span></button>'}
-  if(d)h+='<button class="q-go rv" data-a="lesson" data-v="'+d+'">'+pic(r?'ui-check':'ui-repeat')+'<span><small>'+t(g('راجع آخر ما حفظت','راجعي آخر ما حفظت'),'Review the last one')+'</small><b>'+esc(sName(sObj(d)))+'</b><em>'+ayN(sObj(d).v.length)+'</em></span></button>';
-  return h?'<div class="q-gos">'+h+'</div>':''};
+const goCard=()=>{
+  const p=place(),s=sObj(p.id),d=lastDone(),done=S.surahs[p.id]?.stage==='done';
+  return '<div class="book4"><button class="sunBtn" data-a="lesson" data-v="'+p.id+'">'+art4('rt-mem')+'<span>'+(done?t('مراجعة','Review'):S.surahs[p.id]?t('أكمل','Continue'):t('ابدأ','Start'))+' · '+esc(sName(s))+'<small>'+t('الآية ','Ayah ')+num(p.ay+1)+' / '+num(s.v.length)+'</small></span></button>'+
+  (d&&d!==p.id?'<button class="soft4" data-a="lesson" data-v="'+d+'">'+art4(S.rv?.[d]===day()?'ui-check':'ui-repeat','mini4')+t('مراجعة ','Review ')+esc(sName(sObj(d)))+'</button>':'')+'</div>'
+};
 const _r=render;render=function(){
   if(V.v!=='lesson'&&RX){micOff();RX=null}
   _r();const a=A();if(!a)return;
@@ -162,7 +163,9 @@ const _r=render;render=function(){
   if(V.v==='surahs'&&!V.race&&!V.cert&&!V.lr){const m=a.querySelector('.map,.list');if(!m)return;a.querySelectorAll('.teach,.dwrv').forEach(e=>e.remove());[...a.children].forEach(e=>{if(e.matches('p.mute')||(!S.listView&&e.matches('.bnr')))e.remove()});
     const tg=a.querySelector('[data-a="mapT"]'),stars=[...a.querySelectorAll('.pill')].find(x=>x.textContent.includes('★')),rc=a.querySelector('.rb-rec'),w=document.createElement('div');w.className='q-tl';
     [rc,tg].forEach(e=>{if(!e)return;const p=e.parentNode;w.appendChild(e);if(p!==a&&!p.children.length)p.remove()});if(stars){const p=stars.parentNode;stars.textContent='★ '+num(K.allStars())+'/'+num(Q.length*3);w.appendChild(stars);if(p!==a&&!p.children.length&&!p.textContent.trim())p.remove()}
-    m.insertAdjacentHTML('beforebegin',goCard());m.before(w);
+    a.insertAdjacentHTML('afterbegin',goCard());const card=a.querySelector('.book4'),bar=a.querySelector('[data-a="leave"]')?.closest('.row');if(bar)card.before(bar);
+    card.after(w);const viewport=document.createElement('div');viewport.className='path4';m.before(viewport);viewport.appendChild(m);
+    requestAnimationFrame(()=>{const cur=m.querySelector('[data-a="lesson"][data-v="'+place().id+'"]');if(cur)viewport.scrollTop+=cur.getBoundingClientRect().top-viewport.getBoundingClientRect().top-36});
     a.querySelectorAll('.map .nd').forEach((b,i)=>{const l=b.querySelector('b');if(Q[i]&&l&&!l.querySelector('small'))l.insertAdjacentHTML('beforeend','<small>'+ayN(Q[i].v.length)+' · '+mk(Q[i].id)+'</small>')})}
   if(V.v==='home'&&V.sub==='tafsir'){const c=a.querySelector('.tf-c'),b=a.querySelector('[data-a="lesson"]');if(c&&b){const id=+b.dataset.v,s=sObj(id);if(!c.querySelector('.qi-l'))c.insertAdjacentHTML('beforeend','<p class="qi-l"><b>'+mk(id)+'</b> · '+ayN(s.v.length)+' · '+t('رقمها في المصحف ','Number ')+num(id)+'</p>'+(NZ[id]?'<h3>'+t('لماذا نزلت؟','Why was it revealed?')+'</h3><p>'+t(NZ[id][0],NZ[id][1])+'<small class="src">'+t('المصدر: ','Source: ')+t(NZ[id][2],NZ[id][3])+'</small></p>':'')+(hasAbout(id)?'<button class="btn ghost sm" data-a="qAbout" data-v="'+id+'">🔊 '+t('استمع','Listen')+'</button>':''))}}
   if(V.v==='home'&&V.sub==='nawH'&&FH[V.h]){const c=a.querySelector('.card'),q=c&&(c.querySelector('.page.hd')||c.querySelector('h2'));if(c&&!c.querySelector('[data-a="h14"]'))q.insertAdjacentHTML('afterend','<button class="btn ghost sm" data-a="h14" data-v="'+V.h+'">'+t('للوالدين: نص الحديث كاملا','Parents: the full hadith')+'</button>')}
