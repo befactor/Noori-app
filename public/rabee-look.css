@@ -468,3 +468,10 @@ html[data-th] body:has(.book4) #top{display:none!important}
 #app .places4 .mo-tk{width:clamp(60px,10svh,85px);height:clamp(60px,10svh,85px);margin-bottom:4px}
 .trailLesson{display:flex;justify-content:space-around;color:#535572;gap:8px;font-size:14px;margin-bottom:8px}
 .trailLesson .on{color:#00685c}.trailLesson .now{border-bottom:4px solid #efb134;font-weight:bold;color:#182550}
+
+.l3on #app .rx .rx-s{background:#30276b;color:white;padding:12px;border-radius:24px;min-height:110px}
+.l3on #app .rx-s p{font-size:18px;color:white}
+.l3on #app .rx .rx-2 button{min-height:84px;border-radius:22px}
+.l3on #app .rx .slf-y,.l3on #app .rx-mic:not(.on){background:#ffce44;color:#182550;box-shadow:0 5px #bd763a}
+.l3on #app .result4 .rx-s{background:#00685c;flex-direction:column;text-align:center}.result4 .rx-s img{width:120px}
+.l3on #app .rx-r{justify-content:center}
