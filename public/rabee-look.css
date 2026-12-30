@@ -473,7 +473,8 @@ html[data-th] body:has(.book4) #top{display:none!important}
 .l3on #app .rx-s p{font-size:18px;color:white}
 .l3on #app .rx .rx-2 button{min-height:84px;border-radius:22px}
 .l3on #app .rx .slf-y,.l3on #app .rx-mic:not(.on){background:#ffce44;color:#182550;box-shadow:0 5px #bd763a}
-.l3on #app .result4 .rx-s{background:#00685c;flex-direction:column;text-align:center}.result4 .rx-s img{width:120px}
+.l3on #app .result4 .rx-s{flex-direction:column;text-align:center;gap:0}
+.l3on #app .result4 .rx-s p{background:#34245d;border-radius:24px;box-shadow:0 4px #20143e;border:3px solid #ffc456;padding:12px;font-size:clamp(17px,4.8vw,22px);overflow-wrap:anywhere}
 .l3on #app .rx-r{justify-content:center}
 
 html[data-th] body:has(.lantern4,.hadith4,#rbAdh,#rtCard,.shelfPage4) #top{display:none!important}
@@ -847,7 +848,12 @@ html[dir=ltr] .old4 .readTop4 b{font-size:19px;line-height:1.25}
 .o-rx .par5{gap:10px}.o-rx .rx-r{flex:none;margin:0}
 #app .o-rx .par5>.card.rx{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:12px;padding:6px 2px;background:none!important;box-shadow:none!important;border:0;justify-content:center}
 .o-rx .rx-t{display:block;align-content:safe center}
-.l3on #app .o-rx .result4{justify-content:center}.o-rx .result4 .rx-s{padding:22px 14px}.l3on #app .o-rx .result4 .rx-s img{width:170px;height:170px}
+.l3on #app .o-rx .result4 .rx-s img{width:80%;height:clamp(132px,28svh,280px);object-position:bottom;background:radial-gradient(closest-side,#fffad4 40%,transparent)}
+.o-rx .result4 .bigst{order:-1;flex:none;text-align:center}
+#app .o-rx .result4 .st3{display:inline-flex;gap:8px;direction:ltr;font-size:clamp(48px,9svh,82px);color:#634076}
+#app .o-rx .result4 .st3 i{filter:drop-shadow(0 3px #ad5818) drop-shadow(0 0 6px #ffe590);transform:rotate(-14deg) translateY(18%)}
+#app .o-rx .result4 .st3 i:nth-child(2){transform:scale(1.2)}
+#app .o-rx .result4 .st3 i:last-child{transform:rotate(14deg) translateY(18%)}
 .ft6{flex:none}#app .ft6.rx-2{grid-template-columns:1fr;gap:10px}#app .ft6 button.sunBtn{flex-direction:row;justify-content:center;gap:12px;min-height:74px;font-size:23px}#app .ft6 button.sunBtn b{font:inherit}
 #app .ft6 .slf-n,#app .ft6 .btn.ghost{flex-direction:row;justify-content:center;min-height:56px;background:#fff8e7;box-shadow:0 4px #b86b43;border-radius:20px}.ft6 .slf-n img{width:34px;height:34px}.ft6 .slf-y img{width:46px;height:46px}
 .ft6.rx-b{display:grid;gap:10px}.o-race .par5>.card{display:grid;align-content:center;justify-items:center;gap:12px}.o-race .par5>.card{flex:1 0 auto!important}
@@ -860,7 +866,7 @@ html[dir=ltr] .old4 .readTop4 b{font-size:19px;line-height:1.25}
 #app .ft6 .rx-mic img{width:clamp(62px,10svh,88px);height:auto;padding:7px;border-width:4px}
 #app .ft6.rx-m .l3b{padding:6px 2px}#app .ft6.rx-m .l3b b{font-size:14px;line-height:1.3;white-space:normal}.ft6.rx-m{grid-template-columns:24% 1fr 24%;padding-bottom:6px}
 .lesson4.o-rx .readTop4>button:last-child img{border-radius:50%;object-fit:cover}
-#app .ft6.rx-b .btn{width:100%;margin:0}.o-rx .result4 .bigst{text-align:center}
+#app .ft6.rx-b .btn{width:100%;margin:0}
 #app .ft6.rx-b{display:grid;grid-template-columns:1fr;width:100%;justify-items:stretch;max-width:none}#app .ft6.rx-b button{width:100%;max-width:none}
 /* ---- the child's chosen world is seen on the child's screens (noor keeps each screen's own scene) ---- */
 html[data-th=space]{--wd:url(img/r/sc-space.webp)}html[data-th=football]{--wd:url(img/r/br-pitch.webp)}html[data-th=garden]{--wd:url(img/r/sc-farm.webp)}html[data-th=beads]{--wd:url(img/r/sc-sea.webp)}
