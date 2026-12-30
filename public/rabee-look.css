@@ -861,3 +861,6 @@ html:is([data-th=space],[data-th=football],[data-th=garden],[data-th=beads]) .le
 #app .lv4{top:4px;inset-inline-end:4px;border-width:2px}@media(max-width:350px){#app .lv4{min-width:36px;min-height:28px;padding:0 4px;font-size:13px;gap:0}#app .lv4 img{width:16px;height:16px}}
 @media(max-width:350px){#app .top4{padding-inline:4px;gap:0}#app .top4 button{min-width:0;padding-inline:0;font-size:11.5px}#app .top4 button>span{zoom:.7}}
 @media(max-width:350px){html[dir=ltr] #app .top4 button{font-size:10.5px}}
+/* ---- the open hadith ---- */
+#app .hadith4 article{display:flex;flex-direction:column}#app .hadith4 article>*{flex:none}#app .hadith4 .sara6{flex:1 1 0;min-height:0;max-height:22svh;width:100%;margin:auto 0 0;object-fit:contain;object-position:bottom;display:block}#app .hadith4 .sara6[hidden]{display:none}
+#app .hadith4.tight6 .readPic4{height:clamp(96px,17svh,150px)!important;min-height:0!important;object-fit:cover}

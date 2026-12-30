@@ -20,7 +20,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}:focus-visible{outline:3px solid var(--light);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="noori.css?v=couruf"><link rel="stylesheet" href="rabee.css?v=couruf"><link rel="stylesheet" href="rabee-look.css?v=couruf"><link rel="stylesheet" href="room3.css?v=couruf"><link rel="stylesheet" href="rabee2.css?v=couruf"><link rel="stylesheet" href="more.css?v=couruf"><link rel="stylesheet" href="quran.css?v=couruf"><link rel="stylesheet" href="stickers.css?v=couruf"></head>
+<link rel="stylesheet" href="noori.css?v=couruh"><link rel="stylesheet" href="rabee.css?v=couruh"><link rel="stylesheet" href="rabee-look.css?v=couruh"><link rel="stylesheet" href="room3.css?v=couruh"><link rel="stylesheet" href="rabee2.css?v=couruh"><link rel="stylesheet" href="more.css?v=couruh"><link rel="stylesheet" href="quran.css?v=couruh"><link rel="stylesheet" href="stickers.css?v=couruh"></head>
 <body>
 
 <style>
@@ -759,7 +759,7 @@ function sheet4(items,extra=''){
 function nwCard(i){
   const h=HNX(i),A=HN[i];
   return '<section class="read4 hadith4">'+readTop4(t('الحديث ','Hadith ')+'<bdi dir="ltr">'+num(i+1)+' / '+num(HN.length)+'</bdi>','data-a="sub" data-v="naw"','hTools')+
-    '<img class="readPic4" alt="" src="img/h'+i+'.webp"><article>'+(V.failed?'<p role="alert">'+t('تعذر الصوت، حاول مرة أخرى','Audio unavailable. Retry')+'</p>':'')+'<h2>'+esc(h[0])+'</h2>'+(S.lang!=='ar'&&h[1]?'<p class="hd-en"><b>The hadith in simple words: </b>'+esc(h[1])+'</p>':'')+(A[1]?'<div class="page hd'+(S.lang==='ar'?'':' sm-ar')+'" lang="ar" dir="rtl">'+esc(A[1])+'</div>':'')+'<p><b>'+t('المعنى: ','Meaning: ')+'</b>'+esc(h[2])+'</p></article>'+
+    '<img class="readPic4" alt="" src="img/h'+i+'.webp"><article>'+(V.failed?'<p role="alert">'+t('تعذر الصوت، حاول مرة أخرى','Audio unavailable. Retry')+'</p>':'')+'<h2>'+esc(h[0])+'</h2>'+(S.lang!=='ar'&&h[1]?'<p class="hd-en"><b>The hadith in simple words: </b>'+esc(h[1])+'</p>':'')+(A[1]?'<div class="page hd'+(S.lang==='ar'?'':' sm-ar')+'" lang="ar" dir="rtl">'+esc(A[1])+'</div>':'')+'<p><b>'+t('المعنى: ','Meaning: ')+'</b>'+esc(h[2])+'</p><img class="sara6" alt="" src="img/r/tch-'+(V.heard?'cheer':nwOn?'point':'wave')+'.webp"></article>'+
     (V.heard?gold4('data-a="go" data-v="habits"','rt-adhkar',t('أذكاري','My adhkar')):
       nwOn?gold4('data-a="nwStop"','ui-pause',t('أوقف القراءة','Stop reading')):gold4('data-a="nwOpen" data-v="'+i+'"','ui-repeat',t('أعد الاستماع','Replay')))+'</section>'
 }
@@ -1617,6 +1617,6 @@ if($('splash')&&$('splash').hidden)render();
 window.addEventListener('pagehide',save);
 render();
 </script>
-<script src="additions.js?v=couruf"></script><script src="draw.js?v=couruf"></script><script src="noori.js?v=couruf"></script><script src="games2.js?v=couruf"></script><script src="joy.js?v=couruf"></script><script src="rabee.js?v=couruf"></script><script src="have.js?v=couruf"></script><script src="rabee2.js?v=couruf"></script><script src="ramadan.js?v=couruf"></script><script src="room.js?v=couruf"></script><script src="day.js?v=couruf"></script><script src="play.js?v=couruf"></script><script src="boy.js?v=couruf"></script><script src="sheets.js?v=couruf"></script><script src="en.js?v=couruf"></script><script src="voice.js?v=couruf"></script><script src="tafsir.js?v=couruf"></script><script src="prayer.js?v=couruf"></script><script src="companions.js?v=couruf"></script>
-<script src="uipics.js?v=couruf"></script><script src="sara.js?v=couruf"></script><script src="more.js?v=couruf"></script><script src="quran.js?v=couruf"></script><script src="stickers.js?v=couruf"></script><script src="parents.js?v=couruf"></script><script src="small.js?v=couruf"></script></body>
+<script src="additions.js?v=couruh"></script><script src="draw.js?v=couruh"></script><script src="noori.js?v=couruh"></script><script src="games2.js?v=couruh"></script><script src="joy.js?v=couruh"></script><script src="rabee.js?v=couruh"></script><script src="have.js?v=couruh"></script><script src="rabee2.js?v=couruh"></script><script src="ramadan.js?v=couruh"></script><script src="room.js?v=couruh"></script><script src="day.js?v=couruh"></script><script src="play.js?v=couruh"></script><script src="boy.js?v=couruh"></script><script src="sheets.js?v=couruh"></script><script src="en.js?v=couruh"></script><script src="voice.js?v=couruh"></script><script src="tafsir.js?v=couruh"></script><script src="prayer.js?v=couruh"></script><script src="companions.js?v=couruh"></script>
+<script src="uipics.js?v=couruh"></script><script src="sara.js?v=couruh"></script><script src="more.js?v=couruh"></script><script src="quran.js?v=couruh"></script><script src="stickers.js?v=couruh"></script><script src="parents.js?v=couruh"></script><script src="small.js?v=couruh"></script></body>
 </html>
