@@ -44,7 +44,7 @@ const pic=(id,c)=>{if(!have(id))return '<span class="pc-e">'+(OF(id[0])||['','ğŸ
   return '<span class="gr-th"><img src="'+R+file(id)+GV+'" alt="" draggable="false" style="aspect-ratio:2/3;width:'+(9200/s)+'%;left:'+(50-(b[0]+w/2)*92/s)+'%;top:'+(50-(b[1]*1.5+h/2)*92/s)+'%"></span>'};
 const lay=(id,k)=>'<img class="gl" data-k="'+(k||id[0])+'" src="'+R+file(id)+GV+'" alt="" draggable="false">';
 /* what she wears when nothing is chosen: pyjama top b0, trousers k0, slippers s0, and her own hair r0, which hides under a hood */
-const layers=o=>{if(!boy()&&TM>0&&TM<4){const no=k=>![...k].some(x=>o[x]);if(no('kbduwpy'))o=Object.assign({},o,{d:'2'},o.s?{}:{s:'2'});if(no('hrpwy'))o=Object.assign({},o,{h:'2'})} /* outside bedtime she is never without her dress and hijab */
+const layers=o=>{if(!boy()&&TM>0&&TM<4){const no=k=>![...k].some(x=>o[x]);if(no('kbduwpy'))o=Object.assign({},o,{d:'2'},o.s?{}:{s:'2'},no('hr')?{h:'2'}:{})} /* outside bedtime, until the child has chosen clothes she waits in a dress and hijab; what the child chooses (a hijab or a hairstyle) always stays */
   const any=k=>[...k].some(x=>o[x]),w=[];if(!any('kduwpy'))w.push('k0');if(!any('bduwpy'))w.push('b0');if(!any('hpw'))w.push('r0');
   const tr=w.includes('k0')?'k0':o.u==='2'?'u2':o.y&&o.y!=='3'?'y'+o.y:'',bt=o.s==='5'||o.s==='6',bo=bt&&tr?lay('s'+o.s,'s'):'',cut=x=>x.replace('class="gl"','class="gl cut"'); /* boots go over trousers and under skirts */
   return {under:bo?'':lay(o.s?'s'+o.s:'s0','s'),over:w.filter(x=>x!=='b0').map(x=>x==='k0'&&bo?cut(lay(x))+bo:lay(x)).join('')+(TUCK[o.b]&&o.k?Z2:Z).map(k=>{const id=k+o[k];return(o[k]&&have(id)?(bo&&id===tr?cut(lay(id))+bo:lay(id)):'')+(k==='b'&&w.includes('b0')?lay('b0'):'')}).join('')}};
@@ -85,7 +85,7 @@ const dgEnd=e=>{if(!DG)return;const d=DG;DG=null;if(!d.g)return;d.g.remove();sup
 
 /* ================= putting the clothes away ================= */
 /* ================= hobbies ================= */
-const goHob=v=>{const o=st().on,old=Object.assign({},o);TP=0;if(boy()){}else if(v==='swim'){Object.keys(o).forEach(k=>delete o[k]);o.w='1'}else if(v==='cook'){if(!dressed(o)||o.p)Object.assign(o,{d:'2',s:'2'});['o','p','y','w','g','t','f'].forEach(k=>delete o[k]);o.a='1'}
+const goHob=v=>{const o=st().on,old=Object.assign({},o);TP=0;if(boy()){}else if(v==='swim'){Object.keys(o).forEach(k=>delete o[k]);o.w='1'}else if(v==='cook'){if(!dressed(o)||o.p)Object.assign(o,{d:'2',s:'2'},o.h||o.r?{}:{h:'2'});['o','p','y','w','g','t','f'].forEach(k=>delete o[k]);o.a='1'}
   if(X[v]){const n=st()['n_'+v]||0;MG=Object.assign({k:v,n,s:0,old},X[v].init?X[v].init(n):{});render();scrollTo(0,0)}else hob(v)};act('grH',goHob);
 const hob=v=>{const n=(st()['n_'+v]||0);MG={k:v,n,s:0,x:0};if(v==='read')MG.st=(n*3+2)%20;if(v==='read'){const a=[0,1,2];do a.sort(()=>Math.random()-.5);while(a.join()==='0,1,2');MG.a=a;MG.p=[]}render();scrollTo(0,0);if(v==='sew')sew()};
 const fin=(b)=>{const m=MG;if(!m||m.end)return;m.end=1;m.msg=b;const k='n_'+m.k;st()[k]=(st()[k]||0)+1;save();star(2);sfx('win');render();spark()};

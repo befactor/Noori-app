@@ -26,14 +26,14 @@ const PER=4,PAPER=[['#FFF3D6','#F2D79A'],['#E3F4FF','#A9D3EE'],['#FFE6EF','#F3B6
 let D=null,PG=0,NEW=-1; /* D: the sticker being made {s:'a' what, 'q' which surah, 't' how long, 'w' words, 'p' picture; n name; f family} */
 const inb=()=>S.stk.filter(e=>e.in),pend=()=>S.stk.filter(e=>!e.in).length,pages=()=>Math.max(1,Math.ceil(inb().length/PER));
 const top=()=>scrollTo(0,0),show=()=>{render();top()};
-const hd=(ti,a,x)=>'<div class="sk-hd"><button class="gr-x" data-a="'+a+'" aria-label="'+t('رجوع','Back')+'"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><b>'+ti+'</b>'+(x||'<i></i>')+'</div>';
+const hd=(ti,a,x)=>'<div class="sk-hd readTop4"><button data-a="'+a+'" aria-label="'+t('رجوع','Back')+'">'+art4('ui-back')+'</button><b>'+ti+'</b>'+(x||'<i></i>')+'</div>';
 /* ================= the album ================= */
-const tabs=on=>'<div class="sk-tb"><button class="'+(on==='b'?'on':'')+'" data-a="skTab" data-v="b">'+pic('st-trophy')+t('إنجازاتي','My achievements')+'</button><button class="'+(on==='s'?'on':'')+'" data-a="skTab" data-v="s">'+pic('st-bus')+t('مشاهد ألصق عليها','Sticker scenes')+'</button></div>';
+const tabs=on=>'<nav class="picks4 two sk4">'+[['b','st-trophy','إنجازاتي','My achievements'],['s','st-bus','مشاهد','Sticker scenes']].map(x=>'<button data-a="skTab" data-v="'+x[0]+'"'+(on===x[0]?' aria-current="true"':'')+'>'+pic(x[1])+t(x[2],x[3])+'</button>').join('')+'</nav>';
 function album(){stkSync();const l=inb(),n=pages();PG=Math.max(0,Math.min(PG,n-1));const pp=PAPER[((S.bkc||[])[PG]!=null?S.bkc[PG]:PG)%PAPER.length],w=pend(),it=l.slice(PG*PER,PG*PER+PER);
   return hd(t('ملصقاتي','My stickers'),'skOut','<span class="sk-ct">'+pic('sk-star')+num(l.length)+'</span>')+tabs('b')+
   '<div class="sk-pg" style="--p:'+pp[0]+';--q:'+pp[1]+'">'+[0,1,2,3].map(i=>{const e=it[i];return e?'<button class="sk-c'+(NEW===PG*PER+i?' nw':'')+'" data-a="skOne" data-v="'+(PG*PER+i)+'"><span>'+pic(pOf(e),'cut')+'</span><b>'+esc(nOf(e))+'</b></button>':'<button class="sk-c em" data-a="skAdd" aria-label="'+t('ألصق إنجازا','Add an achievement')+'"><span>+</span></button>'}).join('')+'</div>'+
   '<div class="sk-nv"><button data-a="skPg" data-v="-1" '+(PG?'':'disabled')+' aria-label="'+t('الصفحة السابقة','Previous page')+'"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button class="sk-cl" data-a="skCol" aria-label="'+t('لون الصفحة','Page colour')+'"><i style="background:'+pp[1]+'"></i>'+t('الصفحة ','Page ')+num(PG+1)+'/'+num(n)+'</button><button data-a="skPg" data-v="1" '+(PG<n-1?'':'disabled')+' aria-label="'+t('الصفحة التالية','Next page')+'"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>'+
-  '<button class="btn sk-add" data-a="skAdd">'+pic('ui-plus')+(w?t('لديك ملصق جديد: ماذا أنجزت؟','You have a new sticker: what did you achieve?'):t('ألصق إنجازا جديدا','Add a new achievement'))+'</button>'}
+  '<button class="sunBtn sk-add" data-a="skAdd">'+pic('ui-plus')+'<span>'+(w?t('لديك ملصق جديد','You have a new sticker')+'<small>'+t('ماذا أنجزت؟','What did you achieve?')+'</small>':t('ألصق إنجازا جديدا','Add a new achievement'))+'</span></button>'}
 /* ================= making a sticker: what, how long, which picture ================= */
 function make(){const L=t('ماذا أنجزت؟','What did you achieve?');
   if(D.s==='a')return hd(L,'skX')+'<div class="sk-a">'+ACH.filter(a=>a[3]!=='q'||sur().length).map(a=>'<button data-a="skA" data-v="'+ACH.indexOf(a)+'">'+pic(a[0])+'<b>'+aName(a)+'</b></button>').join('')+'</div>';

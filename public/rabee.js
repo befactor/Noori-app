@@ -198,14 +198,18 @@ const play4=()=>{const girl=avOf(S).g==='girl',h=new Date().getHours(),B={
   pray:()=>'<p class="cap5">'+t('أشاهد الصلاة كاملة','Watch the whole prayer')+'</p><nav class="picks4 pr5" aria-label="'+t('أشاهد الصلاة كاملة','Watch the whole prayer')+'">'+[['الفجر','Fajr'],['الظهر','Dhuhr'],['العصر','Asr'],['المغرب','Maghrib'],['العشاء','Isha']].map((x,i)=>'<button data-a="slShow" data-v="'+i+'">'+art4('pr-'+i)+t(x[0],x[1])+'</button>').join('')+'</nav><div class="toys4 t2">'+pl4('wuShow',0,'g/drop','الوضوء خطوة بخطوة','Wudu, step by step','wide')+gm4('wudu')+pl4('slGo',0,'r/ps-2-'+(girl?'g':'b'),'أرتب خطوات الصلاة','Put the prayer in order')+pl4('slGo',1,'r/ps-5-'+(girl?'g':'b'),'ماذا نقول في الصلاة؟','What do we say in prayer?')+pl4('apGo','','r/rt-pray','أذكار بعد الصلاة','After the prayer')+'</div>'};
   return scene4('scene4 play4','br-room-pm',t('ألعب','Play'),'data-a="go" data-v="home"','gmMore','<nav class="picks4">'+GTB.map(x=>'<button data-a="gmT" data-v="'+x[0]+'"'+(x[0]===GT?' aria-current="true"':'')+'>'+art4(x[1])+t(x[2],x[3])+'</button>').join('')+'</nav>'+B[GT]()+dock4('games'))};
 const _vg=vGames;vGames=function(){if(V.sub==='learn'){GT='learn';delete V.sub}return V.sub||typeof DR!=='undefined'&&DR.on?_vg():play4()};
-const _tpg=tip;tip=function(){return V.v==='games'||V.v==='game'?null:_tpg()};
+const _tpg=tip;tip=function(){return V.v==='games'||V.v==='game'||V.v==='print'?null:_tpg()};
 window.toyTab=v=>{GT=v;delete V.sub};
 act('gmT',v=>{GT=v;sfx('tap');render()});
 act('gmap',v=>{if(!unlocked()){lockMsg();return}closeModal();GL.picker(v)});
 act('gmMore',()=>sheet4([['tMute','',S.mute?'ui-headphones':'ui-pause',S.mute?'شغل الصوت':'اكتم الصوت',S.mute?'Sound on':'Mute'],['jLock','','ui-lock','للوالدين: أغلق الألعاب','Parents: lock games']],'<p class="mute">'+t('الرقم على كل لعبة هو المرحلة. اضغط عليه لترى كل المراحل. الصعوبة حسب العمر: ','The number on each game is its level. Tap it to see all levels. Difficulty by age: ')+num(S.child.age)+'</p>'));
 /* inside a game: the same round buttons, and the light bulb holds the rest */
 const _vgm=vGame;vGame=function(){const h=_vgm(),i=h.indexOf('</div>'),x=h.slice(0,i).match(/<b(?: [^>]*)?>([\s\S]*?)<\/b>/);if(!/^<div class="row">/.test(h)||!x)return h;return '<div class="row readTop4"><button data-a="leave" aria-label="'+t('رجوع','Back')+'">'+art4('ui-back')+'</button><b>'+x[1]+'</b><button data-a="gmHelp" aria-label="'+t('خيارات','Options')+'">'+art4('ui-bulb')+'</button></div>'+h.slice(i+6)};
-act('gmHelp',()=>{const id=G&&G.id;if(!id)return;sheet4([['gmAgain',id,'ui-repeat','من الأول','Start again'],['gmap',id,'ui-flag','كل المراحل','All levels'],['tMute','',S.mute?'ui-headphones':'ui-pause',S.mute?'شغل الصوت':'اكتم الصوت',S.mute?'Sound on':'Mute']])});
+/* drawing: what is not needed at every moment waits behind the light bulb */
+const DRM=[['dSave','','n/ic-draw','احفظ الصورة','Save picture'],['dClr','','ui-hide','امسح الكل','Clear all']];
+act('drMore',()=>sheet4(DRM,'<h3>'+t('اختر صورة للتلوين','Pick a picture to color')+'</h3><div class="pg4">'+DPG.map(p=>'<button data-a="dPage" data-v="'+p[0]+'">'+(p[0]==='free'?'<i></i>':'<img src="img/r/cp-'+p[0]+'.webp" alt="" loading="lazy">')+'<b>'+t(p[2],p[3])+'</b></button>').join('')+'</div>'));
+document.addEventListener('click',e=>{const b=e.target.closest('#modal .kit4 [data-a]');if(b&&/^(dSave|dClr|dPage|pitem|ptype)$/.test(b.dataset.a))closeModal()},true);
+act('gmHelp',()=>{const id=G&&G.id;if(!id)return;sheet4([['gmAgain',id,'ui-repeat','من الأول','Start again'],['gmap',id,'ui-flag','كل المراحل','All levels'],['tMute','',S.mute?'ui-headphones':'ui-pause',S.mute?'شغل الصوت':'اكتم الصوت',S.mute?'Sound on':'Mute']].concat(id==='lantern'?DRM:[]))});
 act('gmAgain',v=>{closeModal();GL.start(v,window.GLN==null?lvOf(v)-1:window.GLN)});
 {const _rg=render;render=function(){_rg.apply(this,arguments);const a=$('app');if(a){const g=V.v==='game'&&!!G;a.classList.toggle('ing4',g);document.body.classList.toggle('ingame4',g);if(g)a.dataset.g=G.id;else delete a.dataset.g}}}
 act('lnT',v=>{if(!unlocked()){lockMsg();return}S.topic=v;save();sfx('tap');GT='learn';V={v:'games'};render()});

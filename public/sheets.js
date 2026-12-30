@@ -98,9 +98,14 @@ window.LPIC={LA,LE,of:(ty,i)=>{const l=ty==='ar'?LA[i]:ty==='en'?LE[i]:ty==='num
 const SH=()=>PIC[P.type],it=()=>SH()[Math.min(P.i,SH().length-1)],how=()=>{const h=HOW2[it()[0]]||HOW[P.type];return t(h[0],h[1])};
 const _vp=vPrint;vPrint=function(){if(!P.sh){P.sh=1;P.type='my';P.i=0}
   const chips='<div class="sh-ty">'+TY.map(x=>'<button class="'+(P.type===x[0]?'on':'')+'" data-a="ptype" data-v="'+x[0]+'">'+(x[0]==='pl'?'<img src="'+lnTh(3)+'" alt="">':/-/.test(x[3])?'<img src="'+R+x[3]+'.webp" alt="">':'<i>'+x[3]+'</i>')+'<b>'+t(x[1],x[2])+'</b></button>').join('')+'</div>';
-  if(!SH()){const d=document.createElement('div');d.innerHTML=_vp();const c=d.querySelector('.chips');if(c)c.outerHTML=chips;return d.innerHTML}
-  return back(t('مطبوعات','Printables'))+'<div class="card shc"><h2>'+t('اختر الورقة','Choose a sheet')+'</h2>'+chips+'<div class="sh-g">'+SH().map((x,i)=>'<button class="'+(P.i===i?'on':'')+'" data-a="pitem" data-v="'+i+'"><span><img src="'+(P.type==='mt'||P.type==='tl'?small(P.type,i)+'" data-ts="'+P.type+i:src(P.type,x[0]))+'" alt="" loading="lazy"></span><b>'+t(x[1],x[2])+'</b></button>').join('')+'</div>'+
-   '<h3 class="sh-h">'+t(it()[1],it()[2])+'</h3><p class="mute sh-m">'+how()+'</p><img id="sheet" alt="'+t('ورقة للطباعة','Printable sheet')+'"><div class="row">'+(inClaude?'':'<button class="btn" data-a="printNow">'+t('اطبع الآن','Print now')+'</button>')+(caps.dl?'<button class="btn" data-a="dl">'+t('احفظ الورقة للطباعة','Save sheet to print')+'</button>':'')+'</div><p class="mute">'+t('يمكنك أيضا الضغط مطولا على الورقة لحفظها، ثم طباعتها بحجم A4.','You can also long-press the sheet to save it, then print it at A4.')+'</p></div>'};
+  const chip=(a,v,on,l)=>'<button class="'+(on?'on':'')+'" data-a="'+a+'" data-v="'+v+'">'+l+'</button>',L=P.type==='ar'?AR:P.type==='en'?EN:'0123456789'.split('');
+  const pick=SH()?'<div class="sh-g">'+SH().map((x,i)=>'<button class="'+(P.i===i?'on':'')+'" data-a="pitem" data-v="'+i+'" aria-label="'+t(x[1],x[2])+'"><span><img src="'+(P.type==='mt'||P.type==='tl'?small(P.type,i)+'" data-ts="'+P.type+i:src(P.type,x[0]))+'" alt="" loading="lazy"></span></button>').join('')+'</div>':
+   P.type==='cut'?'<div class="lt5">'+CATS.map(c=>chip('pcat',c[0],P.cat===c[0],t(c[1],c[2]))).join('')+'</div><div class="lt5">'+[t('سهل','Easy'),t('متوسط','Medium'),t('صعب','Hard')].map((l,i)=>chip('plevel',i,P.level===i,l)).join('')+'</div>':
+   '<div class="lt5 lts">'+L.map((l,i)=>chip('pitem',i,P.i===i,l)).join('')+'</div>';
+  const tr=/^(ar|en|num)$/.test(P.type),nm=SH()?t(it()[1],it()[2]):'';
+  return scene4('scene4 print4','br-room-am',t('المطبوعات','Printables'),'data-a="go" data-v="home"','prMore',chips+pick+'<div class="pb4'+(tr?' tr5':'')+'">'+(nm?'<b class="nm5">'+nm+'</b>':'')+'<img id="sheet" alt="'+t('ورقة للطباعة','Printable sheet')+'"></div>'+
+   (inClaude?'':'<button class="sunBtn" data-a="printNow">'+art4('n/ic-print')+'<span>'+t('اطبع الورقة','Print the sheet')+'</span></button>')+(caps.dl?'<button class="sunBtn" data-a="dl">'+t('احفظ الورقة للطباعة','Save sheet to print')+'</button>':''))};
+window.RB.act('prMore',()=>{const u=$('sheet')&&$('sheet').src;modal('<section class="kit4"><button class="soft4" data-a="close">'+t('رجوع','Back')+'</button>'+(SH()?'<p class="mute">'+how()+'</p>':'')+(u?'<img class="shp5" src="'+u+'" alt="'+t('ورقة للطباعة','Printable sheet')+'">':'')+'<p class="mute">'+t('اضغط مطولا على الورقة لحفظها، ثم اطبعها بحجم A4.','Long-press the sheet to save it, then print it at A4.')+'</p></section>')});
 const _ds=drawSheet;drawSheet=async function(){if(!SH())return _ds();const W=1240,H=1754,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),req=JSON.stringify(P),o=it();
   try{await document.fonts.load('200px "Readex Pro"','ب A 1')}catch(e){}
   x.fillStyle='#fff';x.fillRect(0,0,W,H);
@@ -110,7 +115,7 @@ const _ds=drawSheet;drawSheet=async function(){if(!SH())return _ds();const W=124
   x.fillStyle='#222';x.textAlign='center';x.direction=S.lang==='ar'?'rtl':'ltr';x.font='600 34px "Readex Pro",sans-serif';x.fillText(t('ربيع: تعلم والعب','Rabee: Learn and Play')+'  ·  '+t('الاسم: ____________','Name: ____________'),W/2,72);x.font='400 28px "Readex Pro",sans-serif';x.fillText(how(),W/2,122);
   if(req!==JSON.stringify(P)||!$('sheet'))return;$('sheet').src=c.toDataURL('image/png');c.toBlob(b=>{sheetBlob=b},'image/png')};
 /* the strip of small sheets stays where the child left it */
-let SX=0,ST='';document.addEventListener('scroll',e=>{if(e.target.classList&&e.target.classList.contains('sh-g'))SX=e.target.scrollLeft},true);
-const _r=render;render=function(){const same=ST===P.type;_r();if(V.v!=='print')return;ST=P.type;const g=document.querySelector('.sh-g');if(!g)return;if(same)g.scrollLeft=SX;else SX=0};
+let SX=0,ST='',TX=0;document.addEventListener('scroll',e=>{if(e.target.classList&&e.target.classList.contains('sh-g'))SX=e.target.scrollLeft},true);
+const _r=render;render=function(){const same=ST===P.type;_r();if(V.v!=='print')return;{const y=document.querySelector('.sh-ty .on'),k=y&&y.parentElement;if(k)k.scrollLeft=y.offsetLeft-k.clientWidth/2+y.clientWidth/2;const z=document.querySelector('.lts .on');if(z)z.parentElement.scrollLeft=z.offsetLeft-z.parentElement.clientWidth/2+z.clientWidth/2}ST=P.type;const g=document.querySelector('.sh-g');if(!g)return;if(same)g.scrollLeft=SX;else SX=0};
 if(V.v==='print')render();
 })();

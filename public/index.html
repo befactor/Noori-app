@@ -20,7 +20,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}:focus-visible{outline:3px solid var(--light);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="noori.css?v=courtl"><link rel="stylesheet" href="rabee.css?v=courtl"><link rel="stylesheet" href="rabee-look.css?v=courtl"><link rel="stylesheet" href="room3.css?v=courtl"><link rel="stylesheet" href="rabee2.css?v=courtl"><link rel="stylesheet" href="more.css?v=courtl"><link rel="stylesheet" href="quran.css?v=courtl"><link rel="stylesheet" href="stickers.css?v=courtl"></head>
+<link rel="stylesheet" href="noori.css?v=courto"><link rel="stylesheet" href="rabee.css?v=courto"><link rel="stylesheet" href="rabee-look.css?v=courto"><link rel="stylesheet" href="room3.css?v=courto"><link rel="stylesheet" href="rabee2.css?v=courto"><link rel="stylesheet" href="more.css?v=courto"><link rel="stylesheet" href="quran.css?v=courto"><link rel="stylesheet" href="stickers.css?v=courto"></head>
 <body>
 
 <style>
@@ -1080,7 +1080,7 @@ const _vg11=vGames;vGames=function(){const h=_vg11(),i=h.indexOf('<div class="ca
 const _r11=render;render=function(){adhSync();_r11();const open=unlocked(),L=todayLog();
   if(!open)document.querySelectorAll('#nav button[data-v="games"],#nav button[data-v="print"],#app .tile[data-v="games"],#app .tile[data-v="print"]').forEach(b=>{if(!b.querySelector('.lk'))b.insertAdjacentHTML('beforeend','<span class="lk">🔒</span>')});
 
-  if(V.v==='games'&&DR.on){$('nav').hidden=true;$('app').innerHTML='<div class="row"><button class="btn ghost sm" data-a="dBack">'+t('رجوع','Back')+'</button><b style="flex:1">'+t('الرسم والتلوين','Drawing and coloring')+'</b></div><div class="card" id="dcard"></div>';drShow()}
+  if(V.v==='games'&&DR.on){$('nav').hidden=true;$('app').innerHTML=scene4('scene4 draw4','sc-farm',t('أرسم وألون','Draw and color'),'data-a="dBack"','drMore','<div id="dcard"></div>');drShow()}
   if(open&&!L.cel&&!L.open&&$('splash').hidden&&!$('modal').firstChild){L.cel=1;save();setTimeout(()=>cheer(t('أحسنت'+nm()+'، فتحت الألعاب والمطبوعات','Well done'+nm()+', games and printables are open'),true),500)}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
   if(a==='jOpen')askPin(()=>{closeModal();const d=todayLog();d.open=1;delete d.lk;save();render()});
@@ -1407,7 +1407,7 @@ window.boom=function(){const C=['#FFC23D','#5FD6B5','#FF8FB8','#7FB8FF','#C89BFF
 /* reward window: treasure chest + confetti */
 const _md=modal;modal=function(h){_md(h);const c=document.querySelector('#modal .card');if(c&&(c.querySelector('[data-a="pick"]')||c.querySelector('.stk'))&&!c.querySelector('.rwimg')){c.insertAdjacentHTML('afterbegin','<img class="rwimg" src="'+IM('chest')+'" alt="">');boom();try{sfx('win')}catch(e){}}};
 const TIMG={surahs:'quran',naw:'hadith',habits:'habits',stories:'stories',games:'games',draw:'draw',print:'print',book:'chest'};
-const BNR={habits:['habits','يومي وأذكاري','My day'],print:['print','المطبوعات','Printables'],naw:null,nawH:['hadith','',''],book:['chest','ملصقاتي','My stickers'],game:null};
+const BNR={habits:['habits','يومي وأذكاري','My day'],naw:null,nawH:['hadith','',''],book:['chest','ملصقاتي','My stickers'],game:null};
 const _rN=render;render=function(){if(!S.v18){S.v18=1;if(S.theme)S.theme='noor';save()}_rN();const A=$('app');if(!A)return;
   if(V.v==='home'&&!V.sub){const h=$('hero');if(h){const L=nLevel(),st=streak(),hg=h.querySelector('.hg');if(hg){const old=hg.querySelectorAll('.hs');if(old[1])old[1].remove();hg.insertAdjacentHTML('beforeend','<div class="chips"><span>🔥 '+num(st)+' '+t('يوم','days')+'</span><span>⭐ '+num(stars())+'</span><span>🏅 '+num(S.stickers||0)+'</span></div><div class="lvl"><b>'+t(L.name[0],L.name[1])+'</b><span class="xb"><i style="width:'+L.pc+'%"></i></span></div>')}}
     A.querySelectorAll('#jcard2 .jst .jb').forEach((j,i)=>{const tx=j.textContent.trim(),n=['quran','hadith','adhkar','games'][i];if(!n||/[✓✔✅]/.test(tx))return;const lk=tx==='🔒';j.classList.toggle('lk',lk);j.innerHTML='<img src="'+IM(n)+'" alt="">'+(lk?'<em>🔒</em>':'')});
@@ -1617,6 +1617,6 @@ if($('splash')&&$('splash').hidden)render();
 window.addEventListener('pagehide',save);
 render();
 </script>
-<script src="additions.js?v=courtl"></script><script src="draw.js?v=courtl"></script><script src="noori.js?v=courtl"></script><script src="games2.js?v=courtl"></script><script src="joy.js?v=courtl"></script><script src="rabee.js?v=courtl"></script><script src="have.js?v=courtl"></script><script src="rabee2.js?v=courtl"></script><script src="ramadan.js?v=courtl"></script><script src="room.js?v=courtl"></script><script src="day.js?v=courtl"></script><script src="play.js?v=courtl"></script><script src="boy.js?v=courtl"></script><script src="sheets.js?v=courtl"></script><script src="en.js?v=courtl"></script><script src="voice.js?v=courtl"></script><script src="tafsir.js?v=courtl"></script><script src="prayer.js?v=courtl"></script><script src="companions.js?v=courtl"></script>
-<script src="uipics.js?v=courtl"></script><script src="sara.js?v=courtl"></script><script src="more.js?v=courtl"></script><script src="quran.js?v=courtl"></script><script src="stickers.js?v=courtl"></script></body>
+<script src="additions.js?v=courto"></script><script src="draw.js?v=courto"></script><script src="noori.js?v=courto"></script><script src="games2.js?v=courto"></script><script src="joy.js?v=courto"></script><script src="rabee.js?v=courto"></script><script src="have.js?v=courto"></script><script src="rabee2.js?v=courto"></script><script src="ramadan.js?v=courto"></script><script src="room.js?v=courto"></script><script src="day.js?v=courto"></script><script src="play.js?v=courto"></script><script src="boy.js?v=courto"></script><script src="sheets.js?v=courto"></script><script src="en.js?v=courto"></script><script src="voice.js?v=courto"></script><script src="tafsir.js?v=courto"></script><script src="prayer.js?v=courto"></script><script src="companions.js?v=courto"></script>
+<script src="uipics.js?v=courto"></script><script src="sara.js?v=courto"></script><script src="more.js?v=courto"></script><script src="quran.js?v=courto"></script><script src="stickers.js?v=courto"></script></body>
 </html>
