@@ -24,9 +24,20 @@ function dress(){const a=A(),k=kind();if(!a||!k||!$('splash').hidden||a.querySel
   if(k==='rx'){
     const e=p.querySelector('.rx-t');
     if(e){
-      let f=parseFloat(getComputedStyle(e).fontSize);
-      while(f>25&&e.scrollHeight>e.clientHeight+2)e.style.setProperty('font-size',--f+'px','important');
-      if(e.scrollHeight>e.clientHeight+2)e.classList.add('sc6')
+      const fit=()=>{
+        if(!e.isConnected)return;
+        e.style.removeProperty('font-size');
+        e.classList.remove('sc6');
+        sec.classList.remove('fullPassage');
+        if(e.scrollHeight<=e.clientHeight)return;
+        sec.classList.add('fullPassage');
+        let f=Math.ceil(parseFloat(getComputedStyle(e).fontSize));
+        while(f>21&&e.scrollHeight>e.clientHeight)e.style.setProperty('font-size',--f+'px','important');
+        if(e.scrollHeight>e.clientHeight)e.classList.add('sc6')
+      };
+      fit();
+      // The Quran typeface and the microphone image can settle after first layout.
+      Promise.all([document.fonts.ready,...[...sec.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))]).then(fit)
     }
   }
   if(k==='race'){p.querySelectorAll('.teach').forEach(e=>e.remove());const m=p.querySelector('.card .btn:not(.ghost):not(.sm),:scope>.row .btn:not(.ghost)');if(m)foot(gold(m))}
