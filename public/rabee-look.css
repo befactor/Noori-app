@@ -493,3 +493,15 @@ html[data-th] body:has(.lantern4,.hadith4,#rbAdh,#rtCard,.shelfPage4) #top{displ
 #app #rbAdh .rb-said{background:#ffce44!important;color:#182550!important;min-height:56px;font-size:17px}
 #app #rbAdh .rb-five i{border:3px solid #d7a655;border-radius:50%;background:radial-gradient(circle at 30% 20%,white,#ffdd9a);color:#30276b}
 #app #rbAdh .rb-five .on{background:#00685c}
+
+.dest4{display:flex;gap:4px;border-radius:26px;background:#30276b;padding:6px;color:white}
+.dest4 button{display:grid;justify-items:center;flex:1;gap:3px;border:none;background:none;color:inherit;font:700 16px var(--disp);border-radius:20px;padding:5px 2px}
+.dest4 [aria-current]{background:#ffce44;color:#182550}
+.dest4 img{height:40px;width:44px;object-fit:contain}
+#app .planner4 .rt-new{padding:16px;border-radius:26px;background:linear-gradient(#fff0 100px,#fff8e7 200px),url(img/r/sc-sky.webp) top center/cover}
+#app .planner4 .rt-new img{height:clamp(140px,22svh,250px);width:100%;object-fit:contain}
+#app .planner4 .rt-new p{font-weight:bold;color:#182550;background:#fff8e7;border-radius:16px;padding:8px}
+#app .planner4 .rt-new .sunBtn{order:1}
+.planner4 .rt-new .soft4{order:2}
+#app .rt-d button{flex:1;min-height:48px}
+#app .rt-d .on{background:#30276b!important;color:white!important}
