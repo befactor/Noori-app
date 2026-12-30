@@ -8,12 +8,13 @@ const {b,p}=await start({w,h});
 const tap=async(a,v)=>{await p.locator(a.startsWith('#')||a.startsWith('.')||a.startsWith('[')?a:'[data-a="'+a+'"]'+(v==null?'':'[data-v="'+v+'"]')).first().tap({timeout:3500});await p.waitForTimeout(140)};
 const pin=async()=>p.fill('#pinIn','1234');
 const routes={
+  today:async()=>{},
   expiry:async()=>{await p.evaluate(()=>upMsg())},
   paused:async()=>{await p.evaluate(()=>{todayLog().lk=2;lockMsg()})},
   lock:async()=>{await p.evaluate(()=>{todayLog().lk=0;todayLog().open=0;lockMsg()})},
   profiles:async()=>{await tap('profiles')},
-  wrongPin:async()=>{await tap('#parentBtn');await p.fill('#pinIn','2222')},
-  pin:async()=>{await tap('#parentBtn')},
+  wrongPin:async()=>{await tap('settings4');await p.fill('#pinIn','2222')},
+  pin:async()=>{await tap('settings4')},
   setupChild:async()=>{await p.fill('#newPin','١٢٣٤');await p.fill('#newPin2','1234');await tap('[data-choice=girl]');await tap('[data-age="4"]');await p.fill('#kidName','★')},
   setup:async()=>{},
   setupConfirm:async()=>{await p.fill('#newPin','1234');await p.fill('#newPin2','1111')},
@@ -22,7 +23,7 @@ try{
   fs.mkdirSync(out,{recursive:true});
   await p.goto(BASE+'privacy.html');
   const open=mode==='open',day=new Date().toLocaleDateString('sv-SE');
-  const seed=screen.startsWith('setup')?{lang}:{lang,theme,child:{name:'★',age:4,gender:process.env.BOY?'boy':'girl',traits:''},pin:'1234',lock:true,goal:5,
+  const seed=screen.startsWith('setup')?{lang}:{v18:1,lang,theme,child:{name:'★',age:4,gender:process.env.BOY?'boy':'girl',traits:''},pin:'1234',lock:true,goal:5,
     surahs:mode==='new'?{}:{1:{stage:'done',ms:12000},114:{stage:'done',ms:35000},113:{stage:'rep',ay:1,rep:1,link:false,ms:12000}},
     stickers:4,ay:{[day]:open?5:2},log:{[day]:{p:[1,0,0,0,0],c:{},fast:0,adh:{},open:open?1:0,hd:open?1:0}}};
   await p.evaluate(s=>{localStorage.setItem('noori.v1',JSON.stringify(s));sessionStorage.setItem('noori.dua','1')},seed);

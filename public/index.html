@@ -175,28 +175,39 @@ function render(){
   document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==='ar'?'rtl':'ltr';
   $('langBtn').textContent=t('English','العربية');$('parentBtn').textContent=t('الإعدادات','Settings');
   $('startBtn').textContent=t('هيا نبدأ','Let\'s begin');$('duaSpeak').textContent=t('استمع للدعاء','Listen');
-  const hm=V.v==='home';$('parentBtn').hidden=!hm;$('langBtn').hidden=!hm&&V.v!=='parent';$('nav').hidden=!hm;
+  const hm=V.v==='home';$('parentBtn').hidden=!hm;$('langBtn').hidden=!hm&&V.v!=='parent';$('nav').hidden=true;
   $('nav').firstElementChild.innerHTML=NAV.map(n=>'<button data-a="go" data-v="'+n[0]+'" class="'+((V.v===n[0]||(n[0]==='surahs'&&V.v==='lesson')||(n[0]==='games'&&V.v==='game'))?'on':'')+'"><i></i>'+t(n[1],n[2])+'</button>').join('');
   $('app').innerHTML=({home:vHome,surahs:vSurahs,lesson:vLesson,games:vGames,game:vGame,print:vPrint,habits:vHabits,parent:vParent}[V.v])();
   if(V.v==='print')drawSheet();
 }
 
 /* ---------- home ---------- */
+function art4(k,cl=''){return '<img class="'+cl+'" src="img/'+(k.includes('/')?k:'r/'+k)+'.webp" alt="" draggable="false">'}
+function choice4([a,v,p,ar,en,lk],attrs=''){
+  return '<button data-a="'+a+'" data-v="'+v+'" '+attrs+'>'+art4(p)+'<span>'+t(ar,en)+'</span>'+(lk?art4('ui-lock','latch4'):'')+'</button>'
+}
+function dock4(current){
+  return '<nav class="dock4">'+[['go','home','br-room-am','اليوم','Today'],['sub','explore','ui-bulb','أكتشف','Explore'],['sub','stories','n/ic-stories','قصص','Stories'],['go','games','n/ic-games','ألعب','Play',!unlocked()]].map(x=>choice4(x,x[1]===current?'aria-current="page"':'')).join('')+'</nav>'
+}
+function explore4(){return '<section class="courtyard4">'+[['go','surahs','rt-mem','القرآن','Quran'],['sub','naw','ui-scroll','الحديث','Hadith'],['go','habits','rt-adhkar','الأذكار','Adhkar'],['sub','tafsir','n/ic-quran','التفسير','Meanings'],['nmGo','','ui-star','الأسماء','Names'],['sub','ramadan','ic-ramadan','رمضان','Ramadan'],['frGo','','pr-1','الجمعة','Friday']].map(x=>choice4(x)).join('')+dock4('explore')+'</section>'}
+function saved4(){
+  const valid=q=>q&&S.surahs[q.id]&&S.surahs[q.id].stage!=='done';
+  return Q.find(q=>q.id===Number(S.last?.id)&&valid(q))||Q.find(valid)||Q.find(q=>!S.surahs[q.id])||Q[0]
+}
 function vHome(){
-  const done=S.ay[day()]||0,pc=Math.min(100,Math.round(done/S.goal*100));
-  const cur=Q.find(s=>S.surahs[s.id]&&S.surahs[s.id].stage!=='done');
-  const nDone=Q.filter(s=>S.surahs[s.id]&&S.surahs[s.id].stage==='done').length;
-  const col=COL();let st='';for(let i=0;i<S.stickers;i++)st+=shp('star',col[i%6]);
-  return '<div class="card"><div class="row">'+(S.avatar?'<img class="av" alt="'+t('شخصيتي','My character')+'" src="'+svgSrc(S.avatar)+'">':'')+'<h2 style="flex:1">'+t('السلام عليكم','Assalamu alaikum')+(S.child.name?' '+t('يا ','')+esc(S.child.name):'')+'</h2></div>'+
-  '<div class="mute">'+t('هدف اليوم: ','Today\'s goal: ')+num(done)+'/'+num(S.goal)+' '+t('آيات','ayahs')+(S.plan.unit==='ayah'?'':' ('+num(S.plan.n)+' '+(S.plan.unit==='hizb'?t('حزب','hizb'):t('جزء','juz'))+')')+'</div><div class="bar"><i style="width:'+pc+'%"></i></div>'+
-  (cur?'<button class="btn" data-a="lesson" data-v="'+cur.id+'">'+t('أكمل ','Continue ')+esc(sName(cur))+'</button>':'<button class="btn" data-a="go" data-v="surahs">'+t('اختر سورة للحفظ','Choose a surah')+'</button>')+'</div>'+
-  (S.pending?'<div class="card" style="border:2px solid var(--light)"><h3>'+t('مكافأتك هذا الأسبوع','Your reward this week')+'</h3><b>'+esc(S.pending)+'</b><span class="mute">'+t('يؤكدها أحد الوالدين من قسم الوالدين.','A parent confirms it in the Parents area.')+'</span></div>':'')+
-  (S.stickers?'<div class="card"><h3>'+t('ملصقاتي','My stickers')+'</h3><div class="stk">'+st+'</div></div>':'')+
-  '<div class="tiles">'+
-  tile('surahs','#FFD15C',t('حفظ القرآن','Quran'),num(nDone)+' '+t('سور محفوظة','surahs memorized'))+
-  tile('games','#5FD6B5',t('ألعاب التركيز','Focus games'),t('15 لعبة','15 games'))+
-  tile('print','#FF8A73',t('مطبوعات','Printables'),t('تلوين وقص وحروف','Colouring, cutting, letters'))+
-  tile('habits','#C89BFF',t('يومي','My day'),(window.dayTile?dayTile():''))+'</div>';
+  if(!window.RB||V.sub)return '';
+  const g=jState(),lock=!unlocked(),i=!lock?3:!g.w?0:!g.h?1:!g.a?2:3,q=saved4();
+  const dest=['rt-mem','ui-scroll','rt-adhkar','ty-box'],h=Math.max(0,HN.findIndex((_,k)=>!S.naw?.[k]));
+  const label=[t('أحفظ القرآن','Memorize'),t('أسمع الحديث','Listen to a hadith'),isEve()?t('أذكار المساء','Evening adhkar'):t('أذكار الصباح','Morning adhkar'),lock?t('اللعب مغلق','Play paused'):t('هيا نلعب','Let’s play')][i];
+  const scene=({noor:isEve()?'sc-mosque':'br-street',space:'sc-space',football:'br-pitch',garden:'sc-farm',beads:'sc-sea'})[thKey()]||'sc-mosque';
+  return '<section class="courtyard4" id="court"><header><button data-a="profiles" aria-label="'+t('الأطفال','Profiles')+'">'+art4(RB.chOf(avOf(S))+'-h')+'<b>'+esc(S.child.name||'')+'</b></button>'+
+    '<button data-a="tMute" aria-pressed="'+!!S.mute+'" aria-label="'+t('كتم الصوت','Mute')+'">'+art4('ui-ear')+'</button>'+
+    '<button data-a="settings4"><img src="img/n/ic-gear.svg" alt="">'+t('الإعدادات','Settings')+'</button></header>'+
+    '<div class="arch4" style="background-image:url(img/r/'+scene+'.webp)"><div class="trail4">'+dest.map((x,j)=>'<i class="'+(j===i?'now':'')+'">'+art4(x)+([g.w,g.h,g.a,!lock][j]?'<b>✓</b>':'')+'</i>').join('')+'</div>'+
+    '<button class="daily4" '+['data-a="go" data-v="surahs"','data-a="nwOpen" data-v="'+h+'"','data-a="go" data-v="habits"','data-a="go" data-v="games"'][i]+'>'+
+    art4(RB.chOf(avOf(S)),'kid4')+art4(dest[i],'hero4')+'<span class="sunBtn">'+label+(i===0?' · '+esc(sName(q)):'')+'</span></button></div>'+
+    '<div class="shelf4">'+[['go','habits','rt-wake','يومي','My day'],['sub','book','n/ic-stickers','ملصقاتي','Stickers'],['draw','','n/ic-draw','أرسم','Draw',lock],['go','print','n/ic-print','أطبع','Print',lock]].map(x=>choice4(x)).join('')+'</div>'+
+    (S.pending?'<b>'+art4('ui-gift','mini4')+esc(S.pending)+'</b>':'')+dock4('home')+'</section>'
 }
 const tile=(v,c,a,b)=>'<button class="tile" style="--c:'+c+'" data-a="go" data-v="'+v+'"><b>'+a+'</b><span class="mute">'+b+'</span></button>';
 
@@ -511,7 +522,7 @@ function kidSvg(g){const sk='#F2C9A0';let b;if(g==='boy')b='<circle cx="32" cy="
 const BADGE=['<svg viewBox="0 0 64 64" fill="#FFD15C"><path d="M6 14h22q4 0 4 4v34q0-4-4-4H6zM58 14H36q-4 0-4 4v34q0-4 4-4h22z"/></svg>',shp('star','#5FD6B5'),'<svg viewBox="0 0 64 64" fill="#FF8A73"><path d="M44 6l14 14-34 34-18 4 4-18z"/></svg>',shp('heart','#C89BFF')];
 const THEMES={night:{'--night':'#131A3A','--sky':'#1D2752','--sky2':'#2A3670','--ink':'#F4F1E6','--mute':'#A9B0D6','--light':'#FFD15C'},sea:{'--night':'#0C2733','--sky':'#143B4D','--sky2':'#1E556E','--ink':'#F1F7F6','--mute':'#A5C4CC','--light':'#7FE3D2'},plum:{'--night':'#2A1638','--sky':'#3D2152','--sky2':'#56306F','--ink':'#F7EEF6','--mute':'#C9AFD6','--light':'#FFB3D9'},forest:{'--night':'#10291F','--sky':'#1A3D2E','--sky2':'#265541','--ink':'#F1F6EC','--mute':'#A9C4B2','--light':'#FFD15C'},day:{'--night':'#EEF3FF','--sky':'#FFFFFF','--sky2':'#D5E0FA','--ink':'#1B2247','--mute':'#5A648C','--light':'#FFB020'}};
 function applyTheme(){const T=THEMES[S.theme]||THEMES.night,r=document.documentElement;for(const k in T)r.style.setProperty(k,T[k]);r.style.colorScheme=S.theme==='day'?'light':'dark'}
-function tip(){const n=nm(),v=V.v;if(v==='home')return['home','أهلا'+n+'، أنا معلمتك. اختر ما نفعله اليوم.','Hello'+n+', I am your teacher. Choose what we do today.'];if(v==='surahs')return['surahs','اختر سورة لنحفظها معا خطوة بخطوة.','Pick a surah and we will memorize it step by step.'];if(v==='games')return['games','اختر لعبة تحبها.','Pick a game you like.'];if(v==='print')return['print','اختر ورقة، ثم اطبعها لنتدرب بالقلم.','Pick a sheet, then print it to practice.'];if(v==='habits')return['habits','ضع علامة على ما أنجزته اليوم.','Tick what you did today.'];
+function tip(){const n=nm(),v=V.v;if(v==='home')return null;if(v==='surahs')return['surahs','اختر سورة لنحفظها معا خطوة بخطوة.','Pick a surah and we will memorize it step by step.'];if(v==='games')return['games','اختر لعبة تحبها.','Pick a game you like.'];if(v==='print')return['print','اختر ورقة، ثم اطبعها لنتدرب بالقلم.','Pick a sheet, then print it to practice.'];if(v==='habits')return['habits','ضع علامة على ما أنجزته اليوم.','Tick what you did today.'];
   if(v==='game'&&G){const m={pairs:['اقلب بطاقتين وابحث عن المتشابهتين.','Flip two cards and find the matching pair.'],odd:['أين الشكل المختلف؟ اضغط عليه.','Where is the odd one? Tap it.'],seq:['راقب الألوان جيدا، ثم اضغطها بالترتيب نفسه.','Watch the colors, then tap them in the same order.'],count:['عد الأشكال، ثم اختر الرقم الصحيح.','Count the shapes, then pick the right number.'],next:['ما الشكل الذي يكمل النمط؟','Which shape completes the pattern?']}[G.id];return['g'+G.id,m[0],m[1]]}
   if(v==='lesson'){const p=S.surahs[V.id];if(!p)return null;if(p.stage==='read')return['read','الخطوة الأولى: اقرأ السورة كاملة، أو استمع للقارئ أولا، ثم اضغط الزر الأصفر.','Step one: read the whole surah, or listen to the reciter first, then press the yellow button.'];if(p.stage==='rep'&&!p.link)return['rep'+p.ay,'استمع للآية ثم كررها خمس مرات. اضغط الزر بعد كل مرة.','Listen to the ayah, then repeat it five times. Press the button after each time.',auOk];if(p.stage==='rep')return['link'+p.ay,'أحسنت. الآن اقرأ من الآية الأولى حتى هذه الآية من حفظك.','Well done. Now recite from the first ayah to this one from memory.',true];if(p.stage==='final')return['final','الخطوة الأخيرة: سمع السورة كاملة من حفظك.','Last step: recite the whole surah from memory.',true];return['done','ما شاء الله'+n+'، حفظت السورة.','Masha Allah'+n+', you memorized the surah.',true]}return null}
 function missNote(){if(V.v!=='lesson')return;const pg=document.querySelector('#app .page');if(!pg)return;if(check){const L=lessonTarget(),out=[];let k=0;for(let i=L.from;i<=L.to;i++)L.s.v[i].split(/\s+/).filter(Boolean).forEach(w=>{const r=check[k++];if(r&&!r.ok)out.push(w+' ('+t('آية ','ayah ')+num(i+1)+')')});if(out.length)pg.insertAdjacentHTML('afterend','<div class="miss"><b>'+t('مواضع الخطأ:','Where to fix:')+'</b> '+out.map(esc).join('، ')+'</div>')}else if(noHear)pg.insertAdjacentHTML('afterend','<div class="miss"><b>'+t('لم أسمع تلاوة. اضغط «اسمع تلاوتي» واقرأ بصوت واضح.','I did not hear a recitation. Press Listen to me and recite clearly.')+'</b></div>')}
@@ -758,11 +769,9 @@ const _tip=tip;tip=function(){if(V.v==='home'&&V.sub)return null;if(V.v==='game'
 let subKey='';
 const _go5=go;go=function(v,o){dhStop();nwStop();SEL=null;_go5(v,o)};
 const _r5=render;render=function(){stkSync();_r5();
-  if(V.v==='home'&&V.sub){$('nav').hidden=true;$('parentBtn').hidden=true;$('langBtn').hidden=true;$('app').innerHTML=V.sub==='book'?bookHtml():V.sub==='nawH'?nwCard(V.h):V.sub==='naw'?nwMap():'';if(subKey!==V.sub&&V.sub!=='nawH'){subKey=V.sub;const p=document.querySelector('.teach p');if(p&&$('splash').hidden)say(p.textContent)}return}
+  if(V.v==='home'&&V.sub){$('nav').hidden=true;$('parentBtn').hidden=true;$('langBtn').hidden=true;$('app').innerHTML=V.sub==='explore'?explore4():V.sub==='book'?bookHtml():V.sub==='nawH'?nwCard(V.h):V.sub==='naw'?nwMap():'';if(subKey!==V.sub&&V.sub!=='nawH'){subKey=V.sub;const p=document.querySelector('.teach p');if(p&&$('splash').hidden)say(p.textContent)}return}
   subKey='';
-  if(V.v==='home'){const st=document.querySelector('#app .stk');if(st){const c=st.closest('.card');if(c)c.remove()}const tl=document.querySelector('#app .tiles');if(tl){const nw=S.stk.filter(e=>!e.in);
-    tl.insertAdjacentHTML('beforeend','<button class="tile" style="--c:#7FB8FF" data-a="sub" data-v="naw"><span class="tk">'+kidSvg(S.child.gender)+'<svg viewBox="0 0 64 64">'+HI.story+'</svg></span><b>'+t('الأربعون النووية','Forty hadiths')+'</b><span class="mute">'+num(Object.keys(S.naw||{}).length)+'/'+num(HN.length)+'</span></button><button class="tile" style="--c:#FF7EB6" data-a="sub" data-v="book"><span class="tk">'+kidSvg(S.child.gender)+rIcon(thKey(),1)+'</span><b>'+t('دفتر ملصقاتي','My sticker book')+'</b><span class="mute">'+num(S.stk.length)+' '+t('ملصقا','stickers')+'</span></button>');
-    if(nw.length)tl.insertAdjacentHTML('beforebegin','<div class="card" style="border:2px solid var(--light)"><h3>'+t('لديك ملصقات جديدة: ','New stickers: ')+num(nw.length)+'</h3><button class="btn" data-a="skNew">'+t('ألصقها واكتب إنجازك','Stick them with your achievement')+'</button></div>')}}};
+};
 document.addEventListener('click',e=>{const tb=e.target.closest('.teach');if(tb&&!e.target.closest('button')){const p=tb.querySelector('p');if(p)say(p.textContent);return}
   const bk=e.target.closest('.book');if(bk&&!e.target.closest('.s')&&SEL!=null&&S.stk[SEL]){const r=bk.getBoundingClientRect();S.stk[SEL].x=Math.round(Math.max(9,Math.min(91,(e.clientX-r.left)/r.width*100)));S.stk[SEL].y=Math.round(Math.max(9,Math.min(91,(e.clientY-r.top)/r.height*100)));SEL=null;save();sfx('ok');render();return}
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v,L=todayLog();
@@ -1036,7 +1045,7 @@ const _vg11=vGames;vGames=function(){const h=_vg11(),i=h.indexOf('<div class="ca
 
 const _r11=render;render=function(){adhSync();_r11();const open=unlocked(),L=todayLog();
   if(!open)document.querySelectorAll('#nav button[data-v="games"],#nav button[data-v="print"],#app .tile[data-v="games"],#app .tile[data-v="print"]').forEach(b=>{if(!b.querySelector('.lk'))b.insertAdjacentHTML('beforeend','<span class="lk">🔒</span>')});
-  if(V.v==='home'&&!V.sub){const tl=document.querySelector('#app .tiles');if(tl&&!$('jcard'))tl.insertAdjacentHTML('beforebegin',pfBar()+'<div class="card jr" id="jcard"><h2>'+t('خطوات اليوم','Today\'s steps')+'</h2><div class="list">'+jRows(true)+'</div></div>')}
+
   if(V.v==='games'&&DR.on){$('nav').hidden=true;$('app').innerHTML='<div class="row"><button class="btn ghost sm" data-a="dBack">'+t('رجوع','Back')+'</button><b style="flex:1">'+t('الرسم والتلوين','Drawing and coloring')+'</b></div><div class="card" id="dcard"></div>';drShow()}
   if(open&&!L.cel&&!L.open&&$('splash').hidden&&!$('modal').firstChild){L.cel=1;save();setTimeout(()=>cheer(t('أحسنت'+nm()+'، فتحت الألعاب والمطبوعات','Well done'+nm()+', games and printables are open'),true),500)}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
@@ -1133,14 +1142,10 @@ const _go13=go;go=function(v,o){stStop();_go13(v,o)};
 const _r13=render;render=function(){_r13();const app=$('app');
   if(V.v==='home'&&V.sub==='stories'){$('nav').hidden=true;app.innerHTML=stList();return}
   if(V.v==='home'&&V.sub==='story'){$('nav').hidden=true;app.innerHTML=stView(V.si||0);return}
-  if(V.v!=='home'||V.sub)return;const tl=app.querySelector('.tiles'),te=app.querySelector('.teach');if(!tl||$('hero'))return;
-  const old=[...app.children].find(c=>c.classList.contains('card')&&!c.id&&c.querySelector('.bar'));if(old)old.remove();['pf','jcard'].forEach(k=>{const e=$(k);if(e)e.remove()});
-  (te||tl).insertAdjacentHTML(te?'afterend':'beforebegin',heroHtml()+pathHtml());
-  const lock=unlocked()?'':'<span class="lk">🔒</span>';
-  tl.insertAdjacentHTML('beforeend','<button class="tile kid" style="--c:#FFB74D" data-a="sub" data-v="stories"><span class="tk"><span class="emo">📚</span></span><b>'+t('القصص','Stories')+'</b><span class="mute">'+num(STO.length)+' '+t(STO.length>10?'قصة':'قصص','stories')+'</span></button><button class="tile kid" style="--c:#80DEEA" data-a="draw"><span class="tk"><span class="emo">🖌️</span></span><b>'+t('الرسم','Drawing')+'</b><span class="mute">'+t('8 صور للتلوين','8 pictures')+'</span>'+lock+'</button>');
-  tl.classList.add('tl2');const q=s=>tl.querySelector(s);if(S.lang==='ar')[['[data-v="surahs"]','القرآن'],['[data-v="naw"]','الأحاديث'],['[data-v="games"]','الألعاب'],['[data-v="print"]','المطبوعات'],['[data-v="book"]','ملصقاتي']].forEach(x=>{const e=q(x[0]+' b');if(e)e.textContent=x[1]});['[data-v="surahs"]','[data-v="naw"]','[data-v="habits"]','[data-v="stories"]','[data-v="games"]','[data-a="draw"]','[data-v="print"]','[data-v="book"]'].forEach(s=>{const e=q(s);if(e)tl.appendChild(e)})};
+};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
-  if(a==='profiles')modal(pf2());
+  if(a==='settings4')$('parentBtn').click();
+  else if(a==='profiles')modal(pf2());
   else if(a==='pfAsk'){if(+v!==PM.cur&&PM.ids.includes(+v))askPin(()=>{closeModal();pfLoad(+v)})}
   else if(a==='avEdit'){AVT=avOf(S);avModal()}
   else if(a==='avSet'){if(!AVT)return;const k=b.dataset.k;if(k==='g'){AVT.g=v;AVT.hs=0}else AVT[k]=+v;if(k==='hs')AVT.hc=0;avModal()}

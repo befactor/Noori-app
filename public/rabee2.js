@@ -122,7 +122,7 @@ vHabits=function(){adhSync();return back(t('يومي وأذكاري','My day and
 act('wkO',()=>{WKO=!WKO;render();if(WKO){const c=$('rbWeek');if(c)c.scrollIntoView({block:'start'})}});
 const _go=go;go=function(v,o){DY=0;ED=false;MV=null;if(v!=='habits')WKO=false;_go(v,o)};
 /* the step "adhkar" on the home page opens the adhkar, not the top of the page */
-document.addEventListener('click',e=>{const b=e.target.closest('#jcard2 [data-v="habits"]');if(b)setTimeout(()=>{const c=$('rbAdh');if(c)c.scrollIntoView({block:'start'})},60)});
+document.addEventListener('click',e=>{const b=e.target.closest('.daily4[data-v="habits"]');if(b)setTimeout(()=>{const c=$('rbAdh');if(c)c.scrollIntoView({block:'start'})},60)});
 
 window.RB2={pic,emo,HAVE,item,SL,READY,nmS};
 if($('splash').hidden)render();
