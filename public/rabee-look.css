@@ -824,3 +824,29 @@ html[data-th] body:has(.parent4) #top{display:none!important}
 .st6{display:grid;grid-template-columns:72px 1fr 72px;align-items:center;text-align:center}.st6 b{font:800 34px/1.2 var(--disp)}.st6 button{font-size:30px;background:#ffe9a3;border-color:#ffda79}
 .sv5{flex:none;display:grid;gap:4px}.sv5 .mute{margin:0;text-align:center;color:#fff!important;font-weight:700}.sv5 .mute:empty{display:none}#app .sv5 .sunBtn{min-height:64px}
 #app .par5 .sc-r{background:#fff;border:2px solid #dce1f2;border-radius:18px}
+/* ---- the small screens ---- */
+.lesson4.old4{display:flex;flex-direction:column;gap:10px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+.gap6{width:54px;flex:none}#app .pl6{flex:none;min-width:54px;background:#ffce44;color:#182550;border:2px solid #fff5aa;border-radius:20px;text-shadow:none;font:800 16px/1.5 var(--disp);padding:4px 10px}
+.old4 .readTop4 b{flex:1;min-width:0}
+#app .old4 .btn.ghost{background:#fff;color:#182550;border:2px solid #dce1f2;box-shadow:0 3px #dce1f2;border-radius:18px;min-height:52px;font:800 17px/1.4 var(--disp)}
+.foot6{flex:none;display:flex;align-items:center;gap:10px}#app .foot6 .sunBtn{flex:1;min-width:0;min-height:72px;font-size:25px;margin:0}
+.ar6{width:60px;height:60px;flex:none;border-radius:50%;background:#fff8e7;border:2px solid #ffda79;box-shadow:0 4px #884139;padding:6px}.ar6 img{width:40px;height:40px;object-fit:contain}.ar6:disabled{opacity:.35}
+html[dir=rtl] .ar6:not(.nx6) img,html[dir=ltr] .nx6 img{transform:scaleX(-1)}
+.o-aft .par5>.card{flex:1 0 auto!important;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px}
+#app .par5>.mute{background:#fff8e7;border-radius:18px;color:#4a5075;padding:8px 14px;flex:none;margin:0}#app .par5>button:not(.sunBtn),.par5>*{flex:none}
+#app .par5>.card.rm-c{color:#fff}#app .par5>.card.rm-c .mute{color:#fffd}
+#app .o-aft .par5>.card{display:grid!important;align-content:center;justify-items:center;gap:clamp(12px,3svh,26px)}.o-aft .mo-tx:not(.q):not(.lg){font-size:36px}.o-aft .mo-tx.lg{font-size:24px}
+html[dir=ltr] .old4 .readTop4 b{font-size:19px;line-height:1.25}
+.o-rx .par5{gap:10px}.o-rx .rx-r{flex:none;margin:0}#app .o-rx .par5>.card.rx{flex:1 0 auto;display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:32px}
+.o-rx .rx-t{flex:1;max-height:none;min-height:150px;display:block;align-content:center;font-size:clamp(25px,7.4vw,34px)}
+.l3on #app .o-rx .result4{justify-content:center}.o-rx .result4 .rx-s{padding:22px 14px}.l3on #app .o-rx .result4 .rx-s img{width:170px;height:170px}
+.ft6{flex:none}#app .ft6.rx-2{grid-template-columns:1fr;gap:10px}#app .ft6 button.sunBtn{flex-direction:row;justify-content:center;gap:12px;min-height:74px;font-size:23px}#app .ft6 button.sunBtn b{font:inherit}
+#app .ft6 .slf-n,#app .ft6 .btn.ghost{flex-direction:row;justify-content:center;min-height:56px;background:#fff8e7;box-shadow:0 4px #b86b43;border-radius:20px}.ft6 .slf-n img{width:34px;height:34px}.ft6 .slf-y img{width:46px;height:46px}
+.ft6.rx-b{display:grid;gap:10px}.o-race .par5>.card{display:grid;align-content:center;justify-items:center;gap:12px}.o-race .par5>.card{flex:1 0 auto!important}
+#app .ft6.rx-m b{color:#fff;text-shadow:0 2px 4px #301c54}#app .ft6.rx-m .l3b{background:#fff8e7;border-radius:20px}#app .ft6.rx-m .l3b b{color:#182550;text-shadow:none}
+#app .o-rx .page.rx-t{max-height:none!important;flex:1 0 auto;overflow:visible}#app .o-rx .page.rx-t.sc6{flex:1 1 0;min-height:200px;overflow:auto}#app .o-rx .par5:has(.sc6)>.card.rx{flex:1 1 0!important;min-height:0}
+#app .o-rx .page.rx-t.slf .rw.q{line-height:1.5;display:inline-block;margin:4px 2px}
+#app .ft6 .rx-mic{background:none!important;box-shadow:none!important;padding:0}#app .ft6.rx-m .l3b{padding:6px 2px}#app .ft6.rx-m .l3b b{font-size:14px;line-height:1.3;white-space:normal}.ft6.rx-m{grid-template-columns:86px 1fr 86px}
+.lesson4.o-rx .readTop4>button:last-child img{border-radius:50%;object-fit:cover}
+#app .ft6.rx-b .btn{width:100%;margin:0}.o-rx .result4 .bigst{text-align:center}
+#app .ft6.rx-b{display:grid;grid-template-columns:1fr;width:100%;justify-items:stretch;max-width:none}#app .ft6.rx-b button{width:100%;max-width:none}
