@@ -49,7 +49,8 @@ let PASS=0;document.addEventListener('click',e=>{const b=e.target.closest('.dock
 /* Give the words more space when the translation or meaning runs long. */
 function had6(){const c=document.querySelector('#app .hadith4 article');if(!c)return;
   const d=c.querySelector('.page.hd'),over=()=>c.scrollHeight>c.clientHeight+1;
-  if(over())c.closest('.hadith4').classList.add('tight6');
+  const sc=c.closest('.hadith4');sc.classList.add('roomy6');if(!over())return;sc.classList.remove('roomy6');
+  if(over())sc.classList.add('tight6');
   for(let k=1;k<=6&&over();k++){if(d)d.style.setProperty('font-size',(26-k)+'px','important');c.style.setProperty('font-size',Math.max(16,20-k*.6)+'px','important')}
   if(over()&&d)d.style.setProperty('line-height','1.8','important')}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(had6);
