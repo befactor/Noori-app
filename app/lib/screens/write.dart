@@ -305,7 +305,7 @@ class _WriteBoardState extends State<WriteBoard> {
               max: short ? 30 : 42,
               min: 12,
               dir: widget.kind == 'en' ? TextDirection.ltr : null,
-              style: (z) => white(z, h: 1.3),
+              style: (z) => disp(z, h: 1.3),
             ),
           ),
           if (_heard) ...[
@@ -390,7 +390,7 @@ class _WriteBoardState extends State<WriteBoard> {
             lines: 1,
             max: 22,
             min: 11,
-            style: (z) => disp(z, w: FontWeight.w600, h: 1.3, color: _right ? const Color(0xFF2E7D32) : (_checked ? const Color(0xFFC62828) : ink)),
+            style: (z) => disp(z, w: FontWeight.w600, h: 1.3, color: _right ? const Color(0xFFC9F7D2) : (_checked ? const Color(0xFFFFD0CC) : Colors.white)),
           ),
         ),
         SizedBox(height: short ? 6 : 10),
