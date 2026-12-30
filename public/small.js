@@ -46,9 +46,10 @@ function dress(){const a=A(),k=kind();if(!a||!k||!$('splash').hidden||a.querySel
 /* leaving the games or the stories asks for the parents' code, by the back button and by the bar below alike */
 let PASS=0;document.addEventListener('click',e=>{const b=e.target.closest('.dock4:not(.days4) [data-a]');if(!b||PASS)return;const st=V.v==='home'&&(V.sub==='stories'||V.sub==='sahaba');if(!(V.v==='games'||st)||b.getAttribute('aria-current'))return;
   e.stopImmediatePropagation();e.preventDefault();const q='.dock4 [data-a="'+b.dataset.a+'"][data-v="'+b.dataset.v+'"]';askPin(()=>{closeModal();const x=document.querySelector(q);PASS=1;try{x&&x.click()}finally{PASS=0}},b.textContent.trim())},true);
-/* the open hadith: the words first. Letters grow into the free room, and Sara stands in what is left; she steps aside when the text needs the place */
-function had6(){const c=document.querySelector('#app .hadith4 article');if(!c)return;const w=c.querySelector('.sara6'),d=c.querySelector('.page.hd'),over=()=>c.scrollHeight>c.clientHeight+1;if(!w)return;
-  w.hidden=false;if(!over()&&w.clientHeight>=84)return;w.hidden=true;if(!over())return;c.closest('.hadith4').classList.add('tight6');
+/* Give the words more space when the translation or meaning runs long. */
+function had6(){const c=document.querySelector('#app .hadith4 article');if(!c)return;
+  const d=c.querySelector('.page.hd'),over=()=>c.scrollHeight>c.clientHeight+1;
+  if(over())c.closest('.hadith4').classList.add('tight6');
   for(let k=1;k<=6&&over();k++){if(d)d.style.setProperty('font-size',(26-k)+'px','important');c.style.setProperty('font-size',Math.max(16,20-k*.6)+'px','important')}
   if(over()&&d)d.style.setProperty('line-height','1.8','important')}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(had6);

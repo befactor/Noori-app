@@ -1016,8 +1016,18 @@ html:is([data-th=space],[data-th=football],[data-th=garden],[data-th=beads]) .le
 @media(max-width:350px){#app .top4{padding-inline:4px;gap:0}#app .top4 button{min-width:0;padding-inline:0;font-size:11.5px}#app .top4 button>span{zoom:.7}}
 @media(max-width:350px){html[dir=ltr] #app .top4 button{font-size:10.5px}}
 /* ---- the open hadith ---- */
-#app .hadith4 article{display:flex;flex-direction:column}#app .hadith4 article>*{flex:none}#app .hadith4 .sara6{flex:1 1 0;min-height:0;max-height:22svh;width:100%;margin:auto 0 0;object-fit:contain;object-position:bottom;display:block}#app .hadith4 .sara6[hidden]{display:none}
-#app .hadith4.tight6 .readPic4{height:clamp(96px,17svh,150px)!important;min-height:0!important;object-fit:cover}
+#app .hadith4{gap:9px}
+#app .hadith4:not(.tight6) article .hd{font-size:clamp(26px,8.6vw,36px)!important}
+#app .hadith4 article{display:flex;flex-direction:column;justify-content:safe center;line-height:1.55;gap:6px;padding:10px 12px}
+#app .hadith4 article>*{flex:none;margin:0}
+#app .hadith4 article .hd-en{line-height:1.5;padding:8px}
+#app .hadith4 h2{font-size:22px;line-height:1.3}
+.telling6{flex:none;height:clamp(135px,24svh,226px);display:flex;justify-content:center;gap:6px;align-items:end}
+#app .telling6 .readPic4{width:auto;max-width:65%;height:auto;max-height:100%;object-fit:contain;border-radius:24px;border:4px solid #ffe3a3;align-self:center;box-shadow:0 4px #bc743f}
+.telling6 .sara6{width:32%;height:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 4px 4px #29154555)}
+.hadith4.tight6 .telling6{height:clamp(94px,17svh,160px)}
+#app .hadith4.tight6 .sunBtn{min-height:64px;padding-block:4px}
+body:has(.hadith4) .cheer{bottom:auto;top:12svh;pointer-events:none}
 @media(max-width:400px){
  #app .play4 .top4{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:4px;border-radius:20px}
  #app .play4 .top4 button{display:flex;flex-direction:row;justify-content:center;align-items:center;gap:3px;font-size:clamp(11px,3.4vw,13px)!important;padding:2px!important;min-height:42px}
