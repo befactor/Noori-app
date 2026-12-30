@@ -1,0 +1,96 @@
+say started
+say MIC alone: false
+shot picture ar-home
+shot picture ar-map
+shot picture ar-lesson
+shot picture ar-recite
+shot picture ar-certificate
+shot picture ar-colour
+shot picture ar-hadith
+shot picture ar-adhkar
+shot picture ar-stories
+shot picture ar-book
+shot picture ar-companion
+shot picture ar-hadith-one
+shot picture ar-meanings
+shot picture ar-meaning
+shot picture ar-day
+shot picture ar-goal
+shot picture ar-after
+shot picture ar-friday
+shot picture ar-name
+shot picture ar-names
+shot picture ar-printables
+shot picture ar-write
+shot picture ar-games
+shot picture ar-topic
+shot picture ar-levels
+shot picture ar-room
+shot picture ar-room-boy
+shot picture ar-meal
+shot picture ar-drawings
+shot picture ar-prayer
+shot picture ar-ramadan
+shot picture ar-parents
+shot picture ar-play-balloons
+shot picture ar-play-football
+shot picture ar-play-basket
+shot picture ar-play-run
+shot picture ar-play-ice
+shot picture ar-play-juice
+shot picture ar-play-pairs
+shot picture ar-play-count
+shot picture ar-play-wudu
+shot picture ar-play-pray
+shot picture ar-play-odd
+shot picture ar-play-next
+shot picture ar-play-seq
+shot picture ar-stickers
+shot picture ar-swim
+shot picture ar-funk
+shot picture ar-river
+say SOUND dua: true after 21584 ms
+say SOUND Sara: true after 1715 ms
+say SOUND English story: true after 2019 ms
+say SOUND part of a story: true after 2030 ms
+say SOUND Yasser Al-Dosari, 112:1: 0:00:02.324000 after 2502 ms
+say SOUND Muhammad Siddiq Al-Minshawi, 112:1: 0:00:03.213000 after 4103 ms
+say SOUND Maher Al-Muaiqly, 112:1: 0:00:01.906000 after 2261 ms
+say SOUND Khalifa Al-Tunaiji, 112:1: 0:00:02.951000 after 3346 ms
+shot picture en-home
+shot picture en-map
+shot picture en-lesson
+shot picture en-recite
+shot picture en-certificate
+shot picture en-colour
+shot picture en-hadith
+shot picture en-adhkar
+shot picture en-stories
+shot picture en-book
+shot picture en-companion
+shot picture en-hadith-one
+shot picture en-meanings
+shot picture en-meaning
+shot picture en-day
+shot picture en-goal
+shot picture en-after
+shot picture en-friday
+shot picture en-name
+shot picture en-names
+shot picture en-printables
+shot picture en-write
+shot picture en-games
+shot picture en-topic
+shot picture en-levels
+shot picture en-room
+shot picture en-room-boy
+shot picture en-meal
+shot picture en-drawings
+shot picture en-prayer
+shot picture en-ramadan
+shot picture en-parents
+shot picture en-play-balloons
+shot picture en-play-football
+shot picture en-play-basket
+shot picture first-1
+done 
