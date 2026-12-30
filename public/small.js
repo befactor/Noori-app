@@ -13,7 +13,7 @@ function dress(){const a=A(),k=kind();if(!a||!k||!$('splash').hidden||a.querySel
   const rest=[...a.children].filter(x=>x!==row),at=[...bk.attributes].filter(x=>x.name.startsWith('data-')).map(x=>x.name+'="'+x.value+'"').join(' ');
   const box=document.createElement('div');box.innerHTML=scene4('scene4 old4 o-'+k,BG[k]||(k==='rx'?'sc-mosque':'sc-city'),ti.innerHTML,at,'','<div class="par5"></div>');
   const sec=box.firstChild,h=sec.querySelector('.readTop4').lastElementChild;
-  if(hm){h.dataset.a='safeHome';h.setAttribute('aria-label',t('الرئيسية','Home'));h.innerHTML=art4('br-room-am')}else if(pill){h.replaceWith(pill);pill.classList.add('pl6')}else{const s=document.createElement('i');s.className='gap6';h.replaceWith(s)}
+  if(hm){h.dataset.a='safeHome';h.setAttribute('aria-label',t('الرئيسية','Home'));h.innerHTML=art4('n/ic-home')}else if(pill){h.replaceWith(pill);pill.classList.add('pl6')}else{const s=document.createElement('i');s.className='gap6';h.replaceWith(s)}
   const p=sec.querySelector('.par5');p.append(...rest);a.replaceChildren(sec);
   const foot=(...x)=>{const f=document.createElement('div');f.className='foot6';f.append(...x.filter(Boolean));sec.append(f)};
   if(k==='aft'){const nv=p.querySelector(':scope>.mo-nv'),st=p.querySelector('.mo-steps');if(st)p.before(st);

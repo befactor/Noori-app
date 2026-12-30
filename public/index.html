@@ -20,7 +20,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}:focus-visible{outline:3px solid var(--light);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="noori.css?v=couruh"><link rel="stylesheet" href="rabee.css?v=couruh"><link rel="stylesheet" href="rabee-look.css?v=couruh"><link rel="stylesheet" href="room3.css?v=couruh"><link rel="stylesheet" href="rabee2.css?v=couruh"><link rel="stylesheet" href="more.css?v=couruh"><link rel="stylesheet" href="quran.css?v=couruh"><link rel="stylesheet" href="stickers.css?v=couruh"></head>
+<link rel="stylesheet" href="noori.css?v=court201"><link rel="stylesheet" href="rabee.css?v=court201"><link rel="stylesheet" href="rabee-look.css?v=court201"><link rel="stylesheet" href="room3.css?v=court201"><link rel="stylesheet" href="rabee2.css?v=court201"><link rel="stylesheet" href="more.css?v=court201"><link rel="stylesheet" href="quran.css?v=court201"><link rel="stylesheet" href="stickers.css?v=court201"></head>
 <body>
 
 <style>
@@ -189,9 +189,9 @@ function choice4([a,v,p,ar,en,lk],attrs=''){
   return '<button data-a="'+a+'" data-v="'+v+'" '+attrs+'>'+(p?art4(p):'<span class="mo-tk" lang="ar" aria-hidden="true">الله</span>')+'<span>'+t(ar,en)+'</span>'+(lk?art4('ui-lock','latch4'):'')+'</button>'
 }
 function dock4(current){
-  return '<nav class="dock4">'+[['go','home','br-room-am','اليوم','Today'],['sub','explore','ui-bulb','أكتشف','Explore'],['sub','stories','n/ic-stories','قصص','Stories'],['go','games','n/ic-games','ألعب','Play',!unlocked()]].map(x=>choice4(x,x[1]===current?'aria-current="page"':'')).join('')+'</nav>'
+  return '<nav class="dock4">'+[['go','home','n/ic-home','اليوم','Today'],['sub','explore','ui-bulb','أكتشف','Explore'],['sub','stories','n/ic-stories','قصص','Stories'],['go','games','n/ic-games','ألعب','Play',!unlocked()]].map(x=>choice4(x,x[1]===current?'aria-current="page"':'')).join('')+'</nav>'
 }
-function explore4(){return '<section class="courtyard4 explore4"><h1>'+t('أكتشف','Explore')+'</h1><div class="places4">'+[['go','surahs','rt-mem','القرآن','Quran'],['sub','naw','ui-scroll','الحديث','Hadith'],['go','habits','rt-adhkar','الأذكار','Adhkar'],['sub','tafsir','n/ic-quran','التفسير','Meanings'],['nmGo','','','أسماء الله','Names of Allah'],['sub','ramadan','ic-ramadan','رمضان','Ramadan'],['frGo','','pr-1','الجمعة','Friday']].map(x=>choice4(x,x[1]==='habits'?'class="daily4"':'')).join('')+'</div>'+dock4('explore')+'</section>'}
+function explore4(){return '<section class="courtyard4 explore4"><h1>'+t('أكتشف','Explore')+'</h1><div class="places4">'+[['go','surahs','rt-mem','القرآن','Quran'],['sub','naw','ui-scroll','الحديث','Hadith'],['go','habits','rt-adhkar','الأذكار','Adhkar'],['sub','tafsir','n/ic-tafsir','التفسير','Meanings'],['nmGo','','','أسماء الله','Names of Allah'],['sub','ramadan','ic-ramadan','رمضان','Ramadan'],['frGo','','pr-1','الجمعة','Friday']].map(x=>choice4(x,x[1]==='habits'?'class="daily4"':'')).join('')+'</div>'+dock4('explore')+'</section>'}
 function saved4(){
   const valid=q=>q&&S.surahs[q.id]&&S.surahs[q.id].stage!=='done';
   return Q.find(q=>q.id===Number(S.last?.id)&&valid(q))||Q.find(valid)||Q.find(q=>!S.surahs[q.id])||Q[0]
@@ -1617,6 +1617,6 @@ if($('splash')&&$('splash').hidden)render();
 window.addEventListener('pagehide',save);
 render();
 </script>
-<script src="additions.js?v=couruh"></script><script src="draw.js?v=couruh"></script><script src="noori.js?v=couruh"></script><script src="games2.js?v=couruh"></script><script src="joy.js?v=couruh"></script><script src="rabee.js?v=couruh"></script><script src="have.js?v=couruh"></script><script src="rabee2.js?v=couruh"></script><script src="ramadan.js?v=couruh"></script><script src="room.js?v=couruh"></script><script src="day.js?v=couruh"></script><script src="play.js?v=couruh"></script><script src="boy.js?v=couruh"></script><script src="sheets.js?v=couruh"></script><script src="en.js?v=couruh"></script><script src="voice.js?v=couruh"></script><script src="tafsir.js?v=couruh"></script><script src="prayer.js?v=couruh"></script><script src="companions.js?v=couruh"></script>
-<script src="uipics.js?v=couruh"></script><script src="sara.js?v=couruh"></script><script src="more.js?v=couruh"></script><script src="quran.js?v=couruh"></script><script src="stickers.js?v=couruh"></script><script src="parents.js?v=couruh"></script><script src="small.js?v=couruh"></script></body>
+<script src="additions.js?v=court201"></script><script src="draw.js?v=court201"></script><script src="noori.js?v=court201"></script><script src="games2.js?v=court201"></script><script src="joy.js?v=court201"></script><script src="rabee.js?v=court201"></script><script src="have.js?v=court201"></script><script src="rabee2.js?v=court201"></script><script src="ramadan.js?v=court201"></script><script src="room.js?v=court201"></script><script src="day.js?v=court201"></script><script src="play.js?v=court201"></script><script src="boy.js?v=court201"></script><script src="sheets.js?v=court201"></script><script src="en.js?v=court201"></script><script src="voice.js?v=court201"></script><script src="tafsir.js?v=court201"></script><script src="prayer.js?v=court201"></script><script src="companions.js?v=court201"></script>
+<script src="uipics.js?v=court201"></script><script src="sara.js?v=court201"></script><script src="more.js?v=court201"></script><script src="quran.js?v=court201"></script><script src="stickers.js?v=court201"></script><script src="parents.js?v=court201"></script><script src="small.js?v=court201"></script></body>
 </html>
