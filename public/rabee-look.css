@@ -554,7 +554,17 @@ html[dir="rtl"] .readTop4 > button:first-child img { transform: scaleX(-1); }
 /* Adhkar: morning street, evening mosque */
 .lesson4.scene4{background:linear-gradient(#211c58cc,#211c5822 30%,transparent 60%,#261549c9),var(--sc) center/cover}
 html[data-th] body:has(.scene4) #top{display:none!important}
-.lesson4.dhikr4{grid-template-rows:auto auto minmax(150px,1fr) clamp(130px,25svh,260px) auto}
+.lesson4.dhikr4{grid-template-rows:auto minmax(150px,1fr) clamp(120px,23svh,250px) auto auto}
+.dhikr4:not(.end4) .five4{grid-row:4;position:relative;gap:14px;padding:5px 14px;box-shadow:0 3px 0 #382954}
+.dhikr4:not(.end4) .five4:before{content:"";position:absolute;inset:48% 12px auto;height:3px;background:#e4ad66}
+.dhikr4:not(.end4) .five4 i{width:clamp(26px,4.25svh,36px);position:relative}
+.dhikr4:not(.end4) .five4 i.now{background:radial-gradient(circle at 35% 25%,white,#ffc045 58%,#cf660b);outline-width:2px}
+.dhikr4 .ink4{background:linear-gradient(#fffef6,#fffef600) top/100% 20px local no-repeat,linear-gradient(#fffef600,#fffef6) bottom/100% 20px local no-repeat,radial-gradient(ellipse at top,#80472042,transparent 70%) top/100% 9px no-repeat,radial-gradient(ellipse at bottom,#80472042,transparent 70%) bottom/100% 9px no-repeat}
+.dhikr4.long4 .verse4{padding:12px 6px;border-radius:30px}
+#app .dhikr4.long4 .dhikr{line-height:1.78;padding-inline:4px!important;flex:none}
+.lesson4.dhikr4.long4{gap:7px}
+#app .dhikr4.long4 .sunBtn{min-height:clamp(60px,10svh,78px)}
+.dhikr4.long4 .sara4>img{height:100%;width:auto;max-width:46%}
 .five4{display:flex;justify-content:center;gap:clamp(8px,3vw,14px);background:#261e5ee6;border-radius:40px;padding:6px 12px;justify-self:center}
 .five4 i{width:clamp(38px,11vw,48px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 25%,#d9d6f4,#8783bd 60%,#5f5a9c);box-shadow:inset 0 -3px 5px #2a245c}
 .five4 .on{background:radial-gradient(circle at 32% 25%,#fff,#ffe9a3 70%,#ffc94d);box-shadow:0 0 14px #ffd76acc}
@@ -649,7 +659,7 @@ html[data-th] body:has(.scene4) #top{display:none!important}
 @media(max-height:700px){.slot4{font-size:19px}.day4 .tray4{max-height:20svh}.do4>button:first-child{min-height:64px}.now4{padding:8px}}
 @media(prefers-reduced-motion:no-preference){.now4>:first-child{animation:pop4 .4s ease-out}@keyframes pop4{from{transform:scale(.7)}70%{transform:scale(1.06)}}.path5 .rdy{animation:call4 1.2s infinite}.now4.done img{animation:wave4 .5s}}
 /* ---- long texts: the teacher makes room ---- */
-.lesson4.dhikr4.long4{grid-template-rows:auto auto minmax(0,1fr) 96px auto}
+.lesson4.dhikr4.long4{grid-template-rows:auto minmax(0,1fr) clamp(74px,12svh,108px) auto auto}
 .long4 .sara4 b{top:0;display:flex;align-items:center;gap:8px;max-width:58%}
 /* ---- stories: shelf ---- */
 .lesson4.shelfs4{display:flex;flex-direction:column;padding-bottom:0;gap:clamp(8px,1.4svh,14px)}
@@ -687,7 +697,7 @@ html[data-th] body:has(.scene4) #top{display:none!important}
 [dir=ltr] .book5 .sunBtn img[src*=ui-back]{transform:scaleX(-1)}
 .book5.long4{gap:6px}.book5.long4 .pic5>img{aspect-ratio:auto;height:25svh}.book5.long4 #say4{min-height:44px;font-size:16px}.book5.long4 #say4 img{width:32px;height:32px}.book5.long4 .verse4{padding:20px 10px 8px}
 #app .book5.long4 .sunBtn{min-height:66px}
-@media(max-height:620px){.dhikr4.long4 .sara4 img{width:40%}.lesson4.dhikr4.long4{grid-template-rows:auto auto minmax(0,1fr) 62px auto;gap:6px}#app .long4 .sunBtn{min-height:60px}.long4 .verse4{padding:14px 8px 8px}.book5.long4 .pic5>img{height:22svh}}
+@media(max-height:620px){.dhikr4.long4 .sara4 img{width:40%}.lesson4.dhikr4.long4{grid-template-rows:auto minmax(0,1fr) 62px auto auto;gap:6px}#app .long4 .sunBtn{min-height:60px}.long4 .verse4{padding:14px 8px 8px}.book5.long4 .pic5>img{height:22svh}}
 .lesson4.long4:not(.scene4){grid-template-rows:auto minmax(0,1fr) 104px auto}
 @media(max-width:350px){.board4{padding:6px 2px}.wr4{grid-template-columns:54px repeat(7,minmax(0,1fr))}#app .wr4 button{min-width:0!important;width:100%;overflow:hidden}.wr4 i{box-sizing:border-box;max-width:27px}.wh4 b{font-size:10px!important;letter-spacing:-.2px}.wr4 span b{font-size:11px}}
 /* ---- the toy shelf ---- */
