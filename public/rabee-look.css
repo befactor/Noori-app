@@ -840,7 +840,7 @@ html #app .draw4 #dcard,html #app.ing4 #dcard{flex:1;min-height:0;display:flex!i
 /* ---- printables ---- */
 .lesson4.print4{display:flex;flex-direction:column;gap:9px}
 #app .print4 .sh-ty,#app .print4 .sh-g,.lt5{flex:none;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:3px 14px}
-#app .print4 .sh-ty button{flex:0 0 82px;border:3px solid #fff;border-radius:20px;background:#fff8e7;color:#182550;padding:5px 2px;display:grid;justify-items:center;align-content:start;gap:2px;min-height:84px;font:700 13px/1.25 var(--disp)}
+#app .print4 .sh-ty button{flex:0 0 58px;border:2px solid #fff;border-radius:20px;background:#fff8e7;color:#182550;padding:5px 2px;display:grid;justify-items:center;align-content:start;gap:2px;min-height:84px;font:700 13px/1.25 var(--disp)}
 #app .print4 .sh-ty b{font:700 13px/1.25 var(--disp)}#app .print4 .sh-ty .on{background:#ffce44;border-color:#fff5aa;box-shadow:0 4px #b8742b;color:#182550}
 #app .print4 .sh-g button{flex:0 0 74px;width:74px;border:3px solid #fff;border-radius:16px;background:#fff;padding:3px;height:78px;overflow:hidden}#app .print4 .sh-g .on{border-color:#ffce44;box-shadow:0 3px #b8742b}
 #app .print4 .sh-g :is(span,img){display:block;width:100%!important;height:100%!important;object-fit:contain;border:0;margin:0;padding:0;background:none;outline:0;box-shadow:none;aspect-ratio:auto}
@@ -882,7 +882,9 @@ html[data-th] body.sk-on #app.sk{padding:calc(10px + env(safe-area-inset-top)) 1
 #app.ing4 .g2-board.lantern>*{flex:1;min-height:0}#app.ing4 #dcard>*{flex:none}#app.ing4 #dcard>#dwrap{flex:1 1 0}
 @media screen{
  .lesson4.print4{gap:7px}
- #app .print4 .sh-ty{background:#332557cc;padding-block:7px}
+ #app .print4 .sh-ty{background:#332557cc;padding:7px 6px;gap:4px}
+ #app .print4 .sh-ty b{overflow-wrap:anywhere;max-width:100%;font-size:12px}
+ [dir=ltr] #app .print4 .sh-ty b{font:700 12px/1.2 Arial,sans-serif;letter-spacing:-.2px;margin-inline:-2px;max-width:56px}
  .print4 .pb4:not(.tr5){padding:5px;border-radius:24px;background:linear-gradient(115deg,#fff2d6,#ffc57e);border:3px solid #fff5d2}
  .pb4:not(.tr5) #sheet:not([src]){visibility:hidden}
  .pb4:not(.tr5):has(#sheet:not([src])){background:#fff4db url(img/n/ic-print.webp) center/80px auto no-repeat}
