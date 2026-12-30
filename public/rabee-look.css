@@ -162,10 +162,6 @@
   /* 04 • A label and points above seven aligned touch targets.
      A 320px screen leaves exactly 12px for the two outer gutters. */
   #app .rb-five {gap: clamp(6px,2.5vw,12px)}
-  #app #rbAdh .dh {background: var(--wash) !important; padding: 12px !important}
-  #app #rbAdh .dhikr {line-height: 2; color: var(--n-ink)}
-  #app #rbAdh .dh .btn {flex: 1; padding-inline: 6px; line-height: 1.45}
-  #app #rbAdh .rb-nav .btn {min-width: 35%}
   #app #rbWeek, #app > .card:has(> .wk) {
     padding-inline: clamp(2px,calc(10vw - 32px),12px) !important;
     margin-inline: min(0px,calc(50vw - 156px - var(--gutter)));
@@ -503,17 +499,6 @@ html[data-th] body:has(.read4) #top{display:none!important}
 .read4 [role=alert]{color:#a32d43}
 .kit4>.hq{display:block}
 .kit4 [data-a=nwOpen]:last-of-type img{transform:scaleX(-1)}
-.dest4{display:flex;gap:4px;border-radius:26px;background:#30276b;padding:6px;color:white}
-.dest4 button{display:grid;justify-items:center;flex:1;gap:3px;border:none;background:none;color:inherit;font:700 16px var(--disp);border-radius:20px;padding:5px 2px}
-.dest4 [aria-current]{background:#ffce44;color:#182550}
-.dest4 img{height:40px;width:44px;object-fit:contain}
-#app .planner4 .rt-new{padding:16px;border-radius:26px;background:linear-gradient(#fff0 100px,#fff8e7 200px),url(img/r/sc-sky.webp) top center/cover}
-#app .planner4 .rt-new img{height:clamp(140px,22svh,250px);width:100%;object-fit:contain}
-#app .planner4 .rt-new p{font-weight:bold;color:#182550;background:#fff8e7;border-radius:16px;padding:8px}
-#app .planner4 .rt-new .sunBtn{order:1}
-.planner4 .rt-new .soft4{order:2}
-#app .rt-d button{flex:1;min-height:48px}
-#app .rt-d .on{background:#30276b!important;color:white!important}
 
 /* Sara's reading courtyard */
 html[data-th] body:has(#nav[hidden]) #app:has(.lesson4){padding:0!important;display:block!important}
@@ -549,3 +534,89 @@ html body :is(#app,#modal) .ink4 .ayc{font:400 clamp(40px,12vw,58px)/1.95 var(--
 [dir=rtl] .kit4 [data-a=ilNext] img{transform:none}
 
 html[dir="rtl"] .readTop4 > button:first-child img { transform: scaleX(-1); }
+
+.burst4{position:fixed;z-index:99999;pointer-events:none}
+.burst4 img{position:absolute;width:26px;margin:-13px;animation:burst4 .65s cubic-bezier(.2,.8,.4,1) both}
+@keyframes burst4{from{transform:rotate(var(--a)) translateX(8px) scale(.3)}60%{opacity:1}to{transform:rotate(var(--a)) translateX(var(--d)) scale(1.1);opacity:0}}
+
+/* Adhkar: morning street, evening mosque */
+.lesson4.scene4{background:linear-gradient(#211c58cc,#211c5822 30%,transparent 60%,#261549c9),var(--sc) center/cover}
+html[data-th] body:has(.scene4) #top{display:none!important}
+.lesson4.dhikr4{grid-template-rows:auto auto minmax(150px,1fr) clamp(130px,25svh,260px) auto}
+.five4{display:flex;justify-content:center;gap:clamp(8px,3vw,14px);background:#261e5ee6;border-radius:40px;padding:6px 12px;justify-self:center}
+.five4 i{width:clamp(38px,11vw,48px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 25%,#d9d6f4,#8783bd 60%,#5f5a9c);box-shadow:inset 0 -3px 5px #2a245c}
+.five4 .on{background:radial-gradient(circle at 32% 25%,#fff,#ffe9a3 70%,#ffc94d);box-shadow:0 0 14px #ffd76acc}
+.five4 .now{outline:3px solid #ffce44;outline-offset:2px}
+.five4 i>*{width:78%;height:78%}
+#app .dhikr4 .dhikr{background:none!important;color:#17204a!important;border:0!important;box-shadow:none!important;padding:6px 8px;font-size:clamp(24px,6.6vw,30px);line-height:2;text-align:center;margin:auto 0}
+#app .dhikr4 .dhikr.lg{font-size:clamp(28px,8vw,38px)}#app .dhikr4 .dhikr.xl{font-size:clamp(38px,12vw,56px)}
+.dhikr4 .sara4 b{display:grid;justify-items:center;gap:2px}.dhikr4 .sara4 b img{position:static;width:46px;height:46px;filter:none;animation:none}
+.sara4[disabled]{opacity:1}
+.dhikr4 .sunBtn small{display:block;font-size:22px}
+.dhikr4.end4{grid-template-rows:auto auto 1fr auto auto}
+.won4{display:grid;justify-items:center;align-content:end;gap:12px;min-height:0;text-align:center}
+.won4 img{height:clamp(200px,46svh,430px);max-width:100%;object-fit:contain;filter:drop-shadow(0 8px 10px #2a1246aa)}
+.won4 b{background:#fff8e7;border-radius:26px;padding:12px 18px;font:800 clamp(20px,6vw,27px)/1.45 var(--disp);box-shadow:0 5px #e5a751}
+.won4 small{background:#fff8e7;border-radius:14px;padding:6px 12px;font-size:16px}
+.kit4 .pick4{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.pick4 button{display:flex;align-items:center;gap:8px;min-height:54px;border:2px solid #e8dccc;background:#fff;border-radius:18px;padding:6px 12px;color:#182550;font:400 20px/1.7 var(--quran);text-align:start}
+.pick4 span{flex:1}.kit4 .pick4 img{width:32px;height:32px;margin:0}.pick4 [aria-current]{background:#ffedac;border-color:#30276b}
+.kit4 h3{margin:14px 4px 8px;color:#30276b;font-size:20px}
+@media(prefers-reduced-motion:no-preference){.call4 b{animation:call4 1.6s ease-in-out infinite}@keyframes call4{50%{transform:scale(1.09)}}.won4 img{animation:wave4 .5s ease-out}}
+
+/* My day: one time, one thing to do */
+.lesson4.day4,.lesson4.goal4,.lesson4.week4{display:flex;flex-direction:column;padding-bottom:0;gap:clamp(8px,1.4svh,14px)}
+.lesson4 .days4{margin:0 -14px;border-top:4px solid #ffce44;flex:none}
+.lesson4 header b>bdi{font-size:.85em}
+.slots4{display:flex;justify-content:center;gap:clamp(5px,1.8vw,10px);background:#261e5ee6;border-radius:40px;padding:7px;align-self:center;max-width:100%}
+.slots4 button{position:relative;width:clamp(42px,12.6vw,54px);aspect-ratio:1;border-radius:50%;border:0;background:#a2a0cc;padding:0;display:grid;place-items:center}
+.slots4 img{width:84%;height:84%;object-fit:contain;border-radius:50%}
+.slots4 [aria-current]{background:#fff7cc;outline:4px solid #ffce44}
+.slots4 em{position:absolute;bottom:-5px;inset-inline-end:-3px;width:22px;line-height:22px;border-radius:50%;background:#00685c;color:#fff;font-style:normal;font-size:14px}
+.slot4{margin:0;text-align:center;color:#fff!important;font:800 24px/1.3 var(--disp);text-shadow:0 2px 5px #251a52}
+.now4{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:6px;padding:14px;border:5px solid #ffc458;border-radius:44% 44% 36px 36px/48px 48px 36px 36px;background:radial-gradient(ellipse,#fffef7 42%,#ffefc1);box-shadow:0 5px #b86b43,0 8px 22px #46234c66}
+.now4>:first-child{height:100%;max-width:100%;object-fit:contain;font-size:clamp(70px,17svh,130px);width:auto;display:block;min-height:0}
+.now4 b{font:800 clamp(24px,7vw,32px)/1.35 var(--disp);color:#182550;text-align:center}
+.tray4{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:7px;flex:none;max-height:32svh;overflow:auto;padding:3px}
+.do4{position:relative}
+.do4>button:first-child{width:100%;height:100%;min-height:78px;border:3px solid #fff;border-radius:20px;background:#fff8e7;box-shadow:0 4px #b86b43;display:grid;justify-items:center;align-content:center;gap:2px;padding:5px 3px;color:#182550}
+.do4 :is(img,.pc-e,svg){width:44px;height:44px;font-size:34px;object-fit:contain}
+.do4 b{font:700 13px/1.25 var(--disp)}
+.do4.on>button{background:#bff0e2;border-color:#00685c}.do4.on>button:after{content:"✓";position:absolute;top:-4px;inset-inline-end:-2px;width:24px;line-height:24px;border-radius:50%;background:#00685c;color:#fff}
+.do4.sel>button{border-color:#ffce44;background:#fff0a5}
+.edit4 .tray4{flex:1;max-height:none;align-content:start;grid-template-columns:repeat(3,minmax(0,1fr))}
+.edit4 .do4>button:first-child{min-height:112px}.edit4 .do4 :is(img,.pc-e,svg){width:62px;height:62px;font-size:46px}.edit4 .do4 b{font-size:15px}
+.x4{position:absolute;top:-4px;inset-inline-start:-4px;width:36px;height:36px;border-radius:50%;border:2px solid #fff;background:#a32d43;color:#fff;font-size:22px;line-height:1;padding:0}
+.do4.add>button:first-child{border-style:dashed;border-color:#30276b;background:#ffffffcc}
+.tip4{margin:0;text-align:center;background:#fff8e7;border-radius:16px;padding:8px;font-weight:700}
+.new4 .won4{flex:1}.won4 img.board{height:auto;width:min(76vw,38svh);border-radius:36px;border:5px solid #ffc458}
+.two4{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.two4 .soft4{display:flex;align-items:center;justify-content:center;gap:6px;min-height:60px;font-size:16px;line-height:1.3}.two4 img{width:34px;height:34px}
+
+/* The week: a board for each part of the day */
+.picks4{display:flex;gap:6px;background:#30276be6;border-radius:24px;padding:6px}
+.picks4 button{flex:1;display:grid;justify-items:center;gap:2px;border:0;background:none;color:#fff;border-radius:18px;font:700 14px/1.3 var(--disp);padding:5px 2px;min-height:62px}
+.picks4 img{width:36px;height:36px;object-fit:contain;border-radius:50%}.picks4 [aria-current]{background:#ffce44;color:#182550}
+.board4{flex:1;min-height:0;overflow:auto;background:#fff8e7;border:4px solid #ffc458;border-radius:28px;padding:8px 6px;box-shadow:0 5px #b86b43}
+.wr4{display:grid;grid-template-columns:minmax(66px,1.9fr) repeat(7,minmax(0,1fr));align-items:center;border-bottom:1px solid #eadfc4}
+.wr4:last-child{border:0}
+.wr4>span{display:grid;justify-items:center;text-align:center;padding:4px 0}.wr4 span b{font:700 13px/1.25 var(--disp);color:#182550}
+.wr4>span :is(img,svg,.rb-ic){width:34px!important;height:34px!important;font-size:26px;object-fit:contain}
+.wr4 button{border:0;background:none;padding:0;min-width:0;min-height:64px;display:grid;grid-template-columns:100%;place-items:center}
+.wr4 i{width:min(100% - 4px,34px);aspect-ratio:1;border-radius:50%;background:#fff;border:2px solid #d9cda9;display:grid;place-items:center}
+.wr4 i>*{width:80%;height:80%}
+.wr4 :disabled i{width:12px;opacity:.6}.wr4 .on i{background:#fff0a5;border-color:#efb134}
+.wr4 .td{background:#ffe69c}.wr4 button.td i{border:3px solid #00685c}
+.wh4{position:sticky;top:-8px;background:#fff8e7;z-index:1;border-bottom:2px solid #efc677}.wh4 b{font:700 12px/1.3 var(--disp);text-align:center;padding:4px 0;border-radius:12px 12px 0 0}.wh4 small{display:block;font-size:16px}
+.prize4{display:flex;align-items:center;gap:10px;background:#fff8e7;border-radius:22px;padding:6px 12px;box-shadow:0 4px #b86b43;flex:none}
+.prize4 img{width:44px}.prize4 span{flex:1;min-width:0}.prize4 b{display:block;font:700 16px/1.4 var(--disp)}.prize4 span i{display:block;height:12px;border-radius:9px;background:#e8dccc;overflow:hidden}.prize4 em{display:block;height:100%;background:linear-gradient(90deg,#ffce44,#f09a3e)}
+.prize4.won{background:#ffce44}
+
+/* The goal: a path of days with the gift at its end */
+.goal4 .now4{flex:1 1 90px}
+.path5{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;background:#261e5ee6;border-radius:30px;padding:12px}
+.path5 i{display:grid;place-items:center;border-radius:50%;background:#a2a0cc;color:#30276b;font:800 16px var(--disp);width:46px;aspect-ratio:1}
+.path5.nm i{width:36px;font-size:14px}.path5.nl i{width:28px;font-size:11px;gap:4px}
+.path5 .on{background:#fff0a5}.path5 .on>*{width:78%;height:78%}.path5 .now{outline:3px solid #ffce44;background:#fff}
+.path5 button{border:0;background:none;padding:0;width:64px}.path5 button img{width:100%}
+@media(max-height:700px){.slot4{font-size:19px}.day4 .tray4{max-height:20svh}.do4>button:first-child{min-height:64px}.now4{padding:8px}}
+@media(prefers-reduced-motion:no-preference){.now4>:first-child{animation:pop4 .4s ease-out}@keyframes pop4{from{transform:scale(.7)}70%{transform:scale(1.06)}}.path5 .rdy{animation:call4 1.2s infinite}.now4.done img{animation:wave4 .5s}}

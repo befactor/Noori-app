@@ -9,23 +9,25 @@ const act=(name,fn)=>{ACT[name]=fn},ACT={};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&ACT[b.dataset.a])ACT[b.dataset.a](b.dataset.v,b)});
 
 /* ================= adhkar: one at a time, five complete the day ================= */
-let AK={i:null,all:false};
-const said=m=>(todayLog().adh[m[0]]||0)>=adhNeed(m);
-function dhRow(a){const L=todayLog(),n=L.adh[a[0]]||0,on=DH&&DH.id===a[0];
-  return '<div class="item dh"><div class="g"><div class="dhikr" lang="ar" dir="rtl">'+a[1]+'</div><div class="row"><button class="btn ghost sm" data-a="'+(on?'dhStop':'dhL')+'" data-v="'+a[0]+'">'+(on?t('أوقف','Stop'):t('استمع','Listen'))+'</button><button class="btn sm rb-said" data-a="adh" data-v="'+a[0]+'">✓ '+t('قلتها','I said it')+' <bdi dir="ltr">'+num(Math.min(n,a[2]))+'/'+num(a[2])+'</bdi></button></div></div></div>'}
-function adhCard(){const list=adhSync(),n=Math.min(ADN,adhCount()),done=n>=ADN;
-  let i=DH?list.findIndex(m=>m[0]===DH.id):-1;if(i<0)i=AK.i!=null?AK.i:list.findIndex(m=>!said(m));if(i<0||i>=list.length)i=0;
-  const dots='<div class="rb-five" role="img" aria-label="'+num(n)+'/'+num(ADN)+'">'+[0,1,2,3,4].map(k=>'<i class="'+(k<n?'on':'')+'">'+(k<n?rIcon(thKey(),k):num(k+1))+'</i>').join('')+'</div>';
-  const g=jState(),left=[g.w?'':t('الحفظ','memorizing'),g.h?'':t('الحديث','the hadith')].filter(Boolean);
-  const end=done?'<div class="rb-done"><b>'+t('اكتمل ذكرك اليومي','Your daily dhikr is complete')+'</b><span>'+(unlocked()?t('الألعاب مفتوحة الآن.','The games are open now.'):todayLog().lk===2?t('الألعاب مغلقة من الوالدين اليوم.','Your parents locked the games today.'):t('بقي لفتح الألعاب: ','Left to open the games: ')+left.join(t(' و',' and ')))+'</span>'+(unlocked()?'<button class="btn" data-a="go" data-v="games">'+t('هيا نلعب','Let us play')+'</button>':'')+'</div>':'';
-  return '<div class="card" id="rbAdh"><div class="row"><h2 style="flex:1">'+(isEve()?t('أذكار المساء','Evening adhkar'):t('أذكار الصباح','Morning adhkar'))+'</h2><span class="pill '+(done?'ok':'go')+'">'+num(n)+'/'+num(ADN)+'</span></div>'+dots+end+
-   (done&&!AK.all?'':AK.all?'<div class="list">'+list.map(dhRow).join('')+'</div><h3>'+t('التسبيح','Tasbeeh')+'</h3><div class="list">'+ADH.map(dhRow).join('')+'</div>':
-    '<div class="rb-one">'+dhRow(list[i])+'<div class="row rb-nav"><button class="btn ghost sm" data-a="rbAk" data-v="'+((i+list.length-1)%list.length)+'">'+t('السابق','Previous')+'</button><span class="mute">'+num(i+1)+t(' من ',' of ')+num(list.length)+'</span><button class="btn ghost sm" data-a="rbAk" data-v="'+((i+1)%list.length)+'">'+t('التالي','Next')+'</button></div></div>')+
-   '<button class="btn ghost sm" data-a="rbAll">'+(AK.all?t('اعرض ذكرا واحدا','Show one at a time'):t('كل الأذكار والتسبيح','All adhkar and tasbeeh'))+'</button></div>'}
-act('rbAk',v=>{dhStop();AK.i=+v;render()});
-act('rbAll',()=>{dhStop();AK.all=!AK.all;render()});
-let was5=null;
-act('adh',v=>{const m=MORN.concat(ADH).find(x=>x[0]===v);if(!m)return;if(said(m)){dhStop();AK.i=null;if(!AK.all)render()}sfx('ok')});
+let AK={k:null,more:false};
+const said=m=>(todayLog().adh[m[0]]||0)>=adhNeed(m),every=()=>adhSync().concat(ADH),brief=x=>x.replace(/<br>.*/s,'').replace(/<[^>]+>/g,'');
+const nowAk=()=>{const l=every();return l.find(m=>m[0]===(DH&&DH.id))||l.find(m=>m[0]===AK.k)||adhSync().find(m=>!said(m))||null};
+/* five beads that turn into the child's own prizes */
+const five4=n=>'<div class="five4" role="img" aria-label="'+num(n)+'/'+num(ADN)+'">'+[0,1,2,3,4].map(k=>'<i class="'+(k<n?'on':k===n?'now':'')+'">'+(k<n?rIcon(thKey(),k):'')+'</i>').join('')+'</div>';
+function adhCard(){const m=nowAk(),n=Math.min(ADN,adhCount()),end=!AK.k&&(!m||n>=ADN&&!AK.more),eve=isEve();
+  const wrap=x=>scene4('scene4 dhikr4'+(end?' end4':''),eve?'sc-mosque':'br-street',eve?t('أذكار المساء','Evening adhkar'):t('أذكار الصباح','Morning adhkar'),'data-a="leave"','rbAll',five4(n)+x);
+  if(end){const g=jState(),open=unlocked(),go=!g.w?['data-a="go" data-v="surahs"','rt-mem',t('أحفظ القرآن','Memorize')]:!g.h?['data-a="sub" data-v="naw"','ui-scroll',t('أسمع الحديث','Hear the hadith')]:open?['data-a="go" data-v="games"','ty-box',t('هيا نلعب','Let us play')]:['data-a="go" data-v="home"','ui-check',t('الرئيسية','Home')];
+    return wrap('<div class="won4">'+art4('tch-cheer')+'<b>'+t('أحسنت'+nm()+'! اكتملت أذكارك','Well done'+nm()+'! Your adhkar are complete')+'</b>'+(todayLog().lk===2?'<small>'+t('الألعاب مغلقة من الوالدين اليوم.','Your parents locked the games today.')+'</small>':'')+'</div>'+
+      (m?'<button class="soft4" data-a="rbMore">'+t('أكمل بقية الأذكار','Say the rest')+'</button>':'')+gold4(...go))}
+  const k=todayLog().adh[m[0]]||0,on=DH&&DH.id===m[0],hear=!!AF[m[0]],len=m[1].replace(/<[^>]+>/g,'').length;
+  return wrap('<div class="verse4"><div class="ink4"><div class="dhikr '+(len<45?'xl':len<130?'lg':'')+'" lang="ar" dir="rtl">'+m[1]+'</div></div></div>'+
+    '<button class="sara4'+(hear&&!on&&!k?' call4':'')+'" '+(hear?'data-a="'+(on?'dhStop':'dhL')+'" data-v="'+m[0]+'"':'disabled')+'>'+art4(on?'tch-listen':'tch-point')+(hear?'<b>'+art4(on?'ui-pause':'ui-headphones')+(on?t('توقف','Stop'):t('استمع','Listen'))+'</b>':'<b>'+t('سبح معي','Say it with me')+'</b>')+'</button>'+
+    '<button class="sunBtn" data-a="adh" data-v="'+m[0]+'">'+art4('ui-check')+'<span>'+t('قلتها','I said it')+(m[2]>7?'<small dir="ltr">'+num(Math.min(k,m[2]))+' / '+num(m[2])+'</small>':m[2]>1?'<span class="beads4">'+[...Array(m[2])].map((_,i)=>'<i class="'+(i<k?'lit':'')+'"></i>').join('')+'</span>':'')+'</span></button>')}
+act('rbAk',v=>{closeModal();dhStop();AK.k=v;render()});
+act('rbMore',()=>{AK.more=true;AK.k=null;render()});
+act('rbAll',()=>{const cur=nowAk();sheet4([['apGo','','rt-pray','بعد الصلاة','After the prayer'],['frGo','','pr-1','سنن الجمعة','Friday sunnahs']],
+  [[isEve()?t('أذكار المساء','Evening adhkar'):t('أذكار الصباح','Morning adhkar'),adhSync()],[t('التسبيح','Tasbeeh'),ADH]].map(g=>'<h3>'+g[0]+'</h3><div class="pick4">'+g[1].map(m=>'<button data-a="rbAk" data-v="'+m[0]+'"'+(cur&&cur[0]===m[0]?' aria-current="true"':'')+'><span lang="ar" dir="rtl">'+brief(m[1])+'</span>'+(said(m)?art4('ui-check'):m[2]>1?'<small>×'+num(m[2])+'</small>':'')+'</button>').join('')+'</div>').join('')+'<p class="mute">'+t('القارئ: مشاري العفاسي','Reciter: Mishary Alafasy')+'</p>')});
+act('adh',v=>{const m=every().find(x=>x[0]===v);if(!m)return;const full=(todayLog().adh[v]||0)>=m[2];sfx('ok');if(said(m)&&(full||m[2]<=7)){dhStop();AK.k=null;if(adhCount()>=ADN&&ADH.includes(m))AK.more=false;render()}});
 
 /* ================= weekly habits table ================= */
 const HB=[['bed','am','أرتب سريري','Make my bed','🛏️'],['teeth','am','أنظف أسناني','Brush my teeth','🪥'],['breakfast','am','أتناول فطوري','Eat breakfast','🥣'],['clothes','am','ألبس وأرتب ملابسي','Dress and fold clothes','👕'],['bag','am','أجهز حقيبتي','Pack my bag','🎒'],
@@ -47,20 +49,17 @@ function rowsOf(){return {pr:PR.map((p,i)=>({k:'p|'+i,n:t(p[0],p[1]),ic:ico('pr-
 const goalN=()=>S.wg||40,rewT=()=>S.wr&&S.rewards.includes(S.wr)?S.wr:S.rewards[0]||'';
 function total(ds){const r=rowsOf(),all=r.pr.concat(r.h('am'),r.h('pm'),r.h('nt'));let n=0;ds.forEach(d=>{const l=S.log[day(d)];if(l)all.forEach(x=>{if(x.f(l))n++})});return n}
 const CHK='<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7"/></svg>';
-function weekCard(){const ds=week(WK),now=day(),r=rowsOf();
-  const line=x=>{let c=0;const cs=ds.map((d,i)=>{const k=day(d),l=S.log[k],on=!!(l&&x.f(l)),fu=k>now;if(on)c++;return '<button class="wc c'+i+(on?' on':'')+(k===now?' td':'')+(fu?' fu':'')+'" '+(fu?'disabled':'data-a="wk" data-v="'+esc(x.k)+'|'+k+'"')+' aria-label="'+esc(x.n)+' '+t(DN[i][0],DN[i][1])+'" aria-pressed="'+on+'">'+(on?rIcon(thKey(),i%4):k===now?CHK:'')+'</button>'}).join('');
-    return '<div class="wr"><span class="wn">'+x.ic+'<b>'+esc(x.n)+'</b></span>'+cs+'<span class="wp">'+num(c)+'/'+num(7)+'</span></div>'};
-  const head=(cls,ic,n)=>'<div class="wg '+cls+'">'+ic+'<b>'+n+'</b></div>';
-  const tot=total(ds),go=goalN(),rng=num(ds[0].getDate())+'/'+num(ds[0].getMonth()+1)+' – '+num(ds[6].getDate())+'/'+num(ds[6].getMonth()+1);
-  return '<div class="card" id="rbWeek"><h2 class="wt">'+t('جدولي الأسبوعي','My weekly chart')+'</h2><div class="row wk-nav"><button class="btn ghost sm" data-a="wkGo" data-v="-1" aria-label="'+t('الأسبوع السابق','Previous week')+'">'+t('السابق','Previous')+'</button><b dir="rtl">'+(WK===0?t('هذا الأسبوع','This week'):rng)+'</b><button class="btn ghost sm" data-a="wkGo" data-v="1" '+(WK>=0?'disabled':'')+' aria-label="'+t('الأسبوع التالي','Next week')+'">'+t('التالي','Next')+'</button></div>'+
-   '<p class="wk-how"><i class="on">'+rIcon(thKey(),0)+'</i><span>'+t('اضغط الدائرة عندما تنجز','Tap the circle when you have done it')+'</span></p>'+
-   '<div class="wtb"><div class="wr wh"><span class="wn"><b>'+esc(S.child.name||t('عاداتي','My habits'))+'</b></span>'+ds.map((d,i)=>'<span class="wd c'+i+(day(d)===now?' td':'')+'">'+(day(d)===now?'<em>'+t('اليوم','Today')+'</em>':'')+t(DN[i][0],DN[i][1])+'<i>'+num(d.getDate())+'</i></span>').join('')+'<span class="wp">'+t('المجموع','Total')+'</span></div>'+
-   head('pr',ico('pr-1','🕌'),t('صلواتي وصيامي','Prayers and fasting'))+r.pr.map(line).join('')+
-   GR.map(g=>{const x=r.h(g[0]);return x.length?head(g[0],ico(g[3],g[4]),t(g[1],g[2]))+x.map(line).join(''):''}).join('')+'</div>'+
-   '<div class="wf"><div class="a"><span>'+t('المكافأة','Reward')+'</span><b>'+esc(rewT()||t('يختارها الوالدان','Parents choose'))+'</b></div><div class="b"><span>'+t('الهدف','Goal')+'</span><b>'+num(go)+'</b></div><div class="c"><span>'+t('المجموع','Total')+'</span><b>'+num(tot)+'</b></div></div>'+
-   '<div class="bar"><i style="width:'+Math.min(100,Math.round(tot/go*100))+'%"></i></div>'+(tot>=go?'<p class="rb-win">'+t('وصلت إلى هدف الأسبوع، اطلب مكافأتك','You reached the weekly goal, ask for your reward')+'</p>':'')+
-   '<button class="btn ghost sm" data-a="wkEdit">'+t('للوالدين: تعديل الجدول والمكافأة','Parents: edit the chart and reward')+'</button></div>'}
-act('wkGo',v=>{WK=Math.min(0,WK+ +v);render()});
+let WG='pr';
+const wkGroups=()=>{const r=rowsOf();return [['pr','pr-1','صلاتي','Prayers',r.pr]].concat(GR.map(g=>[g[0],g[3],g[1],g[2],r.h(g[0])])).filter(g=>g[4].length)};
+function weekCard(){const ds=week(WK),now=day(),gs=wkGroups(),g=gs.find(x=>x[0]===WG)||gs[0],tot=total(ds),go=goalN(),win=tot>=go;
+  const line=x=>'<div class="wr4"><span>'+x.ic+'<b>'+esc(x.n)+'</b></span>'+ds.map((d,i)=>{const k=day(d),l=S.log[k],on=!!(l&&x.f(l)),fu=k>now;return '<button class="'+(on?'on':'')+(k===now?' td':'')+'" '+(fu?'disabled':'data-a="wk" data-v="'+esc(x.k)+'|'+k+'"')+' aria-label="'+esc(x.n)+' '+t(DN[i][0],DN[i][1])+'" aria-pressed="'+on+'"><i>'+(on?rIcon(thKey(),i%4):'')+'</i></button>'}).join('')+'</div>';
+  return scene4('scene4 week4','br-street',WK===0?t('هذا الأسبوع','This week'):'<bdi dir="ltr">'+num(ds[0].getDate())+'/'+num(ds[0].getMonth()+1)+'</bdi>','data-a="leave"','wkMore',
+    '<nav class="picks4">'+gs.map(x=>'<button data-a="wkTab" data-v="'+x[0]+'"'+(x===g?' aria-current="true"':'')+'>'+art4(x[1])+t(x[2],x[3])+'</button>').join('')+'</nav>'+
+    '<div class="board4"><div class="wr4 wh4"><span></span>'+ds.map((d,i)=>'<b class="'+(day(d)===now?'td':'')+'">'+t(DN[i][0],DN[i][1])+'<small>'+num(d.getDate())+'</small></b>').join('')+'</div>'+g[4].map(line).join('')+'</div>'+
+    '<div class="prize4'+(win?' won':'')+'">'+art4('ui-gift')+'<span><b>'+(win?t('وصلت! اطلب مكافأتك','You did it! Ask for your reward'):esc(rewT()||t('يختارها الوالدان','Parents choose')))+'</b><i><em style="width:'+Math.min(100,Math.round(tot/go*100))+'%"></em></i></span><strong dir="ltr">'+num(tot)+' / '+num(go)+'</strong></div>'+dayDock4())}
+act('wkTab',v=>{WG=v;sfx('tap');render()});
+act('wkMore',()=>sheet4([['wkEdit','','ui-gift','للوالدين: الجدول والمكافأة','Parents: chart and reward'],WK<0&&['wkGo',-WK,'ui-repeat','هذا الأسبوع','This week'],['wkGo',-1,'tm-am','الأسبوع السابق','Previous week']]));
+act('wkGo',v=>{closeModal();WK=Math.min(0,WK+ +v);render()});
 act('wk',v=>{const p=v.split('|'),k=p[0],id=p[1],d=p[2];if(!/^\d{4}-\d\d-\d\d$/.test(d)||d>day())return;const l=lg(d);let on;
   if(k==='p'){l.p=l.p||[0,0,0,0,0];on=l.p[+id]=l.p[+id]?0:1}else if(k==='c'){l.c=l.c||{};on=l.c[id]=!l.c[id]}else on=l.fast=l.fast?0:1;
   save();render();if(!on){sfx('tap');return}sfx('ok');
@@ -87,7 +86,6 @@ act('wkG',v=>{S.wg=Math.max(5,Math.min(200,goalN()+ +v));save();wkModal()});
 act('wkR',v=>{S.wr=S.rewards[+v];save();wkModal()});
 act('wkEnd',()=>{closeModal();render()});
 
-vHabits=function(){adhSync();return back(t('أذكاري وعاداتي','My adhkar and habits'))+adhCard()+weekCard()};
 
 /* ================= choice of reciter ================= */
 function recBtn(){return '<button class="btn ghost sm rb-rec" data-a="recOpen">🎧 '+t('القارئ: ','Reciter: ')+esc(recName())+'</button>'}
@@ -137,7 +135,7 @@ function html(){const s=K.sObj(L.id),car=S.car||0;
   else b='<button class="lr-ear lr-q '+(L.ph==='ask'&&L.lit<0?'on':'')+'" data-a="lrAgain" aria-label="'+t('اسمع الآية مرة أخرى','Hear the ayah again')+'">👂<i></i><i></i><i></i></button><div class="lr-lamps n'+L.opt.length+'">'+L.opt.map((o,i)=>'<button class="lr-lamp '+(L.lit===i?'lit':'')+'" style="--k:'+LC[i][1]+'" data-a="lrPick" data-v="'+i+'" '+(L.ph==='pick'?'':'disabled')+' aria-label="'+t('الفانوس ','Lantern ')+num(i+1)+'"><img src="'+R+'lr-lamp-'+LC[i][0]+'.webp" alt="" onerror="this.outerHTML=\'<span class=lr-lf>🏮</span>\'"></button>').join('')+'</div><p class="mute">'+(L.ph==='pick'?t('أي فانوس قال الآية التي سمعتها؟','Which lantern said the ayah you heard?'):t('استمع إلى الفوانيس','Listen to the lanterns'))+'</p>';
   return hd+road+'<div class="card lr-card">'+b+'</div>'}
 const _vs=vSurahs;vSurahs=function(){return V.lr&&L?html():_vs()};
-const _goL=go;go=function(v,o){if(!(o&&o.lr))quiet();_goL(v,o);AK.i=null;if(v!=='habits')WK=0};
+const _goL=go;go=function(v,o){if(!(o&&o.lr))quiet();_goL(v,o);AK={k:null,more:false};if(v!=='habits')WK=0};
 act('lrMode',v=>{const id=V.lr&&L?L.id:(window.dwR()||{}).id;S.rmode=v;save();if(!id)return;quiet();if(v==='l')start(id);else{L=null;K.raceFull(id)}});
 act('lrGo',v=>start(+v));act('dwOut',()=>{quiet();L=null});
 act('lrAgain',()=>{if(L){quiet();step()}});

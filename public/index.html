@@ -20,7 +20,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}:focus-visible{outline:3px solid var(--light);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="noori.css?v=court1"><link rel="stylesheet" href="rabee.css?v=court1"><link rel="stylesheet" href="rabee-look.css?v=court1"><link rel="stylesheet" href="room3.css?v=court1"><link rel="stylesheet" href="rabee2.css?v=court1"><link rel="stylesheet" href="more.css?v=court1"><link rel="stylesheet" href="quran.css?v=court1"><link rel="stylesheet" href="stickers.css?v=court1"></head>
+<link rel="stylesheet" href="noori.css?v=court4"><link rel="stylesheet" href="rabee.css?v=court4"><link rel="stylesheet" href="rabee-look.css?v=court4"><link rel="stylesheet" href="room3.css?v=court4"><link rel="stylesheet" href="rabee2.css?v=court4"><link rel="stylesheet" href="more.css?v=court4"><link rel="stylesheet" href="quran.css?v=court4"><link rel="stylesheet" href="stickers.css?v=court4"></head>
 <body>
 
 <style>
@@ -183,6 +183,8 @@ function render(){
 
 /* ---------- home ---------- */
 function art4(k,cl=''){return '<img class="'+cl+'" src="img/'+(k.includes('/')?k:'r/'+k)+'.webp" alt="" draggable="false">'}
+/* a burst of stars under the finger: every gold button answers the child */
+document.addEventListener('click',e=>{const b=e.target.closest('.sunBtn');if(!b||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=b.getBoundingClientRect(),x=e.clientX||r.x+r.width/2,y=e.clientY||r.y+r.height/2,h=document.createElement('div');h.className='burst4';h.style.cssText='left:'+x+'px;top:'+y+'px';h.innerHTML=[0,1,2,3,4,5,6].map(i=>'<img src="img/r/ui-star.webp" alt="" style="--a:'+(i*51-90)+'deg;--d:'+(60+i%3*22)+'px">').join('');document.body.append(h);setTimeout(()=>h.remove(),700)},true);
 function choice4([a,v,p,ar,en,lk],attrs=''){
   return '<button data-a="'+a+'" data-v="'+v+'" '+attrs+'>'+(p?art4(p):'<span class="mo-tk" lang="ar" aria-hidden="true">الله</span>')+'<span>'+t(ar,en)+'</span>'+(lk?art4('ui-lock','latch4'):'')+'</button>'
 }
@@ -723,6 +725,8 @@ function pager4(a,i,end){
 function readTop4(title,prev,help){
   return '<header class="readTop4"><button '+prev+' aria-label="'+t('رجوع','Back')+'">'+art4('ui-back')+'</button><b>'+title+'</b><button data-a="'+help+'" aria-label="'+t('خيارات','Options')+'">'+art4('ui-bulb')+'</button></header>'
 }
+/* one painted scene per screen: top bar, content, one gold action */
+function scene4(cls,bg,title,prev,help,body){return '<section class="lesson4 '+cls+'" style="--sc:url(img/r/'+bg+'.webp)">'+readTop4(title,prev,help)+body+'</section>'}
 function gold4(action,img,label){
   return '<button class="sunBtn'+(action.includes('habits')?' daily4':'')+'" '+action+'>'+art4(img)+'<span>'+label+'</span></button>'
 }
@@ -908,7 +912,7 @@ const _dh9=dhPlay;dhPlay=function(id){if(inClaude||!AF[id])return _dh9(id);dhSto
   a.onended=()=>{if(my!==dhTok)return;k++;const L=todayLog();L.adh[id]=Math.min(m[2],(L.adh[id]||0)+1);save();step()};
   a.onerror=()=>{if(my!==dhTok)return;DH=null;if(V.v==='habits')render()};step()};
 const _r7=render;render=function(){_r7();if(V.v!=='habits'||inClaude)return;
-  document.querySelectorAll('#app [data-a="dhL"]').forEach(b=>{if(!AF[b.dataset.v])b.remove();else b.textContent=t('استمع بصوت مشاري العفاسي','Listen: Mishary Alafasy')})};
+  document.querySelectorAll('#app [data-a="dhL"]').forEach(b=>{if(!AF[b.dataset.v])b.remove();else if(!b.matches('.sara4'))b.textContent=t('استمع بصوت مشاري العفاسي','Listen: Mishary Alafasy')})};
 /* ---------- v10: forty hadiths read by a recorded human reader, meaning by the recorded teacher ---------- */
 HN[7][2]=HN[7][2].replace(' نقرأ هذا الحديث كاملا مع الوالدين.','');HN[13][2]=HN[13][2].replace(' نقرأ هذا الحديث كاملا مع الوالدين.','');
 let NWA=null;const NMN=28,_nwr=nwRead,_nws=nwStop;
@@ -1591,6 +1595,6 @@ if($('splash')&&$('splash').hidden)render();
 window.addEventListener('pagehide',save);
 render();
 </script>
-<script src="additions.js?v=court1"></script><script src="draw.js?v=court1"></script><script src="noori.js?v=court1"></script><script src="games2.js?v=court1"></script><script src="joy.js?v=3"></script><script src="rabee.js?v=court1"></script><script src="have.js?v=court1"></script><script src="rabee2.js?v=court1"></script><script src="ramadan.js?v=court1"></script><script src="room.js?v=court1"></script><script src="day.js?v=court1"></script><script src="play.js?v=court1"></script><script src="boy.js?v=court1"></script><script src="sheets.js?v=court1"></script><script src="en.js?v=court1"></script><script src="voice.js?v=court1"></script><script src="tafsir.js?v=court1"></script><script src="prayer.js?v=court1"></script><script src="companions.js?v=court1"></script>
-<script src="uipics.js?v=court1"></script><script src="sara.js?v=court1"></script><script src="more.js?v=court1"></script><script src="quran.js?v=court1"></script><script src="stickers.js?v=court1"></script></body>
+<script src="additions.js?v=court4"></script><script src="draw.js?v=court4"></script><script src="noori.js?v=court4"></script><script src="games2.js?v=court4"></script><script src="joy.js?v=3"></script><script src="rabee.js?v=court4"></script><script src="have.js?v=court4"></script><script src="rabee2.js?v=court4"></script><script src="ramadan.js?v=court4"></script><script src="room.js?v=court4"></script><script src="day.js?v=court4"></script><script src="play.js?v=court4"></script><script src="boy.js?v=court4"></script><script src="sheets.js?v=court4"></script><script src="en.js?v=court4"></script><script src="voice.js?v=court4"></script><script src="tafsir.js?v=court4"></script><script src="prayer.js?v=court4"></script><script src="companions.js?v=court4"></script>
+<script src="uipics.js?v=court4"></script><script src="sara.js?v=court4"></script><script src="more.js?v=court4"></script><script src="quran.js?v=court4"></script><script src="stickers.js?v=court4"></script></body>
 </html>

@@ -40,7 +40,6 @@ act('apAg',()=>{ap(true).n={};save();AI=0;render();top()});
 act('apTap',()=>{const i=cur(),x=AP[i],l=ap(true);if(ATM&&got(x)>=x.n)return;l.n[x.k]=Math.min(x.n,(l.n[x.k]||0)+1);save();const end=got(x)>=x.n;sfx(end?'ok':'tap');AI=i;if(!end){render();return}
   render();ATM=setTimeout(()=>{ATM=0;if(!at('aft'))return;apStop();const j=AP.findIndex(y=>got(y)<y.n);if(j<0){l.d=Math.min(5,(l.d||0)+1);l.n={};save();AI=-1;sfx('win');try{boom()}catch(e){}}else AI=j;render();top()},650)});
 act('apAu',()=>{if(APL){apStop();render();return}hush();const x=AP[cur()],a=APL=new Audio('af_'+x.k+'.mp3');a.onended=a.onerror=()=>{if(APL===a){APL=null;if(at('aft'))keep()}};const p=a.play();p&&p.catch(()=>{});keep()});
-const apCard=()=>'<button class="card rm-g" id="apCard" data-a="apGo">'+pic('rt-pray','🕌','rm-i')+'<span><b>'+t('أذكار بعد الصلاة','Adhkar after the prayer')+'</b><small>'+t('قلتها اليوم بعد ','Said today after ')+num(apDone())+t(' من 5 صلوات',' of 5 prayers')+'</small></span></button>';
 /* offered when a prayer of today is ticked; when several are ticked one after the other, once */
 const sumP=()=>{const l=S.log[day()];return l&&l.p?l.p.filter(Boolean).length:0};let PS=null,PT=0;
 const offer=()=>{if(Date.now()-PT<12e5||$('modal').innerHTML||!$('splash').hidden||!(V.v==='habits'||V.v==='home'&&!V.sub))return;PT=Date.now();modal('<div class="mo-day mo-of"><div class="rb-big">'+pic('rt-adhkar','📿')+'</div><h2>'+t('تقبل الله صلاتك'+nm(),'May Allah accept your prayer'+nm())+'</h2><p>'+t('هيا نقول أذكار بعد الصلاة.','Let us say the adhkar after the prayer.')+'</p><button class="btn" data-a="apGo">'+t('هيا','Let us go')+'</button><button class="btn ghost" data-a="close">'+t('لاحقا','Later')+'</button></div>')};
@@ -55,7 +54,6 @@ function friPage(){const on=isFri(),q=frL(),n=frN();return bar('يوم الجم�
   (on&&n===FR.length?'<p class="rb-win">'+t('أتممت سنن الجمعة. بارك الله فيك.','You did all the Friday sunnahs. May Allah bless you.')+'</p>':'')}
 act('frGo',()=>open('fri'));
 act('frT',v=>{const l=lg(day());l.fr=l.fr||{};if(l.fr[v])delete l.fr[v];else l.fr[v]=1;save();sfx(l.fr[v]?'ok':'tap');if(frN()===FR.length&&l.fr[v]){sfx('win');try{boom()}catch(e){}}keep()});
-const frCard=()=>'<button class="card rm-g" id="frCard" data-a="frGo">'+pic('pr-1','🕌','rm-i')+'<span><b>'+(isFri()?t('اليوم الجمعة','Today is Friday'):t('سنن الجمعة','Friday sunnahs'))+'</b><small>'+inFri()+'</small></span></button>';
 
 /* ================= names of Allah ================= */
 const PG=12,nmDay=()=>Math.floor(UT(day())/D1)%NM.length,seen=i=>!!(S.nms&&S.nms[i]),nmN=()=>Object.keys(S.nms||{}).length;let NP=0,NI=null;
@@ -89,7 +87,6 @@ const _r=render;render=function(){if(!at('aft')){apStop();clearTimeout(ATM);ATM=
   const s=sumP();if(PS&&PS[0]===day()&&PS[2]===PM.cur&&s>PS[1])setTimeout(offer,500);PS=[day(),s,PM.cur];
   if(V.v==='home'&&MY.includes(V.sub)){$('nav').hidden=true;a.innerHTML=V.sub==='aft'?aftPage():V.sub==='fri'?friPage():nmPage();return}
 
-  if(V.v==='habits'){const c=$('rbAdh');if(c&&!$('apCard'))c.insertAdjacentHTML('afterend',apCard()+(isFri()?frCard():''))}
   if(V.v!=='parent')PE=false;else if(ptab==='set'&&!$('parCard')){const c=$('rbLock')||a.querySelector('.card');if(c)c.insertAdjacentHTML('beforebegin',parCard())}
   if(V.v==='games'&&V.sub==='salah'){const b=[...a.children].find(x=>x.dataset.a==='slGo');if(b&&!a.querySelector('[data-a=apGo]')&&a.querySelector('.sl-c.sh'))b.insertAdjacentHTML('beforebegin','<button class="btn" data-a="apGo">'+t('أذكار بعد الصلاة','Adhkar after the prayer')+'</button>')}};
 if($('splash').hidden)render();

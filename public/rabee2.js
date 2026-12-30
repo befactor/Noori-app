@@ -48,33 +48,40 @@ const cnt=d=>{const p=plan(d)||[];let a=0,b=0;p.forEach((s,i)=>s.forEach(k=>{a++
 window.dayTile=()=>{const c=cnt(day());return c[1]?num(c[0])+'/'+num(c[1])+' '+t('اليوم','today'):t('ابن يومك بالصور','Build your day')};
 // These are display periods only. Prayer times and logs are independent.
 function dayPart4(){const h=new Date().getHours();return h<5?0:h<12?1:h<15?2:h<18?3:h<20?4:5}
-function dayCard(){const d=cur(),p=plan(d),c=cnt(d),tab=(o,x)=>'<button class="chip '+(DY===o?'on':'')+'" data-a="rtD" data-v="'+o+'">'+x+'</button>';
-  let b='';
-  if(!has(p)&&!ED){const l=last();b='<div class="rt-new">'+(HAVE.has('tf-day')?'<img class="cd-im" src="'+R+'tf-day.webp" alt="">':'')+'<p>'+t(DY?'ماذا ستفعل غدا؟ اختر الصور وضعها في مكانها.':'كيف تحب أن يكون يومك؟ اختر الصور وضعها في مكانها.',DY?'What will you do tomorrow? Pick pictures and put them in place.':'How do you want your day to be? Pick pictures and put them in place.')+'</p><button class="soft4" data-a="rtNew">'+t('أبني يومي بنفسي','Build it myself')+'</button>'+(l?'<button class="btn ghost" data-a="rtLast">'+t('مثل آخر يوم بنيته','Like the last day I built')+'</button>':'')+'<button class="sunBtn" data-a="rtReady">'+t('يوم جاهز','Use a ready day')+'</button></div>'}
-  else b='<div class="rt-l">'+SL.map((s,i)=>({s,i})).sort((a,b)=>ED||DY?0:Number(b.i===dayPart4())-Number(a.i===dayPart4())).map(({s,i})=>{const xs=(p||[])[i]||[];if(!ED&&!xs.length)return '';
-     return '<section class="rt-s s'+i+(MV?' mv':'')+'"><h3>'+pic(s[2],s[3],'rt-h')+(i?t('وقت ','')+t(s[0],s[1]):t(s[0],s[1]))+'</h3><div class="rt-g">'+xs.map((k,j)=>{const o=item(k),on=!ED&&isOn(d,i,k),sel=MV&&MV[0]===i&&MV[1]===j;
-       return '<div class="rt-c'+(on?' on':'')+(sel?' sel':'')+'"><button class="rt-b" data-a="'+(ED?'rtSel':'rtT')+'" data-v="'+i+'|'+j+'" aria-pressed="'+on+'">'+o.html+'<b>'+esc(nmS(k,i))+'</b>'+(on?'<i class="rt-k">✓</i>':'')+'</button>'+(ED?'<button class="rt-x" data-a="rtX" data-v="'+i+'|'+j+'" aria-label="'+t('أزل ','Remove ')+esc(o.n)+'">×</button>':'')+'</div>'}).join('')+
-       (ED?(MV?'<button class="rt-add here" data-a="rtHere" data-v="'+i+'"><span>⬇</span><b>'+t('ضعها هنا','Put it here')+'</b></button>':'<button class="rt-add" data-a="rtAdd" data-v="'+i+'"><span>+</span><b>'+t('أضف','Add')+'</b></button>'):'')+'</div></section>'}).join('')+'</div>';
-  return '<div class="card planner4" id="rtCard"><div class="row"><h2 style="flex:1">'+t('أبني يومي','My day')+'</h2>'+(c[1]&&!ED?'<span class="pill '+(c[0]===c[1]?'ok':'go')+'">'+num(c[0])+'/'+num(c[1])+'</span>':'')+'</div><div class="chips rt-d">'+tab(0,t('اليوم','Today'))+tab(1,t('غدا','Tomorrow'))+'</div>'+
-   (c[1]&&!ED&&!DY?'<div class="bar"><i style="width:'+Math.round(c[0]/c[1]*100)+'%"></i></div>':'')+(ED?'<p class="mute rt-m">'+t('اضغط + لتضيف صورة. اضغط على صورة لتنقلها إلى وقت آخر.','Press + to add a picture. Press a picture to move it.')+'</p>':'')+b+
-   (ED?'<button class="btn" data-a="rtEnd">'+t('يومي جاهز','My day is ready')+'</button>':has(p)?'<button class="btn ghost sm" data-a="rtNew">'+t('غير يومي','Change my day')+'</button>':'')+'</div>'}
+let SI=null;/* the time of day on the screen */
+const SBG=()=>{const r=(avOf(S).g==='girl'?'gr':'br')+'-room-';return [r+'am','sc-sky','br-street','sc-farm','sc-mosque',r+'nt']};
+const slotName=i=>t(SL[i][0],SL[i][1]);
+const undone=(d,p,i)=>(p[i]||[]).findIndex(k=>!isOn(d,i,k));
+function dayCard(){const d=cur(),p=plan(d),c=cnt(d),nm0=DY?t('غدا','Tomorrow'):t('يومي','My day'),top=(bg,x,cls)=>scene4('scene4 day4 '+(cls||''),bg,nm0+(c[1]&&!ED?' · <bdi dir="ltr">'+num(c[0])+'/'+num(c[1])+'</bdi>':''),'data-a="leave"','rtMore',x+dayDock4());
+  if(!has(p)&&!ED){const l=last();return top('sc-sky','<div class="won4">'+art4('tf-day','board')+'<b>'+(DY?t('ماذا ستفعل غدا؟','What will you do tomorrow?'):t('كيف تحب أن يكون يومك؟','How do you want your day to be?'))+'</b></div><div class="two4"><button class="soft4" data-a="rtNew">'+art4('ui-hand')+t('أبني يومي بنفسي','Build it myself')+'</button>'+(l?'<button class="soft4" data-a="rtLast">'+art4('ui-repeat')+t('مثل آخر يوم بنيته','Like my last day')+'</button>':'')+'</div>'+gold4('data-a="rtReady"','rt-wake',t('يوم جاهز','A ready day')),'new4')}
+  const q=p||[[],[],[],[],[],[]],full=i=>q[i].length&&undone(d,q,i)<0;
+  if(SI==null||!ED&&!q[SI].length){const h=dayPart4(),ord=[h,h+1,h+2,h+3,h+4,h+5].map(x=>x%6).filter(i=>q[i].length);SI=ord.find(i=>!full(i));if(SI==null)SI=ord[0]??0}
+  const i=SI,xs=q[i],trail='<nav class="slots4">'+SL.map((s,k)=>ED||q[k].length?'<button data-a="'+(MV?'rtHere':'rtSl')+'" data-v="'+k+'" aria-label="'+slotName(k)+'"'+(k===i?' aria-current="true"':'')+'>'+art4(s[2])+(!ED&&full(k)?'<em>✓</em>':'')+'</button>':'').join('')+'</nav><h2 class="slot4">'+(i?t('وقت ',''):'')+slotName(i)+'</h2>';
+  const mini=(k,j)=>{const o=item(k),on=!ED&&isOn(d,i,k),sel=MV&&MV[0]===i&&MV[1]===j;return '<div class="do4'+(on?' on':'')+(sel?' sel':'')+'"><button data-a="'+(ED?'rtSel':'rtT')+'" data-v="'+i+'|'+j+'" aria-pressed="'+on+'">'+o.html+'<b>'+esc(nmS(k,i))+'</b></button>'+(ED?'<button class="x4" data-a="rtX" data-v="'+i+'|'+j+'" aria-label="'+t('أزل ','Remove ')+esc(o.n)+'">×</button>':'')+'</div>'};
+  if(ED)return top(SBG()[i],trail+'<div class="tray4">'+xs.map(mini).join('')+'<div class="do4 add"><button data-a="rtAdd" data-v="'+i+'">'+art4('ui-plus')+'<b>'+t('أضف','Add')+'</b></button></div></div>'+(MV?'<p class="tip4">'+t('اضغط الوقت الجديد في الأعلى','Press the new time above')+'</p>':'')+gold4('data-a="rtEnd"','ui-check',t('يومي جاهز','My day is ready')),'edit4');
+  const j=undone(d,q,i),nx=[1,2,3,4,5].map(x=>(i+x)%6).find(k=>q[k].length&&!full(k)),k=xs[j];
+  const big=j<0?'<div class="now4 done">'+art4('ui-medal')+'<b>'+t('أحسنت','Well done')+'</b></div>':'<div class="now4">'+item(k).html+'<b>'+esc(nmS(k,i))+'</b></div>';
+  const act4=DY?gold4('data-a="rtNew"','ui-hand',t('أغير يوم الغد','Change tomorrow')):j<0?(nx!=null?gold4('data-a="rtSl" data-v="'+nx+'"',SL[nx][2],t('التالي: ','Next: ')+slotName(nx)):gold4('data-a="go" data-v="home"','ui-check',t('الحمد لله','Alhamdulillah'))):gold4('data-a="rtT" data-v="'+i+'|'+j+'"',k==='adh'?'rt-adhkar':'ui-check',k==='adh'?t('أقولها الآن','Say them now'):t('فعلتها','I did it'));
+  return top(SBG()[i],trail+big+'<div class="tray4">'+xs.map(mini).join('')+'</div>'+act4)}
+act('rtSl',v=>{SI=+v;sfx('tap');render()});
+act('rtMore',()=>sheet4([['rtD',DY?0:1,DY?'rt-wake':'tm-night',DY?'يومي':'غدا',DY?'Today':'Tomorrow'],['rtNew','','ui-hand','أغير يومي','Change my day'],['apGo','','rt-pray','أذكار بعد الصلاة','After the prayer'],['frGo','','pr-1','سنن الجمعة','Friday sunnahs']]));
 let PS=0;
 function palette(){const p=plan(cur())||[[],[],[],[],[],[]],inS=p[PS]||[],y=(document.querySelector('#modal .card')||{}).scrollTop||0,cell=(k)=>{const o=item(k);return '<button class="rt-p '+(inS.includes(k)?'on':'')+'" data-a="rtP" data-v="'+esc(k)+'" aria-pressed="'+inS.includes(k)+'">'+o.html+'<b>'+esc(nmS(k,PS))+'</b></button>'};
   modal('<h2>'+(PS?t('وقت ',''):'')+t(SL[PS][0],SL[PS][1])+'</h2><p class="mute">'+t('اضغط على ما ستفعله في هذا الوقت.','Tap what you will do at this time.')+'</p>'+GRP.map(g=>'<h3>'+t(g[1],g[2])+'</h3><div class="rt-pg">'+IT.filter(x=>x[5]===g[0]).filter(x=>!(PS===0&&x[0]==='pray')).map(x=>cell(x[0])).join('')+'</div>').join('')+
    '<h3>'+t('أشياء أضفتها أنا','Things I added')+'</h3><div class="rt-pg">'+own().map(h=>cell('@'+h.id)).join('')+'<button class="rt-p new" data-a="rtOwn"><span class="pc-e">➕</span><b>'+t('شيء جديد','Something new')+'</b></button></div><button class="btn rt-ok" data-a="rtPd">'+t('تم','Done')+'</button>');
   const c=document.querySelector('#modal .card');if(c)c.scrollTop=y}
 const edit=f=>{const p=plan(cur())||[[],[],[],[],[],[]];f(p);put(cur(),p)};
-act('rtD',v=>{DY=+v;ED=false;MV=null;render()});
-act('rtNew',()=>{ED=true;MV=null;render();const c=$('rtCard');if(c)c.scrollIntoView({block:'start'})});
+act('rtD',v=>{closeModal();SI=null;DY=+v;ED=false;MV=null;render()});
+act('rtNew',()=>{closeModal();ED=true;MV=null;if(SI==null)SI=0;render()});
 act('rtLast',()=>{put(cur(),plan(last()).map(s=>s.slice()));ED=false;render()});
-act('rtReady',()=>{put(cur(),READY.map(s=>s.slice()));ED=false;render()});
-act('rtEnd',()=>{ED=false;MV=null;sfx('ok');render()});
+act('rtReady',()=>{SI=null;put(cur(),READY.map(s=>s.slice()));ED=false;render()});
+act('rtEnd',()=>{ED=false;SI=null;MV=null;sfx('ok');render()});
 act('rtAdd',v=>{PS=+v;palette()});
 act('rtP',v=>{edit(p=>{const i=p[PS].indexOf(v);if(i<0)p[PS].push(v);else p[PS].splice(i,1)});sfx('tap');palette()});
 act('rtPd',()=>{closeModal();render()});
 act('rtX',v=>{const [i,j]=v.split('|').map(Number);edit(p=>p[i].splice(j,1));MV=null;render()});
 act('rtSel',v=>{const [i,j]=v.split('|').map(Number);MV=MV&&MV[0]===i&&MV[1]===j?null:[i,j];sfx('tap');render()});
-act('rtHere',v=>{if(!MV)return;const to=+v,[i,j]=MV;edit(p=>{const k=p[i].splice(j,1)[0];if(k&&!(to===0&&k==='pray')&&!p[to].includes(k))p[to].push(k);else if(k)p[i].splice(j,0,k)});MV=null;sfx('ok');render()});
+act('rtHere',v=>{if(!MV)return;const to=+v,[i,j]=MV;edit(p=>{const k=p[i].splice(j,1)[0];if(k&&!(to===0&&k==='pray')&&!p[to].includes(k))p[to].push(k);else if(k)p[i].splice(j,0,k)});SI=to;MV=null;sfx('ok');render()});
 act('rtT',(v,b)=>{const [i,j]=v.split('|').map(Number),d=cur();if(DY){ED=true;render();return}const k=plan(d)[i][j];
   if(k==='adh'&&adhCount()<ADN){V.section='adh';render();scrollTo(0,0);return}
   if(k==='adh'&&adhCount()>=ADN)return;const on=tick(d,i,k);render();if(!on){sfx('tap');return}sfx('ok');
@@ -94,11 +101,16 @@ let FN={n:'',e:'',d:14};
 const fgs=()=>S.fg||(S.fg=[]),live=g=>!g.x;
 /* the path counts the days that were done: a missed day leaves no mark. g.pr: the prize the parents wrote (wrapped until the end), g.po: the day it was opened */
 const giftImg=()=>'<img src="'+R+'ui-gift.webp" alt="" draggable="false">';
-function fgCard(){const xs=fgs().filter(live);
-  return '<div class="card" id="fgCard"><div class="row">'+(HAVE.has('tf-goal')?'<img class="cd-sq" src="'+R+'tf-goal.webp" alt="">':'')+'<h2 style="flex:1">'+t('أركز على','I focus on')+'</h2></div>'+(xs.length?xs.map(g=>{const td=day(),ks=Object.keys(g.k).sort(),n=ks.length,done=!!g.k[td],end=n>=g.d,left=g.d-n;
-    return '<div class="fg"><div class="fg-h">'+emo(g.e)+'<span class="g"><b>'+esc(g.n)+'</b><small>'+(end?t('اكتملت المدة: ','Completed: ')+dy(g.d):t('أنجزت ','Done: ')+num(n)+t(' من ',' of ')+num(g.d))+'</small></span><button class="rt-x" data-a="fgX" data-v="'+g.id+'" aria-label="'+t('أنه الهدف','End the goal')+'">×</button></div><div class="fg-d">'+[...Array(g.d)].map((_,i)=>'<i class="'+(i<n?'on'+(ks[i]===td?' now':''):i===n&&!done?'td':'')+'">'+(i<n?rIcon(thKey(),i%4):num(i+1))+'</i>').join('')+
-     (g.pr?end?'<button class="fg-g '+(g.po?'op':'rdy')+'" data-a="fgO" data-v="'+g.id+'">'+giftImg()+'<b>'+(g.po?t('جائزتي: ','My prize: ')+esc(g.pr):t('افتح هديتك!','Open your gift!'))+'</b></button>':'<button class="fg-g" data-a="fgW" data-v="'+g.id+'">'+giftImg()+'<b>'+t('هدية في آخر الطريق','A gift at the end of the path')+'<small>'+t('بقي على فتحها: ','It opens after ')+dy(left)+'</small></b></button>':'')+'</div>'+
-     (end?'<button class="btn '+(g.pr&&!g.po?'ghost':'')+'" data-a="fgR" data-v="'+g.id+'">'+t('أعيد المدة من جديد','Start again')+'</button>':'<button class="btn '+(done?'ghost':'')+'" data-a="fgT" data-v="'+g.id+'">'+(done?'✓ '+t('أنجزته اليوم','Done today'):t('أنجزته اليوم','I did it today'))+'</button><button class="fg-pz" data-a="fgP" data-v="'+g.id+'">'+(g.pr?t('للوالدين: تغيير الجائزة','Parents: change the prize'):t('للوالدين: أضف جائزة','Parents: add a prize'))+'</button>')+'</div>'}).join(''):'<p class="mute rt-m">'+t('اختر شيئا واحدا تثبت عليه أسبوعا أو أسبوعين أو أكثر.','Choose one thing to keep doing for a week, two weeks or more.')+'</p>')+(xs.length<3?'<button class="btn '+(xs.length?'ghost sm':'')+'" data-a="fgN">'+t('هدف جديد','New goal')+'</button>':'')+'</div>'}
+let FI=null;
+function fgCard(){const xs=fgs().filter(live),g=xs.find(x=>x.id===FI)||xs[0],page=(x,h)=>scene4('scene4 goal4 '+(g?'':'new4'),'sc-farm',t('هدفي','My goal'),'data-a="leave"',g?'fgMore':'fgN',x+dayDock4());
+  if(!g)return page('<div class="won4">'+art4('tf-goal','board')+'<b>'+t('اختر شيئا تثبت عليه كل يوم','Choose one thing to do every day')+'</b></div>'+gold4('data-a="fgN"','ui-plus',t('هدف جديد','New goal')));
+  const td=day(),ks=Object.keys(g.k).sort(),n=ks.length,done=!!g.k[td],end=n>=g.d;
+  return page((xs.length>1?'<nav class="slots4">'+xs.map(x=>'<button data-a="fgPick" data-v="'+x.id+'"'+(x===g?' aria-current="true"':'')+' aria-label="'+esc(x.n)+'">'+emo(x.e)+'</button>').join('')+'</nav>':'')+
+    '<div class="now4">'+emo(g.e)+'<b>'+esc(g.n)+'</b></div>'+
+    '<div class="path5 n'+(g.d>21?'l':g.d>10?'m':'s')+'">'+[...Array(g.d)].map((_,i)=>'<i class="'+(i<n?'on':i===n&&!done?'now':'')+'">'+(i<n?rIcon(thKey(),i%4):num(i+1))+'</i>').join('')+(g.pr?'<button class="'+(end?g.po?'op':'rdy':'')+'" data-a="'+(end?'fgO':'fgW')+'" data-v="'+g.id+'" aria-label="'+t('هديتي','My gift')+'">'+giftImg()+'</button>':'')+'</div>'+
+    (end?(g.pr&&!g.po?gold4('data-a="fgO" data-v="'+g.id+'"','ui-gift',t('افتح هديتك!','Open your gift!')):gold4('data-a="fgR" data-v="'+g.id+'"','ui-repeat',t('أعيد المدة من جديد','Start again'))):gold4('data-a="fgT" data-v="'+g.id+'"',done?'ui-star':'ui-check',done?t('أنجزته اليوم','Done today'):t('فعلته اليوم','I did it today'))))}
+act('fgPick',v=>{FI=v;sfx('tap');render()});
+act('fgMore',()=>{const xs=fgs().filter(live),g=xs.find(x=>x.id===FI)||xs[0];sheet4([xs.length<3&&['fgN','','ui-plus','هدف جديد','New goal'],['fgP',g.id,'ui-gift',g.pr?'للوالدين: تغيير الجائزة':'للوالدين: أضف جائزة',g.pr?'Parents: change the prize':'Parents: add a prize'],['fgX',g.id,'ui-flag','أنه هذا الهدف','End this goal']])});
 /* parents (PIN): choose or write the prize, for a new goal (id empty) or one that runs */
 let PZ='';
 function pzForm(id){PZ=id;const g=fgs().find(x=>x.id===id),v=(g?g.pr:FN.p)||'';modal('<div class="rb-big fg-big">'+giftImg()+'</div><h2>'+t('جائزة الهدف','The prize of the goal')+'</h2><p class="mute">'+t('تبقى مغلفة حتى يكمل طفلك أيامه، ثم تفتح باحتفال.','It stays wrapped until your child completes the days, then opens with a celebration.')+'</p><div class="chips">'+[...new Set(S.rewards||[])].map(r=>'<button class="chip '+(r===v?'on':'')+'" data-a="fgPc">'+esc(r)+'</button>').join('')+'</div><label class="field">'+t('أو اكتبوا الجائزة','Or write the prize')+'<input id="pzI" maxlength="60" value="'+esc(v)+'"></label><div class="row"><button class="btn" data-a="fgPs">'+t('احفظ','Save')+'</button>'+(v?'<button class="btn ghost" data-a="fgPn">'+t('دون جائزة','No prize')+'</button>':'<button class="btn ghost" data-a="fgPb">'+t('رجوع','Back')+'</button>')+'</div>')}
@@ -117,12 +129,10 @@ act('fgD',v=>{fgKeep();FN.d=+v;fgIn()});
 act('fgOk',()=>{fgKeep();const n=FN.n.trim();if(!n||!FN.e){$('ownW').textContent=!n?t('اختر هدفا أو اكتبه.','Choose a goal or write it.'):t('اختر صورة لهدفك.','Choose a picture for your goal.');return}fgs().push(Object.assign({id:'g'+Date.now(),n,e:FN.e,d:FN.d,s:day(),k:{}},FN.p?{pr:FN.p}:{}));save();closeModal();sfx('ok');render()});
 act('fgT',v=>{const g=fgs().find(x=>x.id===v),d=day();if(!g)return;if(g.k[d]){delete g.k[d];save();render();sfx('tap');return}g.k[d]=1;save();render();sfx('ok');if(Object.keys(g.k).length>=g.d){if(g.pr){sfx('win');modal(kept(g)+'<button class="fg-gb" data-a="fgO" data-v="'+g.id+'" aria-label="'+t('افتح هديتك!','Open your gift!')+'">'+giftImg()+'</button><p>'+esc(g.n)+'<br>'+dy(g.d)+'</p><button class="btn" data-a="fgO" data-v="'+g.id+'">'+t('افتح هديتك!','Open your gift!')+'</button>');return}try{boom()}catch(e){}sfx('win');modal('<h2>'+t('ثبت على هدفك','You kept your goal')+esc(nm())+'!</h2><div class="rb-big">'+emo(g.e)+'</div><p>'+esc(g.n)+'<br>'+dy(g.d)+'</p><p>'+t('أحب الأعمال إلى الله أدومها وإن قل.','The deeds Allah loves most are the lasting ones, even if small.')+'<small class="src">'+t('متفق عليه','Agreed upon')+'</small></p><button class="btn" data-a="close">'+t('الحمد لله','Alhamdulillah')+'</button>')}else say(t('بارك الله فيك'+nm(),'Well done'+nm()))});
 act('fgR',v=>{const g=fgs().find(x=>x.id===v);if(g){g.x=1;fgs().push({id:'g'+Date.now(),n:g.n,e:g.e,d:g.d,s:day(),k:{}});save();render()}});
-act('fgX',(v,b)=>{if(!b.dataset.sure){b.dataset.sure=1;b.classList.add('ask');b.textContent=t('إنهاء؟','End?');return}const g=fgs().find(x=>x.id===v);if(g)g.x=1;save();render()});
+act('fgX',(v,b)=>{if(!b.dataset.sure){b.dataset.sure=1;b.classList.add('ask');b.lastChild.textContent=t('إنهاء؟','End it?');return}const g=fgs().find(x=>x.id===v);if(g)g.x=1;FI=null;save();closeModal();render()});
 
-const dayTabs4=()=>'<nav class="dest4">'+[['plan','rt-wake','يومي','Day'],['week','rt-pray','أسبوعي','Week'],['focus','ui-flag','هدفي','Goal'],['adh','rt-adhkar','أذكاري','Adhkar']].map(([v,p,ar,en])=>choice4(['day4',v,p,ar,en],v===(V.section||'plan')?'aria-current="page"':'')).join('')+'</nav>';
-vHabits=function(){adhSync();const k=V.section;
-  return back(t('يومي','My day'))+dayTabs4()+(k==='adh'?adhCard():k==='focus'?fgCard():k==='week'?weekCard():dayCard())
-};
+window.dayDock4=()=>'<nav class="dock4 days4">'+[['plan','rt-wake','يومي','Day'],['week','rt-pray','أسبوعي','Week'],['focus','ui-flag','هدفي','Goal'],['adh','rt-adhkar','أذكاري','Adhkar']].map(([v,p,ar,en])=>choice4(['day4',v,p,ar,en],v===(V.section||'plan')?'aria-current="page"':'')).join('')+'</nav>';
+vHabits=function(){adhSync();const k=V.section;return k==='adh'?adhCard():k==='focus'?fgCard():k==='week'?weekCard():dayCard()};
 act('day4',v=>{dhStop();V.section=v;MV=null;ED=false;render();scrollTo(0,0)});
 act('wkO',()=>{V.section=V.section==='week'?'plan':'week';render()});
 const _go=go;go=function(v,o){DY=0;ED=false;MV=null;_go(v,o)};
