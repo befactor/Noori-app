@@ -68,9 +68,10 @@ class SalahScreen extends StatelessWidget {
                   ),
                 for (final (i, x) in rows.indexed)
                   Expanded(
+                    flex: i == 0 ? 6 : 5,
                     child: Center(
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxHeight: 128),
+                        constraints: BoxConstraints(maxHeight: i == 0 ? 152 : 128),
                         child: Padding(padding: const EdgeInsets.fromLTRB(14, 4, 14, 4), child: _row(app, short, i + 1, x)),
                       ),
                     ),
@@ -129,16 +130,17 @@ class SalahScreen extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       decoration: BoxDecoration(
-        color: n == 1 ? const Color(0xFFFFF1C9) : Colors.white,
+        color: n == 1 ? sun : paper,
+        border: Border.all(color: n == 1 ? const Color(0xfffff7bc) : goldLine, width: 2),
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [BoxShadow(color: ink.withValues(alpha: .10), blurRadius: 10, offset: const Offset(0, 4))],
+        boxShadow: const [BoxShadow(color: wood, offset: Offset(0, 3))],
       ),
       child: Row(
         children: [
           _number(app, n),
           const SizedBox(width: 10),
           SizedBox(
-            width: 84,
+            width: short ? 62 : 84,
             child: Image.asset(img(x.$1), fit: BoxFit.contain, height: double.infinity),
           ),
           const SizedBox(width: 10),
@@ -148,12 +150,12 @@ class SalahScreen extends StatelessWidget {
                 Expanded(flex: 3, child: FitText(x.$2, lines: 2, max: 23, min: 11, style: (z) => disp(z, h: 1.15))),
                 Expanded(
                   flex: 2,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      x.$3,
-                      style: disp(17, w: FontWeight.w600, color: const Color(0xFF40606B), h: 1.15),
-                    ),
+                  child: FitText(
+                    x.$3,
+                    lines: 2,
+                    min: 9,
+                    max: 17,
+                    style: (z) => disp(z, w: FontWeight.w600, color: const Color(0xff40606b), h: 1.15),
                   ),
                 ),
               ],
@@ -174,7 +176,8 @@ class SalahScreen extends StatelessWidget {
           height: short ? 76 : 94,
           padding: const EdgeInsets.fromLTRB(3, 5, 3, 2),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: paper,
+            border: Border.all(color: goldLine, width: 2),
             borderRadius: BorderRadius.circular(20),
             boxShadow: [BoxShadow(color: ink.withValues(alpha: .10), blurRadius: 10, offset: const Offset(0, 4))],
           ),
@@ -488,6 +491,21 @@ class _WatchState extends State<WatchScreen> {
   @override
   Widget build(BuildContext context) {
     final app = App.of(context), t = app.t, s = widget.steps[_i], short = isShort(context), n = widget.steps.length, last = _i == n - 1;
+    final finished = last && (widget.then != null || widget.onEnd != null);
+    final icon = _on
+        ? 'r/ui-pause'
+        : last
+        ? 'r/ui-repeat'
+        : 'r/ui-play';
+    final label = _on ? t('توقف', 'Pause') : t('شغل', 'Play');
+    void toggle() {
+      setState(() => _on = !_on);
+      _turn++;
+      _next?.cancel();
+      _app.sound.stop();
+      if (_on) last ? _begin(0) : _run();
+    }
+
     return Scaffold(
       body: Sky(
         child: SafeArea(
@@ -500,54 +518,74 @@ class _WatchState extends State<WatchScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(9),
-                    child: LinearProgressIndicator(value: (_i + 1) / n, minHeight: 10, color: app.world.acc, backgroundColor: Colors.white),
+                    child: LinearProgressIndicator(value: (_i + 1) / n, minHeight: 8, color: sun, backgroundColor: indigo),
                   ),
                 ),
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
-                    child: Panel(
-                      child: Column(
-                        children: [
-                          Text(s.title, textAlign: TextAlign.center, style: disp(short ? 22 : 27, h: 1.3)),
-                          Expanded(
-                            flex: 5,
-                            child: Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                AnimatedSwitcher(
-                                  duration: const Duration(milliseconds: 380),
-                                  child: Image.asset(img(s.picture), key: ValueKey('$_i'), fit: BoxFit.contain),
+                    child: Column(
+                      children: [
+                        SizedBox(
+                          height: short ? 36 : 48,
+                          child: FitText(s.title, lines: 1, min: 14, max: 32, style: (z) => white(z, h: 1.25)),
+                        ),
+                        Expanded(
+                          flex: s.text.length > 100 ? 4 : 6,
+                          child: Stack(
+                            fit: StackFit.expand,
+                            alignment: Alignment.center,
+                            children: [
+                              const DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: RadialGradient(radius: .76, colors: [Color(0xfffff6d6), Color(0xccfff8e7), Color(0x00fff8e7)]),
                                 ),
-                                if (_word != null) Positioned(left: 0, right: 0, bottom: 4, child: _Moving(_word!, key: ValueKey(_word))),
+                              ),
+                              AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 300),
+                                // Two superimposed poses can look like a different prayer step.
+                                layoutBuilder: (current, previous) => Center(child: current),
+                                transitionBuilder: (child, motion) => ScaleTransition(scale: Tween(begin: .94, end: 1.0).animate(motion), child: child),
+                                child: Image.asset(img(s.picture), key: ValueKey('$_i'), fit: BoxFit.contain),
+                              ),
+                              if (_word != null) Positioned(left: 0, right: 0, bottom: 4, child: _Moving(_word!, key: ValueKey(_word))),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Expanded(
+                          flex: s.text.length > 100 ? 6 : 4,
+                          child: Panel(
+                            padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+                            child: Column(
+                              children: [
+                                Expanded(
+                                  child: FitText(s.text, max: 30, min: 11, style: (z) => disp(z, w: FontWeight.w600, h: 1.5)),
+                                ),
+                                if (_heard(s) || s.times > 1)
+                                  SizedBox(
+                                    height: short ? 44 : 54,
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          if (_heard(s)) _hearAgain(app, short),
+                                          if (s.times > 1) ...[
+                                            const SizedBox(width: 14),
+                                            for (var i = 0; i < s.times; i++) Image.asset(img('r/ui-star'), width: 24),
+                                            const SizedBox(width: 8),
+                                            Text(t(s.times == 2 ? 'مرتان' : 'ثلاث مرات', '${s.times} times'), style: disp(18, w: FontWeight.w600)),
+                                          ],
+                                        ],
+                                      ),
+                                    ),
+                                  ),
                               ],
                             ),
                           ),
-                          const SizedBox(height: 8),
-                          Expanded(
-                            flex: 4,
-                            child: FitText(s.text, max: 28, min: 11, style: (z) => disp(z, w: FontWeight.w600, h: 1.5)),
-                          ),
-                          SizedBox(
-                            height: short ? 44 : 54,
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  if (_heard(s)) _hearAgain(app, short),
-                                  if (s.times > 1) ...[
-                                    const SizedBox(width: 14),
-                                    for (var i = 0; i < s.times; i++) Image.asset(img('r/ui-star'), width: 24),
-                                    const SizedBox(width: 8),
-                                    Text(t(s.times == 2 ? 'مرتان' : 'ثلاث مرات', '${s.times} times'), style: disp(18, w: FontWeight.w600)),
-                                  ],
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -570,26 +608,16 @@ class _WatchState extends State<WatchScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Arrow(next: false, size: short ? 58 : 68, onTap: _i > 0 ? () => _go(_i - 1) : null),
-                      const SizedBox(width: 24),
-                      RoundPic(
-                        picture: _on
-                            ? 'r/ui-pause'
-                            : last
-                            ? 'r/ui-repeat'
-                            : 'r/ui-play',
-                        size: short ? 74 : 88,
-                        label: _on ? t('توقف', 'Pause') : t('شغل', 'Play'),
-                        onTap: () {
-                          setState(() {
-                            _on = !_on;
-                          });
-                          _turn++;
-                          _next?.cancel();
-                          _app.sound.stop();
-                          if (_on) last ? _begin(0) : _run();
-                        },
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          child: finished
+                              ? Center(
+                                  child: RoundPic(picture: icon, size: short ? 54 : 62, label: label, onTap: toggle),
+                                )
+                              : BigButton(text: label, picture: icon, height: short ? 64 : 76, onTap: toggle),
+                        ),
                       ),
-                      const SizedBox(width: 24),
                       Arrow(next: true, size: short ? 58 : 68, onTap: last ? null : () => _go(_i + 1)),
                     ],
                   ),
@@ -611,7 +639,7 @@ class _WatchState extends State<WatchScreen> {
     child: Container(
       height: short ? 44 : 54,
       padding: const EdgeInsetsDirectional.fromSTEB(6, 4, 16, 4),
-      decoration: BoxDecoration(color: app.world.acc, borderRadius: BorderRadius.circular(99)),
+      decoration: BoxDecoration(color: const Color(0xffd6f3eb), borderRadius: BorderRadius.circular(99)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
