@@ -464,7 +464,9 @@ void main() {
             }
             await picture(t, n('43-$i-${g.$1}'));
           }
-          await open(t, size, s, TopicScreen(next: () => const SizedBox()));
+          await open(t, size, s, const GamesScreen());
+          await t.tap(find.bySemanticsLabel(lang == 'ar' ? 'أتعلم' : 'Learn'));
+          await t.pump(const Duration(milliseconds: 400));
           fits(t);
           await picture(t, n('44-topics'));
           for (var i = 0; i < 4; i++) {

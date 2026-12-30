@@ -11,88 +11,6 @@ import '../widgets/kid.dart';
 import 'play.dart';
 import 'sports.dart';
 
-/// What the child wants to learn in the balloons, the ball games and the run. The last choice is remembered.
-class TopicScreen extends StatefulWidget {
-  const TopicScreen({super.key, required this.next});
-
-  /// The screen that opens after the choice.
-  final Widget Function() next;
-  @override
-  State<TopicScreen> createState() => _TopicScreenState();
-}
-
-class _TopicScreenState extends State<TopicScreen> {
-  static const _tints = [Color(0xFFFFE7A8), Color(0xFFCDEBFF), Color(0xFFD8F5DC), Color(0xFFFFD6E5), Color(0xFFE7DBFF), Color(0xFFFFDDC2)];
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) App.read(context).teacher.say(['ماذا تحب أن تتعلم باللعب اليوم']);
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final app = App.of(context), t = app.t, s = app.store;
-    return Scaffold(
-      body: Sky(
-        place: 'sc-farm',
-        child: SafeArea(
-          child: Column560(
-            max: 760,
-            child: Column(
-              children: [
-                TopBar(title: t(s.bg('ماذا تحب أن تتعلم؟', 'ماذا تحبين أن تتعلمي؟'), 'What do you want to learn?')),
-                Expanded(
-                  child: Pages(
-                    count: topics.length,
-                    maxCols: 2,
-                    tall: 1.1,
-                    tile: const Size(120, 104),
-                    item: (_, i) {
-                      final x = topics[i], on = s.topic == x.$1;
-                      return Pulse(
-                        on: on,
-                        child: Press(
-                          label: t(x.$2, x.$3),
-                          fx: Fx.pop,
-                          onTap: () {
-                            s.topic = x.$1;
-                            Navigator.pushReplacement(context, rise<void>(widget.next()));
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
-                            decoration: BoxDecoration(
-                              color: _tints[i],
-                              borderRadius: BorderRadius.circular(32),
-                              border: Border.all(color: on ? app.world.pri : Colors.white, width: on ? 6 : 4),
-                              boxShadow: [BoxShadow(color: ink.withValues(alpha: .13), blurRadius: 12, offset: const Offset(0, 5))],
-                            ),
-                            child: Column(
-                              children: [
-                                Expanded(child: TopicPicture(x.$1)),
-                                SizedBox(
-                                  height: isShort(context) ? 32 : 44,
-                                  child: FitText(t(x.$2, x.$3), lines: 1, max: 26, min: 11, style: (z) => disp(z, h: 1.25)),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// Three things of a topic side by side, so it is clear without reading.
 class TopicPicture extends StatelessWidget {
   const TopicPicture(this.topic, {super.key});
@@ -206,7 +124,11 @@ class _LevelMapState extends State<LevelMap> {
             children: [
               Container(
                 margin: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-                decoration: BoxDecoration(color: Colors.white.withValues(alpha: .93), borderRadius: BorderRadius.circular(34)),
+                decoration: BoxDecoration(
+                  color: const Color(0xF0261E5E),
+                  borderRadius: BorderRadius.circular(34),
+                  border: Border.all(color: goldLine, width: 2),
+                ),
                 child: TopBar(
                   title: t(widget.title.$1, widget.title.$2),
                   end: Container(

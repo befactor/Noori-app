@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/app.dart';
 import '../core/play.dart';
+import '../core/sound.dart';
 import '../core/store.dart';
 import '../core/theme.dart';
 import '../widgets/court.dart';
@@ -48,15 +49,10 @@ final gameList = <(String, String, String, String, Widget Function())>[
   ('seq', 'تذكر الترتيب', 'Remember the order', 'n/ic-game-seq', () => const OrderScreen()),
 ];
 
-/// The games that ask about letters, numbers, shapes or colours.
-const _learning = {'balloons', 'football', 'basket', 'run'};
-
-/// What opens for a game: first what to learn, then the map of levels, where the game has them.
-Widget gameDoor((String, String, String, String, Widget Function()) g) {
+/// What opens for a game: the level the child has reached. Its number on the tile opens the map of all levels.
+Widget gameDoor((String, String, String, String, Widget Function()) g, AppStore s) {
   final id = levelIds[g.$1];
-  if (id == null) return g.$5();
-  Widget map() => LevelMap(id: id, title: (g.$2, g.$3), game: g.$5);
-  return _learning.contains(g.$1) ? TopicScreen(next: map) : map();
+  return id == null ? g.$5() : Level.of(id, s.levelsOpen(id) - 1, g.$5);
 }
 
 /// All games on one screen. Closed until the three steps of the day are done, or a parent opens them.
@@ -121,7 +117,10 @@ class _GamesScreenState extends State<GamesScreen> {
                           if (s.playOpen)
                             Picks(
                               at: _box,
-                              onPick: (i) => setState(() => _box = i),
+                              onPick: (i) {
+                                setState(() => _box = i);
+                                if (i == 2) app.teacher.say(['ماذا تحب أن تتعلم باللعب اليوم']);
+                              },
                               items: [
                                 ('n/ic-games', t('ألعاب', 'Toys')),
                                 ('n/ic-game-next', t('أفكر', 'Think')),
@@ -129,6 +128,7 @@ class _GamesScreenState extends State<GamesScreen> {
                                 ('r/pr-1', t('أصلي', 'Pray')),
                               ],
                             ),
+                          if (s.playOpen && _box == 2) _topics(app),
                           Expanded(
                             child: s.playOpen
                                 ? Pages(
@@ -156,11 +156,48 @@ class _GamesScreenState extends State<GamesScreen> {
     );
   }
 
+  /// What to learn in the balloons, the ball games and the run. The last choice is remembered.
+  Widget _topics(App app) {
+    final short = isShort(context), w = short ? 48.0 : 58.0;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+      decoration: BoxDecoration(
+        color: paper,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: goldLine, width: 2),
+      ),
+      child: Row(
+        children: [
+          for (final x in topics)
+            Expanded(
+              child: Press(
+                label: app.t(x.$2, x.$3),
+                fx: Fx.pop,
+                onTap: () => setState(() => app.store.topic = x.$1),
+                child: Container(
+                  height: w + 18,
+                  padding: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(color: app.store.topic == x.$1 ? sun : Colors.transparent, borderRadius: BorderRadius.circular(16)),
+                  child: Column(
+                    children: [
+                      Expanded(child: TopicPicture(x.$1)),
+                      SizedBox(height: 20, child: FitText(app.t(x.$2, x.$3), lines: 1, max: 14, min: 7, style: (z) => disp(z, h: 1.3))),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _tile(BuildContext context, App app, (String, String, String, String, Widget Function()) g, int i) {
-    final name = app.t(g.$2, g.$3), room = g.$1 == 'room';
-    return Press(
+    final name = app.t(g.$2, g.$3), room = g.$1 == 'room', id = levelIds[g.$1];
+    final tile = Press(
       label: name,
-      onTap: () => Navigator.push(context, rise<void>(gameDoor(g))),
+      onTap: () => _go(gameDoor(g, app.store)),
       child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
@@ -197,7 +234,39 @@ class _GamesScreenState extends State<GamesScreen> {
         ),
       ),
     );
+    if (id == null) return tile;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        tile,
+        PositionedDirectional(
+          top: 4,
+          start: 4,
+          child: Press(
+            key: ValueKey('levels-${g.$1}'),
+            label: '$name: ${app.t('كل المراحل', 'All levels')}',
+            onTap: () => _go(LevelMap(id: id, title: (g.$2, g.$3), game: g.$5)),
+            child: SizedBox(
+              width: 46,
+              height: 46,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Image.asset(img('r/ui-star')),
+                  Text(app.store.num(app.store.levelsOpen(id)), style: disp(18, h: 1.5)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
   }
+
+  /// The number of the level may have grown when the child comes back.
+  void _go(Widget page) => Navigator.push(context, rise<void>(page)).then((_) {
+    if (mounted) setState(() {});
+  });
 
   Widget _closed(App app) {
     final t = app.t, s = app.store;

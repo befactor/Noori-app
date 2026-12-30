@@ -119,8 +119,10 @@ class _RoomState extends State<RoomScreen> {
                           }),
                         ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 10),
+                  padding: const EdgeInsets.all(5),
+                  decoration: BoxDecoration(color: indigo.withValues(alpha: .93), borderRadius: BorderRadius.circular(22)),
                   child: Row(
                     children: [
                       for (final (i, x) in _times.indexed)
@@ -137,11 +139,7 @@ class _RoomState extends State<RoomScreen> {
                                   width: double.infinity,
                                   margin: const EdgeInsets.symmetric(horizontal: 3),
                                   padding: const EdgeInsets.all(3),
-                                  decoration: BoxDecoration(
-                                    color: i == _time ? app.world.acc : Colors.white,
-                                    borderRadius: BorderRadius.circular(18),
-                                    border: Border.all(color: Colors.white, width: 3),
-                                  ),
+                                  decoration: BoxDecoration(color: i == _time ? sun : Colors.transparent, borderRadius: BorderRadius.circular(17)),
                                   child: short
                                       ? Image.asset(img(x.$3), fit: BoxFit.contain)
                                       : Column(
@@ -149,7 +147,13 @@ class _RoomState extends State<RoomScreen> {
                                             Expanded(child: Image.asset(img(x.$3), fit: BoxFit.contain)),
                                             SizedBox(
                                               height: 18,
-                                              child: FitText(t(x.$1, x.$2), lines: 1, max: 13, min: 8, style: (z) => disp(z, w: FontWeight.w600, h: 1.2)),
+                                              child: FitText(
+                                                t(x.$1, x.$2),
+                                                lines: 1,
+                                                max: 13,
+                                                min: 8,
+                                                style: (z) => disp(z, color: i == _time ? ink : Colors.white, w: FontWeight.w600, h: 1.2),
+                                              ),
                                             ),
                                           ],
                                         ),
@@ -166,17 +170,44 @@ class _RoomState extends State<RoomScreen> {
                 Expanded(
                   child: Padding(padding: const EdgeInsets.symmetric(horizontal: 10), child: _scene(app, next)),
                 ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(8, 6, 8, short ? 6 : 12),
+                // the steps of this time, small; the one that comes next is the big button
+                Container(
+                  margin: EdgeInsets.fromLTRB(10, short ? 6 : 8, 10, 0),
+                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+                  decoration: BoxDecoration(color: const Color(0xEA261E5E), borderRadius: BorderRadius.circular(26)),
                   child: Column(
+                    spacing: 4,
                     children: [
-                      for (var row = 0; row < steps.length; row += 4)
+                      for (var row = 0; row < steps.length; row += _cols(steps.length))
                         SizedBox(
-                          height: short ? 78 : 104,
-                          child: Row(children: [for (final (i, x) in steps.indexed.skip(row).take(4)) Expanded(child: _tile(app, i, x, x == next))]),
+                          height: short ? 48 : 64,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [for (final (i, x) in steps.indexed.skip(row).take(_cols(steps.length))) Flexible(child: _step(app, i, x, x == next))],
+                          ),
                         ),
                     ],
                   ),
+                ),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(12, short ? 6 : 10, 12, short ? 6 : 12),
+                  child: next != null
+                      ? BigButton(
+                          text: t(next.$3, next.$4),
+                          picture: next.$2.contains('/') ? next.$2 : 'r/ui-play',
+                          height: short ? 54 : 74,
+                          onTap: () => _open(next.$1),
+                        )
+                      : _time < 4
+                      ? Pulse(
+                          child: BigButton(
+                            text: t(_times[_time + 1].$1, _times[_time + 1].$2),
+                            picture: _times[_time + 1].$3,
+                            height: short ? 54 : 74,
+                            onTap: () => _open('time:${_time + 1}'),
+                          ),
+                        )
+                      : BigButton(text: t('الحمد لله', 'Alhamdulillah'), picture: 'r/ui-check', height: short ? 54 : 74, onTap: () => Navigator.pop(context)),
                 ),
               ],
             ),
@@ -186,64 +217,34 @@ class _RoomState extends State<RoomScreen> {
     );
   }
 
-  Widget _tile(App app, int i, DayStep x, bool next) {
+  static int _cols(int n) => n <= 6 ? 6 : (n + 1) ~/ 2;
+
+  Widget _step(App app, int i, DayStep x, bool next) {
     final done = _room.did(x.$1), name = app.t(x.$3, x.$4);
     return Padding(
-      padding: const EdgeInsets.all(3),
-      child: TapHint(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: Press(
         key: ValueKey(x.$1),
-        on: next,
-        child: Pulse(
-          on: next,
-          child: Press(
-            label: name,
-            onTap: () => _open(x.$1),
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(3, 5, 3, 2),
-              decoration: BoxDecoration(
-                color: done
-                    ? doneFill
-                    : next
-                    ? nextFill
-                    : Colors.white,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color: done
-                      ? good
-                      : next
-                      ? nextEdge
-                      : Colors.white,
-                  width: 3,
+        label: name,
+        onTap: () => _open(x.$1),
+        child: AspectRatio(
+          aspectRatio: 1,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fill(
+                child: Container(
+                  padding: const EdgeInsets.all(5),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: done ? doneFill : paper,
+                    border: Border.all(color: next ? const Color(0xFFFFC952) : (done ? good : const Color(0xFFB9B6E6)), width: next ? 4 : 2),
+                  ),
+                  child: !x.$2.contains('/') ? Center(child: Piece(x.$2)) : Image.asset(img(x.$2), fit: BoxFit.contain),
                 ),
-                boxShadow: [BoxShadow(color: ink.withValues(alpha: .10), blurRadius: 8, offset: const Offset(0, 3))],
               ),
-              child: Stack(
-                children: [
-                  Column(
-                    children: [
-                      Expanded(
-                        child: Center(child: !x.$2.contains('/') ? Piece(x.$2) : Image.asset(img(x.$2), fit: BoxFit.contain)),
-                      ),
-                      SizedBox(
-                        height: 20,
-                        child: FitText(name, lines: 1, max: 15, min: 7, style: (z) => disp(z, w: FontWeight.w600, h: 1.2)),
-                      ),
-                    ],
-                  ),
-                  PositionedDirectional(
-                    top: 0,
-                    start: 2,
-                    child: done
-                        ? Image.asset(img('r/ui-check'), width: 22)
-                        : CircleAvatar(
-                            radius: 10,
-                            backgroundColor: const Color(0xFF1F6F8B),
-                            child: Text(app.store.num(i + 1), style: disp(13, color: Colors.white, h: 1.15)),
-                          ),
-                  ),
-                ],
-              ),
-            ),
+              if (done) PositionedDirectional(bottom: -3, end: -3, child: Image.asset(img('r/ui-check'), width: 20)),
+            ],
           ),
         ),
       ),
@@ -331,7 +332,7 @@ class _RoomState extends State<RoomScreen> {
             if (!bed)
               PositionedDirectional(
                 start: 8,
-                bottom: next == null && _time < 4 ? 78 : 8,
+                bottom: 8,
                 child: RoundPic(picture: 'r/dy-lantern', size: 60, label: t('زينتي', 'My room'), onTap: () => _open('deco')),
               ),
             if (!boy && !bed)
@@ -340,22 +341,6 @@ class _RoomState extends State<RoomScreen> {
                   _room.photo(_time);
                   setState(() => _says = t('صورة جميلة! هي في الألبوم', 'Lovely photo! It is in the album'));
                 }, bottom: 76),
-              ),
-            if (next == null && _time < 4)
-              PositionedDirectional(
-                start: 8,
-                bottom: 8,
-                child: TapHint(
-                  child: Pulse(
-                    child: BigButton(
-                      text: t(_times[_time + 1].$1, _times[_time + 1].$2),
-                      picture: _times[_time + 1].$3,
-                      height: 58,
-                      wide: false,
-                      onTap: () => _open('time:${_time + 1}'),
-                    ),
-                  ),
-                ),
               ),
           ],
         ),

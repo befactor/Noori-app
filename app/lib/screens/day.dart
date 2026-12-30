@@ -98,11 +98,14 @@ class _DayScreenState extends State<DayScreen> {
   late int _slot = widget.slot ?? _firstOpen();
   bool _win = false, _week = false;
 
-  /// The first time of the day that still has something to do.
+  /// The time of the day that has something to do now.
   int _firstOpen() {
     final p = _app.store.plan;
     if (p == null) return dayOrder.first;
-    return dayOrder.firstWhere((i) => _left(p, i) > 0, orElse: () => dayOrder.first);
+    // from this time of the day on, and what was missed after that
+    final h = _app.store.hour, at = dayOrder.indexOf(h < 5 ? 5 : (h < 7 ? 1 : (h < 12 ? 0 : (h < 15 ? 2 : (h < 18 ? 3 : (h < 20 ? 4 : 5))))));
+    final from = [...dayOrder.sublist(at), ...dayOrder.sublist(0, at)];
+    return from.firstWhere((i) => _left(p, i) > 0, orElse: () => from.firstWhere((i) => _items(p, i).isNotEmpty, orElse: () => dayOrder.first));
   }
 
   List<String> _items(List<List<String>> p, int i) =>
@@ -174,7 +177,7 @@ class _DayScreenState extends State<DayScreen> {
         children: [
           Expanded(
             child: Sky(
-              place: 'sc-sky',
+              place: p == null && !_edit ? 'sc-sky' : (_week ? 'br-street' : _place(s.girl)),
               child: SafeArea(
                 bottom: _edit || _win,
                 child: Column560(
@@ -217,6 +220,9 @@ class _DayScreenState extends State<DayScreen> {
     );
   }
 
+  /// Each time of the day has its own place.
+  String _place(bool girl) => ['${girl ? 'gr' : 'br'}-room-am', 'sc-sky', 'br-street', 'sc-farm', 'sc-mosque', '${girl ? 'gr' : 'br'}-room-nt'][_slot];
+
   Widget _choose(App app) {
     final t = app.t, short = isShort(context);
     return Column(
@@ -251,10 +257,162 @@ class _DayScreenState extends State<DayScreen> {
     );
   }
 
-  Widget _day(App app, List<List<String>> p) {
-    final t = app.t, s = app.store, short = isShort(context), items = _items(p, _slot);
+  Widget _day(App app, List<List<String>> p) => _edit ? _build(app, p) : _now(app, p);
+
+  /// One thing to do now, large, with one button. The other things of this time are small under it.
+  Widget _now(App app, List<List<String>> p) {
+    final t = app.t, s = app.store, short = isShort(context), items = _items(p, _slot), size = short ? 38.0 : 46.0;
     final all = [for (var i = 0; i < 6; i++) _items(p, i).length].fold(0, (a, b) => a + b),
         left = [for (var i = 0; i < 6; i++) _left(p, i)].fold(0, (a, b) => a + b);
+    final now = items.where((k) => !s.ticked(_slot, k)).firstOrNull;
+    final next = [for (final i in dayOrder.followedBy(dayOrder).skip(dayOrder.indexOf(_slot) + 1).take(5)) i].where((i) => _left(p, i) > 0).firstOrNull;
+    final cols = items.length > 4 && items.length % 4 == 1 ? 3 : 4, tile = short ? 66.0 : 88.0;
+    return Column(
+      children: [
+        TopBar(
+          title: '${t('يومي', 'My day')} · ${s.of(all - left, all)}',
+          end: MoreBulb([
+            ('r/ui-hand', t(s.bg('غير يومي', 'غيري يومي'), 'Change my day'), () => setState(() => _edit = true)),
+            ('r/rt-pray', t('أذكار بعد الصلاة', 'After the prayer'), () => Navigator.push(context, rise<void>(const AfterScreen()))),
+            if (s.isFriday) ('r/pr-1', t('سنن الجمعة', 'Friday'), () => Navigator.push(context, rise<void>(const FridayScreen()))),
+          ]),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+          decoration: BoxDecoration(color: const Color(0xEA261E5E), borderRadius: BorderRadius.circular(40)),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              for (final i in dayOrder)
+                if (_items(p, i).isNotEmpty || i == _slot)
+                  Press(
+                    label: t(daySlots[i].$1, daySlots[i].$2),
+                    onTap: () => setState(() => _slot = i),
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Container(
+                          width: size,
+                          height: size,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: const Color(0xFFA2A0CC),
+                            border: Border.all(color: i == _slot ? const Color(0xFFFFC952) : Colors.transparent, width: 4),
+                          ),
+                          child: ClipOval(child: Image.asset(img(daySlots[i].$3))),
+                        ),
+                        if (_items(p, i).isNotEmpty && _left(p, i) == 0)
+                          PositionedDirectional(bottom: -5, end: -5, child: Image.asset(img('r/ui-check'), width: 22, height: 22)),
+                      ],
+                    ),
+                  ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 260),
+            child: Padding(
+              key: ValueKey('$_slot$now'),
+              padding: EdgeInsets.fromLTRB(12, short ? 6 : 12, 12, 6),
+              child: Stack(
+                alignment: Alignment.topCenter,
+                children: [
+                  Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(top: 18),
+                    padding: EdgeInsets.fromLTRB(16, short ? 24 : 34, 16, 8),
+                    decoration: BoxDecoration(
+                      gradient: const RadialGradient(radius: .8, colors: [Colors.white, Color(0xFFFFF0BF)]),
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(color: const Color(0xFFFFC85C), width: 5),
+                      boxShadow: const [BoxShadow(color: Color(0xFFA4543D), offset: Offset(0, 5))],
+                    ),
+                    child: items.isEmpty
+                        ? Center(
+                            child: RoundPic(
+                              size: 110,
+                              picture: 'r/ui-plus',
+                              label: t('أضف إلى هذا الوقت', 'Add to this time'),
+                              onTap: () => setState(() => _edit = true),
+                            ),
+                          )
+                        : ExcludeSemantics(
+                            child: Column(
+                              children: [
+                                Expanded(child: Floaty(amount: 3, child: now == null ? Image.asset(img('r/ui-medal')) : _picture(now))),
+                                SizedBox(
+                                  height: short ? 34 : 46,
+                                  child: FitText(
+                                    now == null ? t('أحسنت', 'Well done') : _name(app, now),
+                                    lines: 1,
+                                    max: 29,
+                                    min: 13,
+                                    style: (z) => disp(z, h: 1.3),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: indigo,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: const Color(0xFFFFC85C), width: 3),
+                    ),
+                    child: Text(
+                      _slot == 0 ? t(daySlots[0].$1, daySlots[0].$2) : t('وقت ${daySlots[_slot].$1}', daySlots[_slot].$2),
+                      style: disp(short ? 17 : 21, color: Colors.white, h: 1.3),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        // up to two rows of small pictures; more of them turn as pages
+        if (items.isNotEmpty)
+          SizedBox(
+            height: tile * (items.length > cols ? 2 : 1),
+            child: Pages(
+              key: ValueKey('small$_slot'),
+              count: items.length,
+              slim: true,
+              gap: 4,
+              tile: Size(short ? 58 : 70, tile - 6),
+              maxCols: items.length > 8 ? 6 : cols,
+              item: (_, i) => _Tile(picture: _picture(items[i]), text: _name(app, items[i]), on: s.ticked(_slot, items[i]), onTap: () => _touch(items[i])),
+            ),
+          ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(12, 4, 12, short ? 4 : 8),
+          child: now != null
+              ? BigButton(
+                  text: now == 'adh' ? t('أقولها الآن', 'Say them now') : t('فعلتها', 'I did it'),
+                  picture: now == 'adh' ? 'r/rt-adhkar' : 'r/ui-check',
+                  height: short ? 54 : 74,
+                  onTap: () => _touch(now),
+                )
+              : next != null
+              ? BigButton(
+                  text: '${t('التالي', 'Next')}: ${t(daySlots[next].$1, daySlots[next].$2)}',
+                  picture: daySlots[next].$3,
+                  height: short ? 54 : 74,
+                  onTap: () => setState(() => _slot = next),
+                )
+              : BigButton(text: t('الحمد لله', 'Alhamdulillah'), picture: 'r/ui-check', height: short ? 54 : 74, onTap: () => Navigator.pop(context)),
+        ),
+      ],
+    );
+  }
+
+  /// The child builds the day: a time above, and what to do then.
+  Widget _build(App app, List<List<String>> p) {
+    final t = app.t, s = app.store, short = isShort(context), items = _items(p, _slot);
+    final all = [for (var i = 0; i < 6; i++) _items(p, i).length].fold(0, (a, b) => a + b);
     final palette = [
       '+',
       for (final id in s.ownIds) '@$id',
@@ -263,10 +421,7 @@ class _DayScreenState extends State<DayScreen> {
     ];
     return Column(
       children: [
-        TopBar(
-          title: _edit ? t('ماذا أفعل وقت ${daySlots[_slot].$1}؟', '${daySlots[_slot].$2}: what will I do?') : t('يومي', 'My day'),
-          onBack: _edit ? () => setState(() => _edit = false) : null,
-        ),
+        TopBar(title: t('ماذا أفعل وقت ${daySlots[_slot].$1}؟', '${daySlots[_slot].$2}: what will I do?'), onBack: () => setState(() => _edit = false)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Row(
@@ -294,9 +449,7 @@ class _DayScreenState extends State<DayScreen> {
                               clipBehavior: Clip.none,
                               children: [
                                 Image.asset(img(daySlots[i].$3)),
-                                if (!_edit && _items(p, i).isNotEmpty && _left(p, i) == 0)
-                                  PositionedDirectional(bottom: -6, end: -6, child: Image.asset(img('r/ui-check'), width: 24, height: 24)),
-                                if (_edit && _items(p, i).isNotEmpty)
+                                if (_items(p, i).isNotEmpty)
                                   PositionedDirectional(
                                     bottom: -6,
                                     end: -6,
@@ -326,67 +479,25 @@ class _DayScreenState extends State<DayScreen> {
             duration: const Duration(milliseconds: 260),
             child: KeyedSubtree(
               key: ValueKey('$_slot$_edit'),
-              child: _edit
-                  ? Pages(
-                      count: palette.length,
-                      tile: short ? const Size(88, 92) : const Size(106, 118),
-                      gap: 6,
-                      item: (_, i) => palette[i] == '+'
-                          ? _Tile(picture: const _Add(), text: t('شيء جديد', 'Something new'), on: false, onTap: _addOwn)
-                          : _Tile(picture: _picture(palette[i]), text: _name(app, palette[i]), on: items.contains(palette[i]), onTap: () => _put(palette[i])),
-                    )
-                  : items.isEmpty
-                  ? Center(
-                      child: RoundPic(
-                        size: 110,
-                        picture: 'r/ui-plus',
-                        showLabel: true,
-                        label: t('أضف إلى هذا الوقت', 'Add to this time'),
-                        onTap: () => setState(() => _edit = true),
-                      ),
-                    )
-                  : Pages(
-                      count: items.length,
-                      tile: short ? const Size(120, 100) : const Size(140, 130),
-                      maxCols: 3,
-                      item: (_, i) => _Tile(
-                        picture: _picture(items[i]),
-                        text: _name(app, items[i]),
-                        on: s.ticked(_slot, items[i]),
-                        big: true,
-                        onTap: () => _touch(items[i]),
-                      ),
-                    ),
+              child: Pages(
+                count: palette.length,
+                tile: short ? const Size(88, 92) : const Size(106, 118),
+                gap: 6,
+                item: (_, i) => palette[i] == '+'
+                    ? _Tile(picture: const _Add(), text: t('شيء جديد', 'Something new'), on: false, onTap: _addOwn)
+                    : _Tile(picture: _picture(palette[i]), text: _name(app, palette[i]), on: items.contains(palette[i]), onTap: () => _put(palette[i])),
+              ),
             ),
           ),
         ),
         Padding(
           padding: EdgeInsets.fromLTRB(16, 2, 16, short ? 8 : 16),
-          child: _edit
-              ? BigButton(
-                  text: t('يومي جاهز', 'My day is ready'),
-                  picture: 'r/ui-check',
-                  height: short ? 58 : 76,
-                  onTap: all == 0 ? null : () => _begin(null, false),
-                )
-              : Row(
-                  children: [
-                    Expanded(
-                      child: Semantics(
-                        label: '${s.num(all - left)} / ${s.num(all)}',
-                        excludeSemantics: true,
-                        child: _Bar(done: all - left, all: all),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    RoundPic(
-                      picture: 'r/ui-plus',
-                      size: short ? 52 : 62,
-                      label: t(s.bg('غير يومي', 'غيري يومي'), 'Change my day'),
-                      onTap: () => setState(() => _edit = true),
-                    ),
-                  ],
-                ),
+          child: BigButton(
+            text: t('يومي جاهز', 'My day is ready'),
+            picture: 'r/ui-check',
+            height: short ? 58 : 76,
+            onTap: all == 0 ? null : () => _begin(null, false),
+          ),
         ),
       ],
     );
@@ -434,8 +545,8 @@ class _DayScreenState extends State<DayScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Floaty(child: Image.asset(img('r/ed-gift'), width: 120, height: 120)),
-                Text(t('وصلت إلى هدف الأسبوع يا ${s.name}', 'You reached the weekly goal, ${s.name}'), textAlign: TextAlign.center, style: white(24)),
-                if (s.reward != null) Text(t('مكافأتك: ${s.reward}', 'Your reward: ${s.reward}'), textAlign: TextAlign.center, style: white(20)),
+                Text(t('وصلت إلى هدف الأسبوع يا ${s.name}', 'You reached the weekly goal, ${s.name}'), textAlign: TextAlign.center, style: disp(24)),
+                if (s.reward != null) Text(t('مكافأتك: ${s.reward}', 'Your reward: ${s.reward}'), textAlign: TextAlign.center, style: disp(20)),
                 const SizedBox(height: 12),
                 BigButton(text: t('الحمد لله', 'Alhamdulillah'), height: 60, onTap: () => Navigator.pop(c)),
               ],
@@ -696,48 +807,12 @@ class _Cell extends StatelessWidget {
   );
 }
 
-class _Bar extends StatelessWidget {
-  const _Bar({required this.done, required this.all});
-  final int done, all;
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 44,
-    child: LayoutBuilder(
-      builder: (_, c) {
-        final w = 44 + (c.maxWidth - 44) * (all == 0 ? 0 : done / all);
-        return Stack(
-          alignment: AlignmentDirectional.centerStart,
-          children: [
-            Container(
-              height: 24,
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99)),
-            ),
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 600),
-              curve: Curves.easeOutBack,
-              width: w,
-              height: 24,
-              decoration: BoxDecoration(color: good, borderRadius: BorderRadius.circular(99)),
-            ),
-            AnimatedPadding(
-              duration: const Duration(milliseconds: 600),
-              curve: Curves.easeOutCubic,
-              padding: EdgeInsetsDirectional.only(start: w - 44),
-              child: Image.asset(img('r/ui-star'), width: 44, height: 44),
-            ),
-          ],
-        );
-      },
-    ),
-  );
-}
-
 /// One thing of the day as a picture. A star falls on it when it is done.
 class _Tile extends StatelessWidget {
-  const _Tile({required this.picture, required this.text, required this.on, required this.onTap, this.big = false});
+  const _Tile({required this.picture, required this.text, required this.on, required this.onTap});
   final Widget picture;
   final String text;
-  final bool on, big;
+  final bool on;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) => Press(
@@ -761,19 +836,13 @@ class _Tile extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   Center(child: picture),
-                  _Check(on: on, size: big ? 44 : 32),
+                  _Check(on: on, size: 32),
                 ],
               ),
             ),
             SizedBox(
-              height: big ? 42 : 34,
-              child: FitText(
-                text,
-                lines: 2,
-                max: big ? 20 : 15,
-                min: 9,
-                style: (z) => disp(z, w: FontWeight.w600, h: 1.15),
-              ),
+              height: 34,
+              child: FitText(text, lines: 2, max: 15, min: 9, style: (z) => disp(z, w: FontWeight.w600, h: 1.15)),
             ),
           ],
         ),

@@ -34,7 +34,7 @@ class SalahScreen extends StatelessWidget {
         'g/hands',
         t('أرتب خطوات الوضوء', 'Put the wudu in order'),
         t('لعبة: ماذا نغسل أولا؟', 'A game: what do we wash first?'),
-        () => open(gameDoor(gameList.firstWhere((g) => g.$1 == 'wudu'))),
+        () => open(gameDoor(gameList.firstWhere((g) => g.$1 == 'wudu'), App.read(context).store)),
       ),
       (
         'r/ps-2-$who',

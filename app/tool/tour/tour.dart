@@ -147,7 +147,7 @@ Future<void> main() async {
       ('printables', boy, () => const PrintablesScreen(), 4),
       ('write', girl, () => PrintablesScreen(kind: lang == 'ar' ? 'ar' : 'en', page: 1), 4),
       ('games', girl, () => const GamesScreen(), 4),
-      ('topic', boy, () => TopicScreen(next: () => const PairsScreen()), 4),
+      ('topic', boy, () => const GamesScreen(), 4),
       ('levels', boy, () => LevelMap(id: 'pairs', title: ('الأزواج', 'Matching pairs'), game: () => const PairsScreen()), 4),
       ('room', girl, () => const RoomScreen(time: 0), 4),
       ('room-boy', boy, () => const RoomScreen(time: 0), 4),

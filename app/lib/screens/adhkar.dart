@@ -129,19 +129,12 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
         TopBar(
           title: _evening ? t('أذكار المساء', 'Evening adhkar') : t('أذكار الصباح', 'Morning adhkar'),
           end: MoreBulb([
+            ('r/ui-play', t('ذكر آخر', 'Another one'), () => _go(_at + 1)),
+            ('r/ui-back', t('الذي قبله', 'The one before'), () => _go(_at + _list.length - 1)),
             ('r/rt-pray', t('بعد الصلاة', 'After prayer'), () => _aside(const AfterScreen())),
             // the sunnahs of Friday are shown on Friday only
             if (s.isFriday) ('r/pr-1', t('سنن الجمعة', 'Friday'), () => _aside(const FridayScreen())),
           ]),
-        ),
-        Semantics(
-          label: '${s.num(five)} / ${s.num(AppStore.adhkarADay)}',
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Row(
-              children: [for (var i = 0; i < AppStore.adhkarADay; i++) WinStar(on: i < five, size: short ? 32 : 40)],
-            ),
-          ),
         ),
         Expanded(
           child: Padding(
@@ -179,24 +172,68 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
             ),
           ),
         ),
-        // hear it, or look at another one; the big button is what the child does
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 18,
-          children: [
-            Arrow(next: false, size: short ? 44 : 52, onTap: () => _go(_at + _list.length - 1)),
-            RoundPic(
-              picture: _playing ? 'r/ui-pause' : 'r/ui-ear',
-              size: short ? 52 : 64,
-              label: _playing ? t('توقف', 'Pause') : t('استمع', 'Listen'),
-              onTap: _d.voice == null
-                  ? null
-                  : _playing
-                  ? _stop
-                  : _play,
+        SizedBox(
+          height: short ? 64 : 104,
+          child: Row(
+            children: [
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Image.asset(img('r/tch-${_playing ? 'point' : 'listen'}'), alignment: Alignment.bottomCenter),
+                ),
+              ),
+              const SizedBox(width: 10),
+              if (_d.voice != null)
+                Press(
+                  label: _playing ? t('توقف', 'Pause') : t('استمع', 'Listen'),
+                  onTap: _playing ? _stop : _play,
+                  child: Container(
+                    height: short ? 48 : 60,
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: paper,
+                      borderRadius: BorderRadius.circular(99),
+                      border: Border.all(color: goldLine, width: 2),
+                    ),
+                    child: Row(
+                      spacing: 8,
+                      children: [
+                        Image.asset(img(_playing ? 'r/ui-pause' : 'r/ui-headphones')),
+                        Text(_playing ? t('توقف', 'Pause') : t('استمع', 'Listen'), style: disp(short ? 18 : 22, h: 1.2)),
+                      ],
+                    ),
+                  ),
+                ),
+              const Spacer(),
+            ],
+          ),
+        ),
+        // five beads for the adhkar of the day
+        Semantics(
+          label: '${s.num(five)} / ${s.num(AppStore.adhkarADay)}',
+          child: Container(
+            margin: EdgeInsets.fromLTRB(20, short ? 2 : 4, 20, 0),
+            padding: EdgeInsets.symmetric(horizontal: 14, vertical: short ? 3 : 6),
+            decoration: BoxDecoration(color: const Color(0xEA261E5E), borderRadius: BorderRadius.circular(40)),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                for (var i = 0; i < AppStore.adhkarADay; i++)
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    width: short ? 24 : 32,
+                    height: short ? 24 : 32,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        center: const Alignment(-.3, -.4),
+                        colors: i < five ? const [Color(0xFFFFF3B8), Color(0xFFF0A92E)] : const [Color(0xFFB9B6E6), Color(0xFF5D55A6)],
+                      ),
+                    ),
+                  ),
+              ],
             ),
-            Arrow(next: true, size: short ? 44 : 52, onTap: () => _go(_at + 1)),
-          ],
+          ),
         ),
         Padding(
           padding: EdgeInsets.fromLTRB(12, short ? 6 : 10, 12, short ? 6 : 12),

@@ -146,9 +146,10 @@ void main() {
     await settle();
     await t.tap(find.bySemanticsLabel('أتعلم'));
     await settle();
-    await t.tap(find.bySemanticsLabel('كرة القدم'));
-    await settle();
     await t.tap(find.bySemanticsLabel('الأرقام'));
+    await settle();
+    // the number on the picture opens the map of all levels
+    await t.tap(find.byKey(const ValueKey('levels-football')));
     await settle();
     expect(s.topic, 'num');
     // a closed level does not open

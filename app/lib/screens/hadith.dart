@@ -222,39 +222,12 @@ class _HadithScreenState extends State<HadithScreen> {
 
   Widget _reading(App app) {
     final t = app.t, short = isShort(context), simple = _h.english ?? '';
-    Widget words(String x, int part, double max, {bool strong = false}) => AnimatedContainer(
-      duration: const Duration(milliseconds: 260),
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      decoration: BoxDecoration(
-        color: strong ? paper : Colors.white,
-        borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: _part == part ? sun : (strong ? const Color(0xFFFFC85C) : goldLine), width: 4),
-        boxShadow: const [BoxShadow(color: Color(0xFFA4543D), offset: Offset(0, 5))],
-      ),
-      child: strong
-          ? FitText(x, dir: TextDirection.rtl, max: max, min: simple.isEmpty ? 15 : 12, style: (s) => disp(s, h: 1.6))
-          : FitText(
-              '$simple $x',
-              max: max,
-              min: 11,
-              style: (s) => txt(s, h: simple.isEmpty ? 1.5 : 1.35),
-              // in English: the hadith in simple words, then what we do
-              spans: simple.isEmpty
-                  ? null
-                  : [
-                      TextSpan(text: '$simple\n'),
-                      TextSpan(
-                        text: x,
-                        style: TextStyle(color: app.world.pri, fontWeight: FontWeight.w600),
-                      ),
-                    ],
-            ),
-    );
+    final listen = _h.voice != null || _h.meaningVoice != null, small = _h.text.length > 90 || simple.isNotEmpty;
     return Column(
       children: [
         TopBar(
           title: _h.title,
+          sub: Text(app.store.of(_h.i + 1, app.content.hadiths.length), style: white(15, w: FontWeight.w600, h: 1.2)),
           end: RoundPic(
             picture: 'r/ui-scroll',
             size: short ? 48 : 56,
@@ -263,55 +236,124 @@ class _HadithScreenState extends State<HadithScreen> {
           ),
         ),
         Expanded(
-          flex: simple.isEmpty ? (short && _h.i == 7 ? 6 : 10) : (short ? 7 : 8),
+          flex: small ? 6 : 8,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Center(
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Framed(_h.picture, ratio: 800 / 520),
-                  if (_h.voice != null || _h.meaningVoice != null)
-                    PositionedDirectional(
-                      bottom: 6,
-                      end: 10,
-                      child: RoundPic(
-                        picture: _part == 0 ? 'r/ui-ear' : 'r/ui-pause',
-                        size: short ? 50 : 64,
-                        label: _part == 0 ? t('أسمعه مرة أخرى', 'Hear it again') : t('توقف', 'Pause'),
-                        onTap: _part == 0 ? _read : _quiet,
-                      ),
-                    ),
-                ],
-              ),
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  flex: 7,
+                  child: Center(child: Framed(_h.picture, ratio: 800 / 520)),
+                ),
+                Expanded(
+                  flex: 3,
+                  child: !listen
+                      ? Image.asset(img('r/tch-point'), alignment: Alignment.bottomCenter)
+                      : Press(
+                          label: _part == 0 ? t('أسمعه مرة أخرى', 'Hear it again') : t('توقف', 'Pause'),
+                          onTap: _part == 0 ? _read : _quiet,
+                          child: Column(
+                            children: [
+                              Expanded(child: Image.asset(img('r/tch-point'), alignment: Alignment.bottomCenter)),
+                              Container(
+                                height: short ? 36 : 44,
+                                margin: const EdgeInsets.symmetric(horizontal: 4),
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: paper,
+                                  borderRadius: BorderRadius.circular(99),
+                                  border: Border.all(color: goldLine, width: 2),
+                                ),
+                                child: FittedBox(
+                                  child: Row(
+                                    spacing: 6,
+                                    children: [
+                                      Image.asset(img(_part == 0 ? 'r/ui-headphones' : 'r/ui-pause'), width: 32),
+                                      Text(_part == 0 ? t('استمع', 'Listen') : t('توقف', 'Pause'), style: disp(20, h: 1.2)),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                ),
+              ],
             ),
           ),
         ),
-        if (_h.text.isNotEmpty)
-          Expanded(
-            flex: simple.isEmpty ? 7 : 6,
-            child: Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 0), child: words(_h.text, 1, 34, strong: true)),
+        Expanded(
+          flex: 14,
+          child: Container(
+            width: double.infinity,
+            margin: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+            decoration: BoxDecoration(
+              color: paper,
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(color: _part == 0 ? const Color(0xFFFFC85C) : sun, width: 5),
+              boxShadow: const [BoxShadow(color: Color(0xFFA4543D), offset: Offset(0, 5))],
+            ),
+            child: Column(
+              children: [
+                if (_h.text.isNotEmpty)
+                  Expanded(
+                    flex: simple.isEmpty ? 7 : 6,
+                    child: FitText(
+                      _h.text,
+                      dir: TextDirection.rtl,
+                      max: 36,
+                      min: simple.isEmpty ? 15 : 12,
+                      style: (z) => disp(z, color: _part == 1 ? teal : ink, h: 1.6),
+                    ),
+                  ),
+                if (_h.text.isNotEmpty) const Divider(height: 16, thickness: 2, color: goldLine),
+                Expanded(
+                  flex: simple.isEmpty ? 5 : 8,
+                  child: FitText(
+                    simple.isEmpty ? 'المعنى: ${_h.meaning}' : '$simple ${_h.meaning}',
+                    max: 24,
+                    min: 11,
+                    style: (z) => txt(z, color: _part == 2 ? teal : ink, h: simple.isEmpty ? 1.5 : 1.35),
+                    // in English: the hadith in simple words, then what we do
+                    spans: simple.isEmpty
+                        ? [
+                            const TextSpan(
+                              text: 'المعنى: ',
+                              style: TextStyle(fontWeight: FontWeight.w600),
+                            ),
+                            TextSpan(text: _h.meaning),
+                          ]
+                        : [
+                            TextSpan(text: '$simple\n'),
+                            TextSpan(
+                              text: _h.meaning,
+                              style: const TextStyle(color: teal, fontWeight: FontWeight.w600),
+                            ),
+                          ],
+                  ),
+                ),
+              ],
+            ),
           ),
+        ),
         if (_full.containsKey(_h.i))
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
             child: ActionTile(
               picture: 'n/ic-parents',
               text: t('للوالدين: نص الحديث كاملا', 'Parents: the full hadith'),
               wide: true,
-              height: short ? 44 : 54,
+              height: short ? 42 : 52,
               onTap: _whole,
             ),
           ),
-        Expanded(
-          flex: simple.isEmpty ? 5 : 8,
-          child: Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 0), child: words(_h.meaning, 2, 24)),
-        ),
         Padding(
-          padding: EdgeInsets.fromLTRB(12, 12, 12, short ? 8 : 16),
+          padding: EdgeInsets.fromLTRB(12, 12, 12, short ? 6 : 12),
           child: Pulse(
             on: _heard,
-            child: BigButton(text: t('فهمت', 'I got it'), picture: 'r/ui-check', height: short ? 58 : 80, onTap: _ask),
+            child: BigButton(text: t('فهمت', 'I got it'), picture: 'r/ui-check', height: short ? 56 : 80, onTap: _ask),
           ),
         ),
       ],
