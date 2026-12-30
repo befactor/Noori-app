@@ -706,10 +706,15 @@ const NN2=n=>anum(n);
 function nwStop(){nwTok++;nwOn=false;shh()}
 function tBar(txt){return '<div class="teach">'+kidSvg('teacher')+'<p>'+esc(txt)+'</p></div>'}
 function nwMap(){
-  const d=S.naw||{},i=Math.max(0,HN.findIndex((_,j)=>!d[j]));
-  const page=V.hPage??Math.floor(i/6),last=Math.ceil(HN.length/6)-1;
-  return back(t('الأربعون النووية','Forty Nawawi hadiths'))+'<section class="lantern4"><button class="sunBtn" data-a="nwOpen" data-v="'+i+'">'+art4('ui-scroll')+t('أسمع الحديث ','Listen to hadith ')+num(i+1)+'</button><div>'+
-    HN.slice(page*6,page*6+6).map((_,k)=>{const j=page*6+k;return '<button class="soft4" data-a="nwOpen" data-v="'+j+'">'+art4(d[j]?'ui-check':'ic-ramadan')+'<b>'+num(j+1)+' · '+esc(HNX(j)[0])+'</b></button>'}).join('')+'</div>'+pager4('hPage',page,last)+'</section>'
+  const d=S.naw||{},i=Math.max(0,HN.findIndex((_,j)=>!d[j])),at=V.station??i;
+  const gap=175,h=HN.length*gap+20;
+  const positions=HN.map((_,j)=>50+19*Math.sin(j*Math.PI/2));
+  const path=positions.map((x,j)=>j?'C'+positions[j-1]+' '+(gap*j-18)+' '+x+' '+(gap*j-18)+' '+x+' '+(j*gap+68):'M50 68').join(' ');
+  requestAnimationFrame(()=>{const el=$('lampPath');if(el)el.scrollTop=at*gap-30});
+  return '<section class="lantern4">'+back(t('الأربعون النووية','Forty Nawawi hadiths'))+
+    '<button class="sunBtn" data-a="nwOpen" data-v="'+i+'">'+art4('ui-scroll')+'<span>'+t('أسمع الحديث ','Play hadith ')+num(i+1)+'<small>'+esc(HNX(i)[0])+'</small></span></button>'+
+    '<div id="lampPath"><div style="height:'+h+'px"><svg aria-hidden="true" width="100%" height="'+h+'" viewBox="0 0 100 '+h+'" preserveAspectRatio="none"><path d="'+path+'" stroke="#ffce64" stroke-width="9" fill="none" vector-effect="non-scaling-stroke"/><path d="'+path+'" stroke="#fff6cb" stroke-width="4" stroke-dasharray="3 9" fill="none" vector-effect="non-scaling-stroke"/></svg>'+
+    HN.map((_,j)=>'<button class="lampStop" data-a="nwOpen" data-v="'+j+'" style="left:'+positions[j]+'%;top:'+(j*gap+14)+'px" '+(j===i?'aria-current="step"':'')+'><img loading="lazy" src="img/h'+j+'.webp" alt="">'+art4(d[j]?'ui-check':'ic-ramadan')+'<b>'+num(j+1)+' · '+esc(HNX(j)[0])+'</b></button>').join('')+'</div></div></section>'
 }
 function pager4(a,i,end){
   return '<div class="pager4"><button class="soft4" data-a="'+a+'" data-v="'+(i-1)+'" '+(!i?'disabled':'')+'>'+t('السابق','Previous')+'</button><b dir="ltr">'+num(i+1)+' / '+num(end+1)+'</b><button class="soft4" data-a="'+a+'" data-v="'+(i+1)+'" '+(i===end?'disabled':'')+'>'+t('التالي','Next')+'</button></div>'
@@ -754,8 +759,8 @@ const _r5=render;render=function(){stkSync();_r5();
 document.addEventListener('click',e=>{const tb=e.target.closest('.teach');if(tb&&!e.target.closest('button')){const p=tb.querySelector('p');if(p)say(p.textContent);return}
   const bk=e.target.closest('.book');if(bk&&!e.target.closest('.s')&&SEL!=null&&S.stk[SEL]){const r=bk.getBoundingClientRect();S.stk[SEL].x=Math.round(Math.max(9,Math.min(91,(e.clientX-r.left)/r.width*100)));S.stk[SEL].y=Math.round(Math.max(9,Math.min(91,(e.clientY-r.top)/r.height*100)));SEL=null;save();sfx('ok');render();return}
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v,L=todayLog();
-  if(a==='sub'){if(b.closest('#modal'))closeModal();dhStop();nwStop();stopAu();SEL=null;V={v:'home',sub:v,hPage:v==='naw'&&V.sub==='nawH'?Math.floor(V.h/6):undefined};render();window.scrollTo(0,0)}
-  else if(a==='hPage'){V.hPage=+v;render();scrollTo(0,0)}
+  if(a==='sub'){if(b.closest('#modal'))closeModal();dhStop();nwStop();stopAu();SEL=null;V={v:'home',sub:v,station:v==='naw'&&V.sub==='nawH'?V.h:undefined};render();window.scrollTo(0,0)}
+
   else if(a==='nwOpen'){V={v:'home',sub:'nawH',h:+v};window.scrollTo(0,0);nwRead(+v)}
   else if(a==='nwStop'){nwStop();render()}
   else if(a==='stkPut'){const k=S.stk.filter(x=>x.in).length,e2=S.stk[+v];e2.in=1;e2.x=14+(k%4)*24;e2.y=12+(Math.floor(k/4)%5)*19;save();render();cheer(t('وضعت الملصق في دفترك'+nm(),'Sticker added to your book'+nm()))}
@@ -1352,7 +1357,7 @@ window.boom=function(){const C=['#FFC23D','#5FD6B5','#FF8FB8','#7FB8FF','#C89BFF
 /* reward window: treasure chest + confetti */
 const _md=modal;modal=function(h){_md(h);const c=document.querySelector('#modal .card');if(c&&(c.querySelector('[data-a="pick"]')||c.querySelector('.stk'))&&!c.querySelector('.rwimg')){c.insertAdjacentHTML('afterbegin','<img class="rwimg" src="'+IM('chest')+'" alt="">');boom();try{sfx('win')}catch(e){}}};
 const TIMG={surahs:'quran',naw:'hadith',habits:'habits',stories:'stories',games:'games',draw:'draw',print:'print',book:'chest'};
-const BNR={habits:['habits','يومي وأذكاري','My day'],games:['games','وقت اللعب','Play time'],print:['print','المطبوعات','Printables'],naw:['hadith','الأربعون النووية','Forty hadiths'],nawH:['hadith','',''],stories:['stories','قصصي','My stories'],book:['chest','ملصقاتي','My stickers'],game:null};
+const BNR={habits:['habits','يومي وأذكاري','My day'],games:['games','وقت اللعب','Play time'],print:['print','المطبوعات','Printables'],naw:null,nawH:['hadith','',''],stories:['stories','قصصي','My stories'],book:['chest','ملصقاتي','My stickers'],game:null};
 const _rN=render;render=function(){if(!S.v18){S.v18=1;if(S.theme)S.theme='noor';save()}_rN();const A=$('app');if(!A)return;
   if(V.v==='home'&&!V.sub){const h=$('hero');if(h){const L=nLevel(),st=streak(),hg=h.querySelector('.hg');if(hg){const old=hg.querySelectorAll('.hs');if(old[1])old[1].remove();hg.insertAdjacentHTML('beforeend','<div class="chips"><span>🔥 '+num(st)+' '+t('يوم','days')+'</span><span>⭐ '+num(stars())+'</span><span>🏅 '+num(S.stickers||0)+'</span></div><div class="lvl"><b>'+t(L.name[0],L.name[1])+'</b><span class="xb"><i style="width:'+L.pc+'%"></i></span></div>')}}
     A.querySelectorAll('#jcard2 .jst .jb').forEach((j,i)=>{const tx=j.textContent.trim(),n=['quran','hadith','adhkar','games'][i];if(!n||/[✓✔✅]/.test(tx))return;const lk=tx==='🔒';j.classList.toggle('lk',lk);j.innerHTML='<img src="'+IM(n)+'" alt="">'+(lk?'<em>🔒</em>':'')});
