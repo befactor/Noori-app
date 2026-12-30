@@ -8,7 +8,7 @@
   /* the game has the sound of the water only: no surah is recited while a child plays */
   function snd(){return '&snd=water'}
   window.RVSND=snd;
-  var ICON='<img class="cv-p" src="img/r/cv-river.webp" alt="" draggable="false">';
+  var ICON='<img class="cv-p" src="img/n/ic-game-river.webp" alt="" draggable="false">';
   var css=document.createElement('style');
   css.textContent='.rv-tile{background:linear-gradient(160deg,#a8ecdf,#4fb9b4);color:#06363c}'+
     '#rv{position:fixed;inset:0;z-index:9999;background:#0b3c45}#rv iframe{width:100%;height:100%;border:0;display:block}'+

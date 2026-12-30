@@ -3,11 +3,6 @@
 /* Rabee update: adhkar, weekly chart, reciter, listening race, Ramadan, cleaner themes */
 /* backgrounds: each world has its own, with nothing behind the speech bubble */
 html body,html[data-th] body{background:linear-gradient(180deg,var(--n-bg1) 0,var(--n-bg2) 60vh) fixed!important}
-#duaBar{width:min(300px,80%);height:10px;border-radius:99px;background:#ffffffb0;overflow:hidden}
-#duaBar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--n-turq),var(--n-gold));transition:width .3s linear}
-#splash [hidden]{display:none!important}
-#splash #duaSpeak{font-size:20px!important;min-height:64px;padding-inline:26px!important;animation:nzpulse 1.6s ease-in-out infinite}
-#splash.hearing #dua{border-color:var(--n-turq)!important}
 #app [data-v=speak].btn,#app .g2-question [data-v=speak]{display:none}
 [lang=en] #app .g2-question [data-v=speak]{display:grid}
 /* wudu: the picture on top is the step being asked */
@@ -132,7 +127,6 @@ body #hero .chips span{background:#fff}
 #app .teach img.nz-pupil{width:84px;height:84px;object-fit:cover}
 @media (max-width:360px){#app .teach img.tch{width:74px;height:74px}}
 body[data-view=habits] #app .bnr{display:none!important}
-body #splash{background:linear-gradient(180deg,var(--n-bg1),var(--n-bg2))!important}
 #modal .card h3{color:var(--n-ink)!important}
 .up-go{display:grid;gap:8px}
 #app .sc-r{display:flex;align-items:center;gap:10px;width:100%;text-align:start;cursor:pointer;padding:10px 14px}
@@ -145,7 +139,6 @@ html[data-th=football] body{background-image:url(img/r/bg-football.webp)!importa
 html[data-th=garden] body{background-image:url(img/r/bg-garden.webp)!important}
 html[data-th=beads] body{background-image:url(img/r/bg-beads.webp)!important}
 html body:before{display:none!important}
-body #splash{background:var(--n-bg2) url(img/r/bg-noor.webp) center top/cover no-repeat!important}
 .lr-car img{position:relative}.lr-car .lr-kid{position:absolute;width:44%;left:33%;bottom:52%}
 /* drawing board: same tools in the drawing section and in the Ramadan colours game */
 #app #dcard{padding:12px;position:relative}

@@ -49,14 +49,14 @@ const list=()=>'<div class="row"><button class="btn ghost sm" data-a="leave">'+t
 const src='<p class="mute rm-m">'+t('المصدر: التفسير الميسر، وكلمات القرآن لحسنين مخلوف، بلغة مبسطة للأطفال.','Source: at-Tafsir al-Muyassar and Makhluf\'s Kalimat al-Quran, in simple words for children.')+'</p>';
 function one(id){const s=Q.find(x=>x.id===id),f=TF[id],w=words(id);
   return '<div class="row"><button class="btn ghost sm" data-a="tfB">'+t('كل السور','All surahs')+'</button><b style="flex:1">'+esc(sName(s))+'</b></div><div class="card tf-c">'+tp(id,'tf-h')+'<h2>'+t('عن ماذا تتحدث السورة؟','What is this surah about?')+'</h2><p>'+t(f[0],f[1])+'</p></div><div class="card"><h2>'+t('معاني الكلمات','Word meanings')+'</h2><p class="mute rt-m">'+t('اضغط على الكلمة ليظهر معناها.','Tap a word to see its meaning.')+'</p><div class="tf-w">'+w.map((x,i)=>'<button data-a="tfW" data-v="'+i+'" aria-expanded="false"><span class="tf-a">'+num(x[0])+'</span><b lang="ar" dir="rtl">'+x[1]+'</b><em lang="ar" dir="rtl" hidden>'+x[2]+'</em></button>').join('')+'</div><button class="btn ghost sm" data-a="tfAll">'+t('أظهر كل المعاني','Show all meanings')+'</button></div><button class="btn" data-a="lesson" data-v="'+id+'">'+t('هيا نحفظ السورة','Let us memorize this surah')+'</button>'+src}
-act('tfO',v=>{OP=+v;V={v:'home',sub:'tafsir'};S.tf=S.tf||{};S.tf[OP]=1;save();render();scrollTo(0,0)});
+act('tfO',v=>lessonExit4(()=>{OP=+v;V={v:'home',sub:'tafsir'};S.tf=S.tf||{};S.tf[OP]=1;save();render();scrollTo(0,0)},t('المعاني','Meanings')));
 act('tfB',()=>{OP=null;render();scrollTo(0,0)});
 act('tfW',(v,b)=>{const e=b.querySelector('em');e.hidden=!e.hidden;b.classList.toggle('on',!e.hidden);b.setAttribute('aria-expanded',!e.hidden);sfx('tap')});
 act('tfAll',()=>document.querySelectorAll('.tf-w button').forEach(b=>{b.querySelector('em').hidden=false;b.classList.add('on');b.setAttribute('aria-expanded',true)}));
 document.addEventListener('click',e=>{const b=e.target.closest('.tile[data-v="tafsir"]');if(b)OP=null},true);
 const _r=render;render=function(){_r();const a=A();if(!a)return;
   if(V.v==='home'&&V.sub==='tafsir'){$('nav').hidden=true;a.innerHTML=OP&&TF[OP]?one(OP):list();return}
-  if(V.v==='home'&&!V.sub){const tl=a.querySelector('.tiles.tl2');if(tl&&!tl.querySelector('[data-v="tafsir"]')){const g=tl.querySelector('[data-v="stories"]'),h='<button class="tile kid" style="--c:#7ED9C8" data-a="sub" data-v="tafsir"><span class="tk"><img src="img/n/ic-memorize.webp" alt="" draggable="false"></span><b>'+t('معاني السور','Meanings')+'</b><span class="mute">'+t('كلمات وشرح قصير','Words and a short explanation')+'</span></button>';if(g)g.insertAdjacentHTML('beforebegin',h);else tl.insertAdjacentHTML('beforeend',h)}}
+
   if(V.v==='lesson'&&TF[V.id]&&!a.querySelector('.tf-b')){const c=a.querySelector('.rb-rec')||a.querySelector('.card');if(c)c.insertAdjacentHTML('afterend','<button class="btn ghost sm tf-b" data-a="tfO" data-v="'+V.id+'">💡 '+t('معاني السورة','Meanings of this surah')+'</button>')}};
 window.TAFSIR=TF;
 if($('splash').hidden)render();
