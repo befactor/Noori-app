@@ -69,11 +69,11 @@ class _TimedState extends State<Timed> with WidgetsBindingObserver {
               child: Column(
                 children: [
                   Expanded(child: Floaty(child: Image.asset(img('r/tm-night')))),
-                  Text(t('انتهى وقت الشاشة اليوم', 'Screen time is over for today'), textAlign: TextAlign.center, style: disp(30)),
+                  Text(t('انتهى وقت الشاشة اليوم', 'Screen time is over for today'), textAlign: TextAlign.center, style: white(30)),
                   Text(
                     t('القرآن والأذكار والحديث مفتوحة دائما', 'Quran, adhkar and hadith are always open'),
                     textAlign: TextAlign.center,
-                    style: disp(20, w: FontWeight.w600),
+                    style: white(20, w: FontWeight.w600),
                   ),
                   const SizedBox(height: 20),
                   BigButton(text: t('رجوع', 'Back'), picture: 'r/ui-play', onTap: () => Navigator.pop(context)),
@@ -84,7 +84,7 @@ class _TimedState extends State<Timed> with WidgetsBindingObserver {
                     },
                     child: Text(
                       t('للوالدين: ${s.num(15)} دقيقة أخرى', 'Parents: 15 more minutes'),
-                      style: txt(16, color: app.world.pri, w: FontWeight.w600),
+                      style: white(16, w: FontWeight.w600),
                     ),
                   ),
                 ],

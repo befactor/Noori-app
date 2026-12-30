@@ -85,9 +85,13 @@ class FitText extends StatelessWidget {
 
 /// Back, the name of the place, and one thing at the other end.
 class TopBar extends StatelessWidget {
-  const TopBar({super.key, required this.title, this.end, this.onBack});
+  const TopBar({super.key, required this.title, this.end, this.onBack, this.sub, this.onTitle});
   final String title;
   final Widget? end;
+
+  /// A small line under the title.
+  final Widget? sub;
+  final VoidCallback? onTitle;
   final VoidCallback? onBack;
   @override
   Widget build(BuildContext context) {
@@ -105,9 +109,24 @@ class TopBar extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: SizedBox(
-              height: short ? 40 : 48,
-              child: FitText(title, lines: 2, max: short ? 24 : 27, min: 11, style: (s) => white(s, h: 1.2)),
+            child: GestureDetector(
+              onTap: onTitle,
+              child: SizedBox(
+                height: short ? 44 : 54,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      flex: 3,
+                      child: SizedBox(
+                        height: sub == null ? (short ? 40 : 48) : null,
+                        child: FitText(title, lines: sub == null ? 2 : 1, max: short ? 24 : 27, min: 11, style: (s) => white(s, h: 1.2)),
+                      ),
+                    ),
+                    if (sub != null) Flexible(flex: 2, child: FittedBox(fit: BoxFit.scaleDown, child: sub)),
+                  ],
+                ),
+              ),
             ),
           ),
           const SizedBox(width: 10),
@@ -345,7 +364,7 @@ class _WinViewState extends State<WinView> {
                 ),
               SizedBox(
                 height: isShort(context) ? 52 : 64,
-                child: FitText(widget.title, max: 36, lines: 1, style: (s) => disp(s)),
+                child: FitText(widget.title, max: 36, lines: 1, style: (s) => white(s)),
               ),
               if (widget.stars != null) Stars(widget.stars!, size: isShort(context) ? 54 : 72, pop: true),
               if (widget.sub != null)
@@ -355,7 +374,7 @@ class _WinViewState extends State<WinView> {
                     widget.sub!,
                     hug: true,
                     max: 23,
-                    style: (s) => disp(s, color: app.world.pri, w: FontWeight.w600),
+                    style: (s) => white(s, w: FontWeight.w600).copyWith(color: const Color(0xFFFFE9A6)),
                   ),
                 ),
               Expanded(
@@ -407,8 +426,9 @@ class Framed extends StatelessWidget {
 
 /// A picture with a name to open: a hadith or a story.
 class Cover extends StatelessWidget {
-  const Cover({super.key, required this.picture, required this.title, required this.onTap, this.done = false, this.number});
+  const Cover({super.key, required this.picture, required this.title, required this.onTap, this.done = false, this.number, this.big = false});
   final String picture, title;
+  final bool big;
   final String? number;
   final bool done;
   final VoidCallback onTap;
@@ -452,10 +472,10 @@ class Cover extends StatelessWidget {
             ),
           ),
           SizedBox(
-            height: 34,
+            height: big ? 46 : 34,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6),
-              child: FitText(title, lines: 1, max: 19, min: 11, style: (s) => disp(s, w: FontWeight.w600, h: 1.3)),
+              child: FitText(title, lines: 1, max: big ? 27 : 19, min: 11, style: (s) => disp(s, w: FontWeight.w600, h: 1.3)),
             ),
           ),
         ],

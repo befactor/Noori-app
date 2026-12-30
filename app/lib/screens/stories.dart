@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/app.dart';
 import '../core/theme.dart';
+import '../widgets/court.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
+import '../widgets/pin.dart';
 import '../widgets/timed.dart';
 
 /// Two shelves of picture books: stories with the child as the hero, and stories of the Companions.
@@ -28,54 +30,75 @@ class _StoriesScreenState extends State<StoriesScreen> {
     }
 
     void open(int i) => Navigator.push(context, rise<void>(_comp ? BookScreen.companion(i) : BookScreen.story(i)));
+    final n = _comp ? co.length : st.length, now = _comp ? firstNew(n, s.companionRead) : firstNew(n, s.storyRead), short = isShort(context);
+    String pic(int i) => _comp ? co[i].picture(0) : st[i].picture(0, s.girl);
+    String name(int i) => _comp ? co[i].title : st[i].title;
+    bool read(int i) => _comp ? s.companionRead(i) : s.storyRead(i);
+    final rest = [for (var i = 0; i < n; i++) (now + 1 + i) % n]..remove(now);
     return Timed(
       'stories',
-      child: Scaffold(
-        body: Sky(
-          child: SafeArea(
-            child: Column560(
-              max: 900,
-              child: Column(
-                children: [
-                  TopBar(title: t('القصص', 'Stories')),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 4, 14, 6),
-                    child: Row(
-                      children: [
-                        for (final c in [false, true])
-                          Expanded(
-                            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: _shelf(app, c)),
+      child: ParentsLeave(
+        child: Scaffold(
+          body: Column(
+            children: [
+              Expanded(
+                child: Sky(
+                  place: 'br-room-nt',
+                  child: SafeArea(
+                    bottom: false,
+                    child: Column560(
+                      child: Column(
+                        children: [
+                          TopBar(title: t('القصص', 'Stories')),
+                          Picks(
+                            at: _comp ? 1 : 0,
+                            onPick: (i) => setState(() => _comp = i == 1),
+                            items: [
+                              ('n/ic-stories', t('قصص ربيع', 'Rabee stories')),
+                              ('r/br-street', t('قصص الصحابة', 'Companions')),
+                            ],
                           ),
-                      ],
+                          // the next story is ready behind one gold button
+                          Expanded(
+                            flex: short ? 9 : 11,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                              child: Cover(picture: pic(now), title: name(now), done: read(now), big: !short, onTap: () => open(now)),
+                            ),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(12, short ? 2 : 6, 12, 2),
+                            child: BigButton(
+                              text: t('احكي لي القصة', 'Tell me the story'),
+                              picture: 'r/ui-headphones',
+                              height: short ? 52 : 70,
+                              onTap: () => open(now),
+                            ),
+                          ),
+                          Expanded(
+                            flex: 10,
+                            child: Pages(
+                              key: ValueKey(_comp),
+                              count: rest.length,
+                              slim: true,
+                              tile: short ? const Size(96, 84) : const Size(140, 118),
+                              maxCols: 3,
+                              item: (_, i) => Cover(picture: pic(rest[i]), title: name(rest[i]), done: read(rest[i]), onTap: () => open(rest[i])),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  Expanded(
-                    child: Pages(
-                      key: ValueKey(_comp),
-                      count: _comp ? co.length : st.length,
-                      first: _comp ? firstNew(co.length, s.companionRead) : firstNew(st.length, s.storyRead),
-                      tile: isShort(context) ? const Size(130, 120) : const Size(160, 160),
-                      maxCols: 4,
-                      item: (_, i) => _comp
-                          ? Cover(picture: co[i].picture(0), title: co[i].title, done: s.companionRead(i), onTap: () => open(i))
-                          : Cover(picture: st[i].picture(0, s.girl), title: st[i].title, done: s.storyRead(i), onTap: () => open(i)),
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
+              Dock(at: 2, onGo: (i) => goPlace(context, i)),
+            ],
           ),
         ),
       ),
     );
   }
-
-  Widget _shelf(App app, bool c) => PicTab(
-    picture: c ? 'r/pr-1' : 'r/ch-${app.store.look}-h',
-    text: c ? app.t('قصص الصحابة', 'Companions') : app.t(app.store.bg('أنا البطل', 'أنا البطلة'), 'I am the hero'),
-    on: c == _comp,
-    onTap: () => setState(() => _comp = c),
-  );
 }
 
 /// A picture book: one drawing and a few lines on a page. The recording turns the pages by itself.

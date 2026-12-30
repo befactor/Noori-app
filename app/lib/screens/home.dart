@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app.dart';
-import '../core/content.dart';
 import '../core/theme.dart';
+import '../widgets/court.dart';
 import '../widgets/fit.dart';
 import '../widgets/gear.dart';
 import '../widgets/kid.dart';
@@ -16,6 +16,7 @@ import 'games.dart';
 import 'hadith.dart';
 import 'after.dart';
 import 'map.dart';
+import 'meanings.dart';
 import 'own.dart';
 import 'parents.dart';
 import 'printables.dart';
@@ -23,7 +24,7 @@ import 'ramadan.dart';
 import 'stickers.dart';
 import 'stories.dart';
 
-/// The child's own place: the character, one big button for the next step, and picture doors.
+/// The child's own place: today with one big button for the next step, and everything there is to learn.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.onNewChild});
   final VoidCallback onNewChild;
@@ -37,9 +38,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   Timer? _idle;
   int _calls = 0;
 
+  /// Today, or everything to learn.
+  int _tab = 0;
+
   @override
   void initState() {
     super.initState();
+    wanted.addListener(_go);
     WidgetsBinding.instance.addPostFrameCallback((_) => _greet());
   }
 
@@ -65,6 +70,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   @override
   void dispose() {
+    wanted.removeListener(_go);
     _idle?.cancel();
     _nudge.dispose();
     super.dispose();
@@ -74,181 +80,311 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     _idle?.cancel();
     App.read(context).sound.stop();
     await Navigator.push(context, rise<void>(page));
-    if (mounted) _wait();
+    if (!mounted) return;
+    setState(() {});
+    _wait();
+  }
+
+  void _go() {
+    final to = wanted.value;
+    if (to == null || !mounted) return;
+    wanted.value = null;
+    _dock(to);
+  }
+
+  void _dock(int i) {
+    if (i < 2) {
+      setState(() => _tab = i);
+      return _wait();
+    }
+    _open(i == 2 ? const StoriesScreen() : const GamesScreen());
   }
 
   /// The road of the surahs, where the child chooses: to go on, to go over one, or a new one.
   void _memorize() => _open(const MapScreen());
 
   @override
-  Widget build(BuildContext context) {
-    final app = App.of(context), s = app.store, t = app.t, next = s.next(app.content);
-    final steps = [
-      (s.portionDone, 'n/ic-quran', t('الحفظ', 'Quran')),
-      (s.stepDone('h'), 'n/ic-hadith', t('الحديث', 'Hadith')),
-      (s.stepDone('a'), 'n/ic-adhkar', t('الأذكار', 'Adhkar')),
-      (s.playOpen, 'n/ic-games', t('اللعب', 'Play')),
-    ];
-    final now = steps.indexWhere((x) => !x.$1);
-    return Scaffold(
-      body: Sky(
-        scene: true,
-        child: SafeArea(
-          child: Column560(
-            child: Column(
-              children: [
-                _top(app),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
-                  child: TeacherSays(
-                    size: isShort(context) ? 58 : 84,
-                    text: t(
-                      'أهلا يا ${s.name}، ${now == 0 ? 'هيا نحفظ' : 'أحسنت اليوم'}',
-                      'Hello ${s.name}, ${now == 0 ? 'let\'s memorize' : 'well done today'}',
-                    ),
-                    onTap: _greet,
-                  ),
-                ),
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (_, c) => Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        const Twinkles(),
-                        Align(
-                          alignment: Alignment.bottomCenter,
-                          child: Hero3(
-                            key: _hero,
-                            look: s.look,
-                            height: (c.maxHeight * .97).clamp(90, 420),
-                            onTap: () {
-                              app.teacher.praise();
-                              _wait();
-                            },
-                          ),
-                        ),
-                        if (s.rewardDue)
-                          PositionedDirectional(
-                            top: 0,
-                            end: 10,
-                            child: Pulse(
-                              child: RoundPic(
-                                key: const ValueKey('reward'),
-                                picture: 'r/ui-gift',
-                                size: isShort(context) ? 64 : 92,
-                                showLabel: true,
-                                label: t('مكافأتي', 'My reward'),
-                                onTap: () => _open(const RewardScreen()),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
-                  child: Panel(
-                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
-                    radius: 32,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _path(app, steps, now),
-                        const SizedBox(height: 12),
-                        AnimatedBuilder(
-                          animation: _nudge,
-                          builder: (_, c) {
-                            final v = _nudge.value, a = v == 0 || v == 1 ? 0.0 : (1 - v) * .05 * ((v * 8).floor().isEven ? 1 : -1);
-                            return Transform.rotate(angle: a, child: c);
-                          },
-                          child: Floaty(amount: 0, tilt: 0, scale: .025, period: const Duration(milliseconds: 1800), child: _go(app, now, next)),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                _doors(app),
-              ],
+  Widget build(BuildContext context) => Scaffold(
+    body: DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [.48, 1], colors: [indigo, Color(0xFF7051A4)]),
+      ),
+      child: Column(
+        children: [
+          Expanded(
+            child: SafeArea(
+              bottom: false,
+              child: Column560(child: _tab == 0 ? _today(App.of(context)) : _explore(App.of(context))),
             ),
           ),
-        ),
+          Dock(at: _tab, onGo: _dock),
+        ],
       ),
-    );
-  }
+    ),
+  );
 
-  /// One large button that always leads to the next step of the day.
-  Widget _go(App app, int now, Surah? next) {
-    final t = app.t, s = app.store;
-    final (text, sub, pic, f) = switch (now) {
-      1 => (
-        t('حديث اليوم', 'Today\'s hadith'),
-        app.content.hadithsIn(s.isAr)[s.hadithNow(app.content.hadiths.length)].title,
-        'n/ic-hadith',
-        () => _open(const HadithScreen()),
-      ),
-      2 => (t('أذكار اليوم', 'Today\'s adhkar'), null, 'n/ic-adhkar', () => _open(const AdhkarScreen())),
+  Widget _today(App app) => Column(
+    children: [
+      _top(app),
+      Expanded(child: _arch(app)),
+      _shelf(app),
+    ],
+  );
+
+  /// The next step of the day behind one gold button, in a painted arch with the child in front.
+  Widget _arch(App app) {
+    final s = app.store, t = app.t, next = s.next(app.content), short = isShort(context);
+    final eve = DateTime.now().hour >= 15;
+    final steps = [
+      (s.portionDone, 'r/rt-mem', t('الحفظ', 'Quran'), () => _open(const MapScreen())),
+      (s.stepDone('h'), 'r/ui-scroll', t('الحديث', 'Hadith'), () => _open(const HadithScreen())),
+      (s.stepDone('a'), 'r/rt-adhkar', t('الأذكار', 'Adhkar'), () => _open(const AdhkarScreen())),
+      (s.playOpen, 'r/ty-box', t('اللعب', 'Play'), () => _open(const GamesScreen())),
+    ];
+    // open games come first: the child who finished, or whose parents opened them, sees the toys
+    final now = s.playOpen ? 3 : steps.indexWhere((x) => !x.$1);
+    final (text, sub, go) = switch (now) {
+      1 => (t('أسمع الحديث', 'Listen to a hadith'), null as String?, steps[1].$4),
+      2 => (eve ? t('أذكار المساء', 'Evening adhkar') : t('أذكار الصباح', 'Morning adhkar'), null, steps[2].$4),
       0 => (
-        next == null ? t(s.bg('راجع سورك', 'راجعي سورك'), 'Review your surahs') : t('هيا نحفظ', 'Let\'s memorize'),
-        next == null ? null : t(s.bg('اختر السورة', 'اختاري السورة'), 'Choose a surah'),
-        'r/ui-play',
+        next == null ? t(s.bg('راجع سورك', 'راجعي سورك'), 'Review your surahs') : t('أحفظ القرآن', 'Memorize'),
+        next == null ? null : t('سورة ${next.ar}', 'Surah ${next.en}'),
         _memorize,
       ),
-      _ => (t('هيا نلعب', 'Let\'s play'), null, 'n/ic-games', () => _open(const GamesScreen())),
+      _ => (t('هيا نلعب', 'Let\'s play'), null, steps[3].$4),
     };
-    return BigButton(text: text, sub: sub, picture: pic, height: isShort(context) ? 60 : 82, onTap: f);
-  }
-
-  Widget _top(App app) {
-    final s = app.store, t = app.t;
-    Widget chip(String pic, String text, String label) => Semantics(
-      label: label,
-      excludeSemantics: true,
-      child: Container(
-        padding: const EdgeInsetsDirectional.fromSTEB(6, 3, 12, 3),
-        decoration: BoxDecoration(color: Colors.white.withValues(alpha: .9), borderRadius: BorderRadius.circular(99)),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Image.asset(img(pic), width: 28, height: 28),
-            const SizedBox(width: 4),
-            Text(text, style: disp(19, h: 1.2)),
-          ],
-        ),
-      ),
-    );
+    final scene = switch (app.world.key) {
+      'space' => 'sc-space',
+      'football' => 'br-pitch',
+      'garden' => 'sc-farm',
+      'beads' => 'sc-sea',
+      _ => eve ? 'sc-mosque' : 'br-street',
+    };
+    const edge = Color(0xFFFFC85C), low = Radius.circular(28);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-      child: Row(
-        children: [
-          Press(
-            label: t('الأطفال', 'Children'),
-            onTap: _children,
-            child: Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white,
-                border: Border.all(color: app.world.acc, width: 3),
-                image: DecorationImage(image: AssetImage(img(s.headOf(s.currentId)))),
+      padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+      child: LayoutBuilder(
+        builder: (_, box) {
+          final h = box.maxHeight, w = box.maxWidth, top = Radius.elliptical(w / 2, h * .2), foot = short ? 86.0 : 112.0, room = h - foot;
+          final shape = BorderRadius.only(topLeft: top, topRight: top, bottomLeft: low, bottomRight: low);
+          final pic = now < 3 ? steps[now].$2 : 'r/ty-box';
+          return Container(
+            decoration: BoxDecoration(
+              borderRadius: shape,
+              border: Border.all(color: edge, width: 5),
+              boxShadow: const [BoxShadow(color: Color(0xFFA4543D), offset: Offset(0, 6))],
+              image: DecorationImage(image: AssetImage(img('r/$scene')), fit: BoxFit.cover),
+            ),
+            child: ClipRRect(
+              borderRadius: shape,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  // a wooden step under the picture
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: foot + 8,
+                    child: const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          stops: [0, .14, .15, .26, .27, 1],
+                          colors: [Color(0xFFFFCF7F), Color(0xFFE0A05A), Color(0xFF824239), Color(0xFF824239), Color(0xFFC27642), Color(0xFFBB5834)],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: w * .06,
+                    right: w * .06,
+                    top: h * .12,
+                    bottom: foot,
+                    child: const DecoratedBox(
+                      decoration: BoxDecoration(gradient: RadialGradient(colors: [Color(0xE6FFFDEA), Color(0x66FFFDEA), Color(0x00FFFDEA)], stops: [0, .5, 1])),
+                    ),
+                  ),
+                  PositionedDirectional(
+                    end: w * .05,
+                    bottom: foot - 6,
+                    width: w * .56,
+                    height: room * .62,
+                    child: Press(
+                      label: text,
+                      onTap: go,
+                      child: Floaty(
+                        amount: 3,
+                        tilt: .015,
+                        child: now < 3
+                            ? Image.asset(img(pic), alignment: Alignment.bottomCenter)
+                            : Stack(
+                                alignment: Alignment.bottomCenter,
+                                children: [
+                                  Image.asset(img('r/ty-box'), alignment: Alignment.bottomCenter),
+                                  Align(
+                                    alignment: const Alignment(.3, -.25),
+                                    child: FractionallySizedBox(heightFactor: .5, child: Image.asset(img('r/ty-bunny'))),
+                                  ),
+                                ],
+                              ),
+                      ),
+                    ),
+                  ),
+                  PositionedDirectional(
+                    start: w * .02,
+                    bottom: foot - 14,
+                    width: w * .38,
+                    height: room * .66,
+                    child: FittedBox(
+                      alignment: Alignment.bottomCenter,
+                      child: Hero3(
+                        key: _hero,
+                        look: s.look,
+                        height: 300,
+                        onTap: () {
+                          app.teacher.praise();
+                          _wait();
+                        },
+                      ),
+                    ),
+                  ),
+                  Align(alignment: Alignment(0, short ? -.93 : -.88), child: _trail(app, steps, now, short ? 40 : 48)),
+                  if (s.rewardDue)
+                    PositionedDirectional(
+                      top: h * .2,
+                      end: 8,
+                      child: Pulse(
+                        child: RoundPic(
+                          key: const ValueKey('reward'),
+                          picture: 'r/ui-gift',
+                          size: short ? 58 : 80,
+                          showLabel: true,
+                          label: t('مكافأتي', 'My reward'),
+                          onTap: () => _open(const RewardScreen()),
+                        ),
+                      ),
+                    ),
+                  Positioned(
+                    left: 10,
+                    right: 10,
+                    bottom: short ? 4 : 10,
+                    child: AnimatedBuilder(
+                      animation: _nudge,
+                      builder: (_, c) {
+                        final v = _nudge.value, a = v == 0 || v == 1 ? 0.0 : (1 - v) * .05 * ((v * 8).floor().isEven ? 1 : -1);
+                        return Transform.rotate(angle: a, child: c);
+                      },
+                      child: BigButton(text: text, sub: sub, height: short ? 58 : 76, onTap: go),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ),
-          const SizedBox(width: 8),
+          );
+        },
+      ),
+    );
+  }
+
+  /// The four steps of the day: where the child is, and what is done. Each opens its place.
+  Widget _trail(App app, List<(bool, String, String, VoidCallback)> steps, int now, double size) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+    decoration: BoxDecoration(color: const Color(0xEA261E5E), borderRadius: BorderRadius.circular(40)),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 9,
+      children: [
+        for (final (i, x) in steps.indexed)
           Press(
-            label: t('ملصقاتي', 'My stickers'),
-            onTap: () => _open(const StickersScreen()),
+            label: x.$3,
+            onTap: x.$4,
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                chip('r/ui-star', s.num(s.allStars(app.content)), t('نجومي', 'My stars')),
-                if (s.stickersWait) PositionedDirectional(top: -8, start: -8, child: Floaty(amount: 2, child: Image.asset(img('r/ui-gift'), width: 26))),
+                Container(
+                  width: size,
+                  height: size,
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: i == now ? const Color(0xFFFFF7CC) : const Color(0xFFA2A0CC),
+                    border: i == now ? Border.all(color: const Color(0xFFFFC952), width: 3) : null,
+                  ),
+                  child: Image.asset(img(x.$2)),
+                ),
+                if (x.$1 || i == 3)
+                  PositionedDirectional(bottom: -5, end: -5, child: Image.asset(img(x.$1 ? 'r/ui-check' : 'r/ui-lock'), width: 22, height: 22)),
               ],
             ),
           ),
-          if (s.streak > 0) ...[const SizedBox(width: 6), chip('r/ui-flame', s.num(s.streak), t('أيام متتالية', 'Days in a row'))],
-          const Spacer(),
+      ],
+    ),
+  );
+
+  Widget _top(App app) {
+    final s = app.store, t = app.t, h = isShort(context) ? 48.0 : 54.0;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 2),
+      child: Row(
+        spacing: 8,
+        children: [
+          Expanded(
+            child: Press(
+              label: t('الأطفال', 'Children'),
+              onTap: _children,
+              child: Row(
+                spacing: 6,
+                children: [
+                  Container(
+                    width: h,
+                    height: h,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: const Color(0xFFFFEEAB),
+                      border: Border.all(color: const Color(0xFFF4AA52), width: 2),
+                      image: DecorationImage(image: AssetImage(img(s.headOf(s.currentId)))),
+                    ),
+                  ),
+                  Flexible(
+                    child: FittedBox(fit: BoxFit.scaleDown, child: Text(s.name, maxLines: 1, style: disp(19, color: Colors.white))),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Semantics(
+            label: t('نجومي', 'My stars'),
+            excludeSemantics: true,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Image.asset(img('r/ui-star'), width: 24, height: 24),
+                const SizedBox(width: 3),
+                Text(s.num(s.allStars(app.content)), style: disp(17, color: Colors.white, h: 1.2)),
+                if (s.streak > 0 && MediaQuery.sizeOf(context).width > 370) ...[
+                  const SizedBox(width: 8),
+                  Image.asset(img('r/ui-flame'), width: 24, height: 24),
+                  const SizedBox(width: 2),
+                  Text(s.num(s.streak), style: disp(17, color: Colors.white, h: 1.2)),
+                ],
+              ],
+            ),
+          ),
+          Press(
+            label: s.muted ? t('شغل الصوت', 'Sound on') : t('اكتم الصوت', 'Mute'),
+            onTap: () => setState(() {
+              s.muted = !s.muted;
+              if (s.muted) app.sound.stop();
+            }),
+            child: Container(
+              width: h,
+              height: h,
+              decoration: BoxDecoration(color: paper, borderRadius: BorderRadius.circular(22)),
+              child: Icon(s.muted ? Icons.volume_off_rounded : Icons.volume_up_rounded, color: s.muted ? const Color(0xFFA32D43) : ink, size: 32),
+            ),
+          ),
           SettingsButton(
             onTap: () async {
               if (await askParents(context) && mounted) _open(const ParentsScreen());
@@ -259,139 +395,124 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
-  Widget _path(App app, List<(bool, String, String)> steps, int now) => Stack(
-    children: [
-      Positioned(
-        top: 27,
-        left: 44,
-        right: 44,
-        child: Container(
-          height: 8,
-          decoration: BoxDecoration(color: app.world.line, borderRadius: BorderRadius.circular(9)),
+  /// My things, on a wooden shelf.
+  Widget _shelf(App app) {
+    final t = app.t, short = isShort(context), s = app.store;
+    final d = [
+      ('r/rt-wake', t('يومي', 'My day'), () => _open(const DayScreen())),
+      ('n/ic-stickers', t('ملصقاتي', 'Stickers'), () => _open(const StickersScreen())),
+      ('n/ic-draw', t('أرسم', 'Draw'), () => _open(const DrawingsScreen())),
+      ('n/ic-print', t('أطبع', 'Print'), () => _open(const PrintablesScreen())),
+    ];
+    return Container(
+      padding: const EdgeInsets.fromLTRB(8, 2, 8, 4),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: [.62, .63, .67, .68, 1],
+          colors: [Color(0x00FBD390), Color(0xFFFBD390), Color(0xFFE19A62), Color(0xFF9F5342), Color(0xFF8D4539)],
         ),
       ),
-      Row(
+      child: Row(
         children: [
-          for (final (i, x) in steps.indexed)
+          for (final x in d)
             Expanded(
               child: Press(
-                label: x.$3,
-                onTap: switch (i) {
-                  0 => () => _open(const MapScreen()),
-                  1 => () => _open(const HadithScreen()),
-                  2 => () => _open(const AdhkarScreen()),
-                  _ => () => _open(const GamesScreen()),
-                },
+                label: x.$2,
+                onTap: x.$3,
                 child: Column(
                   children: [
                     Stack(
                       clipBehavior: Clip.none,
                       children: [
-                        Container(
-                          width: 62,
-                          height: 62,
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: x.$1 ? const Color(0xFFD3F7EA) : Colors.white,
-                            border: Border.all(
-                              color: x.$1
-                                  ? good
-                                  : i == now
-                                  ? app.world.acc
-                                  : app.world.line,
-                              width: 4,
-                            ),
-                          ),
-                          child: Image.asset(img(x.$2)),
-                        ),
-                        if (x.$1 || i == 3)
-                          PositionedDirectional(bottom: -4, end: -6, child: Image.asset(img(x.$1 ? 'r/ui-check' : 'r/ui-lock'), width: 28, height: 28)),
+                        Image.asset(img(x.$1), height: short ? 52 : 82),
+                        if (x.$1 == 'n/ic-stickers' && s.stickersWait)
+                          PositionedDirectional(top: -4, end: -8, child: CountDot(s.stickersToPlace, size: short ? 21 : 25)),
                       ],
                     ),
-                    const SizedBox(height: 3),
-                    Text(x.$3, style: disp(16, w: FontWeight.w600, h: 1.3)),
+                    SizedBox(
+                      height: short ? 24 : 32,
+                      child: FittedBox(child: Text(x.$2, style: disp(19, color: Colors.white, h: 1.4))),
+                    ),
                   ],
                 ),
               ),
             ),
         ],
       ),
-    ],
-  );
+    );
+  }
 
-  Widget _doors(App app) {
-    final t = app.t;
+  /// Everything to learn, each behind one large picture.
+  Widget _explore(App app) {
+    final t = app.t, short = isShort(context);
     final d = [
-      ('n/ic-stories', t('القصص', 'Stories'), () => _open(const StoriesScreen())),
-      ('n/ic-habits', t('يومي', 'My day'), () => _open(const DayScreen())),
-      ('n/ic-draw', t('الرسم', 'Drawing'), () => _open(const DrawingsScreen())),
-      ('n/ic-print', t('المطبوعات', 'Printables'), () => _open(const PrintablesScreen())),
-      ('n/ic-stickers', t('ملصقاتي', 'Stickers'), () => _open(const StickersScreen())),
-      ('r/ic-ramadan', t('رمضان', 'Ramadan'), () => _open(const RamadanScreen())),
+      ('r/rt-mem', t('القرآن', 'Quran'), _memorize),
+      ('r/ui-scroll', t('الحديث', 'Hadith'), () => _open(const HadithScreen())),
+      ('r/rt-adhkar', t('الأذكار', 'Adhkar'), () => _open(const AdhkarScreen())),
+      ('n/ic-tafsir', t('التفسير', 'Meanings'), () => _open(const MeaningsScreen())),
       ('', t('أسماء الله', 'Allah\'s names'), () => _open(const NamesScreen())),
+      ('r/ic-ramadan', t('رمضان', 'Ramadan'), () => _open(const RamadanScreen())),
       if (app.store.isFriday) ('r/pr-1', t('الجمعة', 'Friday'), () => _open(const FridayScreen())),
     ];
-    // all of them are on the screen, four in a row: nothing is cut at the edge
-    final short = isShort(context);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(8, short ? 4 : 8, 8, short ? 4 : 8),
-      child: Column(
-        children: [
-          for (final row in [d.sublist(0, 4), d.sublist(4)])
-            Row(
+    const looks = [
+      (Color(0xFFFFFFFF), Color(0xFFFFEBAF), Color(0xFFC57146)),
+      (Color(0xFFFFFFFF), Color(0xFFA5EEDF), Color(0xFF258481)),
+      (Color(0xFFFFFFFF), Color(0xFFF8C3DD), Color(0xFFA14C83)),
+    ];
+    Widget tile(int i, {bool wide = false}) {
+      final x = d[i], c = looks[i % 3], pic = x.$1.isEmpty ? const NameSky('الله') : Image.asset(img(x.$1)) as Widget;
+      final word = FittedBox(fit: BoxFit.scaleDown, child: Text(x.$2, style: disp(24, h: 1.3)));
+      return Press(
+        label: x.$2,
+        onTap: x.$3,
+        child: LayoutBuilder(
+          builder: (_, box) => Container(
+            margin: const EdgeInsets.all(7),
+            padding: EdgeInsets.fromLTRB(10, wide ? 6 : box.maxHeight * .07, 10, 6),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [c.$1, c.$2]),
+              borderRadius: wide
+                  ? BorderRadius.circular(24)
+                  : BorderRadius.vertical(top: Radius.elliptical(box.maxWidth * .44, box.maxHeight * .3), bottom: const Radius.circular(22)),
+              boxShadow: [BoxShadow(color: c.$3, offset: const Offset(0, 5))],
+            ),
+            child: wide
+                ? Row(mainAxisAlignment: MainAxisAlignment.center, spacing: 14, children: [pic, word])
+                : Column(
+                    children: [
+                      Expanded(child: AspectRatio(aspectRatio: 1.2, child: pic)),
+                      SizedBox(height: short ? 30 : 40, child: word),
+                    ],
+                  ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        Padding(padding: EdgeInsets.only(top: short ? 8 : 14, bottom: 2), child: Text(t('أكتشف', 'Explore'), style: white(short ? 26 : 32))),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(9, 0, 9, 8),
+            child: Column(
               children: [
-                for (final x in row)
+                for (var r = 0; r < 6; r += 2)
                   Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.all(short ? 2 : 3),
-                      child: Press(
-                        label: x.$2,
-                        onTap: x.$3,
-                        child: Container(
-                          height: short ? 60 : 82,
-                          padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: .94),
-                            borderRadius: BorderRadius.circular(short ? 18 : 22),
-                            boxShadow: [BoxShadow(color: ink.withValues(alpha: .10), blurRadius: 10, offset: const Offset(0, 4))],
-                          ),
-                          child: Column(
-                            children: [
-                              Expanded(
-                                child: x.$1.isEmpty
-                                    ? const NameSky('الله')
-                                    : x.$1 == 'n/ic-stickers' && app.store.stickersWait
-                                    // so many stickers wait to be put in the album
-                                    ? Stack(
-                                        clipBehavior: Clip.none,
-                                        children: [
-                                          Image.asset(img(x.$1)),
-                                          PositionedDirectional(top: -8, end: -12, child: CountDot(app.store.stickersToPlace, size: short ? 21 : 25)),
-                                        ],
-                                      )
-                                    : Image.asset(img(x.$1)),
-                              ),
-                              SizedBox(
-                                height: short ? 21 : 26,
-                                child: FitText(
-                                  x.$2,
-                                  lines: 1,
-                                  max: short ? 14 : 17,
-                                  min: 8,
-                                  style: (z) => disp(z, w: FontWeight.w600, h: 1.3),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                    flex: 5,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [Expanded(child: tile(r)), Expanded(child: tile(r + 1))],
                     ),
                   ),
+                if (d.length > 6) Expanded(flex: 2, child: SizedBox(width: double.infinity, child: tile(6, wide: true))),
               ],
             ),
-        ],
-      ),
+          ),
+        ),
+      ],
     );
   }
 

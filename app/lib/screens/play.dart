@@ -650,7 +650,7 @@ class OrderState extends GameState<OrderScreen> {
           wait ? app.t('انظر جيدا', 'Look well') : app.t('دورك الآن', 'Your turn'),
           lines: 1,
           max: 26,
-          style: (z) => disp(z, color: app.world.pri, h: 1.3),
+          style: (z) => white(z, h: 1.3),
         ),
       ),
       Expanded(

@@ -52,7 +52,10 @@ class _PressState extends State<Press> {
 
 /// The one main action of a screen: large, with a picture and a thick lower edge.
 class BigButton extends StatelessWidget {
-  const BigButton({super.key, required this.text, required this.onTap, this.picture, this.sub, this.color, this.textColor, this.height = 78, this.wide = true});
+  const BigButton({super.key, required this.text, required this.onTap, this.picture, this.sub, this.color, this.textColor, this.height = 78, this.wide = true, this.below});
+
+  /// Something small under the words, like the rounds that were said.
+  final Widget? below;
   final String text;
   final String? sub, picture;
   final VoidCallback? onTap;
@@ -105,6 +108,7 @@ class BigButton extends StatelessWidget {
                         textAlign: TextAlign.center,
                         style: txt(14, color: f, h: 1.3),
                       ),
+                    ?below,
                   ],
                 ),
               ),

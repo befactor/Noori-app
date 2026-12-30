@@ -75,6 +75,21 @@ Future<bool> askParents(BuildContext context) async {
   return await showDialog<bool>(context: context, barrierColor: ink.withValues(alpha: .55), builder: (_) => const _PinDialog()) ?? false;
 }
 
+/// A place that a child leaves with the parents' code: stories, games and printables.
+class ParentsLeave extends StatelessWidget {
+  const ParentsLeave({super.key, required this.child, this.on = true});
+  final Widget child;
+  final bool on;
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: !on || !App.of(context).store.asksPin,
+    onPopInvokedWithResult: (did, _) async {
+      if (!did && await askParents(context) && context.mounted) Navigator.pop(context);
+    },
+    child: child,
+  );
+}
+
 class _PinDialog extends StatefulWidget {
   const _PinDialog();
   @override

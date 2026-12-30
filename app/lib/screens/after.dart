@@ -663,7 +663,7 @@ class _NamesState extends State<NamesScreen> {
               lines: 2,
               max: 14,
               min: 8,
-              style: (z) => txt(z, color: mute, h: 1.3),
+              style: (z) => white(z, h: 1.3),
             ),
           ),
         ),

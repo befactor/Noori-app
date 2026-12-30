@@ -6,9 +6,9 @@ import '../core/app.dart';
 import '../core/content.dart';
 import '../core/facts.dart';
 import '../core/theme.dart';
+import '../widgets/court.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
-import '../widgets/quran.dart';
 import 'lesson.dart';
 import 'meanings.dart';
 import 'surah.dart';
@@ -45,214 +45,101 @@ class _MapScreenState extends State<MapScreen> {
   Widget build(BuildContext context) {
     final app = App.of(context), s = app.store, list = app.content.surahs, next = s.next(app.content);
     final cur = next == null ? -1 : list.indexOf(next);
-    final short = isShort(context), go = s.place(app.content), last = s.lastMemorized(app.content);
-    final bar = short ? 48.0 : 56.0, card = go == null && last == null ? 0.0 : (short ? 68.0 : 84.0);
-    // the first stop stands under the cards, which stay at the top
-    final top = MediaQuery.paddingOf(context).top + 10 + bar + (card > 0 ? card + 8 : 0), head = top + 86;
+    final t = app.t, short = isShort(context), go = s.place(app.content), last = s.lastMemorized(app.content), main = go ?? next ?? last;
+    const head = 92.0;
     _scroll ??= ScrollController(initialScrollOffset: max(0, cur * _gap - 20));
     return Scaffold(
-      backgroundColor: const Color(0xFF9BD23C),
-      body: Stack(
-        children: [
-          LayoutBuilder(
-            builder: (_, box) {
-              final w = box.maxWidth, h = head + list.length * _gap + 60;
-              return SingleChildScrollView(
-                controller: _scroll,
-                child: Center(
-                  child: Container(
-                    width: w,
-                    height: h,
-                    decoration: BoxDecoration(
-                      image: DecorationImage(
-                        image: AssetImage(img('n/map-tile')),
-                        repeat: ImageRepeat.repeatY,
-                        fit: BoxFit.fitWidth,
-                        alignment: Alignment.topCenter,
-                      ),
-                    ),
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Positioned.fill(child: CustomPaint(painter: _Road(list.length, w, head))),
-                        for (var i = 0; i < list.length; i++) _stop(app, list[i], i, at(i, w, head), i == cur),
-                        if (cur >= 0)
-                          Positioned(
-                            // on the side away from the stop before it
-                            left: at(cur, w, head).dx + (cur > 0 && at(cur - 1, w, head).dx < at(cur, w, head).dx ? 34 : -108),
-                            top: at(cur, w, head).dy - 74,
-                            child: Hero3(look: s.look, height: 116, onTap: () => _open(list[cur])),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-          // the stops go away softly under the cards
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: top + 14,
-            child: const IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: [0, .86, 1],
-                    colors: [Color(0xFFBFE58A), Color(0xF2BFE58A), Color(0x00BFE58A)],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          SafeArea(
-            child: Column560(
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
-                  child: Column(
+      body: Sky(
+        place: 'sc-farm',
+        child: SafeArea(
+          child: Column560(
+            child: Column(
+              children: [
+                TopBar(
+                  title: t('خريطة السور', 'Surah map'),
+                  sub: Row(
                     mainAxisSize: MainAxisSize.min,
-                    spacing: 8,
+                    spacing: 4,
                     children: [
-                      SizedBox(
-                        height: bar,
-                        child: Row(
-                          spacing: 6,
-                          children: [
-                            RoundPic(picture: 'r/ui-back', flip: s.isAr, size: bar, label: app.t('رجوع', 'Back'), onTap: () => Navigator.pop(context)),
-                            Expanded(
-                              flex: 5,
-                              child: ActionTile(
-                                picture: 'r/ui-headphones',
-                                text: app.t('القارئ', 'Reciter'),
-                                wide: true,
-                                height: bar,
-                                onTap: () => pickReciter(context),
-                              ),
-                            ),
-                            Expanded(
-                              flex: 5,
-                              child: ActionTile(
-                                picture: 'r/ui-question',
-                                text: app.t('المعاني', 'Meanings'),
-                                wide: true,
-                                height: bar,
-                                onTap: () => Navigator.push(context, rise<void>(const MeaningsScreen())),
-                              ),
-                            ),
-                            Expanded(
-                              flex: 5,
-                              child: Semantics(
-                                label: app.t('نجومي', 'My stars'),
-                                child: Container(
-                                  height: bar,
-                                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                                  decoration: BoxDecoration(color: const Color(0xFFFFF1CC), borderRadius: BorderRadius.circular(99)),
-                                  child: Row(
-                                    children: [
-                                      Image.asset(img('r/ui-star'), width: bar * .5),
-                                      const SizedBox(width: 3),
-                                      Expanded(
-                                        child: FitText(
-                                          s.of(s.allStars(app.content), list.length * 3),
-                                          lines: 1,
-                                          max: 19,
-                                          min: 9,
-                                          style: (z) => disp(z, h: 1.2),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (card > 0)
-                        SizedBox(
-                          height: card,
-                          child: Row(
-                            spacing: 8,
-                            children: [
-                              if (go != null)
-                                Expanded(
-                                  child: _card(
-                                    app,
-                                    go,
-                                    'r/ui-play',
-                                    app.world.acc,
-                                    app.t(s.bg('أكمل من حيث توقفت', 'أكملي من حيث توقفت'), 'Go on from here'),
-                                    app.t(
-                                      'الآية ${s.num(min(s.ayahOf(go.id), go.verses.length - 1) + 1)} من ${s.num(go.verses.length)}',
-                                      'Ayah ${min(s.ayahOf(go.id), go.verses.length - 1) + 1} of ${go.verses.length}',
-                                    ),
-                                  ),
-                                ),
-                              if (last != null)
-                                Expanded(
-                                  child: _card(
-                                    app,
-                                    last,
-                                    s.reviewed(last.id) ? 'r/ui-check' : 'r/ui-repeat',
-                                    good,
-                                    app.t(s.bg('راجع آخر ما حفظته', 'راجعي آخر ما حفظته'), 'Review the last one'),
-                                    ayahCount(s, last.verses.length),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
+                      Image.asset(img('r/ui-star'), width: 18),
+                      Text(s.of(s.allStars(app.content), list.length * 3), style: white(15, h: 1.2).copyWith(color: const Color(0xFFFFE9A6))),
                     ],
                   ),
+                  end: MoreBulb([
+                    if (last != null && last != main)
+                      (
+                        s.reviewed(last.id) ? 'r/ui-check' : 'r/ui-repeat',
+                        '${t(s.bg('راجع آخر ما حفظته', 'راجعي آخر ما حفظته'), 'Review the last one')} · ${t(last.ar, last.en)}',
+                        () => _open(last),
+                      ),
+                    ('r/ui-headphones', t('القارئ', 'Reciter'), () => pickReciter(context)),
+                    ('n/ic-tafsir', t('المعاني', 'Meanings'), () => Navigator.push(context, rise<void>(const MeaningsScreen()))),
+                  ]),
                 ),
-              ),
+                if (main != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 2, 12, 4),
+                    child: BigButton(
+                      text: '${go != null ? t(s.bg('أكمل', 'أكملي'), 'Go on') : t('أحفظ', 'Memorize')} · ${t('سورة ${main.ar}', 'Surah ${main.en}')}',
+                      sub: go == null
+                          ? null
+                          : t(
+                              'الآية ${s.num(min(s.ayahOf(go.id), go.verses.length - 1) + 1)} من ${s.num(go.verses.length)}',
+                              'Ayah ${min(s.ayahOf(go.id), go.verses.length - 1) + 1} of ${go.verses.length}',
+                            ),
+                      picture: 'r/rt-mem',
+                      height: short ? 58 : 76,
+                      onTap: () => _open(main),
+                    ),
+                  ),
+                Expanded(
+                  child: Container(
+                    margin: EdgeInsets.fromLTRB(12, 4, 12, short ? 8 : 14),
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF9BD23C),
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(color: const Color(0xFFFFC85C), width: 5),
+                      boxShadow: const [BoxShadow(color: Color(0xFFA4543D), offset: Offset(0, 5))],
+                    ),
+                    child: LayoutBuilder(
+                      builder: (_, box) {
+                        final w = box.maxWidth, h = head + list.length * _gap + 60;
+                        return SingleChildScrollView(
+                          controller: _scroll,
+                          child: Container(
+                            width: w,
+                            height: h,
+                            decoration: BoxDecoration(
+                              image: DecorationImage(
+                                image: AssetImage(img('n/map-tile')),
+                                repeat: ImageRepeat.repeatY,
+                                fit: BoxFit.fitWidth,
+                                alignment: Alignment.topCenter,
+                              ),
+                            ),
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Positioned.fill(child: CustomPaint(painter: _Road(list.length, w, head))),
+                                for (var i = 0; i < list.length; i++) _stop(app, list[i], i, at(i, w, head), i == cur),
+                                if (cur >= 0)
+                                  Positioned(
+                                    // on the side away from the stop before it
+                                    left: at(cur, w, head).dx + (cur > 0 && at(cur - 1, w, head).dx < at(cur, w, head).dx ? 34 : -108),
+                                    top: at(cur, w, head).dy - 74,
+                                    child: Hero3(look: s.look, height: 116, onTap: () => _open(list[cur])),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _card(App app, Surah x, String pic, Color edge, String what, String sub) {
-    final name = app.t('سورة ${x.ar}', 'Surah ${x.en}');
-    return Press(
-      label: '$what، $name، $sub',
-      onTap: () => _open(x),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: edge, width: 3),
-          boxShadow: [BoxShadow(color: ink.withValues(alpha: .14), blurRadius: 10, offset: const Offset(0, 4))],
-        ),
-        child: LayoutBuilder(
-          builder: (_, box) => Row(
-            children: [
-              Image.asset(img(pic), width: min(box.maxHeight * .72, 46)),
-              const SizedBox(width: 4),
-              Expanded(
-                child: Column(
-                  children: [
-                    Expanded(
-                      flex: 4,
-                      child: FitText(what, lines: 1, max: 15, min: 8, style: (z) => txt(z, w: FontWeight.w600, h: 1.2)),
-                    ),
-                    Expanded(flex: 5, child: FitText(name, lines: 1, max: 20, min: 9, style: (z) => disp(z, h: 1.2))),
-                    Expanded(
-                      flex: 4,
-                      child: FitText(sub, lines: 1, max: 15, min: 8, style: (z) => txt(z, color: mute, h: 1.2)),
-                    ),
-                  ],
-                ),
-              ),
-            ],
           ),
         ),
       ),

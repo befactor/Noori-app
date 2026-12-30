@@ -425,12 +425,12 @@ class _DayScreenState extends State<DayScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Floaty(child: Image.asset(img('r/ed-gift'), width: 120, height: 120)),
-                Text(t('وصلت إلى هدف الأسبوع يا ${s.name}', 'You reached the weekly goal, ${s.name}'), textAlign: TextAlign.center, style: disp(24)),
+                Text(t('وصلت إلى هدف الأسبوع يا ${s.name}', 'You reached the weekly goal, ${s.name}'), textAlign: TextAlign.center, style: white(24)),
                 if (s.reward != null)
                   Text(
                     t('مكافأتك: ${s.reward}', 'Your reward: ${s.reward}'),
                     textAlign: TextAlign.center,
-                    style: disp(20, color: app.world.pri),
+                    style: white(20),
                   ),
                 const SizedBox(height: 12),
                 BigButton(text: t('الحمد لله', 'Alhamdulillah'), height: 60, onTap: () => Navigator.pop(c)),
@@ -565,7 +565,7 @@ class _DayScreenState extends State<DayScreen> {
                         },
                         lines: 1,
                         max: 22,
-                        style: (z) => disp(z, color: app.world.pri, h: 1.3),
+                        style: (z) => white(z, h: 1.3),
                       ),
                     ),
                     Padding(

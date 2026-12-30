@@ -4,6 +4,7 @@ import '../core/app.dart';
 import '../core/theme.dart';
 import 'fit.dart';
 import 'kid.dart';
+import 'pin.dart';
 
 /// The four places of the app, always at the bottom of the main screens (dock4 on the web).
 class Dock extends StatelessWidget {
@@ -81,6 +82,17 @@ class Dock extends StatelessWidget {
     );
   }
 }
+
+/// From the dock of the stories or the games: the parents' code first, then the home opens the place.
+Future<void> goPlace(BuildContext context, int to) async {
+  if (!await askParents(context) || !context.mounted) return;
+  App.read(context).sound.stop();
+  Navigator.popUntil(context, (r) => r.isFirst);
+  wanted.value = to;
+}
+
+/// The place that the home opens next, asked for in the dock of another screen.
+final wanted = ValueNotifier<int?>(null);
 
 /// The lesser choices of a screen wait behind the light bulb: a sheet with large picture buttons (sheet4 on the web).
 Future<void> moreSheet(BuildContext context, List<(String, String, VoidCallback)> items) => showModalBottomSheet<void>(

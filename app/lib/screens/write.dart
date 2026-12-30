@@ -305,7 +305,7 @@ class _WriteBoardState extends State<WriteBoard> {
               max: short ? 30 : 42,
               min: 12,
               dir: widget.kind == 'en' ? TextDirection.ltr : null,
-              style: (z) => disp(z, h: 1.3),
+              style: (z) => white(z, h: 1.3),
             ),
           ),
           if (_heard) ...[

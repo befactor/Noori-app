@@ -74,20 +74,15 @@ class SettingsButton extends StatelessWidget {
       label: t('الإعدادات', 'Settings'),
       onTap: onTap,
       child: Container(
-        width: 70,
-        height: 56,
-        padding: const EdgeInsets.fromLTRB(4, 4, 4, 2),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [BoxShadow(color: ink.withValues(alpha: .14), blurRadius: 10, offset: const Offset(0, 4))],
-        ),
-        child: Column(
+        height: isShort(context) ? 48 : 54,
+        padding: const EdgeInsets.symmetric(horizontal: 9),
+        decoration: BoxDecoration(color: paper, borderRadius: BorderRadius.circular(22)),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 5,
           children: [
-            const Gear(size: 30),
-            Expanded(
-              child: FittedBox(child: Text(t('الإعدادات', 'Settings'), style: disp(15, h: 1.25))),
-            ),
+            const Gear(size: 29),
+            Text(t('الإعدادات', 'Settings'), style: disp(16, h: 1.25)),
           ],
         ),
       ),

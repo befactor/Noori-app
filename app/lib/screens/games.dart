@@ -3,10 +3,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/app.dart';
 import '../core/play.dart';
+import '../core/store.dart';
 import '../core/theme.dart';
+import '../widgets/court.dart';
 import '../widgets/fit.dart';
 import '../widgets/kid.dart';
+import '../widgets/pin.dart';
 import '../widgets/timed.dart';
+import 'after.dart';
+import 'draw.dart';
 import 'levels.dart';
 import 'play.dart';
 import 'room_boy.dart';
@@ -17,10 +22,12 @@ import 'web_game.dart';
 
 /// The 3D games run in a web view, so they are only on phones, not in the browser copy.
 final webGames = <(String, String, String, String, Widget Function())>[
-  ('funk', 'فنك', 'Funk', 'r/cv-funk', () => const WebGameScreen.funk()),
-  ('river', 'نهر فنك', 'Funk\'s River', 'r/cv-river', () => const WebGameScreen.river()),
+  ('funk', 'فنك', 'Funk', 'n/ic-game-funk', () => const WebGameScreen.funk()),
+  ('river', 'نهر فنك', 'Funk\'s River', 'n/ic-game-river', () => const WebGameScreen.river()),
 ];
 
+final drawGame = ('draw', 'أرسم وألون', 'Draw', 'n/ic-draw', () => const DrawingsScreen() as Widget);
+final afterGame = ('after', 'أذكار بعد الصلاة', 'After the prayer', 'r/rt-adhkar', () => const AfterScreen() as Widget);
 final roomGame = ('room', 'غرفتي', 'My room', 'r/gr-closet', () => const RoomScreen() as Widget);
 final boyRoomGame = ('room', 'غرفتي', 'My room', 'r/bo-closet', () => const RoomScreen() as Widget);
 
@@ -60,6 +67,20 @@ class GamesScreen extends StatefulWidget {
 }
 
 class _GamesScreenState extends State<GamesScreen> {
+  /// The open box of the toy shelf. The app remembers it until it is closed.
+  static int _box = 0;
+
+  /// Four boxes, so that each shows a few large pictures.
+  static List<List<(String, String, String, String, Widget Function())>> _boxes(AppStore s) {
+    List<(String, String, String, String, Widget Function())> pick(List<String> k) => [for (final x in k) gameList.firstWhere((g) => g.$1 == x)];
+    return [
+      [s.girl ? roomGame : boyRoomGame, if (!kIsWeb) ...webGames, drawGame, ...pick(['ice', 'juice'])],
+      pick(['pairs', 'odd', 'seq', 'count', 'next']),
+      pick(['balloons', 'football', 'basket', 'run']),
+      [...pick(['pray', 'wudu']), afterGame],
+    ];
+  }
+
   @override
   void initState() {
     super.initState();
@@ -75,70 +96,94 @@ class _GamesScreenState extends State<GamesScreen> {
     final app = App.of(context),
         t = app.t,
         s = app.store,
-        all = [s.girl ? roomGame : boyRoomGame, ...gameList.take(4), if (!kIsWeb) ...webGames, ...gameList.skip(4)];
+        box = _boxes(s)[_box],
+        short = isShort(context);
     return Timed(
       'games',
-      child: Scaffold(
-        body: Sky(
-          child: SafeArea(
-            child: Column560(
-              max: 760,
-              child: Column(
-                children: [
-                  TopBar(title: t('الألعاب', 'Games')),
-                  Expanded(
-                    child: s.playOpen
-                        ? Pages(
-                            count: all.length,
-                            tile: isShort(context) ? const Size(88, 110) : const Size(104, 130),
-                            maxCols: 3,
-                            item: (_, i) => _tile(context, app, all[i], i),
-                          )
-                        : _closed(app),
+      child: ParentsLeave(
+        child: Scaffold(
+          body: Column(
+            children: [
+              Expanded(
+                child: Sky(
+                  place: 'br-room-pm',
+                  child: SafeArea(
+                    bottom: false,
+                    child: Column560(
+                      max: 760,
+                      child: Column(
+                        children: [
+                          TopBar(title: t('ألعب', 'Play')),
+                          if (s.playOpen)
+                            Picks(
+                              at: _box,
+                              onPick: (i) => setState(() => _box = i),
+                              items: [
+                                ('n/ic-games', t('ألعاب', 'Toys')),
+                                ('n/ic-game-next', t('أفكر', 'Think')),
+                                ('n/ic-game-balloons', t('أتعلم', 'Learn')),
+                                ('r/pr-1', t('أصلي', 'Pray')),
+                              ],
+                            ),
+                          Expanded(
+                            child: s.playOpen
+                                ? Pages(
+                                    key: ValueKey(_box),
+                                    count: box.length,
+                                    slim: true,
+                                    tile: short ? const Size(120, 112) : const Size(140, 150),
+                                    maxCols: 2,
+                                    tall: 1.15,
+                                    item: (_, i) => _tile(context, app, box[i], i),
+                                  )
+                                : _closed(app),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                ],
+                ),
               ),
-            ),
+              Dock(at: 3, onGo: (i) => goPlace(context, i)),
+            ],
           ),
         ),
       ),
     );
   }
 
-  static const _tints = [Color(0xFFFFE7A8), Color(0xFFFFD6E5), Color(0xFFD8F5DC), Color(0xFFCDEBFF), Color(0xFFE7DBFF), Color(0xFFD2F4F0)];
-
   Widget _tile(BuildContext context, App app, (String, String, String, String, Widget Function()) g, int i) {
-    final name = app.t(g.$2, g.$3), cover = g.$4.contains('/cv-');
+    final name = app.t(g.$2, g.$3), room = g.$1 == 'room';
     return Press(
       label: name,
       onTap: () => Navigator.push(context, rise<void>(gameDoor(g))),
       child: Container(
-        padding: cover ? EdgeInsets.zero : const EdgeInsets.fromLTRB(6, 8, 6, 4),
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: _tints[i % _tints.length],
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: Colors.white, width: 4),
-          boxShadow: [BoxShadow(color: ink.withValues(alpha: .12), blurRadius: 12, offset: const Offset(0, 5))],
+          gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFE6F6FF), Color(0xFFFFFDF6), Color(0xFFFFF3D2)]),
+          image: room ? DecorationImage(image: AssetImage(img('r/br-room-am')), fit: BoxFit.cover) : null,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: room ? goldLine : Colors.white, width: 3),
+          boxShadow: const [BoxShadow(color: Color(0xFFC57146), offset: Offset(0, 5))],
         ),
         child: Column(
           children: [
             Expanded(
-              child: cover
-                  // a picture of the game itself fills the tile
-                  ? ClipRRect(
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(24), bottom: Radius.circular(12)),
-                      child: Image.asset(img(g.$4), fit: BoxFit.cover, width: double.infinity),
-                    )
-                  : Floaty(
-                      amount: 2,
-                      tilt: .03,
-                      period: Duration(milliseconds: 2600 + 170 * i),
-                      child: Image.asset(img(g.$4)),
-                    ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                child: Floaty(
+                  amount: 2,
+                  tilt: .02,
+                  period: Duration(milliseconds: 2600 + 170 * i),
+                  child: Image.asset(img(room ? 'r/ch-${app.store.look}' : g.$4), width: double.infinity),
+                ),
+              ),
             ),
-            SizedBox(
-              height: isShort(context) ? 36 : 44,
-              child: FitText(name, lines: 2, max: 19, min: 10, style: (z) => disp(z, w: FontWeight.w600, h: 1.15)),
+            Container(
+              height: isShort(context) ? 32 : 42,
+              color: room ? const Color(0xEEFFF8E7) : null,
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: FitText(name, lines: 1, max: 23, min: 11, style: (z) => disp(z, h: 1.3)),
             ),
           ],
         ),
@@ -167,7 +212,7 @@ class _GamesScreenState extends State<GamesScreen> {
                   ? t('أغلق والداك الألعاب اليوم، ونلعب غدا إن شاء الله', 'Your parents closed the games today. We play tomorrow')
                   : t(s.bg('أكمل خطوات اليوم أولا ثم نلعب', 'أكملي خطوات اليوم أولا ثم نلعب'), 'Finish today\'s steps, then we play'),
               textAlign: TextAlign.center,
-              style: disp(24),
+              style: white(24),
             ),
           ),
           Row(
@@ -189,7 +234,7 @@ class _GamesScreenState extends State<GamesScreen> {
                           if (x.$1) PositionedDirectional(bottom: -4, end: -4, child: Image.asset(img('r/ui-check'), width: 32, height: 32)),
                         ],
                       ),
-                      Text(x.$3, style: disp(18, w: FontWeight.w600)),
+                      Text(x.$3, style: white(18, w: FontWeight.w600)),
                     ],
                   ),
                 ),

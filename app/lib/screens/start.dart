@@ -54,10 +54,10 @@ class _StartScreenState extends State<StartScreen> {
                       child: Column(
                         children: [
                           Floaty(child: Image.asset(img('mascot'), width: 210, height: 210)),
-                          Text('ربيع', style: disp(64, h: 1.1)),
+                          Text('ربيع', style: white(64, h: 1.1)),
                           Text(
                             app.t('تعلم والعب', 'Learn and Play'),
-                            style: disp(24, color: const Color(0xFF4C3FB8), w: FontWeight.w600),
+                            style: white(24, w: FontWeight.w600),
                           ),
                         ],
                       ),

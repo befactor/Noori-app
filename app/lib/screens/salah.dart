@@ -63,7 +63,7 @@ class SalahScreen extends StatelessWidget {
                     child: Text(
                       t('كل خطوة بالصورة والصوت، ثم ألعاب الترتيب', 'Every step in pictures and sound, then ordering games'),
                       textAlign: TextAlign.center,
-                      style: disp(18, w: FontWeight.w600),
+                      style: white(18, w: FontWeight.w600),
                     ),
                   ),
                 for (final (i, x) in rows.indexed)
@@ -81,7 +81,7 @@ class SalahScreen extends StatelessWidget {
                     children: [
                       _number(app, 5),
                       const SizedBox(width: 10),
-                      Expanded(child: Text(t('أشاهد الصلاة كاملة', 'Watch the whole prayer'), style: disp(short ? 18 : 22, h: 1.3))),
+                      Expanded(child: Text(t('أشاهد الصلاة كاملة', 'Watch the whole prayer'), style: white(short ? 18 : 22, h: 1.3))),
                     ],
                   ),
                 ),

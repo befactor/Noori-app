@@ -179,7 +179,7 @@ class _OwnFormState extends State<OwnForm> {
           ),
           SizedBox(
             height: short ? 28 : 36,
-            child: FitText(t('اختر صورة', 'Choose a picture'), lines: 1, max: 22, style: (z) => disp(z, h: 1.3)),
+            child: FitText(t('اختر صورة', 'Choose a picture'), lines: 1, max: 22, style: (z) => white(z, h: 1.3)),
           ),
           Expanded(
             child: Pages(
@@ -288,7 +288,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
               child: Floaty(child: OwnPic(pic)),
             ),
           ),
-          SizedBox(height: 44, child: FitText(name, lines: 1, max: 26, min: 12, style: (z) => disp(z, h: 1.3))),
+          SizedBox(height: 44, child: FitText(name, lines: 1, max: 26, min: 12, style: (z) => white(z, h: 1.3))),
           Expanded(
             flex: 5,
             child: Pages(
@@ -403,7 +403,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                     child: Column(
                       children: [
                         Expanded(child: Floaty(amount: 3, child: OwnPic(g.picture))),
-                        SizedBox(height: 30, child: FitText(s.of(g.done, g.days), lines: 1, max: 24, style: (z) => disp(z, h: 1.2))),
+                        SizedBox(height: 30, child: FitText(s.of(g.done, g.days), lines: 1, max: 24, style: (z) => white(z, h: 1.2))),
                       ],
                     ),
                   ),
@@ -443,7 +443,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
                 t('أحسنت، أنجزت ${s.num(g.done)} من ${s.num(g.days)}', 'Well done, ${s.num(g.done)} of ${s.num(g.days)}'),
                 lines: 1,
                 max: 22,
-                style: (z) => disp(z, color: app.world.pri, h: 1.3),
+                style: (z) => white(z, h: 1.3),
               ),
             ),
           Expanded(

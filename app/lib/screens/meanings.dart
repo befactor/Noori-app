@@ -196,7 +196,7 @@ class _MeaningScreenState extends State<MeaningScreen> {
               app.t(app.store.bg('اضغط الكلمة لتعرف معناها', 'اضغطي الكلمة لتعرفي معناها'), 'Touch a word to see its meaning'),
               lines: 1,
               max: 24,
-              style: (z) => disp(z, h: 1.3),
+              style: (z) => white(z, h: 1.3),
             ),
           ),
           for (var i = from; i < from + per; i++)
