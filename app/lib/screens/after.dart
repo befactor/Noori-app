@@ -273,7 +273,6 @@ class _AfterState extends State<AfterScreen> {
                 text: d.verse ? t('قرأتها', 'I read it') : t('قلتها', 'I said it'),
                 picture: 'r/ui-check',
                 height: short ? 58 : 78,
-                color: const Color(0xFF2E9E2A),
                 onTap: _said,
               ),
             ),
@@ -514,7 +513,7 @@ class _NamesState extends State<NamesScreen> {
                         child: Column(
                           children: [
                             Image.asset(img('r/ui-star'), width: short ? 24 : 30),
-                            FittedBox(child: Text(s.of(s.namesSeen, _names.length), style: disp(14, h: 1.2))),
+                            FittedBox(child: Text(s.of(s.namesSeen, _names.length), style: white(14, h: 1.2))),
                           ],
                         ),
                       ),

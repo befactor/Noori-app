@@ -1716,7 +1716,7 @@ class AlbumScreen extends StatelessWidget {
                               Text(
                                 t('ألبسي البنت ثم اضغطي على الكاميرا في غرفتها', 'Dress her, then tap the camera in her room'),
                                 textAlign: TextAlign.center,
-                                style: disp(22),
+                                style: white(22),
                               ),
                             ],
                           ),

@@ -416,7 +416,7 @@ class _LessonScreenState extends State<LessonScreen> {
                 color: now
                     ? app.world.acc
                     : hid
-                    ? const Color(0xFFEBDDB6)
+                    ? const Color(0xFFF3E7C4)
                     : app.world.acc.withValues(alpha: 0),
                 borderRadius: BorderRadius.circular(14),
               ),

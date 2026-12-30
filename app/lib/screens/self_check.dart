@@ -262,7 +262,7 @@ class _SelfScreenState extends State<SelfScreen> {
               'Well done ${s.name}, you recited ${n == 1 ? 'the ayah' : '$n ayahs'}${_again > 0 ? ' and repeated what you forgot.' : ' the first time.'}',
             ),
             max: 27,
-            style: (z) => disp(z, h: 1.4),
+            style: (z) => white(z, h: 1.4),
           ),
         ),
       ),

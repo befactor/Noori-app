@@ -99,7 +99,7 @@ class _AgePickState extends State<AgePick> {
               Flexible(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(widget.title ?? t('العمر', 'Age'), style: disp(short ? 20 : 24, h: 1.2)),
+                  child: Text(widget.title ?? t('العمر', 'Age'), style: (widget.title == null ? white : disp)(short ? 20 : 24, h: 1.2)),
                 ),
               ),
               if (_other) ...[
