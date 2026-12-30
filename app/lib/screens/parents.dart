@@ -89,7 +89,7 @@ class _ParentsScreenState extends State<ParentsScreen> {
                 children: [
                   TopBar(
                     title: at == null ? t('الإعدادات', 'Settings') : subjects[at].$2,
-                    end: at == null ? Gear(size: isShort(context) ? 44 : 52) : null,
+                    end: at == null ? Gear(size: isShort(context) ? 44 : 52) : Image.asset(img(subjects[at].$1), width: isShort(context) ? 44 : 52),
                   ),
                   Expanded(
                     child: AnimatedSwitcher(
@@ -108,33 +108,34 @@ class _ParentsScreenState extends State<ParentsScreen> {
                                   ],
                                 ),
                                 Expanded(
-                                  child: Pages(
-                                    key: ValueKey(_box),
-                                    count: box.length,
-                                    tile: const Size(120, 120),
-                                    maxCols: 2,
-                                    tall: 1.15,
-                                    item: (_, k) {
-                                      final x = subjects[box[k]];
-                                      return Press(
-                                        label: x.$2,
-                                        onTap: () => x.$1 == 'n/ic-print'
-                                            ? Navigator.push(context, rise<void>(const PrintablesScreen(parents: true)))
-                                            : setState(() => _tab = box[k]),
-                                        child: Panel(
-                                          padding: const EdgeInsets.fromLTRB(8, 14, 8, 8),
-                                          child: Column(
-                                            children: [
-                                              Expanded(child: Image.asset(img(x.$1))),
-                                              SizedBox(
-                                                height: isShort(context) ? 32 : 40,
-                                                child: FitText(x.$2, lines: 1, max: 23, min: 11, style: (z) => disp(z, h: 1.2)),
+                                  child: Padding(
+                                    padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
+                                    child: Column(
+                                      key: ValueKey(_box),
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        for (final (position, id) in box.indexed)
+                                          Expanded(
+                                            flex: position == 0 ? 4 : 3,
+                                            child: Center(
+                                              child: ConstrainedBox(
+                                                constraints: BoxConstraints(maxHeight: position == 0 ? 148 : 110),
+                                                child: Padding(
+                                                  padding: const EdgeInsets.symmetric(vertical: 5),
+                                                  child: _subject(
+                                                    subjects[id].$1,
+                                                    subjects[id].$2,
+                                                    position == 0,
+                                                    () => subjects[id].$1 == 'n/ic-print'
+                                                        ? Navigator.push(context, rise<void>(const PrintablesScreen(parents: true)))
+                                                        : setState(() => _tab = id),
+                                                  ),
+                                                ),
                                               ),
-                                            ],
+                                            ),
                                           ),
-                                        ),
-                                      );
-                                    },
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ],
@@ -145,6 +146,7 @@ class _ParentsScreenState extends State<ParentsScreen> {
                               child: SingleChildScrollView(
                                 padding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
                                 child: Panel(
+                                  padding: EdgeInsets.all(isShort(context) ? 12 : 16),
                                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: subjects[at].$3()),
                                 ),
                               ),
@@ -160,6 +162,27 @@ class _ParentsScreenState extends State<ParentsScreen> {
     );
   }
 
+  Widget _subject(String picture, String title, bool primary, VoidCallback open) => Press(
+    label: title,
+    onTap: open,
+    child: Panel(
+      color: primary ? sun : paper,
+      edge: primary ? const Color(0xffffef99) : goldLine,
+      radius: primary ? 30 : 22,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      child: Row(
+        children: [
+          SizedBox(width: primary ? 78 : 60, height: double.infinity, child: Image.asset(img(picture))),
+          const SizedBox(width: 10),
+          Expanded(
+            child: FitText(title, lines: 2, max: primary ? 26 : 21, min: 12, style: (z) => disp(z, h: 1.2)),
+          ),
+          const Icon(Icons.arrow_forward_ios_rounded, size: 20, color: indigo),
+        ],
+      ),
+    ),
+  );
+
   Widget _note(String x) => Padding(
     padding: const EdgeInsets.only(top: 8),
     child: Text(x, style: txt(15, color: mute)),
@@ -168,9 +191,9 @@ class _ParentsScreenState extends State<ParentsScreen> {
   Widget _choice(App app, String text, bool on, VoidCallback f) => ChoiceChip(
     label: Text(text, style: disp(17, w: FontWeight.w600)),
     selected: on,
-    selectedColor: app.world.acc,
-    backgroundColor: app.world.bg1,
-    side: BorderSide.none,
+    selectedColor: sun,
+    backgroundColor: Colors.white,
+    side: BorderSide(color: on ? goldLine : app.world.line, width: 1.5),
     onSelected: (_) => f(),
   );
 
@@ -209,7 +232,7 @@ class _ParentsScreenState extends State<ParentsScreen> {
                   child: Container(
                     height: 44,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: s.parentRole == r.$1 ? app.world.acc : app.world.bg1, borderRadius: BorderRadius.circular(16)),
+                    decoration: BoxDecoration(color: s.parentRole == r.$1 ? sun : app.world.bg1, borderRadius: BorderRadius.circular(16)),
                     child: FittedBox(
                       child: Text(t(r.$2, r.$3), style: disp(17, w: FontWeight.w600)),
                     ),
@@ -674,7 +697,7 @@ class _ParentsScreenState extends State<ParentsScreen> {
           margin: const EdgeInsets.symmetric(horizontal: 4),
           padding: const EdgeInsets.symmetric(horizontal: 8),
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: on ? app.world.acc : app.world.bg1, borderRadius: BorderRadius.circular(18)),
+          decoration: BoxDecoration(color: on ? sun : app.world.bg1, borderRadius: BorderRadius.circular(18)),
           child: FittedBox(
             child: Text(text, style: disp(19, w: FontWeight.w600)),
           ),
@@ -828,8 +851,10 @@ class _ParentsScreenState extends State<ParentsScreen> {
   Widget _row(BuildContext context, {required bool on, required String text, required VoidCallback onTap}) => Press(
     label: text,
     onTap: onTap,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Container(
+      margin: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
+      decoration: BoxDecoration(color: on ? const Color(0xffdaf6eb) : Colors.white, borderRadius: BorderRadius.circular(18)),
       child: Row(
         children: [
           Expanded(
