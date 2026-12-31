@@ -62,27 +62,56 @@ class _TimedState extends State<Timed> with WidgetsBindingObserver {
     return Scaffold(
       body: Sky(
         scene: true,
+        place: 'sc-sky',
         child: SafeArea(
           child: Column560(
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Column(
                 children: [
-                  Expanded(child: Floaty(child: Image.asset(img('r/tm-night')))),
-                  Text(t('انتهى وقت الشاشة اليوم', 'Screen time is over for today'), textAlign: TextAlign.center, style: white(30)),
-                  Text(
-                    t('القرآن والأذكار والحديث مفتوحة دائما', 'Quran, adhkar and hadith are always open'),
-                    textAlign: TextAlign.center,
-                    style: white(20, w: FontWeight.w600),
+                  Expanded(
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        const Twinkles(),
+                        Floaty(child: Image.asset(img('r/tm-night'))),
+                      ],
+                    ),
+                  ),
+                  Panel(
+                    child: Column(
+                      children: [
+                        Text(
+                          t('انتهى وقت الشاشة اليوم', 'Screen time is over for today'),
+                          textAlign: TextAlign.center,
+                          style: disp(isShort(context) ? 23 : 29, h: 1.2),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          t('القرآن والأذكار والحديث مفتوحة دائما', 'Quran, adhkar and hadith are always open'),
+                          textAlign: TextAlign.center,
+                          style: disp(isShort(context) ? 17 : 21, color: teal, w: FontWeight.w600),
+                        ),
+                        const SizedBox(height: 10),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            for (final pic in ['n/ic-quran', 'n/ic-adhkar', 'n/ic-hadith']) Image.asset(img(pic), height: isShort(context) ? 48 : 68),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 20),
-                  BigButton(text: t('رجوع', 'Back'), picture: 'r/ui-play', onTap: () => Navigator.pop(context)),
+                  BigButton(text: t('رجوع', 'Back'), picture: 'r/ui-back', height: isShort(context) ? 60 : 76, onTap: () => Navigator.pop(context)),
                   const SizedBox(height: 10),
-                  TextButton(
+                  TextButton.icon(
+                    style: TextButton.styleFrom(backgroundColor: paper),
+                    icon: Image.asset(img('r/ui-lock'), height: 24),
                     onPressed: () async {
                       if (await askParents(context)) s.moreTime(15);
                     },
-                    child: Text(t('للوالدين: ${s.num(15)} دقيقة أخرى', 'Parents: 15 more minutes'), style: white(16, w: FontWeight.w600)),
+                    label: Text(t('للوالدين: ${s.num(15)} دقيقة أخرى', 'Parents: 15 more minutes'), style: disp(16, w: FontWeight.w600)),
                   ),
                 ],
               ),

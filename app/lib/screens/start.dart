@@ -45,26 +45,38 @@ class _StartScreenState extends State<StartScreen> {
         child: SafeArea(
           child: Column560(
             child: Padding(
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
               child: Column(
                 children: [
                   Expanded(
                     flex: 5,
-                    child: FittedBox(
-                      child: Column(
-                        children: [
-                          Floaty(child: Image.asset(img('mascot'), width: 210, height: 210)),
-                          Text('ربيع', style: white(64, h: 1.1)),
-                          Text(app.t('تعلم والعب', 'Learn and Play'), style: white(24, w: FontWeight.w600)),
-                        ],
-                      ),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        const DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: RadialGradient(colors: [Color(0xaaffefab), Color(0x00ffefab)], center: Alignment(0, -.35), radius: .65),
+                          ),
+                        ),
+                        const Twinkles(),
+                        FittedBox(
+                          child: Column(
+                            children: [
+                              Floaty(child: Image.asset(img('mascot'), width: 210, height: 210)),
+                              Text('ربيع', style: white(64, h: 1.1)),
+                              Text(app.t('تعلم والعب', 'Learn and Play'), style: white(24, w: FontWeight.w600)),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 10),
                   Expanded(
                     flex: 6,
                     child: Panel(
-                      edge: const Color(0xFFFFCA48),
+                      edge: goldLine,
+                      padding: const EdgeInsets.all(10),
                       child: Center(
                         child: FittedBox(
                           child: SizedBox(
@@ -83,7 +95,7 @@ class _StartScreenState extends State<StartScreen> {
                                           before += p.length + 2;
                                           return TextSpan(
                                             text: i == parts.length - 1 ? p : '$p، ',
-                                            style: TextStyle(color: lit ? const Color(0xFF006761) : const Color(0xFF9DB0BF)),
+                                            style: TextStyle(color: lit ? const Color(0xFF006761) : const Color(0xff5c728c)),
                                           );
                                         }(),
                                     ],
@@ -101,24 +113,43 @@ class _StartScreenState extends State<StartScreen> {
                   ),
                   const SizedBox(height: 16),
                   SizedBox(
-                    height: 88,
+                    height: isShort(context) ? 68 : 88,
                     child: _playing || _done
-                        ? Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(9),
-                                child: ValueListenableBuilder<double>(
-                                  valueListenable: app.sound.progress,
-                                  builder: (_, v, _) => LinearProgressIndicator(
-                                    value: _done ? 1 : v,
-                                    minHeight: 16,
-                                    backgroundColor: Colors.white,
-                                    color: const Color(0xFFFFCA48),
+                        ? ValueListenableBuilder<double>(
+                            valueListenable: app.sound.progress,
+                            builder: (_, v, _) {
+                              final progress = _done ? 1.0 : v.clamp(0.0, 1.0);
+                              return Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: LinearProgressIndicator(value: progress, minHeight: 11, backgroundColor: indigo, color: sun),
+                                    ),
                                   ),
-                                ),
-                              ),
-                            ],
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      for (var i = 0; i < 5; i++)
+                                        AnimatedContainer(
+                                          duration: const Duration(milliseconds: 250),
+                                          width: 36,
+                                          height: 36,
+                                          padding: const EdgeInsets.all(3),
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: progress >= i / 4 ? paper : indigo,
+                                            border: Border.all(color: goldLine, width: 2),
+                                          ),
+                                          child: Opacity(opacity: progress >= i / 4 ? 1 : .28, child: Image.asset(img('r/ui-star'))),
+                                        ),
+                                    ],
+                                  ),
+                                ],
+                              );
+                            },
                           )
                         : Floaty(
                             amount: 3,

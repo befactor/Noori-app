@@ -79,8 +79,10 @@ class _CertificateScreenState extends State<CertificateScreen> {
     final app = App.of(context), t = app.t;
     return Scaffold(
       body: Sky(
+        place: 'sc-sky',
         child: Stack(
           children: [
+            const Positioned.fill(child: Confetti(count: 70)),
             SafeArea(
               child: Column560(
                 max: 760,
@@ -105,7 +107,6 @@ class _CertificateScreenState extends State<CertificateScreen> {
                 ),
               ),
             ),
-            const Positioned.fill(child: Confetti(count: 70)),
           ],
         ),
       ),
@@ -116,16 +117,7 @@ class _CertificateScreenState extends State<CertificateScreen> {
     final s = app.store, t = app.t, d = DateTime.parse(s.today), m = _months[d.month - 1];
     Widget corner(Alignment a) => Align(
       alignment: a,
-      child: Container(
-        width: 30,
-        height: 30,
-        margin: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: const Color(0xFFFFD15C),
-          border: Border.all(color: const Color(0xFFC9971F), width: 4),
-        ),
-      ),
+      child: Padding(padding: const EdgeInsets.all(7), child: Image.asset(img('r/ui-star'), width: 32, height: 32)),
     );
     Widget line(String x, double h, TextStyle Function(double) style, double max) => SizedBox(
       height: h,
@@ -135,20 +127,39 @@ class _CertificateScreenState extends State<CertificateScreen> {
       width: 460,
       height: 620,
       decoration: BoxDecoration(
-        color: mushaf,
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xffffedbc), mushaf, Color(0xfffffdf6), Color(0xffffedbc)],
+        ),
         borderRadius: BorderRadius.circular(30),
         border: Border.all(color: const Color(0xFFC9971F), width: 8),
       ),
       child: Stack(
         children: [
+          Positioned.fill(
+            child: Container(
+              margin: const EdgeInsets.all(9),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: gold, width: 2),
+              ),
+            ),
+          ),
           for (final a in [Alignment.topLeft, Alignment.topRight, Alignment.bottomLeft, Alignment.bottomRight]) corner(a),
           Padding(
             padding: const EdgeInsets.fromLTRB(36, 24, 36, 22),
             child: Column(
               children: [
-                line(t('شهادة حفظ', 'Memorization certificate'), 66, (z) => disp(z, color: gold), 46),
+                line(t('شهادة حفظ', 'Memorization certificate'), 66, (z) => disp(z, color: indigo), 46),
                 line(t(s.bg('يشهد تطبيق ربيع أن البطل', 'يشهد تطبيق ربيع أن البطلة'), 'Rabee certifies that'), 32, (z) => txt(z, color: mute, h: 1.3), 21),
-                line(s.name, 72, (z) => disp(z, color: const Color(0xFFC23B62), h: 1.3), 50),
+                DecoratedBox(
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(36), color: indigo),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: line(s.name, 72, (z) => disp(z, color: const Color(0xffffde78), h: 1.3), 50),
+                  ),
+                ),
                 line(t(s.bg('أتم حفظ', 'أتمت حفظ'), 'has memorized'), 34, (z) => txt(z, h: 1.3), 22),
                 line(t('سورة ${widget.surah.ar}', 'Surah ${widget.surah.en}'), 62, (z) => disp(z, color: const Color(0xFF0B7A5E), h: 1.3), 40),
                 Stars(s.stars(widget.surah.id), size: 46),

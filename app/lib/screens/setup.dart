@@ -84,9 +84,16 @@ class _SetupScreenState extends State<SetupScreen> {
                         Expanded(
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 300),
-                            height: 10,
+                            height: 9,
                             margin: const EdgeInsets.symmetric(horizontal: 4),
-                            decoration: BoxDecoration(color: i <= _step ? app.world.acc : Colors.white, borderRadius: BorderRadius.circular(9)),
+                            decoration: BoxDecoration(
+                              color: i < _step
+                                  ? good
+                                  : i == _step
+                                  ? sun
+                                  : Colors.white.withValues(alpha: .54),
+                              borderRadius: BorderRadius.circular(9),
+                            ),
                           ),
                         ),
                     ],
@@ -123,25 +130,39 @@ class _SetupScreenState extends State<SetupScreen> {
             child: SizedBox(
               height: box.maxHeight < 330 ? 420 : box.maxHeight,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     SizedBox(
-                      height: isShort(context) ? 58 : 76,
-                      child: Row(
-                        children: [
-                          Image.asset(img(icon), width: 52, height: 52),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              children: [
-                                Expanded(flex: 3, child: FitText(title, lines: 1, max: 28, style: (z) => white(z, h: 1.3))),
-                                if (sub != null) Expanded(flex: 3, child: FitText(sub, lines: 2, max: 16, min: 9, style: (z) => white(z, h: 1.3))),
-                              ],
+                      height: isShort(context) ? 64 : 86,
+                      child: Panel(
+                        radius: 22,
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        child: Row(
+                          children: [
+                            Image.asset(img(icon), width: 52, height: 52),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                children: [
+                                  Expanded(flex: 3, child: FitText(title, lines: 1, max: 28, style: (z) => disp(z, h: 1.2))),
+                                  if (sub != null)
+                                    Expanded(
+                                      flex: 3,
+                                      child: FitText(
+                                        sub,
+                                        lines: 2,
+                                        max: 17,
+                                        min: 9,
+                                        style: (z) => disp(z, color: mute, w: FontWeight.w600, h: 1.2),
+                                      ),
+                                    ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -172,7 +193,7 @@ class _SetupScreenState extends State<SetupScreen> {
           style: disp(26),
           decoration: InputDecoration(
             hintText: t('اسم الطفل', 'Child\'s name'),
-            hintStyle: disp(24, color: const Color(0xFF9DB0BF), w: FontWeight.w600),
+            hintStyle: disp(24, color: mute, w: FontWeight.w600),
             counterText: '',
             filled: true,
             fillColor: Colors.white,
@@ -211,6 +232,8 @@ class _SetupScreenState extends State<SetupScreen> {
       ],
       action: BigButton(
         text: t('التالي', 'Next'),
+        picture: 'r/ui-play',
+        height: isShort(context) ? 58 : 78,
         onTap: _name.text.trim().isEmpty || !_ageOk
             ? null
             : () {
@@ -245,7 +268,7 @@ class _SetupScreenState extends State<SetupScreen> {
       action: BigButton(
         text: t('المتابعة بلا رمز', 'Go on without a PIN'),
         height: isShort(context) ? 48 : 58,
-        color: const Color(0xFFE6EEF5),
+        color: paper,
         textColor: ink,
         onTap: () {
           app.store.pinOff();
@@ -264,7 +287,18 @@ class _SetupScreenState extends State<SetupScreen> {
         Expanded(
           child: LayoutBuilder(
             builder: (_, c) => Center(
-              child: _BigLook(key: ValueKey(s.look), look: s.look, height: c.maxHeight * .92),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  const DecoratedBox(
+                    decoration: BoxDecoration(gradient: RadialGradient(colors: [Color(0xffffefbc), Color(0x00ffefbc)], radius: .62)),
+                  ),
+                  const Twinkles(count: 10),
+                  Center(
+                    child: _BigLook(key: ValueKey(s.look), look: s.look, height: c.maxHeight * .92),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -315,7 +349,27 @@ class _SetupScreenState extends State<SetupScreen> {
                         color: Color.lerp(w.bg1, Colors.white, .2)!,
                         label: t(w.ar, w.en),
                         onTap: () => s.world = w.key,
-                        child: Image.asset(img(w.icon)),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(17),
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              Image.asset(
+                                img(
+                                  'r/${switch (w.key) {
+                                    'space' => 'sc-space',
+                                    'football' => 'br-pitch',
+                                    'garden' => 'sc-farm',
+                                    'beads' => 'sc-sea',
+                                    _ => 'sc-mosque',
+                                  }}',
+                                ),
+                                fit: BoxFit.cover,
+                              ),
+                              Center(child: FractionallySizedBox(heightFactor: .86, child: Image.asset(img(w.icon)))),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -350,7 +404,7 @@ class _BigLook extends StatelessWidget {
 }
 
 class _Pick extends StatelessWidget {
-  const _Pick({required this.on, required this.child, required this.onTap, this.label, this.semantic, this.color = Colors.white});
+  const _Pick({required this.on, required this.child, required this.onTap, this.label, this.semantic, this.color = paper});
   final bool on;
   final Widget child;
   final VoidCallback onTap;
@@ -364,24 +418,23 @@ class _Pick extends StatelessWidget {
       label: label ?? semantic,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
-          color: color,
+          color: on ? const Color(0xfffff0b7) : color,
           borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: on ? w.pri : Colors.white, width: 4),
-          boxShadow: [
-            BoxShadow(
-              color: ink.withValues(alpha: on ? .18 : .07),
-              blurRadius: 14,
-              offset: const Offset(0, 6),
-            ),
-          ],
+          border: Border.all(color: on ? w.pri : goldLine, width: 3),
+          boxShadow: [BoxShadow(color: on ? w.pri : wood, offset: const Offset(0, 3))],
         ),
-        child: Column(
-          mainAxisSize: label == null ? MainAxisSize.min : MainAxisSize.max,
+        child: Stack(
           children: [
-            label == null ? child : Expanded(child: child),
-            if (label != null) SizedBox(height: 30, child: FitText(label!, lines: 1, max: 20, min: 11, style: (z) => disp(z, h: 1.3))),
+            Column(
+              mainAxisSize: label == null ? MainAxisSize.min : MainAxisSize.max,
+              children: [
+                label == null ? child : Expanded(child: child),
+                if (label != null) SizedBox(height: 30, child: FitText(label!, lines: 1, max: 20, min: 11, style: (z) => disp(z, h: 1.3))),
+              ],
+            ),
+            if (on) PositionedDirectional(top: 2, end: 2, child: Image.asset(img('r/ui-check'), width: 24, height: 24)),
           ],
         ),
       ),
