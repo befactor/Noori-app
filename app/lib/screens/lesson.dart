@@ -25,7 +25,7 @@ import 'surah.dart';
 double fitAyahs(List<String> verses, bool marks, double base, BoxConstraints box) => largestAyahs(verses, marks, base, box) ?? min(base, 21);
 
 /// Null when the text does not fit with letters of [least].
-double? largestAyahs(List<String> verses, bool marks, double base, BoxConstraints box, {double least = 16}) {
+double? largestAyahs(List<String> verses, bool marks, double base, BoxConstraints box, {double least = 16, int verseOffset = 0}) {
   final widths = <double>[], p = TextPainter(textDirection: TextDirection.rtl);
   double wide(String x) {
     p.text = TextSpan(text: x, style: ayah(20));
@@ -35,7 +35,7 @@ double? largestAyahs(List<String> verses, bool marks, double base, BoxConstraint
 
   for (final (i, v) in verses.indexed) {
     widths.addAll(wordsOf(v).map((w) => wide(w) + .24));
-    if (marks) widths.add(wide('﴿${arabicDigits('${i + 1}')}﴾') * .8);
+    if (marks) widths.add(wide('﴿${arabicDigits('${verseOffset + i + 1}')}﴾') * .8);
   }
   p.dispose();
   final w = box.maxWidth - 28, h = box.maxHeight - 40;

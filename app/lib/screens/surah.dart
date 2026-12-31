@@ -30,17 +30,25 @@ class _About extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = App.of(context), t = app.t, s = app.store, why = reasons[q.id], about = t(q.sumAr ?? '', q.sumEn ?? '');
+    final short = isShort(context);
     Widget fact(String big, String small) => Expanded(
       child: Container(
-        height: 64,
+        height: short ? 62 : 80,
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
-        decoration: BoxDecoration(color: app.world.bg1, borderRadius: BorderRadius.circular(18)),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFF1CA),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: goldLine),
+        ),
         child: Column(
           children: [
-            Expanded(flex: 5, child: FitText(big, lines: 1, max: 21, style: (z) => disp(z, h: 1.2))),
+            Expanded(
+              flex: 5,
+              child: FitText(big, lines: 1, max: 26, style: (z) => disp(z, color: const Color(0xFF00665D), h: 1.2)),
+            ),
             Expanded(
               flex: 4,
-              child: FitText(small, lines: 2, max: 13, min: 8, style: (z) => txt(z, color: mute, h: 1.2)),
+              child: FitText(small, lines: 2, max: 15, min: 8, style: (z) => txt(z, color: ink, h: 1.2)),
             ),
           ],
         ),
@@ -55,14 +63,27 @@ class _About extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          children: [
-            Image.asset(img('r/ui-bulb'), width: 40),
-            const SizedBox(width: 8),
-            Expanded(child: Text(t('سورة ${q.ar}', 'Surah ${q.en}'), style: disp(23, h: 1.25))),
-            // only when the teacher has recorded it
-            if (say) RoundPic(picture: 'r/ui-ear', size: 48, label: t('استمع', 'Listen'), onTap: () => app.teacher.say([line])),
-          ],
+        Container(
+          height: short ? 60 : 116,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(19),
+            image: DecorationImage(
+              image: AssetImage(img('r/tf-${q.id}')),
+              fit: BoxFit.cover,
+              colorFilter: const ColorFilter.mode(Color(0x770C2147), BlendMode.srcOver),
+            ),
+          ),
+          child: Row(
+            spacing: 4,
+            children: [
+              Image.asset(img('r/ui-bulb'), width: short ? 32 : 44),
+              Expanded(
+                child: FitText(t('سورة ${q.ar}', 'Surah ${q.en}'), lines: 2, max: short ? 22 : 29, style: (z) => white(z, h: 1.15)),
+              ),
+              if (say) RoundPic(picture: 'r/ui-ear', size: 48, label: t('استمع', 'Listen'), onTap: () => app.teacher.say([line])),
+            ],
+          ),
         ),
         const SizedBox(height: 8),
         Row(
@@ -78,7 +99,7 @@ class _About extends StatelessWidget {
           child: FitText(
             '$about ${why == null ? '' : t(why.ar, why.en)}',
             hug: true,
-            max: 18,
+            max: short ? 18 : 21,
             min: 10,
             style: (z) => txt(z, h: 1.5),
             spans: [
@@ -197,7 +218,7 @@ class _WholeSurahScreenState extends State<WholeSurahScreen> {
 
   /// (first ayah, the one after the last, size of the letters) of each page.
   static List<(int, int, double)> _cut(List<String> v, BoxConstraints box) {
-    double? size(int a, int b, [double least = 19]) => largestAyahs(v.sublist(a, b), true, 34, box, least: least);
+    double? size(int a, int b, [double least = 19]) => largestAyahs(v.sublist(a, b), true, 34, box, least: least, verseOffset: a);
     final out = <(int, int, double)>[];
     for (var a = 0; a < v.length;) {
       var b = size(a, v.length) == null ? a + 1 : v.length;
@@ -246,9 +267,22 @@ class _WholeSurahScreenState extends State<WholeSurahScreen> {
                               margin: const EdgeInsets.fromLTRB(12, 4, 12, 0),
                               clipBehavior: Clip.antiAlias,
                               decoration: BoxDecoration(
-                                color: mushaf,
-                                borderRadius: BorderRadius.circular(28),
-                                border: Border.all(color: Colors.white, width: 5),
+                                gradient: const LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [Color(0xFFFFF1C9), mushaf, mushaf, Color(0xFFFFF1C9)],
+                                  stops: [0, .16, .84, 1],
+                                ),
+                                borderRadius: BorderRadius.circular(26),
+                                border: Border.all(color: const Color(0xFF076E70), width: 5),
+                                boxShadow: const [
+                                  BoxShadow(color: goldLine, spreadRadius: 2),
+                                  BoxShadow(color: Color(0x55301C54), blurRadius: 10, offset: Offset(0, 7)),
+                                ],
+                              ),
+                              foregroundDecoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(26),
+                                border: Border.all(color: goldLine, width: 1.5, strokeAlign: -8),
                               ),
                               child: PageView(
                                 controller: _c,
@@ -303,7 +337,7 @@ class _WholeSurahScreenState extends State<WholeSurahScreen> {
             for (final w in wordsOf(widget.surah.verses[i]))
               Container(
                 padding: EdgeInsets.symmetric(horizontal: size * .12),
-                color: i == widget.now ? const Color(0xFFFFE7A8) : null,
+                decoration: i == widget.now ? BoxDecoration(color: const Color(0xFFFFE4A0), borderRadius: BorderRadius.circular(7)) : null,
                 child: Text(w, textDirection: TextDirection.rtl, style: ayah(size)),
               ),
             Text(
