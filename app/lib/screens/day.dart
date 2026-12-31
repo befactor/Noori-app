@@ -231,7 +231,35 @@ class _DayScreenState extends State<DayScreen> {
         Expanded(
           child: Padding(
             padding: const EdgeInsets.all(16),
-            child: Center(child: const Floaty(tilt: 0, child: Framed('r/tf-day', ratio: 1.12))),
+            child: Center(
+              child: Floaty(
+                tilt: 0,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  alignment: Alignment.bottomCenter,
+                  children: [
+                    Framed('r/tf-day', ratio: short ? 1.24 : 1.0),
+                    Positioned(
+                      bottom: -12,
+                      child: Panel(
+                        radius: 36,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (final slot in daySlots)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 3),
+                                child: Image.asset(img(slot.$3), height: short ? 30 : 40),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
         Padding(
@@ -245,8 +273,8 @@ class _DayScreenState extends State<DayScreen> {
               BigButton(
                 text: t('أبني يومي بنفسي', 'Build it myself'),
                 picture: 'r/ui-plus',
-                height: short ? 60 : 72,
-                color: app.world.acc,
+                height: short ? 54 : 62,
+                color: paper,
                 textColor: ink,
                 onTap: () => _begin(null, true),
               ),
@@ -588,55 +616,85 @@ class _DayScreenState extends State<DayScreen> {
     ].fold(0, (a, b) => a + b);
     final count = sum(), goal = s.weekGoal;
 
+    // The same inset and label width keep dates and taps on the same axis.
+    final side = short ? 64.0 : 0.0;
     Widget band(_Row r) => LayoutBuilder(
       builder: (_, c) {
-        final z = min(c.maxWidth / 7, c.maxHeight * .66);
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          decoration: BoxDecoration(color: const Color(0xFFEFF7FC), borderRadius: BorderRadius.circular(22)),
-          child: Column(
-            children: [
-              Expanded(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+        final label = short
+            ? SizedBox(
+                width: side,
+                child: Column(
                   children: [
-                    AspectRatio(aspectRatio: 1, child: Center(child: r.picture)),
-                    const SizedBox(width: 6),
-                    Flexible(
+                    Expanded(child: r.picture),
+                    SizedBox(
+                      height: 18,
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Text(r.name, style: disp(18, h: 1.2)),
+                        child: Text(r.name, style: disp(14, h: 1.15)),
                       ),
                     ),
                   ],
                 ),
-              ),
-              SizedBox(
-                height: z,
+              )
+            : SizedBox(
+                height: min(32, c.maxHeight * .36),
                 child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    for (var d = 0; d < 7; d++)
-                      Expanded(
-                        child: d > now
-                            ? const _Cell(on: false, future: true)
-                            : Press(
-                                label: '${r.name} ${t(ar[d], en[d])}',
-                                fx: r.on(week[d]) ? Fx.tap : Fx.ok,
-                                onTap: () {
-                                  r.set(week[d], !r.on(week[d]));
-                                  if (_ago == 0 && sum() >= goal && s.weekWon()) _weekWon(app);
-                                },
-                                child: Pulse(
-                                  on: _ago == 0 && d == now && !r.on(week[d]),
-                                  child: _Cell(on: r.on(week[d]), today: _ago == 0 && d == now),
-                                ),
-                              ),
+                    AspectRatio(aspectRatio: 1, child: r.picture),
+                    const SizedBox(width: 5),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(r.name, style: disp(18, h: 1.15)),
                       ),
+                    ),
                   ],
                 ),
+              );
+        final marks = Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var d = 0; d < 7; d++)
+              Expanded(
+                child: d > now
+                    ? const _Cell(on: false, future: true)
+                    : Press(
+                        label: '${r.name} ${t(ar[d], en[d])}',
+                        fx: r.on(week[d]) ? Fx.tap : Fx.ok,
+                        onTap: () {
+                          r.set(week[d], !r.on(week[d]));
+                          if (_ago == 0 && sum() >= goal && s.weekWon()) _weekWon(app);
+                        },
+                        child: ColoredBox(
+                          color: _ago == 0 && d == now ? const Color(0xffffebac) : Colors.transparent,
+                          child: Pulse(
+                            on: _ago == 0 && d == now && !r.on(week[d]),
+                            child: _Cell(on: r.on(week[d]), today: _ago == 0 && d == now),
+                          ),
+                        ),
+                      ),
               ),
-            ],
+          ],
+        );
+        return DecoratedBox(
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: Color(0xffeadbbe))),
           ),
+          child: short
+              ? Row(
+                  children: [
+                    label,
+                    Expanded(child: marks),
+                  ],
+                )
+              : Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    label,
+                    SizedBox(height: min(c.maxWidth / 7, c.maxHeight * .64), child: marks),
+                  ],
+                ),
         );
       },
     );
@@ -649,17 +707,7 @@ class _DayScreenState extends State<DayScreen> {
             _week = false;
             _ago = 0;
           }),
-          end: Container(
-            padding: const EdgeInsetsDirectional.fromSTEB(6, 3, 12, 3),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99)),
-            child: Row(
-              children: [
-                Image.asset(img('r/ui-star'), width: 30, height: 30),
-                const SizedBox(width: 4),
-                Text(s.of(count, goal), style: disp(18, h: 1.2)),
-              ],
-            ),
-          ),
+          end: Image.asset(img('n/ic-habits'), width: short ? 44 : 54),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -681,19 +729,6 @@ class _DayScreenState extends State<DayScreen> {
                         lines: 1,
                         max: 22,
                         style: (z) => white(z, h: 1.3),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(9),
-                        child: LinearProgressIndicator(
-                          value: (count / goal).clamp(0, 1),
-                          minHeight: short ? 8 : 12,
-                          backgroundColor: Colors.white,
-                          color: count >= goal ? good : app.world.acc,
-                          semanticsLabel: t('هدف الأسبوع', 'Weekly goal'),
-                        ),
                       ),
                     ),
                   ],
@@ -723,22 +758,22 @@ class _DayScreenState extends State<DayScreen> {
         ),
         Expanded(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(10, 4, 10, short ? 6 : 14),
+            padding: const EdgeInsets.fromLTRB(6, 4, 6, 8),
             child: Panel(
-              padding: const EdgeInsets.fromLTRB(2, 6, 2, 2),
+              padding: const EdgeInsets.fromLTRB(6, 5, 6, 4),
               child: Column(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    padding: EdgeInsetsDirectional.only(start: side),
                     child: Row(
                       children: [
                         for (var d = 0; d < 7; d++)
                           Expanded(
                             child: Container(
-                              height: 28,
-                              margin: const EdgeInsets.symmetric(horizontal: 1),
+                              height: short ? 22 : 28,
+                              margin: EdgeInsets.zero,
                               padding: const EdgeInsets.symmetric(horizontal: 2),
-                              decoration: BoxDecoration(color: _ago == 0 && d == now ? app.world.acc : null, borderRadius: BorderRadius.circular(12)),
+                              decoration: BoxDecoration(color: _ago == 0 && d == now ? sun : null, borderRadius: BorderRadius.circular(12)),
                               child: FitText(t(ar[d], en[d]), lines: 1, max: 16, min: 8, style: (z) => disp(z, w: FontWeight.w600, h: 1.3)),
                             ),
                           ),
@@ -746,18 +781,49 @@ class _DayScreenState extends State<DayScreen> {
                     ),
                   ),
                   Expanded(
-                    child: Pages(
-                      key: ValueKey(_habits),
-                      count: rows.length,
-                      maxCols: 1,
-                      gap: 5,
-                      slim: true,
-                      tile: Size(200, short ? 58 : 76),
-                      item: (_, i) => band(rows[i]),
-                    ),
+                    child: rows.isEmpty
+                        ? Center(child: Image.asset(img('n/ic-habits'), width: 90))
+                        : Pages(
+                            key: ValueKey(_habits),
+                            count: rows.length,
+                            maxCols: 1,
+                            gap: 0,
+                            slim: true,
+                            tile: Size(200, short ? 36 : 60),
+                            item: (_, i) => band(rows[i]),
+                          ),
                   ),
                 ],
               ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
+          child: Panel(
+            radius: 22,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            child: Row(
+              children: [
+                Image.asset(img('r/ui-gift'), height: short ? 34 : 48),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: LinearProgressIndicator(
+                      value: (count / goal).clamp(0, 1),
+                      minHeight: short ? 12 : 16,
+                      backgroundColor: const Color(0xffe6def0),
+                      color: count >= goal ? good : star,
+                      semanticsLabel: t('هدف الأسبوع', 'Weekly goal'),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Image.asset(img('r/ui-star'), width: 24),
+                const SizedBox(width: 3),
+                Text(s.of(count, goal), style: disp(short ? 16 : 20, h: 1.2)),
+              ],
             ),
           ),
         ),
@@ -783,8 +849,8 @@ class _Cell extends StatelessWidget {
       aspectRatio: 1,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 220),
-        margin: const EdgeInsets.all(2),
-        padding: const EdgeInsets.all(2),
+        margin: const EdgeInsets.all(1.5),
+        padding: const EdgeInsets.all(1),
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: on
@@ -796,8 +862,10 @@ class _Cell extends StatelessWidget {
             color: on
                 ? star
                 : today
-                ? App.of(context).world.acc
-                : const Color(0xFFDCE5EC),
+                ? teal
+                : future
+                ? const Color(0xffe2e2ee)
+                : const Color(0xff92a1bf),
             width: today || on ? 3 : 2,
           ),
         ),
