@@ -89,7 +89,7 @@ class _ParentsScreenState extends State<ParentsScreen> {
                 children: [
                   TopBar(
                     title: at == null ? t('الإعدادات', 'Settings') : subjects[at].$2,
-                    end: at == null ? Gear(size: isShort(context) ? 44 : 52) : Image.asset(img(subjects[at].$1), width: isShort(context) ? 44 : 52),
+                    end: at == null ? Gear(size: isShort(context) ? 44 : 52) : null,
                   ),
                   Expanded(
                     child: AnimatedSwitcher(
@@ -140,16 +140,25 @@ class _ParentsScreenState extends State<ParentsScreen> {
                                 ),
                               ],
                             )
-                          : Align(
+                          : CustomMultiChildLayout(
                               key: ValueKey(at),
-                              alignment: Alignment.topCenter,
-                              child: SingleChildScrollView(
-                                padding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
-                                child: Panel(
-                                  padding: EdgeInsets.all(isShort(context) ? 12 : 16),
-                                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: subjects[at].$3()),
+                              delegate: _SettingsLayout(),
+                              children: [
+                                LayoutId(
+                                  id: _Part.art,
+                                  child: Image.asset(img(subjects[at].$1 == 'r/ui-ear' ? 'r/tch-wave' : subjects[at].$1), excludeFromSemantics: true),
                                 ),
-                              ),
+                                LayoutId(
+                                  id: _Part.controls,
+                                  child: SingleChildScrollView(
+                                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 14),
+                                    child: Panel(
+                                      padding: EdgeInsets.all(isShort(context) ? 12 : 18),
+                                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: subjects[at].$3()),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                     ),
                   ),
@@ -183,13 +192,16 @@ class _ParentsScreenState extends State<ParentsScreen> {
     ),
   );
 
+  bool get _roomy => MediaQuery.sizeOf(context).height >= 760 && MediaQuery.sizeOf(context).width >= 360;
+
   Widget _note(String x) => Padding(
     padding: const EdgeInsets.only(top: 8),
-    child: Text(x, style: txt(15, color: mute)),
+    child: Text(x, style: txt(_roomy ? 17 : 15, color: mute)),
   );
 
   Widget _choice(App app, String text, bool on, VoidCallback f) => ChoiceChip(
-    label: Text(text, style: disp(17, w: FontWeight.w600)),
+    padding: _roomy ? const EdgeInsets.symmetric(vertical: 12, horizontal: 8) : null,
+    label: Text(text, style: disp(_roomy ? 19 : 17, w: FontWeight.w600)),
     selected: on,
     selectedColor: sun,
     backgroundColor: Colors.white,
@@ -230,7 +242,7 @@ class _ParentsScreenState extends State<ParentsScreen> {
                   label: t(r.$2, r.$3),
                   onTap: () => s.setParent(role: r.$1),
                   child: Container(
-                    height: 44,
+                    height: _roomy ? 60 : 44,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(color: s.parentRole == r.$1 ? sun : app.world.bg1, borderRadius: BorderRadius.circular(16)),
                     child: FittedBox(
@@ -259,7 +271,11 @@ class _ParentsScreenState extends State<ParentsScreen> {
                 label: p,
                 onTap: () => s.setParent(pic: p),
                 child: Container(
-                  height: short ? 40 : 52,
+                  height: short
+                      ? 40
+                      : _roomy
+                      ? 66
+                      : 52,
                   margin: const EdgeInsets.symmetric(horizontal: 2),
                   padding: const EdgeInsets.all(3),
                   decoration: BoxDecoration(
@@ -280,11 +296,19 @@ class _ParentsScreenState extends State<ParentsScreen> {
           final w = s.weekReport, n = s.memorizedCount(app.content), name = s.nameOf(id);
           return Container(
             margin: const EdgeInsets.only(top: 6),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+            padding: EdgeInsets.symmetric(horizontal: 8, vertical: _roomy ? 12 : 5),
             decoration: BoxDecoration(color: app.world.bg1, borderRadius: BorderRadius.circular(18)),
             child: Row(
               children: [
-                CircleAvatar(radius: short ? 20 : 26, backgroundColor: Colors.white, backgroundImage: AssetImage(img(s.headOf(id)))),
+                CircleAvatar(
+                  radius: short
+                      ? 20
+                      : _roomy
+                      ? 34
+                      : 26,
+                  backgroundColor: Colors.white,
+                  backgroundImage: AssetImage(img(s.headOf(id))),
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Column(
@@ -322,13 +346,33 @@ class _ParentsScreenState extends State<ParentsScreen> {
     final names = s.isAr ? ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     final long = [...app.content.surahs]..sort((a, b) => s.spentWith(b.id) - s.spentWith(a.id));
     String minutes(int seconds) => t('${s.num((seconds / 60).ceil())} د', '${(seconds / 60).ceil()} min');
+    final short = isShort(context);
+    final iconSize = short
+        ? 28.0
+        : _roomy
+        ? 44.0
+        : 34.0;
+    final barHeight = days.every((d) => s.ayahsOn(d) == 0)
+        ? 0.0
+        : short
+        ? 28.0
+        : _roomy
+        ? 110.0
+        : 74.0;
     Widget line(String pic, String text, String n) => Padding(
-      padding: EdgeInsets.symmetric(vertical: isShort(context) ? 1 : 4),
+      padding: EdgeInsets.symmetric(
+        vertical: short
+            ? 1
+            : _roomy
+            ? 8
+            : 4,
+      ),
       child: Row(
         children: [
-          Image.asset(img(pic), width: isShort(context) ? 28 : 34, height: isShort(context) ? 28 : 34),
+          Image.asset(img(pic), width: iconSize, height: iconSize),
           const SizedBox(width: 10),
           Expanded(child: Text(text, style: txt(17))),
+          const SizedBox(width: 5),
           Text(n, style: disp(20)),
         ],
       ),
@@ -337,7 +381,7 @@ class _ParentsScreenState extends State<ParentsScreen> {
       Text(t('آيات ${s.name} هذا الأسبوع', '${s.name}\'s ayahs this week'), style: disp(20)),
       const SizedBox(height: 8),
       SizedBox(
-        height: isShort(context) ? 84 : 130,
+        height: 56 + barHeight,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
@@ -348,14 +392,17 @@ class _ParentsScreenState extends State<ParentsScreen> {
                   children: [
                     Text(s.num(s.ayahsOn(d)), style: disp(15, w: FontWeight.w600)),
                     Container(
-                      height: 6 + (isShort(context) ? 28 : 74) * s.ayahsOn(d) / most,
+                      height: 6 + barHeight * s.ayahsOn(d) / most,
                       margin: const EdgeInsets.symmetric(horizontal: 6),
                       decoration: BoxDecoration(color: s.ayahsOn(d) >= s.goal ? good : app.world.acc, borderRadius: BorderRadius.circular(9)),
                     ),
                     SizedBox(
                       height: 24,
                       child: FittedBox(
-                        child: Text(names[i], style: disp(14, w: FontWeight.w600)),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          child: Text(names[i], style: disp(14, w: FontWeight.w600)),
+                        ),
                       ),
                     ),
                   ],
@@ -384,15 +431,26 @@ class _ParentsScreenState extends State<ParentsScreen> {
   List<Widget> _portion(App app) {
     final s = app.store, t = app.t;
     return [
-      Text(t('كم آية يحفظ ${s.name} في اليوم؟', 'How many ayahs a day for ${s.name}?'), textAlign: TextAlign.center, style: disp(20)),
-      const SizedBox(height: 10),
+      Text(t('كم آية يحفظ ${s.name} في اليوم؟', 'How many ayahs a day for ${s.name}?'), textAlign: TextAlign.center, style: disp(_roomy ? 26 : 22)),
+      SizedBox(height: _roomy ? 30 : 18),
       Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           _round(Icons.remove, t('أقل', 'Less'), s.goal > 1 ? () => s.goal-- : null),
-          SizedBox(
-            width: 150,
-            child: Text('${s.num(s.goal)} ${t(s.goal > 2 && s.goal < 11 ? 'آيات' : 'آية', 'ayahs')}', textAlign: TextAlign.center, style: disp(26)),
+          Expanded(
+            child: SizedBox(
+              height: _roomy ? 68 : 54,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: FittedBox(
+                  child: Text(
+                    '${s.num(s.goal)} ${t(s.goal > 2 && s.goal < 11 ? 'آيات' : 'آية', 'ayahs')}',
+                    textAlign: TextAlign.center,
+                    style: disp(36, h: 1.2),
+                  ),
+                ),
+              ),
+            ),
           ),
           _round(Icons.add, t('أكثر', 'More'), s.goal < 30 ? () => s.goal++ : null),
         ],
@@ -422,12 +480,13 @@ class _ParentsScreenState extends State<ParentsScreen> {
             : s.closedByParent
             ? t('أغلقتها حتى نهاية اليوم', 'You closed them until the end of today')
             : t('تفتح بعد الحفظ والحديث والأذكار', 'They open after Quran, hadith and adhkar'),
-        style: txt(17, color: mute),
+        textAlign: TextAlign.center,
+        style: disp(_roomy ? 25 : 21, h: 1.4),
       ),
-      const SizedBox(height: 10),
+      SizedBox(height: _roomy ? 28 : 16),
       BigButton(
         text: s.playOpen ? t('أغلقها اليوم', 'Lock them today') : t('افتحها اليوم', 'Open them today'),
-        height: 62,
+        height: _roomy ? 86 : 68,
         picture: s.playOpen ? 'r/ui-lock' : 'r/ui-unlock',
         onTap: () => s.openToday(!s.playOpen),
       ),
@@ -543,10 +602,14 @@ class _ParentsScreenState extends State<ParentsScreen> {
       const SizedBox(height: 6),
       for (final r in list)
         SizedBox(
-          height: isShort(context) ? 38 : 48,
+          height: isShort(context)
+              ? 38
+              : _roomy
+              ? 68
+              : 48,
           child: Row(
             children: [
-              Image.asset(img(rewardPicture(app, r)), width: 32),
+              Image.asset(img(rewardPicture(app, r)), width: _roomy ? 50 : 32),
               const SizedBox(width: 10),
               Expanded(child: FitText(r, lines: 1, max: 19, min: 10, style: (z) => txt(z, h: 1.4))),
               if (list.length > 1)
@@ -600,6 +663,7 @@ class _ParentsScreenState extends State<ParentsScreen> {
 
     return [
       _row(context, on: at != null, text: t('تذكير يومي بالورد', 'A daily reminder'), onTap: () => _remind(app, at == null ? 17 * 60 : null)),
+      if (at != null) SizedBox(height: _roomy ? 26 : 12),
       if (at != null)
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -607,8 +671,11 @@ class _ParentsScreenState extends State<ParentsScreen> {
             _round(Icons.remove, t('أبكر', 'Earlier'), () => _remind(app, (at - 30) % 1440)),
             Expanded(
               child: SizedBox(
-                height: 42,
-                child: FittedBox(child: Text(clock(at), style: disp(26))),
+                height: _roomy ? 62 : 42,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: FittedBox(child: Text(clock(at), style: disp(26))),
+                ),
               ),
             ),
             _round(Icons.add, t('أبعد', 'Later'), () => _remind(app, (at + 30) % 1440)),
@@ -630,10 +697,10 @@ class _ParentsScreenState extends State<ParentsScreen> {
     return [
       for (final id in ids)
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 5),
+          padding: EdgeInsets.symmetric(vertical: _roomy ? 10 : 5),
           child: Row(
             children: [
-              CircleAvatar(radius: 28, backgroundColor: app.world.bg1, backgroundImage: AssetImage(img(s.headOf(id)))),
+              CircleAvatar(radius: _roomy ? 38 : 28, backgroundColor: app.world.bg1, backgroundImage: AssetImage(img(s.headOf(id)))),
               const SizedBox(width: 12),
               Expanded(child: Text(s.nameOf(id), style: disp(21))),
               if (id == s.currentId)
@@ -667,11 +734,7 @@ class _ParentsScreenState extends State<ParentsScreen> {
   }
 
   List<Widget> _world(App app) => [
-    Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [for (final w in World.all) _choice(app, app.t(w.ar, w.en), app.world.key == w.key, () => app.store.world = w.key)],
-    ),
+    for (final w in World.all) _row(context, on: app.world.key == w.key, text: app.t(w.ar, w.en), picture: w.icon, onTap: () => app.store.world = w.key),
   ];
 
   List<Widget> _sound(App app) {
@@ -693,7 +756,7 @@ class _ParentsScreenState extends State<ParentsScreen> {
         label: text,
         onTap: f,
         child: Container(
-          height: 50,
+          height: _roomy ? 62 : 50,
           margin: const EdgeInsets.symmetric(horizontal: 4),
           padding: const EdgeInsets.symmetric(horizontal: 8),
           alignment: Alignment.center,
@@ -846,22 +909,23 @@ class _ParentsScreenState extends State<ParentsScreen> {
   }
 
   Widget _round(IconData i, String label, VoidCallback? f) =>
-      IconButton.filled(onPressed: f, tooltip: label, iconSize: 30, padding: const EdgeInsets.all(12), icon: Icon(i));
+      IconButton.filled(onPressed: f, tooltip: label, iconSize: _roomy ? 38 : 30, padding: EdgeInsets.all(_roomy ? 18 : 12), icon: Icon(i));
 
-  Widget _row(BuildContext context, {required bool on, required String text, required VoidCallback onTap}) => Press(
+  Widget _row(BuildContext context, {String? picture, required bool on, required String text, required VoidCallback onTap}) => Press(
     label: text,
     onTap: onTap,
     child: Container(
-      margin: const EdgeInsets.symmetric(vertical: 2),
-      padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
+      margin: EdgeInsets.symmetric(vertical: _roomy ? 5 : 2),
+      padding: EdgeInsets.symmetric(vertical: _roomy ? 13 : 5, horizontal: _roomy ? 12 : 8),
       decoration: BoxDecoration(color: on ? const Color(0xffdaf6eb) : Colors.white, borderRadius: BorderRadius.circular(18)),
       child: Row(
         children: [
+          if (picture != null) ...[Image.asset(img(picture), width: _roomy ? 56 : 42, height: _roomy ? 56 : 42), const SizedBox(width: 10)],
           Expanded(
-            child: Text(text, style: txt(18, w: on ? FontWeight.w600 : FontWeight.w400)),
+            child: Text(text, style: txt(_roomy ? 21 : 18, w: on ? FontWeight.w600 : FontWeight.w400)),
           ),
           on
-              ? Image.asset(img('r/ui-check'), width: 34, height: 34)
+              ? Image.asset(img('r/ui-check'), width: _roomy ? 42 : 34, height: _roomy ? 42 : 34)
               : Container(
                   width: 32,
                   height: 32,
@@ -874,4 +938,24 @@ class _ParentsScreenState extends State<ParentsScreen> {
       ),
     ),
   );
+}
+
+// Measure the controls first. The illustration yields its space to a long
+// family list, the keyboard, or larger type without shrinking any controls.
+enum _Part { art, controls }
+
+class _SettingsLayout extends MultiChildLayoutDelegate {
+  @override
+  void performLayout(Size size) {
+    final controls = layoutChild(_Part.controls, BoxConstraints(maxHeight: size.height, minWidth: size.width, maxWidth: size.width));
+    final spare = size.height - controls.height;
+    final art = spare < 64 ? 0.0 : spare.clamp(0.0, size.shortestSide * .60);
+    final top = (spare - art) * .46;
+    layoutChild(_Part.art, BoxConstraints.tight(Size(size.width, art)));
+    positionChild(_Part.art, Offset(0, top));
+    positionChild(_Part.controls, Offset(0, top + art));
+  }
+
+  @override
+  bool shouldRelayout(_SettingsLayout oldDelegate) => false;
 }
