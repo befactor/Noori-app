@@ -460,7 +460,7 @@ class NameSky extends StatelessWidget {
   );
 }
 
-/// The names of Allah: the name of the day first, all of them behind one button.
+/// Keep the day's name and the browsable index together. The full index gives more rows to the names.
 class NamesScreen extends StatefulWidget {
   const NamesScreen({super.key, this.all = false, this.first});
   final bool all;
@@ -539,7 +539,17 @@ class _NamesState extends State<NamesScreen> {
                       ),
                     ),
                   ),
-                  Expanded(child: _all ? _grid(app, short) : _card(app, short)),
+                  if (_all)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
+                      child: SizedBox(
+                        height: short ? 104 : 144,
+                        child: Press(label: t('اسم اليوم', 'Name of the day'), onTap: () => _show(_today), child: _banner(app, _today, short, listen: false)),
+                      ),
+                    )
+                  else
+                    Expanded(flex: 58, child: _card(app, short)),
+                  Expanded(flex: 42, child: _grid(app, short)),
                 ],
               ),
             ),
@@ -549,10 +559,60 @@ class _NamesState extends State<NamesScreen> {
     );
   }
 
+  Widget _banner(App app, int id, bool short, {required bool listen}) {
+    final x = _names[id], t = app.t;
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xff182f68), Color(0xff365bb0)]),
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const Twinkles(count: 10),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  children: [
+                    if (id == _today) Text(t('اسم اليوم', 'Name of the day'), style: white(short ? 14 : 17, h: 1.25)),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: FittedBox(
+                          child: Text(
+                            x.ar,
+                            textDirection: TextDirection.rtl,
+                            style: disp(88, color: const Color(0xffffdf84), h: 1.35),
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (!app.store.isAr)
+                      SizedBox(
+                        height: short ? 19 : 26,
+                        child: FitText(x.en, lines: 1, max: short ? 15 : 20, min: 9, style: (z) => white(z, h: 1.2)),
+                      ),
+                  ],
+                ),
+              ),
+              if (listen && app.teacher.hears(x.ar, always: true))
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 8),
+                  child: RoundPic(picture: 'r/ui-ear', size: short ? 44 : 54, label: t('استمع', 'Listen'), onTap: _say),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _card(App app, bool short) {
     final t = app.t, x = _names[_i];
     return Padding(
-      padding: EdgeInsets.fromLTRB(14, 4, 14, short ? 8 : 14),
+      padding: const EdgeInsets.fromLTRB(10, 2, 10, 6),
       child: Column(
         children: [
           Expanded(
@@ -560,44 +620,11 @@ class _NamesState extends State<NamesScreen> {
               duration: const Duration(milliseconds: 300),
               child: Panel(
                 key: ValueKey(_i),
-                padding: const EdgeInsets.all(12),
+                padding: EdgeInsets.all(short ? 6 : 10),
                 child: Column(
                   children: [
-                    Expanded(
-                      flex: 5,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          NameSky(x.ar, radius: 22),
-                          const ClipRRect(borderRadius: BorderRadius.all(Radius.circular(22)), child: Twinkles(count: 10)),
-                          if (_i == _today)
-                            PositionedDirectional(
-                              top: 8,
-                              start: 12,
-                              child: Text(t('اسم اليوم', 'Name of the day'), style: disp(short ? 14 : 17, color: Colors.white, h: 1.3)),
-                            ),
-                          if (app.teacher.hears(x.ar, always: true))
-                            PositionedDirectional(
-                              top: 6,
-                              end: 6,
-                              child: RoundPic(picture: 'r/ui-ear', size: short ? 48 : 60, label: t('استمع', 'Listen'), onTap: _say),
-                            ),
-                          if (!app.store.isAr)
-                            Positioned(
-                              bottom: 6,
-                              left: 0,
-                              right: 0,
-                              child: Text(
-                                x.en,
-                                textAlign: TextAlign.center,
-                                style: disp(short ? 16 : 20, color: Colors.white, h: 1.3),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Expanded(flex: 3, child: FitText(t(x.mean, x.meanEn), max: 28, min: 12, style: (z) => disp(z, h: 1.4))),
+                    Expanded(flex: 6, child: _banner(app, _i, short, listen: true)),
+                    Expanded(flex: 3, child: FitText(t(x.mean, x.meanEn), max: 26, min: 9, style: (z) => disp(z, h: 1.4))),
                     Expanded(
                       flex: 3,
                       child: Container(
@@ -608,7 +635,7 @@ class _NamesState extends State<NamesScreen> {
                             Image.asset(img('r/ui-hand'), width: short ? 34 : 46),
                             const SizedBox(width: 10),
                             Expanded(
-                              child: FitText(t(x.act, x.actEn), max: 23, min: 11, style: (z) => disp(z, w: FontWeight.w600, h: 1.4)),
+                              child: FitText(t(x.act, x.actEn), max: 22, min: 8, style: (z) => disp(z, w: FontWeight.w600, h: 1.4)),
                             ),
                           ],
                         ),
@@ -632,7 +659,7 @@ class _NamesState extends State<NamesScreen> {
                 child: BigButton(
                   text: t('كل الأسماء', 'All the names'),
                   picture: 'r/ui-star',
-                  height: short ? 58 : 72,
+                  height: short ? 52 : 64,
                   onTap: () => setState(() => _all = true),
                 ),
               ),
@@ -651,9 +678,12 @@ class _NamesState extends State<NamesScreen> {
       children: [
         Expanded(
           child: Pages(
+            key: ValueKey((_all, _i)),
             count: _names.length,
             first: _i,
-            tile: short ? const Size(84, 62) : const Size(100, 84),
+            slim: true,
+            gap: 6,
+            tile: short ? const Size(86, 48) : const Size(104, 62),
             maxCols: 6,
             item: (_, i) {
               final x = _names[i], seen = s.nameSeen(i);
@@ -663,8 +693,12 @@ class _NamesState extends State<NamesScreen> {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Opacity(opacity: seen ? 1 : .72, child: NameSky(x.ar, radius: 20)),
-                    if (seen) PositionedDirectional(top: 3, end: 3, child: Image.asset(img('r/ui-star'), width: short ? 18 : 24)),
+                    Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: BoxDecoration(color: i == _i ? sun : const Color(0xffaec5ec), borderRadius: BorderRadius.circular(17)),
+                      child: NameSky(x.ar, radius: 15),
+                    ),
+                    if (seen) PositionedDirectional(top: 0, end: 0, child: Image.asset(img('r/ui-star'), width: short ? 14 : 18)),
                   ],
                 ),
               );
