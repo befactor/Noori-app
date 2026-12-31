@@ -276,7 +276,8 @@ class _WriteBoardState extends State<WriteBoard> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       decoration: BoxDecoration(
-        color: Colors.white,
+        gradient: const LinearGradient(colors: [Color(0xFFFFF0C7), Colors.white, Color(0xFFFFF0C7)]),
+        border: Border.all(color: goldLine, width: 2),
         borderRadius: BorderRadius.circular(h * .3),
         boxShadow: [BoxShadow(color: ink.withValues(alpha: .1), blurRadius: 10, offset: const Offset(0, 4))],
       ),
@@ -316,7 +317,11 @@ class _WriteBoardState extends State<WriteBoard> {
               child: Container(
                 height: h - 14,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: BoxDecoration(color: app.world.acc, borderRadius: BorderRadius.circular(h * .26)),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFCAF3EB),
+                  border: Border.all(color: const Color(0xFF76C8BC)),
+                  borderRadius: BorderRadius.circular(h * .26),
+                ),
                 child: Row(
                   children: [
                     Image.asset(img('r/ui-ear'), width: short ? 30 : 42),
@@ -366,7 +371,10 @@ class _WriteBoardState extends State<WriteBoard> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(30),
-                    boxShadow: [BoxShadow(color: ink.withValues(alpha: .16), blurRadius: 18, offset: const Offset(0, 7))],
+                    boxShadow: const [
+                      BoxShadow(color: Color(0xFFC57146), spreadRadius: 4, offset: Offset(0, 3)),
+                      BoxShadow(color: goldLine, spreadRadius: 4),
+                    ],
                   ),
                   child: Semantics(
                     label: t('اكتب فوق $_text', 'Write over $_text'),
@@ -383,7 +391,9 @@ class _WriteBoardState extends State<WriteBoard> {
     final controls = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
+        Container(
+          decoration: BoxDecoration(color: const Color(0xCF20305A), borderRadius: BorderRadius.circular(20)),
+          padding: const EdgeInsets.symmetric(horizontal: 7),
           height: short ? 34 : 46,
           child: FitText(
             hint,
@@ -401,11 +411,11 @@ class _WriteBoardState extends State<WriteBoard> {
             RoundPic(picture: 'r/ui-eraser', size: z - 4, label: t('امسح', 'Clear'), onTap: _strokes.isEmpty || _right ? null : _clear),
             const SizedBox(width: 8),
             Expanded(
-              child: BigButton(text: t('صحح', 'Check'), height: short ? 58 : 74, color: const Color(0xFF1F9D7A), onTap: _right ? null : _check),
+              child: BigButton(text: t('صحح', 'Check'), height: short ? 58 : 74, color: _right ? Colors.white : null, onTap: _right ? null : _check),
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: BigButton(text: t('التالي', 'Next'), height: short ? 58 : 74, onTap: () => _go(p + 1)),
+              child: BigButton(text: t('التالي', 'Next'), height: short ? 58 : 74, color: _right ? null : Colors.white, onTap: () => _go(p + 1)),
             ),
           ],
         ),
@@ -432,7 +442,7 @@ class _WriteBoardState extends State<WriteBoard> {
                   _card(app, short),
                   SizedBox(height: short ? 8 : 12),
                   Expanded(child: Center(child: board)),
-                  SizedBox(height: short ? 4 : 10),
+                  SizedBox(height: short ? 10 : 16),
                   controls,
                 ],
               ),

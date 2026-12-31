@@ -178,19 +178,29 @@ class _PrintablesState extends State<PrintablesScreen> {
     );
   }
 
-  Widget _tile(App app, String name, Widget picture, VoidCallback onTap) => Press(
+  Widget _tile(String name, Widget picture, VoidCallback onTap, {Color ribbon = const Color(0xFFFFECB7)}) => Press(
     label: name,
     onTap: onTap,
     child: Panel(
-      padding: const EdgeInsets.fromLTRB(7, 7, 7, 3),
+      radius: 21,
+      padding: const EdgeInsets.all(3),
       child: Column(
         children: [
           Expanded(
-            child: SizedBox(width: double.infinity, child: picture),
+            child: Padding(
+              padding: const EdgeInsets.all(3),
+              child: SizedBox(width: double.infinity, child: picture),
+            ),
           ),
-          SizedBox(
-            height: 28,
-            child: FitText(name, lines: 1, max: 19, min: 9, style: (z) => disp(z, w: FontWeight.w600, h: 1.3)),
+          Container(
+            height: isShort(context) ? 29 : 36,
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            decoration: BoxDecoration(
+              color: ribbon,
+              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(17)),
+            ),
+            child: FitText(name, lines: 2, max: 19, min: 9, style: (z) => disp(z, h: 1.12)),
           ),
         ],
       ),
@@ -205,7 +215,6 @@ class _PrintablesState extends State<PrintablesScreen> {
       final (k, ar, en) = _kinds[i];
       final letters = sheetLetters[k];
       return _tile(
-        app,
         app.t(ar, en),
         letters == null
             ? _thumb(app, k, k == 'pl' ? 3 : 0)
@@ -213,10 +222,11 @@ class _PrintablesState extends State<PrintablesScreen> {
                 child: Text(
                   letters.substring(0, 3).split('').join(' '),
                   textDirection: k == 'ar' ? TextDirection.rtl : TextDirection.ltr,
-                  style: disp(60, color: app.world.pri),
+                  style: disp(60, color: const Color(0xFF00695E), h: 1.35),
                 ),
               ),
         () => setState(() => _kind = k),
+        ribbon: const [Color(0xFFFFE5AD), Color(0xFFC8F3E9), Color(0xFFE4D9FF), Color(0xFFFFDAD5)][i % 4],
       );
     },
   );
@@ -236,20 +246,22 @@ class _PrintablesState extends State<PrintablesScreen> {
               label: letters[i],
               onTap: () => setState(() => _page = i),
               child: Panel(
+                radius: 18,
+                color: i.isEven ? const Color(0xFFFFF6D9) : const Color(0xFFE8FBF9),
                 padding: const EdgeInsets.all(4),
                 child: Column(
                   children: [
                     Expanded(
                       child: Center(
-                        child: FittedBox(child: Text(letters[i], style: disp(36, h: 1.3))),
+                        child: FittedBox(child: Text(letters[i], style: disp(40, h: 1.25))),
                       ),
                     ),
-                    if (!short && k != 'num' && app.content.letters[k]![i].$1.isNotEmpty) Image.asset(img(app.content.letters[k]![i].$1), height: 30),
+                    if (!short && k != 'num' && app.content.letters[k]![i].$1.isNotEmpty) Image.asset(img(app.content.letters[k]![i].$1), height: 35),
                   ],
                 ),
               ),
             )
-          : _tile(app, _name(app, k, i), _thumb(app, k, i), () => setState(() => _page = i)),
+          : _tile(_name(app, k, i), _thumb(app, k, i), () => setState(() => _page = i)),
     );
   }
 
@@ -273,8 +285,12 @@ class _PrintablesState extends State<PrintablesScreen> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
             child: FittedBox(
-              child: DecoratedBox(
+              child: Container(
+                padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
+                  color: const Color(0xFFFFF1CB),
+                  borderRadius: BorderRadius.circular(38),
+                  border: Border.all(color: goldLine, width: 8),
                   boxShadow: [BoxShadow(color: ink.withValues(alpha: .2), blurRadius: 16, offset: const Offset(0, 6))],
                 ),
                 child: RepaintBoundary(
