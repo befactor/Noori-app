@@ -375,43 +375,37 @@ class _HadithScreenState extends State<HadithScreen> {
         for (final x in options)
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
               child: Shake(
                 times: x == other ? _wrong : 0,
                 child: Press(
                   label: x.meaning,
                   onTap: () => _answer(x),
-                  child: Panel(
-                    padding: const EdgeInsets.all(10),
-                    radius: 32,
-                    edge: x == other && _wrong > 0 ? const Color(0xFFFFC9BE) : app.world.line,
-                    child: Column(
-                      children: [
-                        Expanded(flex: 3, child: Framed(x.picture, ratio: 800 / 520)),
-                        const SizedBox(height: 6),
-                        Expanded(
-                          flex: isShort(context) ? 2 : 1,
-                          child: Row(
-                            children: [
-                              if (x.meaningVoice != null) ...[
-                                RoundPic(
-                                  picture: 'r/ui-ear',
-                                  size: 48,
-                                  label: t('اسمع', 'Listen'),
-                                  onTap: () {
-                                    _turn++;
-                                    app.sound.voice(x.meaningVoice!);
-                                  },
-                                ),
-                                const SizedBox(width: 8),
-                              ],
-                              Expanded(
-                                child: FitText(x.meaning, max: 24, min: 13, style: (s) => disp(s, w: FontWeight.w600, h: 1.4)),
-                              ),
-                            ],
+                  child: _Illustration(
+                    picture: x.picture,
+                    edge: x == other && _wrong > 0 ? const Color(0xffed846e) : goldLine,
+                    captionFraction: isShort(context) ? .37 : .3,
+                    caption: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      child: Row(
+                        children: [
+                          if (x.meaningVoice != null) ...[
+                            RoundPic(
+                              picture: 'r/ui-ear',
+                              size: 48,
+                              label: t('اسمع', 'Listen'),
+                              onTap: () {
+                                _turn++;
+                                app.sound.voice(x.meaningVoice!);
+                              },
+                            ),
+                            const SizedBox(width: 8),
+                          ],
+                          Expanded(
+                            child: FitText(x.meaning, max: 26, min: 10, style: (s) => disp(s, w: FontWeight.w600, h: 1.4)),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -423,12 +417,56 @@ class _HadithScreenState extends State<HadithScreen> {
   }
 }
 
+/// A full-width picture with its own readable caption, shared by the library and quiz.
+class _Illustration extends StatelessWidget {
+  const _Illustration({required this.picture, required this.caption, required this.captionFraction, this.edge = goldLine, this.current = false, this.badge});
+  final String picture;
+  final Widget caption;
+  final Widget? badge;
+  final double captionFraction;
+  final Color edge;
+  final bool current;
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (_, box) {
+      final radius = BorderRadius.circular(box.maxWidth > 260 ? 28 : 20);
+      return Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          color: current ? sun : paper,
+          boxShadow: const [BoxShadow(color: wood, offset: Offset(0, 4))],
+        ),
+        foregroundDecoration: BoxDecoration(
+          borderRadius: radius,
+          border: Border.all(color: edge, width: current ? 4 : 2.5),
+        ),
+        child: Column(
+          children: [
+            Expanded(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(img(picture), fit: BoxFit.cover),
+                  if (badge != null) PositionedDirectional(top: 5, start: 5, child: badge!),
+                ],
+              ),
+            ),
+            SizedBox(height: box.maxHeight * captionFraction, child: caption),
+          ],
+        ),
+      );
+    },
+  );
+}
+
 /// All forty-two hadiths as pictures, in pages.
 class HadithsScreen extends StatelessWidget {
   const HadithsScreen({super.key});
   @override
   Widget build(BuildContext context) {
     final app = App.of(context), s = app.store, all = app.content.hadithsIn(s.isAr);
+    final current = s.hadithNow(all.length);
     return Scaffold(
       body: Sky(
         place: 'sc-space',
@@ -441,16 +479,46 @@ class HadithsScreen extends StatelessWidget {
                 Expanded(
                   child: Pages(
                     count: all.length,
-                    first: s.hadithNow(all.length),
+                    first: current,
                     tile: isShort(context) ? const Size(130, 120) : const Size(160, 160),
                     maxCols: 4,
-                    item: (_, i) => Cover(
-                      picture: all[i].picture,
-                      title: all[i].title,
-                      done: s.hadithKnown(i),
-                      number: s.num(i + 1),
-                      onTap: () => Navigator.pushReplacement(context, rise<void>(HadithScreen(index: i))),
-                    ),
+                    item: (_, i) {
+                      final h = all[i], done = s.hadithKnown(i), active = i == current;
+                      return Press(
+                        label: h.title,
+                        onTap: () => Navigator.pushReplacement(context, rise<void>(HadithScreen(index: i))),
+                        child: _Illustration(
+                          picture: h.picture,
+                          current: active,
+                          captionFraction: .30,
+                          edge: active
+                              ? sun
+                              : done
+                              ? good
+                              : goldLine,
+                          badge: Container(
+                            width: 30,
+                            height: 30,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: indigo,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: active ? sun : paper, width: 2),
+                            ),
+                            child: Text(s.num(i + 1), style: white(16, h: 1.15)),
+                          ),
+                          caption: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                            child: Row(
+                              children: [
+                                if (done || active) Image.asset(img(done ? 'r/ui-check' : 'r/ui-play'), width: 26),
+                                Expanded(child: FitText(h.title, lines: 2, max: 19, min: 9, style: (z) => disp(z, h: 1.15))),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ],
