@@ -579,7 +579,7 @@ class _NamesState extends State<NamesScreen> {
                     if (id == _today) Text(t('اسم اليوم', 'Name of the day'), style: white(short ? 14 : 17, h: 1.25)),
                     Expanded(
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 2),
                         child: FittedBox(
                           child: Text(
                             x.ar,
