@@ -31,30 +31,44 @@ class ScenesList extends StatelessWidget {
             return Press(
               label: name,
               onTap: () => Navigator.push(context, rise<void>(SceneScreen(scene: s))),
-              child: Panel(
-                padding: const EdgeInsets.fromLTRB(5, 5, 5, 0),
-                radius: 22,
-                child: Column(
+              child: Container(
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(21),
+                  boxShadow: const [BoxShadow(color: wood, offset: Offset(0, 3))],
+                ),
+                foregroundDecoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(21),
+                  border: Border.all(color: goldLine, width: 2.5),
+                ),
+                child: Stack(
+                  fit: StackFit.expand,
                   children: [
-                    Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(18),
-                        child: SizedBox.expand(
-                          child: FittedBox(
-                            fit: BoxFit.cover,
-                            alignment: const Alignment(0, .5),
-                            child: SizedBox(
-                              width: 320,
-                              height: 400,
-                              child: SceneView(scene: s, stickers: app.store.scene(s.id)),
-                            ),
-                          ),
+                    FittedBox(
+                      fit: BoxFit.cover,
+                      alignment: const Alignment(0, .4),
+                      child: SizedBox(
+                        width: 320,
+                        height: 400,
+                        child: SceneView(scene: s, stickers: app.store.scene(s.id)),
+                      ),
+                    ),
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Colors.transparent, Color(0xf51e1746)],
+                          stops: [.4, 1],
                         ),
                       ),
                     ),
-                    SizedBox(
-                      height: isShort(context) ? 24 : 34,
-                      child: FitText(name, lines: 1, max: 20, min: 10, style: (z) => disp(z, w: FontWeight.w600, h: 1.25)),
+                    Positioned(
+                      bottom: 3,
+                      left: 6,
+                      right: 6,
+                      height: isShort(context) ? 26 : 36,
+                      child: FitText(name, lines: 1, max: 20, min: 9, style: (z) => white(z, h: 1.2)),
                     ),
                   ],
                 ),
@@ -219,7 +233,7 @@ class _SceneState extends State<SceneScreen> {
     final app = App.of(context), t = app.t, short = isShort(context), s = widget.scene;
     return Scaffold(
       body: Sky(
-        place: 'sc-farm',
+        place: 'br-room-nt',
         child: SafeArea(
           child: Column560(
             max: 760,
@@ -293,7 +307,7 @@ class _SceneState extends State<SceneScreen> {
     builder: (_, over, _) => Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: over.isEmpty ? Colors.white : good, width: 4),
+        border: Border.all(color: over.isEmpty ? goldLine : good, width: 4),
         boxShadow: [BoxShadow(color: ink.withValues(alpha: .16), blurRadius: 16, offset: const Offset(0, 7))],
       ),
       child: ClipRRect(
@@ -388,12 +402,17 @@ class _SceneState extends State<SceneScreen> {
                     duration: const Duration(milliseconds: 180),
                     opacity: on ? 1 : .55,
                     child: Container(
-                      decoration: BoxDecoration(color: on ? app.world.acc : Colors.white, borderRadius: BorderRadius.circular(18)),
+                      decoration: BoxDecoration(
+                        color: paper,
+                        border: Border.all(color: on ? goldLine : Colors.white, width: 2),
+                        borderRadius: BorderRadius.circular(18),
+                        boxShadow: const [BoxShadow(color: wood, offset: Offset(0, 3))],
+                      ),
                       child: Column(
                         children: [
                           Expanded(
                             flex: 3,
-                            child: FittedBox(child: Icon(icon, color: ink)),
+                            child: FittedBox(child: Icon(icon, color: icon == Icons.delete_rounded ? wood : teal)),
                           ),
                           Expanded(
                             flex: 2,
@@ -435,7 +454,12 @@ class _Tray extends StatelessWidget {
       final cell = Container(
         margin: const EdgeInsets.all(3),
         padding: const EdgeInsets.all(6),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: goldLine, width: 2),
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: const [BoxShadow(color: wood, offset: Offset(0, 2))],
+        ),
         child: SizedBox.expand(child: Image.asset(stickerImg(k))),
       );
       // known when the drag starts
@@ -531,6 +555,10 @@ class _Frame extends CustomPainter {
       ..strokeWidth = w;
     canvas.drawRRect(r, line(const Color(0x990B6A5A), 6));
     canvas.drawRRect(r, line(Colors.white, 3));
+    for (final p in [r.outerRect.topCenter, r.outerRect.bottomCenter, r.outerRect.centerLeft, r.outerRect.centerRight]) {
+      canvas.drawCircle(p, 4, Paint()..color = sun);
+      canvas.drawCircle(p, 4, line(teal, 1.5));
+    }
   }
 
   @override

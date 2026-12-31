@@ -72,7 +72,11 @@ class _StickersState extends State<StickersScreen> {
                         child: Container(
                           height: z - 6,
                           padding: const EdgeInsets.symmetric(horizontal: 10),
-                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99)),
+                          decoration: BoxDecoration(
+                            color: paper,
+                            border: Border.all(color: goldLine, width: 2),
+                            borderRadius: BorderRadius.circular(99),
+                          ),
                           child: Row(
                             children: [
                               Image.asset(img('r/sk-star'), width: z * .5),
@@ -151,7 +155,11 @@ class _StickersState extends State<StickersScreen> {
               child: Container(
                 height: short ? 44 : 52,
                 padding: const EdgeInsets.symmetric(horizontal: 14),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99)),
+                decoration: BoxDecoration(
+                  color: paper,
+                  border: Border.all(color: goldLine, width: 2),
+                  borderRadius: BorderRadius.circular(99),
+                ),
                 child: Row(
                   children: [
                     Image.asset(img('r/rt-draw'), width: short ? 28 : 34),
@@ -316,7 +324,11 @@ class _Page extends StatelessWidget {
             child: Container(
               decoration: BoxDecoration(color: Colors.white.withValues(alpha: .3), borderRadius: BorderRadius.circular(22)),
               alignment: Alignment.center,
-              child: Text('+', style: disp(54, color: p.$2, h: 1)),
+              child: FractionallySizedBox(
+                widthFactor: .5,
+                heightFactor: .5,
+                child: Opacity(opacity: i == l.length ? 1 : .38, child: Image.asset(img('r/ui-plus'))),
+              ),
             ),
           ),
         );
@@ -346,7 +358,12 @@ class _Page extends StatelessWidget {
         onTap: () => onOpen(i),
         child: Container(
           padding: const EdgeInsets.fromLTRB(8, 6, 8, 4),
-          decoration: BoxDecoration(color: Colors.white.withValues(alpha: .72), borderRadius: BorderRadius.circular(22)),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: .88),
+            border: Border.all(color: p.$2, width: 1.5),
+            boxShadow: [BoxShadow(color: p.$2.withValues(alpha: .6), offset: const Offset(0, 3))],
+            borderRadius: BorderRadius.circular(20),
+          ),
           child: Column(
             children: [
               Expanded(child: Center(child: pic)),
@@ -363,7 +380,12 @@ class _Page extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       decoration: BoxDecoration(
-        color: p.$1,
+        gradient: LinearGradient(
+          begin: AlignmentDirectional.centerStart,
+          end: AlignmentDirectional.centerEnd,
+          colors: [p.$2, p.$1, p.$1, Color.lerp(p.$1, Colors.white, .45)!],
+          stops: const [0, .13, .87, 1],
+        ),
         borderRadius: const BorderRadiusDirectional.horizontal(start: Radius.circular(16), end: Radius.circular(28)),
         border: Border(bottom: BorderSide(color: p.$2, width: 6)),
         boxShadow: [BoxShadow(color: ink.withValues(alpha: .13), blurRadius: 16, offset: const Offset(0, 8))],
@@ -374,7 +396,7 @@ class _Page extends StatelessWidget {
           Container(
             width: 24,
             decoration: BoxDecoration(
-              color: p.$2.withValues(alpha: .45),
+              color: indigo.withValues(alpha: .74),
               borderRadius: const BorderRadiusDirectional.horizontal(start: Radius.circular(16)),
             ),
             child: Column(
@@ -382,9 +404,17 @@ class _Page extends StatelessWidget {
               children: [
                 for (var i = 0; i < 7; i++)
                   Container(
-                    width: 12,
-                    height: 12,
-                    decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                    width: 22,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(6),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xffeca44a), Color(0xfffffac4), Color(0xffcf7630)],
+                      ),
+                      boxShadow: const [BoxShadow(color: ink, offset: Offset(0, 3))],
+                    ),
                   ),
               ],
             ),
@@ -700,7 +730,7 @@ class _ChooserState extends State<PictureChooser> {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.fromLTRB(3, 3, 3, 1),
         decoration: BoxDecoration(
-          color: i == _f ? app.world.acc : Colors.white.withValues(alpha: .8),
+          color: i == _f ? sun : paper,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: Colors.white, width: 3),
         ),
@@ -733,13 +763,7 @@ class _ChooserState extends State<PictureChooser> {
         children: [
           SizedBox(
             height: short ? 28 : 40,
-            child: FitText(
-              widget.name,
-              lines: 1,
-              max: 23,
-              min: 11,
-              style: (z) => disp(z, color: app.world.pri, w: FontWeight.w600, h: 1.25),
-            ),
+            child: FitText(widget.name, lines: 1, max: 23, min: 11, style: (z) => white(z, w: FontWeight.w600, h: 1.25)),
           ),
           if (wide) row(0, l.length) else ...[row(0, 5), const SizedBox(height: 6), row(5, l.length)],
           SizedBox(height: short ? 8 : 12),
@@ -760,8 +784,9 @@ class _ChooserState extends State<PictureChooser> {
                       padding: const EdgeInsets.all(9),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(22),
-                        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.white, Color(0xFFDDF0F6)]),
-                        boxShadow: [BoxShadow(color: ink.withValues(alpha: .10), blurRadius: 8, offset: const Offset(0, 4))],
+                        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.white, paper]),
+                        border: Border.all(color: goldLine, width: 2),
+                        boxShadow: const [BoxShadow(color: wood, offset: Offset(0, 3))],
                       ),
                       child: CutPic(f.pictures[i], size: 400, rim: 2.5),
                     ),
