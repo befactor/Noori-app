@@ -459,19 +459,20 @@ class _DayScreenState extends State<DayScreen> {
                   child: Press(
                     label: t(daySlots[i].$1, daySlots[i].$2),
                     onTap: () => setState(() => _slot = i),
-                    child: Column(
-                      children: [
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 220),
-                          margin: const EdgeInsets.symmetric(horizontal: 3),
-                          padding: EdgeInsets.all(i == _slot ? 2 : 6),
-                          decoration: BoxDecoration(
-                            color: i == _slot ? app.world.acc : Colors.white.withValues(alpha: .85),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: Colors.white, width: 3),
-                          ),
-                          child: AspectRatio(
-                            aspectRatio: 1.05,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 220),
+                      height: short ? 72 : 92,
+                      margin: const EdgeInsets.fromLTRB(2, 2, 2, 7),
+                      padding: const EdgeInsets.fromLTRB(1, 4, 1, 1),
+                      decoration: BoxDecoration(
+                        color: i == _slot ? sun : const Color(0xFFFFF9EB),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: i == _slot ? const Color(0xFFFFF3A1) : Colors.white, width: 2),
+                        boxShadow: [BoxShadow(color: i == _slot ? const Color(0xFFB36027) : const Color(0x77301C54), offset: Offset(0, i == _slot ? 5 : 2))],
+                      ),
+                      child: Column(
+                        children: [
+                          Expanded(
                             child: Stack(
                               fit: StackFit.expand,
                               clipBehavior: Clip.none,
@@ -479,23 +480,23 @@ class _DayScreenState extends State<DayScreen> {
                                 Image.asset(img(daySlots[i].$3)),
                                 if (_items(p, i).isNotEmpty)
                                   PositionedDirectional(
-                                    bottom: -6,
-                                    end: -6,
+                                    top: -9,
+                                    end: -5,
                                     child: CircleAvatar(
-                                      radius: 12,
-                                      backgroundColor: app.world.pri,
-                                      child: Text(s.num(_items(p, i).length), style: disp(14, color: Colors.white, h: 1.1)),
+                                      radius: 10,
+                                      backgroundColor: ink,
+                                      child: Text(s.num(_items(p, i).length), style: disp(13, color: Colors.white, h: 1.1)),
                                     ),
                                   ),
                               ],
                             ),
                           ),
-                        ),
-                        SizedBox(
-                          height: 24,
-                          child: FitText(t(daySlots[i].$1, daySlots[i].$2), lines: 1, max: 15, min: 9, style: (z) => white(z, w: FontWeight.w600, h: 1.3)),
-                        ),
-                      ],
+                          SizedBox(
+                            height: short ? 20 : 24,
+                            child: FitText(t(daySlots[i].$1, daySlots[i].$2), lines: 1, max: 16, min: 8, style: (z) => disp(z, h: 1.15)),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -512,8 +513,14 @@ class _DayScreenState extends State<DayScreen> {
                 tile: short ? const Size(88, 92) : const Size(106, 118),
                 gap: 6,
                 item: (_, i) => palette[i] == '+'
-                    ? _Tile(picture: const _Add(), text: t('شيء جديد', 'Something new'), on: false, onTap: _addOwn)
-                    : _Tile(picture: _picture(palette[i]), text: _name(app, palette[i]), on: items.contains(palette[i]), onTap: () => _put(palette[i])),
+                    ? _Tile(builder: true, picture: const _Add(), text: t('شيء جديد', 'Something new'), on: false, onTap: _addOwn)
+                    : _Tile(
+                        builder: true,
+                        picture: _picture(palette[i]),
+                        text: _name(app, palette[i]),
+                        on: items.contains(palette[i]),
+                        onTap: () => _put(palette[i]),
+                      ),
               ),
             ),
           ),
@@ -877,10 +884,10 @@ class _Cell extends StatelessWidget {
 
 /// One thing of the day as a picture. A star falls on it when it is done.
 class _Tile extends StatelessWidget {
-  const _Tile({required this.picture, required this.text, required this.on, required this.onTap});
+  const _Tile({this.builder = false, required this.picture, required this.text, required this.on, required this.onTap});
   final Widget picture;
   final String text;
-  final bool on;
+  final bool on, builder;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) => Press(
@@ -890,11 +897,22 @@ class _Tile extends StatelessWidget {
       checked: on,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 240),
-        padding: const EdgeInsets.fromLTRB(6, 6, 6, 4),
+        padding: builder ? const EdgeInsets.fromLTRB(3, 3, 3, 2) : const EdgeInsets.fromLTRB(6, 6, 6, 4),
         decoration: BoxDecoration(
-          color: on ? const Color(0xFFD9F8EC) : Colors.white,
+          color: on
+              ? const Color(0xFFD9F8EC)
+              : builder
+              ? (picture is _Add ? const Color(0xFFFFE598) : const Color(0xFFFFFBEF))
+              : Colors.white,
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: on ? good : Colors.white, width: 4),
+          border: Border.all(
+            color: on
+                ? good
+                : builder
+                ? goldLine
+                : Colors.white,
+            width: builder ? 3 : 4,
+          ),
           boxShadow: [BoxShadow(color: ink.withValues(alpha: .10), blurRadius: 10, offset: const Offset(0, 4))],
         ),
         child: Column(
@@ -904,13 +922,25 @@ class _Tile extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   Center(child: picture),
-                  _Check(on: on, size: 32),
+                  if (builder)
+                    Align(
+                      alignment: AlignmentDirectional.topEnd,
+                      child: SizedBox.square(dimension: 24, child: _Check(on: on, size: 24)),
+                    )
+                  else
+                    _Check(on: on, size: 32),
                 ],
               ),
             ),
             SizedBox(
               height: 34,
-              child: FitText(text, lines: 2, max: 15, min: 9, style: (z) => disp(z, w: FontWeight.w600, h: 1.15)),
+              child: FitText(
+                text,
+                lines: 2,
+                max: builder ? 17 : 15,
+                min: 9,
+                style: (z) => disp(z, w: builder && on ? FontWeight.w800 : FontWeight.w600, h: 1.15),
+              ),
             ),
           ],
         ),
