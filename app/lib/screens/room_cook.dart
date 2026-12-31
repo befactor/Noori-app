@@ -58,6 +58,8 @@ class _CookState extends PlayState<CookScreen> with SingleTickerProviderStateMix
   @override
   String? get line => const ['cook0', 'cook1', 'cook2', null, 'cook4'][step];
   @override
+  Widget get corner => badge('r/rt-cook');
+  @override
   String get title => t('الطبخ', 'Cooking');
   @override
   void init() {

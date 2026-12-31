@@ -399,7 +399,7 @@ abstract class PlayState<T extends StatefulWidget> extends State<T> {
                       Expanded(
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 10),
-                          child: ClipRRect(borderRadius: BorderRadius.circular(30), child: _view(rb, short)),
+                          child: RoomFrame(child: _view(rb, short)),
                         ),
                       ),
                       if (!over)
@@ -443,12 +443,25 @@ abstract class PlayState<T extends StatefulWidget> extends State<T> {
 
   /// What stands at the end of the title, for example what was collected.
   Widget? get corner => null;
-  Widget counter(int n, int of) => Container(
-    height: 44,
-    alignment: Alignment.center,
-    padding: const EdgeInsets.symmetric(horizontal: 12),
-    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
-    child: Text(app.store.of(n, of), style: disp(18, h: 1.2)),
+  Widget badge(String icon) => Image.asset(img(icon), width: isShort(context) ? 48 : 56, height: isShort(context) ? 48 : 56);
+
+  Widget counter(int n, int of, {String? icon}) => Container(
+    height: 42,
+    padding: const EdgeInsets.symmetric(horizontal: 8),
+    decoration: BoxDecoration(
+      color: const Color(0xFFFFF5CF),
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: goldLine, width: 2),
+      boxShadow: const [BoxShadow(color: Color(0xFFB56737), offset: Offset(0, 3))],
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 3,
+      children: [
+        if (icon != null) Image.asset(img(icon), width: 24, height: 26),
+        Text(app.store.of(n, of), style: disp(18, h: 1.2)),
+      ],
+    ),
   );
 
   Widget _view(Rub? rb, bool short) => LayoutBuilder(
@@ -524,7 +537,14 @@ abstract class PlayState<T extends StatefulWidget> extends State<T> {
   Widget progress(double v) => Center(
     child: ClipRRect(
       borderRadius: BorderRadius.circular(20),
-      child: LinearProgressIndicator(value: v, minHeight: 30, color: good, backgroundColor: Colors.white),
+      child: Container(
+        padding: const EdgeInsets.all(3),
+        color: goldLine,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: LinearProgressIndicator(value: v, minHeight: 24, color: good, backgroundColor: const Color(0xFFFFF7DA)),
+        ),
+      ),
     ),
   );
 
@@ -556,10 +576,14 @@ abstract class PlayState<T extends StatefulWidget> extends State<T> {
     final box = Container(
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        color: x.next ? nextFill : Colors.white,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: x.next ? const [nextFill, sun] : const [Colors.white, Color(0xFFFFF1CF)],
+        ),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: x.next ? nextEdge : Colors.white, width: 2),
-        boxShadow: [BoxShadow(color: ink.withValues(alpha: .10), blurRadius: 8, offset: const Offset(0, 3))],
+        border: Border.all(color: x.next ? nextEdge : goldLine, width: 2),
+        boxShadow: const [BoxShadow(color: Color(0xFFAE6036), offset: Offset(0, 3))],
       ),
       child: Stack(
         clipBehavior: Clip.none,
@@ -567,11 +591,7 @@ abstract class PlayState<T extends StatefulWidget> extends State<T> {
           Column(
             children: [
               Expanded(child: Center(child: view)),
-              if (x.label.isNotEmpty)
-                SizedBox(
-                  height: 24,
-                  child: FitText(x.label, lines: 1, max: 16, min: 6, style: (z) => disp(z, w: FontWeight.w600, h: 1.2)),
-                ),
+              if (x.label.isNotEmpty) SizedBox(height: 24, child: FitText(x.label, lines: 2, max: 17, min: 6, style: (z) => disp(z, h: 1.1))),
             ],
           ),
           if (x.count > 1)
@@ -580,8 +600,8 @@ abstract class PlayState<T extends StatefulWidget> extends State<T> {
               start: -2,
               child: CircleAvatar(
                 radius: 13,
-                backgroundColor: const Color(0xFFFFCA48),
-                child: Text(app.store.num(x.count), style: disp(16, h: 1.15)),
+                backgroundColor: ink,
+                child: Text(app.store.num(x.count), style: disp(16, color: Colors.white, h: 1.15)),
               ),
             ),
         ],
@@ -635,7 +655,7 @@ abstract class PlayState<T extends StatefulWidget> extends State<T> {
             child: FitText(
               praise,
               lines: 2,
-              max: short ? 17 : 20,
+              max: short ? 20 : 24,
               min: 9,
               style: (z) => disp(z, w: FontWeight.w600, h: 1.35),
             ),
@@ -656,6 +676,7 @@ abstract class PlayState<T extends StatefulWidget> extends State<T> {
             TapHint(
               child: BigButton(
                 text: t(nextStep.$3, nextStep.$4),
+                color: gift ? Colors.white : null,
                 picture: nextStep.$2.contains('/') ? nextStep.$2 : 'r/hb-clothes',
                 height: short ? 54 : 66,
                 onTap: () => Navigator.pop(context, nextStep.$1),
@@ -667,11 +688,16 @@ abstract class PlayState<T extends StatefulWidget> extends State<T> {
             children: [
               if (again)
                 Expanded(
-                  child: BigButton(text: t('مرة أخرى', 'Again'), height: h, color: const Color(0xFF4C3FB8), onTap: _restart),
+                  child: BigButton(text: t('مرة أخرى', 'Again'), height: h, color: Colors.white, onTap: _restart),
                 ),
               if (again) const SizedBox(width: 10),
               Expanded(
-                child: BigButton(text: t('غرفتي', 'My room'), height: h, onTap: () => Navigator.pop(context)),
+                child: BigButton(
+                  text: t('غرفتي', 'My room'),
+                  height: h,
+                  color: gift || nextStep != null ? Colors.white : null,
+                  onTap: () => Navigator.pop(context),
+                ),
               ),
             ],
           ),

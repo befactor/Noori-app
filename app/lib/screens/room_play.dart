@@ -83,10 +83,10 @@ class _PlaysState extends State<PlaysScreen> {
                         height: short ? 92 : 122,
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: app.world.acc,
+                          gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFF2A5), sun]),
                           borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: Colors.white, width: 5),
-                          boxShadow: [BoxShadow(color: ink.withValues(alpha: .15), blurRadius: 12, offset: const Offset(0, 5))],
+                          border: Border.all(color: const Color(0xFFFFFADE), width: 4),
+                          boxShadow: const [BoxShadow(color: Color(0xFFB56737), offset: Offset(0, 5))],
                         ),
                         child: Row(
                           children: [
@@ -124,16 +124,22 @@ class _PlaysState extends State<PlaysScreen> {
                         label: t(x.$2, x.$3),
                         onTap: () => open(x.$1),
                         child: Panel(
-                          padding: const EdgeInsets.fromLTRB(5, 8, 5, 2),
+                          color: room.did(x.$1) ? const Color(0xFFE1FAEC) : const Color(0xFFFFF9E7),
+                          padding: const EdgeInsets.fromLTRB(4, 4, 4, 3),
                           radius: 24,
                           edge: room.did(x.$1) ? good : null,
                           child: Column(
                             children: [
-                              Expanded(child: Image.asset(img(x.$4), fit: BoxFit.contain)),
-                              SizedBox(
-                                height: 34,
-                                child: FitText(t(x.$2, x.$3), lines: 2, max: 16, min: 8, style: (z) => disp(z, w: FontWeight.w600, h: 1.1)),
+                              Expanded(
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    Image.asset(img(x.$4), fit: BoxFit.contain),
+                                    if (room.did(x.$1)) PositionedDirectional(top: 1, end: 1, child: Image.asset(img('r/ui-check'), width: 21, height: 21)),
+                                  ],
+                                ),
                               ),
+                              SizedBox(height: 34, child: FitText(t(x.$2, x.$3), lines: 2, max: 17, min: 8, style: (z) => disp(z, h: 1.1))),
                             ],
                           ),
                         ),
@@ -560,7 +566,7 @@ class _CombState extends PlayState<CombScreen> {
                         decoration: BoxDecoration(
                           color: _on['r'] == '$i' ? const Color(0xFFD9F8EC) : Colors.white,
                           borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: _on['r'] == '$i' ? good : Colors.white, width: 3),
+                          border: Border.all(color: _on['r'] == '$i' ? good : goldLine, width: 3),
                         ),
                         child: Center(child: Piece('r$i')),
                       ),
@@ -1359,7 +1365,7 @@ class _DecorState extends PlayState<DecorScreen> {
           decoration: BoxDecoration(
             color: on ? const Color(0xFFDFF7E4) : Colors.white,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: on ? const Color(0xFF3FB56B) : Colors.white, width: 3),
+            border: Border.all(color: on ? good : goldLine, width: 3),
           ),
           child: child,
         ),

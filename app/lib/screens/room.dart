@@ -36,6 +36,26 @@ int roomTimeAt(int hour) => hour < 4
 
 String roomPicture(int time, bool boy) => 'r/${boy ? 'br' : 'gr'}-room-${const ['am', 'pm', 'pm', 'pm', 'nt'][time]}';
 
+/// The trim is painted outside the scene, so drag coordinates stay unchanged.
+class RoomFrame extends StatelessWidget {
+  const RoomFrame({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => Container(
+    clipBehavior: Clip.antiAlias,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(28),
+      boxShadow: const [
+        BoxShadow(color: Color(0x5534204B), blurRadius: 10, offset: Offset(0, 6)),
+        BoxShadow(color: Color(0xFFB56737), spreadRadius: 3, offset: Offset(0, 2)),
+        BoxShadow(color: goldLine, spreadRadius: 3),
+        BoxShadow(color: Color(0xFFFFF9DF), spreadRadius: 1.5),
+      ],
+    ),
+    child: child,
+  );
+}
+
 /// Her wardrobe, a page of its own: opened from the step of the day or from the corner of the room.
 class WardrobeScreen extends StatefulWidget {
   const WardrobeScreen(this.time, {super.key});
@@ -139,7 +159,10 @@ class _WardrobeState extends State<WardrobeScreen> {
               max: 760,
               child: Column(
                 children: [
-                  TopBar(title: t('ملابسي', 'My clothes')),
+                  TopBar(
+                    title: t('ملابسي', 'My clothes'),
+                    end: Image.asset(img('r/hb-clothes'), width: short ? 48 : 56, height: short ? 48 : 56),
+                  ),
                   Expanded(
                     flex: 11,
                     child: Padding(padding: const EdgeInsets.symmetric(horizontal: 10), child: _scene(app)),
@@ -156,8 +179,7 @@ class _WardrobeState extends State<WardrobeScreen> {
 
   Widget _scene(App app) {
     final t = app.t, on = _room.on, short = isShort(context);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(30),
+    return RoomFrame(
       child: LayoutBuilder(
         builder: (_, c) {
           final h = c.maxHeight, w = c.maxWidth, dh = h * (short ? .84 : .9);
@@ -230,7 +252,7 @@ class _WardrobeState extends State<WardrobeScreen> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+          padding: const EdgeInsets.fromLTRB(8, 10, 8, 0),
           child: Row(
             children: [
               for (final x in tabs)
@@ -240,13 +262,14 @@ class _WardrobeState extends State<WardrobeScreen> {
                     onTap: () => setState(() => _tab = x.$1),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
-                      height: short ? 42 : 58,
+                      height: short ? 44 : 62,
                       margin: const EdgeInsets.symmetric(horizontal: 2),
                       padding: const EdgeInsets.all(3),
                       decoration: BoxDecoration(
-                        color: x == tab ? app.world.acc : Colors.white,
+                        color: x == tab ? sun : const Color(0xFFFFF7E1),
+                        boxShadow: [BoxShadow(color: x == tab ? const Color(0xFFC57146) : const Color(0x66301C54), offset: Offset(0, x == tab ? 4 : 2))],
                         borderRadius: BorderRadius.circular(15),
-                        border: Border.all(color: Colors.white, width: 2),
+                        border: Border.all(color: x == tab ? const Color(0xFFFFF3A1) : goldLine, width: 2),
                       ),
                       child: Column(
                         children: [
@@ -284,12 +307,18 @@ class _WardrobeState extends State<WardrobeScreen> {
                   alignment: Alignment.center,
                   padding: const EdgeInsets.all(3),
                   decoration: BoxDecoration(
-                    color: worn ? const Color(0xFFD9F8EC) : Colors.white,
+                    color: worn ? const Color(0xFFCCF7DF) : const Color(0xFFFFFCF0),
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: worn ? good : Colors.white, width: 3),
+                    border: Border.all(color: worn ? good : goldLine, width: 3),
                     boxShadow: [BoxShadow(color: ink.withValues(alpha: .10), blurRadius: 8, offset: const Offset(0, 3))],
                   ),
-                  child: view,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Center(child: view),
+                      if (worn) PositionedDirectional(end: 0, top: 0, child: Image.asset(img('r/ui-check'), width: 18, height: 18)),
+                    ],
+                  ),
                 ),
               );
               // upwards it is pulled onto her; sideways the pages turn
@@ -388,9 +417,10 @@ class Bubble extends StatelessWidget {
     heightFactor: 1,
     child: Container(
       constraints: BoxConstraints(maxHeight: isShort(context) ? 48 : 62),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: .96),
+        color: const Color(0xFFFFF9E8),
+        border: Border.all(color: goldLine, width: 2),
         borderRadius: BorderRadius.circular(24),
         boxShadow: [BoxShadow(color: ink.withValues(alpha: .15), blurRadius: 8, offset: const Offset(0, 3))],
       ),

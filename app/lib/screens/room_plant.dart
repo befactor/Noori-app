@@ -52,6 +52,8 @@ class _PlantState extends PlayState<PlantScreen> {
   @override
   String? get line => 'plant$step';
   @override
+  Widget get corner => badge('r/rt-garden');
+  @override
   String get title => t('الزراعة', 'Planting');
   @override
   void init() {

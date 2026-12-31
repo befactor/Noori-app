@@ -102,7 +102,7 @@ class _SwimState extends PlayState<SwimScreen> with SingleTickerProviderStateMix
   @override
   Widget get background => Image.asset(img('r/hb-pool-bg'), fit: BoxFit.cover);
   @override
-  Widget get corner => counter(_got, _need);
+  Widget get corner => counter(_got, _need, icon: 'r/ho-star');
 
   Widget _ring(double s) => Stack(
     clipBehavior: Clip.none,
@@ -176,9 +176,17 @@ class _SwimState extends PlayState<SwimScreen> with SingleTickerProviderStateMix
     children: [
       for (var i = 0; i < _need; i++)
         Expanded(
-          child: Opacity(
-            opacity: i < _got ? 1 : .25,
-            child: Image.asset(img('r/ho-star'), fit: BoxFit.contain),
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 1),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: i < _got ? const Color(0xFFFFF1AE) : const Color(0x99203563),
+              border: Border.all(color: i < _got ? goldLine : const Color(0xAAFFFFFF), width: 1.5),
+            ),
+            child: Opacity(
+              opacity: i < _got ? 1 : .35,
+              child: Image.asset(img('r/ho-star'), fit: BoxFit.contain),
+            ),
           ),
         ),
     ],

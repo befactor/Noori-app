@@ -161,7 +161,7 @@ class _TidyState extends PlayState<TidyScreen> {
   @override
   String get praise => t('رتبت الثياب والألعاب. النظافة من الإيمان', 'You tidied the clothes and the toys');
   @override
-  Widget get corner => counter(_list.length - _rest.length, _list.length);
+  Widget get corner => counter(_list.length - _rest.length, _list.length, icon: 'r/hb-toys');
 
   // ---- the scene ----
 
