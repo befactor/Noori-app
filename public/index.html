@@ -208,7 +208,7 @@ function vHome(){
     '<div class="arch4" style="background-image:url(img/r/'+scene+'.webp)"><div class="trail4">'+dest.map((x,j)=>'<i class="'+(j===i?'now':'')+'">'+art4(x)+([g.w,g.h,g.a,!lock][j]?'<b>✓</b>':'')+'</i>').join('')+'</div>'+
     '<button class="daily4" '+['data-a="go" data-v="surahs"','data-a="nwDay"','data-a="go" data-v="habits"','data-a="go" data-v="games"'][i]+'>'+
     art4(RB.chOf(avOf(S)),'kid4')+(i===3?'<span class="hero4 chest4">'+art4('ty-box')+art4('ty-ball')+art4('ty-bunny')+art4('ty-box')+'</span>':art4(dest[i],'hero4'))+'<span class="sunBtn">'+label+(i===0?' · '+esc(sName(q)):'')+'</span></button></div>'+
-    '<div class="shelf4">'+[['go','habits','rt-wake','يومي','My day'],['sub','book','n/ic-stickers','ملصقاتي','Stickers'],['draw','','n/ic-draw','أرسم','Draw',lock],['go','print','n/ic-print','أطبع','Print',lock]].map(x=>choice4(x)).join('')+'</div>'+
+    '<div class="shelf4 five7">'+[['grGo','',(' '+(window.RB_HAVE||'')+' ').includes(' ic-room ')?'ic-room':'dy-house','غرفتي','My room',lock],['go','habits','rt-wake','يومي','My day'],['sub','book','n/ic-stickers','ملصقاتي','Stickers'],['draw','','n/ic-draw','أرسم','Draw',lock],['go','print','n/ic-print','أطبع','Print',lock]].map(x=>choice4(x)).join('')+'</div>'+
     (S.pending?'<b>'+art4('ui-gift','mini4')+esc(S.pending)+'</b>':'')+dock4('home')+'</section>'
 }
 const tile=(v,c,a,b)=>'<button class="tile" style="--c:'+c+'" data-a="go" data-v="'+v+'"><b>'+a+'</b><span class="mute">'+b+'</span></button>';

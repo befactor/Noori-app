@@ -11,7 +11,7 @@ const hear=l=>{const x=sara([].concat(l));return x?'<button class="btn ghost sm 
 const hush=()=>{SPK++;try{kidStop()}catch(e){}try{dhStop()}catch(e){}try{stopAu()}catch(e){}};
 act('moSay',v=>{hush();sayL(v,'ar',()=>{},true)});
 let BK=null;const open=(s,x)=>{hush();BK=V.v==='home'&&['aft','fri','names'].includes(V.sub)?BK:Object.assign({},V);V=Object.assign({v:'home',sub:s},x);render();top()};
-act('moBack',()=>{hush();V=BK||{v:'home'};BK=null;if(V.sub==='salah')V={v:'games'};render();top()});
+act('moBack',()=>{RD=null;hush();V=BK||{v:'home'};BK=null;if(V.sub==='salah')V={v:'games'};render();top()});
 const bar=(a,e,x)=>'<div class="row"><button class="btn ghost sm" data-a="moBack">'+t('رجوع','Back')+'</button><b style="flex:1">'+t(a,e)+'</b>'+(x||'')+'</div>';
 
 /* ================= after the prayer ================= */
@@ -57,15 +57,19 @@ act('frT',v=>{const l=lg(day());l.fr=l.fr||{};if(l.fr[v])delete l.fr[v];else l.f
 
 /* ================= names of Allah ================= */
 const PG=12,nmDay=()=>Math.floor(UT(day())/D1)%NM.length,seen=i=>!!(S.nms&&S.nms[i]),nmN=()=>Object.keys(S.nms||{}).length;let NP=0,NI=null;
-const nmBody=(i,big)=>{const x=NM[i];return '<div class="mo-sky'+(big?' big':'')+'">'+(big?'<small>'+t('اسم اليوم','Name of the day')+'</small>':'')+'<b lang="ar" dir="rtl">'+x.ar+'</b>'+(S.lang==='ar'?'':'<em>'+x.en+'</em>')+'</div><p class="mo-m">'+t(x.mean,x.meanEn)+'</p><p class="mo-do">'+pic('ui-hand','','mn')+'<span>'+t(x.act,x.actEn)+'</span></p>'+src(x)+hear([x.ar+' '+x.mean,x.ar])};
+/* the whole page read aloud, one name after another with its meaning: the name being read is shown big above and lit below */
+let RD=null;const nmLine=i=>sara([NM[i].ar+' '+NM[i].mean,NM[i].ar]),rdStop=()=>{if(RD){RD=null;hush()}};
+const rdNext=()=>{const r=RD;if(!r)return;if(r.i>=r.to||!at('names')){RD=null;if(at('names')){sfx('ok');keep()}return}see(r.i);keep();const go=()=>{if(RD!==r)return;r.i++;setTimeout(()=>{if(RD===r)rdNext()},350)},l=nmLine(r.i);if(l)sayL(l,'ar',go,true);else setTimeout(go,1500)};
+act('nmAll',()=>{if(RD){rdStop();keep();return}hush();sfx('tap');RD={i:NP*PG,to:Math.min(NM.length,NP*PG+PG)};rdNext()});
+const nmBody=(i,big)=>{const x=NM[i];return '<div class="mo-sky'+(big?' big':'')+'">'+(big?'<small>'+(RD?'<bdi dir="ltr">'+num(i+1)+' / '+num(NM.length)+'</bdi>':t('اسم اليوم','Name of the day'))+'</small>':'')+'<b lang="ar" dir="rtl">'+x.ar+'</b>'+(S.lang==='ar'?'':'<em>'+x.en+'</em>')+'</div><p class="mo-m">'+t(x.mean,x.meanEn)+'</p><p class="mo-do">'+pic('ui-hand','','mn')+'<span>'+t(x.act,x.actEn)+'</span></p>'+src(x)+(big?'<div class="nm7">'+(RD?'':hear([x.ar+' '+x.mean,x.ar]))+'<button class="btn nmAll" data-a="nmAll">'+(RD?art4('ui-pause')+'<span>'+t('أوقف القراءة','Stop reading')+'</span>':art4('ui-scroll')+'<span>'+t('اقرأ كل الصفحة','Read the whole page')+'</span>')+'</button></div>':hear([x.ar+' '+x.mean,x.ar]))};
 const see=i=>{if(seen(i))return;S.nms=Object.assign({},S.nms);S.nms[i]=1;save()};
 function nmPage(){const d=nmDay();see(d);const pages=Math.ceil(NM.length/PG);return bar('أسماء الله الحسنى','The beautiful names of Allah','<span class="pill go">'+pic('ui-star','⭐','mn')+' '+num(nmN())+'/'+num(NM.length)+'</span>')+
-  '<div class="card mo-day">'+nmBody(d,true)+'</div><div class="card"><div class="mo-g">'+NM.slice(NP*PG,NP*PG+PG).map((x,j)=>{const i=NP*PG+j;return '<button class="mo-n'+(seen(i)?' on':'')+'" data-a="nmO" data-v="'+i+'">'+(seen(i)?pic('ui-star','⭐','mo-sr'):'')+'<b lang="ar">'+x.ar+'</b>'+(S.lang==='ar'?'':'<small>'+x.en+'</small>')+'</button>'}).join('')+'</div>'+
+  '<div class="card mo-day">'+nmBody(RD?RD.i:d,true)+'</div><div class="card"><div class="mo-g">'+NM.slice(NP*PG,NP*PG+PG).map((x,j)=>{const i=NP*PG+j;return '<button class="mo-n'+(seen(i)?' on':'')+(RD&&RD.i===i?' rd7':'')+'" data-a="nmO" data-v="'+i+'">'+(seen(i)?pic('ui-star','⭐','mo-sr'):'')+'<b lang="ar">'+x.ar+'</b>'+(S.lang==='ar'?'':'<small>'+x.en+'</small>')+'</button>'}).join('')+'</div>'+
   '<div class="row mo-nv"><button class="btn ghost sm" data-a="nmP" data-v="-1" '+(NP?'':'disabled')+'>'+t('السابق','Previous')+'</button><span class="mute">'+num(NP+1)+t(' من ',' of ')+num(pages)+'</span><button class="btn ghost sm" data-a="nmP" data-v="1" '+(NP<pages-1?'':'disabled')+'>'+t('التالي','Next')+'</button></div></div>'+
   '<p class="mute rm-m">'+t('أسماء الله لا يحصيها عدد. وهذه 99 اسما جمعها الشيخ ابن عثيمين من القرآن والسنة.','The names of Allah have no limit. These 99 were gathered by Sheikh Ibn Uthaymeen from the Quran and the Sunnah.')+'</p>'}
-act('nmGo',()=>{NP=0;open('names')});act('nmP',v=>{NP=Math.max(0,Math.min(Math.ceil(NM.length/PG)-1,NP+ +v));sfx('tap');keep()});
+act('nmGo',()=>{RD=null;NP=0;open('names')});act('nmP',v=>{rdStop();NP=Math.max(0,Math.min(Math.ceil(NM.length/PG)-1,NP+ +v));sfx('tap');keep()});
 const nmShow=i=>{NI=i;see(i);modal('<div class="mo-day">'+nmBody(i)+'</div><div class="row mo-nv"><button class="btn ghost sm" data-a="nmS" data-v="-1" '+(i?'':'disabled')+'>'+t('السابق','Previous')+'</button><button class="btn sm" data-a="nmX">'+t('تم','Done')+'</button><button class="btn ghost sm" data-a="nmS" data-v="1" '+(i<NM.length-1?'':'disabled')+'>'+t('التالي','Next')+'</button></div>')};
-act('nmO',v=>{sfx('ok');nmShow(+v)});act('nmS',v=>{hush();const i=NI+ +v;if(NM[i]){sfx('tap');NP=Math.floor(i/PG);nmShow(i)}});act('nmX',()=>{hush();closeModal();keep()});
+act('nmO',v=>{rdStop();sfx('ok');nmShow(+v)});act('nmS',v=>{hush();const i=NI+ +v;if(NM[i]){sfx('tap');NP=Math.floor(i/PG);nmShow(i)}});act('nmX',()=>{hush();closeModal();keep()});
 
 /* ================= the parents' own profile =================
    Kept beside the list of children (localStorage noori.pm), so all the children share it: PM.par={r:'mother|father|guardian',n:name,p:picture} */

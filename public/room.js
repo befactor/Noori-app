@@ -75,7 +75,7 @@ act('grWr',()=>{WR=1;MG=null;TB='q';TP=0;was=done();sfx('tap');render();scrollTo
 act('grT',v=>{TM=+v;WR=0;MG=null;TP=0;was=done();if(TM===0&&!Object.keys(st().on).length)was=false;sfx('tap');render();scrollTo(0,0)});
 act('grM',()=>{TP++;sfx('tap');render()});act('grB',v=>{TB=v;TP=0;const y=scrollY;render();scrollTo(0,y)});
 let sup=0;act('grW',v=>{if(Date.now()-sup<250)return;put(v)});
-act('grOut',()=>{MG=null;WR=0;V={v:'games'};render();scrollTo(0,0)});
+act('grOut',()=>{MG=null;WR=0;V={v:'home'};render();scrollTo(0,0)});
 /* drag a garment from the wardrobe to the girl */
 let DG=null;
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.gr-i');if(b)DG={b,x:e.clientX,y:e.clientY,id:b.dataset.v,q:b.dataset.a==='grQ'}});

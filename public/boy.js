@@ -26,9 +26,9 @@ const D=[[['bwake',g1,'bwake',im('rt-wake'),'أستيقظ','Wake up'],['pray0',g
 [['pray4',g1,'pray:4',im('rt-pray'),'صلاة العشاء','Isha'],['bdress4',g1,'bdress:4',th('t',1),'البيجاما','Pyjamas'],['teeth4',g1,'teeth:4',im('hb-teeth'),'أسناني','Teeth'],['sleep',g1,'sleep',im('hb-sleep'),'أنام','Sleep']]];
 /* the girl's day goes in the same order: she wakes up, prays, washes, dresses, eats and goes to school. Her clothes are the wardrobe of room.js */
 const fm=()=>avOf(S).g==='girl',tg=(m,f,e)=>t(fm()?f:m,e),wr=(tm,p,a,e)=>['gwear'+tm,'grWr','',p,a,e];
-const gd=()=>{const T=window.DAY.todayAct();return[[D[0][0],D[0][1],D[0][2],D[0][3],wr(0,RM.pic('u1'),'ألبس','Get dressed'),D[0][5],D[0][6],D[0][7]],
+const gd=()=>{return[[D[0][0],D[0][1],D[0][2],D[0][3],wr(0,RM.pic('u1'),'ألبس','Get dressed'),D[0][5],D[0][6],D[0][7]],
  [wr(1,RM.pic('b5'),'ملابس البيت','Home clothes'),D[1][1],D[1][2],D[1][3]],
- [D[2][0],[T[0],g1,'acts',K.thing(T[3]),'نشاطي','My activity'],D[2][3],D[2][4],D[2][5],D[2][6],['sew',h1,'sew',im('rt-sew'),'الخياطة','Sewing'],['read',h1,'read',im('hb-story'),'القراءة','Reading']],
+ [D[2][0],D[2][3],D[2][4],D[2][5],D[2][6],['sew',h1,'sew',im('rt-sew'),'الخياطة','Sewing'],['read',h1,'read',im('hb-story'),'القراءة','Reading']],
  [D[3][0],wr(3,RM.pic('d4'),'أجمل ثيابي','My best clothes'),D[3][1],D[3][2],D[3][3]],
  [D[4][0],wr(4,RM.pic('y1'),'البيجاما','Pyjamas'),D[4][2],D[4][3]]]};
 const dd=()=>fm()?gd():D;
@@ -37,12 +37,12 @@ const btn=(x,c,h)=>'<button class="'+c+'" data-a="'+x[1]+'" data-v="'+x[2]+'">'+
 function page(){const tm=RM.tm,T=RM.TMS,n=nx(tm),bg=['am','pm','pm','pm','nt'][tm],bed=(tm===0&&!did('bwake'))||(tm===4&&did('sleep'));
   const cl=(a,v,i,l,c)=>'<button class="cor5 '+c+'" data-a="'+a+'" data-v="'+v+'">'+im(i)+'<b>'+l+'</b></button>',l=dd()[tm];
   const sc='<div class="gr-s bo-s'+(bed?' bed':'')+'" id="grS" style="background-image:url('+R+(bed?(fm()?'dy-bed':'br-bed'):(fm()?'gr-room-':'br-room-')+bg)+'.webp)">'+(bed?'':(window.DAY?DAY.decor():'')+RM.girl('',null,'tap'))+(n?'<div class="gr-say" id="grY"></div>':say(t('ما شاء الله، أنهيت كل الخطوات!','Masha Allah, every step is done!')))+
-    cl(fm()?'grWr':'dyGo',fm()?'':'bdress:9','hb-clothes',t('ملابسي','Clothes'),'l')+(bed?'':cl('dyGo','deco','dy-lantern',t('زينتي','My room'),'r'+(!n&&tm<4?' hi':'')))+'</div>';
+    cl(fm()?'grWr':'dyGo',fm()?'':'bdress:9','hb-clothes',t('ملابسي','Clothes'),'l')+(bed?'':cl('dyGo','deco','dy-lantern',t('زينتي','Decorate'),'r'+(!n&&tm<4?' hi':'')))+cl('dyGo','acts',(' '+(window.RB_HAVE||'')+' ').includes(' ic-activity ')?'ic-activity':'rt-play',t('نشاطي','Activities'),'r up7')+'</div>';
   const go=n?'<button class="sunBtn" data-a="'+n[1]+'" data-v="'+n[2]+'"><span class="st5">'+n[3]+'</span><span>'+t(n[4],n[5])+'</span></button>':tm<4?'<button class="sunBtn" data-a="grT" data-v="'+(tm+1)+'">'+im('pr-'+(tm+1))+'<span>'+t(['الظهر','العصر','المغرب','الليل'][tm],['Noon','Afternoon','Evening','Night'][tm])+'</span></button>':'<button class="sunBtn" data-a="grOut">'+art4('ui-check')+'<span>'+t('انتهى اليوم','The day is done')+'</span></button>';
-  return scene4('scene4 room5',(fm()?'gr-room-':'br-room-')+bg,fm()?t('غرفتي','My room'):t('يومي','My day'),'data-a="grOut"','rmMore','<nav class="picks4">'+T.map((x,i)=>'<button data-a="grT" data-v="'+i+'"'+(i===tm?' aria-current="true"':'')+' class="'+(full(i)?'ok':'')+'">'+im('pr-'+i)+t(x[1],x[2])+'</button>').join('')+'</nav>'+sc+
+  return scene4('scene4 room5',(fm()?'gr-room-':'br-room-')+bg,t('غرفتي','My room'),'data-a="grOut"','rmMore','<nav class="picks4">'+T.map((x,i)=>'<button data-a="grT" data-v="'+i+'"'+(i===tm?' aria-current="true"':'')+' class="'+(full(i)?'ok':'')+'">'+im('pr-'+i)+t(x[1],x[2])+'</button>').join('')+'</nav>'+sc+
     '<div class="steps5 bo-w n'+l.length+'">'+l.map(x=>'<button class="'+(did(x[0])?'ok':'')+(x===n?' nx':'')+'" data-a="'+x[1]+'" data-v="'+x[2]+'" aria-label="'+t(x[4],x[5])+'">'+x[3]+'</button>').join('')+'</div>'+go)}
 /* the light bulb of the room: every step by its name, and the photo for the album */
-act('rmMore',()=>{const tm=RM.tm;sheet4([fm()&&['dyCam','','ui-spark','صورة للألبوم','A photo for the album'],[fm()?'grWr':'dyGo',fm()?'':'bdress:9','hb-clothes','ملابسي','Clothes'],['dyGo','deco','dy-lantern','زينتي','My room']],'<h3>'+t('خطوات الوقت','Steps of this time')+'</h3><div class="rm5">'+dd()[tm].map(x=>'<button class="soft4" data-a="'+x[1]+'" data-v="'+x[2]+'">'+x[3]+'<span>'+t(x[4],x[5])+'</span>'+(did(x[0])?art4('ui-check'):'')+'</button>').join('')+'</div>')});
+act('rmMore',()=>{const tm=RM.tm;sheet4([fm()&&['dyCam','','ui-spark','صورة للألبوم','A photo for the album'],[fm()?'grWr':'dyGo',fm()?'':'bdress:9','hb-clothes','ملابسي','Clothes'],['dyGo','deco','dy-lantern','زينتي','Decorate'],['dyGo','acts','rt-play','نشاطي','Activities']],'<h3>'+t('خطوات الوقت','Steps of this time')+'</h3><div class="rm5">'+dd()[tm].map(x=>'<button class="soft4" data-a="'+x[1]+'" data-v="'+x[2]+'">'+x[3]+'<span>'+t(x[4],x[5])+'</span>'+(did(x[0])?art4('ui-check'):'')+'</button>').join('')+'</div>')});
 document.addEventListener('click',e=>{if(e.target.closest('#modal .kit4')&&e.target.closest('[data-a=dyGo],[data-a=dyHob],[data-a=grWr],[data-a=dyCam],[data-a=grC]'))closeModal()},true);
 /* a small hand shows the next step to a child who does not read yet */
 const _r=render;render=function(){_r();if(V.v==='games'&&V.sub==='room'&&!RM.m)K.hand(()=>document.querySelector('.room5 .sunBtn,.gr-go')||document.querySelector('.gr-hb button:not(.ok)'),null,2600)};
