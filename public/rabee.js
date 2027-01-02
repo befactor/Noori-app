@@ -9,7 +9,7 @@ const act=(name,fn)=>{ACT[name]=fn},ACT={};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&ACT[b.dataset.a])ACT[b.dataset.a](b.dataset.v,b)});
 
 /* ================= adhkar: all of them, one at a time in their order; the fifth one opens play ================= */
-let AK={k:null,hi:0,five:''};
+let AK={k:null,hi:0};
 const said=m=>(todayLog().adh[m[0]]||0)>=adhNeed(m),every=()=>adhSync().concat(ADH),brief=x=>x.replace(/<br>.*/s,'').replace(/<[^>]+>/g,'');
 const nowAk=()=>{const l=every();return l.find(m=>m[0]===(DH&&DH.id))||l.find(m=>m[0]===AK.k)||adhSync().find(m=>!said(m))||null};
 /* one bead for each dhikr of this time; the fifth carries the lock of the games */
@@ -29,9 +29,11 @@ act('rbStep',v=>{const l=adhSync(),m=nowAk(),i=l.findIndex(x=>m&&x[0]===m[0]);dh
 act('rbAk',v=>{closeModal();dhStop();AK.k=v;render()});
 act('rbAll',()=>{const cur=nowAk();sheet4([['apGo','','rt-pray','بعد الصلاة','After the prayer'],['frGo','','pr-1','سنن الجمعة','Friday sunnahs']],
   [[isEve()?t('أذكار المساء','Evening adhkar'):t('أذكار الصباح','Morning adhkar'),adhSync()],[t('التسبيح','Tasbeeh'),ADH]].map(g=>'<h3>'+g[0]+'</h3><div class="pick4">'+g[1].map(m=>'<button data-a="rbAk" data-v="'+m[0]+'"'+(cur&&cur[0]===m[0]?' aria-current="true"':'')+'><span lang="ar" dir="rtl">'+brief(m[1])+'</span>'+(said(m)?art4('ui-check'):m[2]>1?'<small>×'+num(m[2])+'</small>':'')+'</button>').join('')+'</div>').join('')+'<p class="mute">'+t('القارئ: مشاري العفاسي','Reciter: Mishary Alafasy')+'</p>')});
+/* the fifth one, said or listened to: the lock opens once a day, and the rest go on */
+function five7(){if(adhCount()!==ADN||S.ad5===day())return;S.ad5=day();save();AK.hi=1;sfx('win');jState();if(unlocked()){todayLog().cel=1;save()}cheer(unlocked()?t('أحسنت'+nm()+'، فتحت الألعاب. نكمل بقية الأذكار؟','Well done'+nm()+', play is open. Shall we say the rest?'):t('أحسنت'+nm()+'، قلت خمسة أذكار. نكمل البقية؟','Well done'+nm()+', five adhkar. Shall we say the rest?'),true)}
+const _r7=render;render=function(){if(V.v==='habits'&&!DH&&$('splash').hidden)five7();_r7()};
 act('adh',v=>{const m=every().find(x=>x[0]===v);if(!m)return;const full=(todayLog().adh[v]||0)>=m[2];sfx('ok');AK.hi=0;if(said(m)&&(full||m[2]<=7)){dhStop();AK.k=null;
-  /* the fifth one: the lock opens, and the rest go on */
-  if(adhCount()===ADN&&AK.five!==day()){AK.five=day();AK.hi=1;sfx('win');try{boom()}catch(e){}jState();cheer(unlocked()?t('أحسنت'+nm()+'، فتحت الألعاب. نكمل بقية الأذكار؟','Well done'+nm()+', play is open. Shall we say the rest?'):t('أحسنت'+nm()+'، قلت خمسة أذكار. نكمل البقية؟','Well done'+nm()+', five adhkar. Shall we say the rest?'),true)}
+  five7();
   render()}});
 
 /* ================= weekly habits table ================= */

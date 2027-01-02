@@ -28,7 +28,7 @@ const inb=()=>S.stk.filter(e=>e.in),pend=()=>S.stk.filter(e=>!e.in).length,pages
 const top=()=>scrollTo(0,0),show=()=>{render();top()};
 const hd=(ti,a,x)=>'<div class="sk-hd readTop4"><button data-a="'+a+'" aria-label="'+t('رجوع','Back')+'">'+art4('ui-back')+'</button><b>'+ti+'</b>'+(x||'<i></i>')+'</div>';
 /* ================= the album ================= */
-const tabs=on=>'<nav class="picks4 two sk4">'+[['b','st-trophy','إنجازاتي','My achievements'],['s','st-bus','مشاهد','Sticker scenes']].map(x=>'<button data-a="skTab" data-v="'+x[0]+'"'+(on===x[0]?' aria-current="true"':'')+'>'+pic(x[1])+t(x[2],x[3])+'</button>').join('')+'</nav>';
+const tabs=on=>'<nav class="picks4 two sk4">'+[['b','st-trophy','إنجازاتي','My achievements'],['s','ic-scenes','مشاهد','Sticker scenes']].map(x=>'<button data-a="skTab" data-v="'+x[0]+'"'+(on===x[0]?' aria-current="true"':'')+'>'+pic(x[1])+t(x[2],x[3])+'</button>').join('')+'</nav>';
 function album(){stkSync();const l=inb(),n=pages();PG=Math.max(0,Math.min(PG,n-1));const pp=PAPER[((S.bkc||[])[PG]!=null?S.bkc[PG]:PG)%PAPER.length],w=pend(),it=l.slice(PG*PER,PG*PER+PER);
   return hd(t('ملصقاتي','My stickers'),'skOut','<span class="sk-ct">'+pic('sk-star')+num(l.length)+'</span>')+tabs('b')+
   '<div class="sk-pg" style="--p:'+pp[0]+';--q:'+pp[1]+'">'+[0,1,2,3].map(i=>{const e=it[i];return e?'<button class="sk-c'+(NEW===PG*PER+i?' nw':'')+'" data-a="skOne" data-v="'+(PG*PER+i)+'"><span>'+pic(pOf(e),'cut')+'</span><b>'+esc(nOf(e))+'</b></button>':'<button class="sk-c em" data-a="skAdd" aria-label="'+t('ألصق إنجازا','Add an achievement')+'"><span>+</span></button>'}).join('')+'</div>'+
