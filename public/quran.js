@@ -192,13 +192,14 @@ function nextTurn(L){
       else if(s.v.length===1)L.phase='final';
       else L.ay++;
       L.rep=0;remember(L);countAyah();
-      if(goal()&&!L.extra){L.finished=true;L.turn='ready';render();return}
+      if(goal()&&!L.extra){L.finished=true;L.turn='ready';render();EARN7('a');return}
+      L.turn='ready';render();EARN7('a',()=>{if(IL!==L||RX)return;if(L.phase==='final'){L.turn='c';render();hint(L)}else listen(L)});return
     }
   }else if(L.phase==='link'){
     if(L.ay===s.v.length-1)L.phase='final';else{L.ay++;L.phase='rep'}
   }else if(L.phase==='final'){
     L.phase='done';L.turn='ready';
-    if(p.stage!=='done'){p.stage='done';p.done=day();save();K.keepStars(L.sid);reward(t('أتممت حفظ ','You memorized ')+sName(s))}
+    if(p.stage!=='done'){p.stage='done';p.done=day();save();K.keepStars(L.sid);reward(t('أتممت حفظ ','You memorized ')+sName(s));setTimeout(()=>EARN7('s'),300)}
     render();return
   }else return startSelf();
   remember(L);
@@ -280,7 +281,7 @@ act('wardOk',()=>{const n=S.ay[day()]||0;if(goal()||jState().w){wardEnd();return
   modal('<div class="qi"><h2>'+t('هل حفظت ورد اليوم؟','Did you memorize today\'s portion?')+'</h2><p>'+t('سمعت في الدرس '+num(n)+' من '+num(S.goal)+'.','In the lesson: '+num(n)+' of '+num(S.goal)+'.')+'</p><button class="btn" data-a="wardY">'+t('نعم، أنجزته','Yes, I did')+'</button><button class="btn ghost" data-a="qInfoX">'+t('أكمل الحفظ','Keep memorizing')+'</button></div>')});
 act('wardY',()=>{closeModal();wardEnd()});
 function wardEnd(){mark();ilStop();completeWard()}
-function completeWard(){const j=jState();j.w=1;const first=S.goalDay!==day();if(first)S.goalDay=day();save();const i=Math.max(0,HN.findIndex((_,j)=>!S.naw?.[j]));
+function completeWard(){const j=jState();j.w=1;const first=S.goalDay!==day();if(first)S.goalDay=day();save();const i=nwDay();
   V={v:'home',sub:'nawH',h:i};top();nwRead(i);
   if(first)setTimeout(()=>{if(V.sub==='nawH'&&!$('modal').firstChild)reward(t('أتممت هدف اليوم','You reached today’s goal'))},1500)}
 

@@ -20,7 +20,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}:focus-visible{outline:3px solid var(--light);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="noori.css?v=court2211c"><link rel="stylesheet" href="rabee.css?v=court2211c"><link rel="stylesheet" href="rabee-look.css?v=court2211c"><link rel="stylesheet" href="room3.css?v=court2211c"><link rel="stylesheet" href="rabee2.css?v=court2211c"><link rel="stylesheet" href="more.css?v=court2211c"><link rel="stylesheet" href="quran.css?v=court2211c"><link rel="stylesheet" href="stickers.css?v=court2211c"></head>
+<link rel="stylesheet" href="noori.css?v=jan03a"><link rel="stylesheet" href="rabee.css?v=jan03a"><link rel="stylesheet" href="rabee-look.css?v=jan03a"><link rel="stylesheet" href="room3.css?v=jan03a"><link rel="stylesheet" href="rabee2.css?v=jan03a"><link rel="stylesheet" href="more.css?v=jan03a"><link rel="stylesheet" href="quran.css?v=jan03a"><link rel="stylesheet" href="stickers.css?v=jan03a"><link rel="stylesheet" href="round7.css?v=jan03a"></head>
 <body>
 
 <style>
@@ -191,7 +191,7 @@ function choice4([a,v,p,ar,en,lk],attrs=''){
 function dock4(current){
   return '<nav class="dock4">'+[['go','home','n/ic-home','اليوم','Today'],['sub','explore','ui-bulb','أكتشف','Explore'],['sub','stories','n/ic-stories','قصص','Stories'],['go','games','n/ic-games','ألعب','Play',!unlocked()]].map(x=>choice4(x,x[1]===current?'aria-current="page"':'')).join('')+'</nav>'
 }
-function explore4(){return '<section class="courtyard4 explore4"><h1>'+t('أكتشف','Explore')+'</h1><div class="places4">'+[['go','surahs','rt-mem','القرآن','Quran'],['sub','naw','ui-scroll','الحديث','Hadith'],['go','habits','rt-adhkar','الأذكار','Adhkar'],['sub','tafsir','n/ic-tafsir','التفسير','Meanings'],['nmGo','','','أسماء الله','Names of Allah'],['sub','ramadan','ic-ramadan','رمضان','Ramadan'],['frGo','','pr-1','الجمعة','Friday']].map(x=>choice4(x,x[1]==='habits'?'class="daily4"':'')).join('')+'</div>'+dock4('explore')+'</section>'}
+function explore4(){return '<section class="courtyard4 explore4"><h1>'+t('أكتشف','Explore')+'</h1><div class="places4">'+[['go','surahs','rt-mem','القرآن','Quran'],['nwDay','','ui-scroll','الحديث','Hadith'],['go','habits','rt-adhkar','الأذكار','Adhkar'],['sub','tafsir','n/ic-tafsir','التفسير','Meanings'],['nmGo','','','أسماء الله','Names of Allah'],['sub','ramadan','ic-ramadan','رمضان','Ramadan'],['frGo','','pr-1','الجمعة','Friday']].map(x=>choice4(x,x[1]==='habits'?'class="daily4"':'')).join('')+'</div>'+dock4('explore')+'</section>'}
 function saved4(){
   const valid=q=>q&&S.surahs[q.id]&&S.surahs[q.id].stage!=='done';
   return Q.find(q=>q.id===Number(S.last?.id)&&valid(q))||Q.find(valid)||Q.find(q=>!S.surahs[q.id])||Q[0]
@@ -199,14 +199,14 @@ function saved4(){
 function vHome(){
   if(!window.RB||V.sub)return '';
   const g=jState(),lock=!unlocked(),i=!lock?3:!g.w?0:!g.h?1:!g.a?2:3,q=saved4();
-  const dest=['rt-mem','ui-scroll','rt-adhkar','ty-box'],h=Math.max(0,HN.findIndex((_,k)=>!S.naw?.[k]));
+  const dest=['rt-mem','ui-scroll','rt-adhkar','ty-box'];
   const label=[t('أحفظ القرآن','Memorize'),t('أسمع الحديث','Listen to a hadith'),isEve()?t('أذكار المساء','Evening adhkar'):t('أذكار الصباح','Morning adhkar'),lock?t('اللعب مغلق','Play paused'):t('هيا نلعب','Let’s play')][i];
   const scene=({noor:isEve()?'sc-mosque':'br-street',space:'sc-space',football:'br-pitch',garden:'sc-farm',beads:'sc-sea'})[thKey()]||'sc-mosque';
   return '<section class="courtyard4" id="court"><header><button data-a="profiles" aria-label="'+t('الأطفال','Profiles')+'">'+art4(RB.chOf(avOf(S))+'-h')+'<b>'+esc(S.child.name||'')+'</b></button>'+
     '<button data-a="tMute" aria-pressed="'+!!S.mute+'" aria-label="'+t('كتم الصوت','Mute')+'">'+'<svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><path fill="currentColor" d="M2 11h6l8-7v24l-8-7H2z"/><path fill="none" stroke-width="3.2" stroke-linecap="round" '+(S.mute?'stroke="#a32d43" d="M20 11l10 10m0-10L20 21"':'stroke="#00685c" d="M21 10q5 6 0 12m5-16q8 10 0 20"')+'/></svg>'+'</button>'+
     '<button data-a="settings4"><img src="img/n/ic-gear.svg" alt="">'+t('الإعدادات','Settings')+'</button></header>'+
     '<div class="arch4" style="background-image:url(img/r/'+scene+'.webp)"><div class="trail4">'+dest.map((x,j)=>'<i class="'+(j===i?'now':'')+'">'+art4(x)+([g.w,g.h,g.a,!lock][j]?'<b>✓</b>':'')+'</i>').join('')+'</div>'+
-    '<button class="daily4" '+['data-a="go" data-v="surahs"','data-a="nwOpen" data-v="'+h+'"','data-a="go" data-v="habits"','data-a="go" data-v="games"'][i]+'>'+
+    '<button class="daily4" '+['data-a="go" data-v="surahs"','data-a="nwDay"','data-a="go" data-v="habits"','data-a="go" data-v="games"'][i]+'>'+
     art4(RB.chOf(avOf(S)),'kid4')+(i===3?'<span class="hero4 chest4">'+art4('ty-box')+art4('ty-ball')+art4('ty-bunny')+art4('ty-box')+'</span>':art4(dest[i],'hero4'))+'<span class="sunBtn">'+label+(i===0?' · '+esc(sName(q)):'')+'</span></button></div>'+
     '<div class="shelf4">'+[['go','habits','rt-wake','يومي','My day'],['sub','book','n/ic-stickers','ملصقاتي','Stickers'],['draw','','n/ic-draw','أرسم','Draw',lock],['go','print','n/ic-print','أطبع','Print',lock]].map(x=>choice4(x)).join('')+'</div>'+
     (S.pending?'<b>'+art4('ui-gift','mini4')+esc(S.pending)+'</b>':'')+dock4('home')+'</section>'
@@ -475,7 +475,7 @@ function secOf(){if(V.v==='surahs'||V.v==='lesson')return 'quran';if(V.v==='habi
 function counts(k){return !!k&&!!(S.sc&&k in S.sc?S.sc[k]:SCD[k])}
 function isUp(){const d=day();return !!S.limit&&(S.cu[d]||0)>=(S.limit+(S.extra[d]||0))*60}
 function scSync(){timeUp=isUp()&&counts('games')}
-function upMsg(){const free=[['quran','القرآن','Quran','data-a="go" data-v="surahs"'],['hadith','الأحاديث','Hadith','data-a="sub" data-v="naw"'],['habits','العادات والأذكار','Habits and adhkar','data-a="go" data-v="habits"']].filter(x=>!counts(x[0]));
+function upMsg(){const free=[['quran','القرآن','Quran','data-a="go" data-v="surahs"'],['hadith','الأحاديث','Hadith','data-a="nwDay"'],['habits','العادات والأذكار','Habits and adhkar','data-a="go" data-v="habits"']].filter(x=>!counts(x[0]));
   modal('<section class="prompt4"><img src="img/r/rt-nap.webp" alt=""><h2>'+t('انتهى وقت اليوم','Time for a break')+'</h2><b>'+(free.length?t('يمكنك الآن اختيار','Still available'):t('نلتقي غدا إن شاء الله','See you tomorrow, insha Allah'))+'</b>'+
     free.map(x=>'<button class="person4" '+x[3]+'><img width="48" alt="" src="img/n/ic-'+x[0]+'.webp">'+t(x[1],x[2])+'</button>').join('')+
     '<button class="soft4" data-a="close">'+t('رجوع','Back')+'</button><button class="soft4" data-a="more">'+t('للوالدين · إضافة 10 دقائق','Parents · Add 10 minutes')+'</button></section>')}
@@ -708,7 +708,7 @@ const NN2=n=>anum(n);
 function nwStop(){nwTok++;nwOn=false;shh()}
 function tBar(txt){return '<div class="teach">'+kidSvg('teacher')+'<p>'+esc(txt)+'</p></div>'}
 function nwMap(){
-  const d=S.naw||{},i=Math.max(0,HN.findIndex((_,j)=>!d[j])),at=V.station??i;
+  const d=S.naw||{},i=nwDay(),at=V.station??i;
   const gap=175,h=HN.length*gap+20;
   const positions=HN.map((_,j)=>50+19*Math.sin(j*Math.PI/2));
   const path=positions.map((x,j)=>j?'C'+positions[j-1]+' '+(gap*j-18)+' '+x+' '+(gap*j-18)+' '+x+' '+(j*gap+68):'M50 68').join(' ');
@@ -756,11 +756,13 @@ function gold4(action,img,label){
 function sheet4(items,extra=''){
   modal('<section class="kit4"><button class="soft4" data-a="close">'+t('رجوع','Back')+'</button><div>'+items.filter(Boolean).map(x=>choice4(x,'class="soft4"')).join('')+'</div>'+extra+'</section>')
 }
+/* the hadith of the day: always the first one that was not heard to its end; once all were heard, the one after the last */
+function nwDay(){const k=HN.findIndex((_,j)=>!S.naw?.[j]);return k>=0?k:((Number.isInteger(S.nwl)?S.nwl:-1)+1)%HN.length}
 function nwCard(i){
   const h=HNX(i),A=HN[i];
   return '<section class="read4 hadith4">'+readTop4(t('الحديث ','Hadith ')+'<bdi dir="ltr">'+num(i+1)+' / '+num(HN.length)+'</bdi>','data-a="sub" data-v="naw"','hTools')+
     '<div class="telling6"><img class="readPic4" alt="" src="img/h'+i+'.webp"><img class="sara6" alt="" src="img/r/tch-'+(V.heard?'cheer':nwOn?'point':'wave')+'.webp"></div><article>'+(V.failed?'<p role="alert">'+t('تعذر الصوت، حاول مرة أخرى','Audio unavailable. Retry')+'</p>':'')+'<h2>'+esc(h[0])+'</h2>'+(S.lang!=='ar'&&h[1]?'<p class="hd-en"><b>The hadith in simple words: </b>'+esc(h[1])+'</p>':'')+(A[1]?'<div class="page hd'+(S.lang==='ar'?'':' sm-ar')+'" lang="ar" dir="rtl">'+esc(A[1])+'</div>':'')+'<p><b>'+t('المعنى: ','Meaning: ')+'</b>'+esc(h[2])+'</p></article>'+
-    (V.heard?gold4('data-a="go" data-v="habits"','rt-adhkar',t('أذكاري','My adhkar')):
+    (V.heard?jState().a?gold4('data-a="nwOpen" data-v="'+nwDay()+'"','ui-scroll',t('الحديث التالي','Next hadith')):gold4('data-a="go" data-v="habits"','rt-adhkar',t('أذكاري','My adhkar')):
       nwOn?gold4('data-a="nwStop"','ui-pause',t('أوقف القراءة','Stop reading')):gold4('data-a="nwOpen" data-v="'+i+'"','ui-repeat',t('أعد الاستماع','Replay')))+'</section>'
 }
 function hadithTools4(){
@@ -810,6 +812,7 @@ document.addEventListener('click',e=>{const tb=e.target.closest('.teach');if(tb&
   if(a==='sub'){if(b.closest('#modal'))closeModal();dhStop();nwStop();stopAu();SEL=null;V={v:'home',sub:v,station:v==='naw'&&V.sub==='nawH'?V.h:undefined};render();window.scrollTo(0,0)}
 
   else if(a==='hTools')hadithTools4();
+  else if(a==='nwDay'){closeModal();dhStop();stopAu();const h=nwDay();V={v:'home',sub:'nawH',h};window.scrollTo(0,0);nwRead(h)}
   else if(a==='nwOpen'){closeModal();V={v:'home',sub:'nawH',h:+v};window.scrollTo(0,0);nwRead(+v)}
   else if(a==='nwStop'){closeModal();nwStop();render()}
   else if(a==='stkPut'){const k=S.stk.filter(x=>x.in).length,e2=S.stk[+v];e2.in=1;e2.x=14+(k%4)*24;e2.y=12+(Math.floor(k/4)%5)*19;save();render();cheer(t('وضعت الملصق في دفترك'+nm(),'Sticker added to your book'+nm()))}
@@ -1047,14 +1050,14 @@ function jRows(btn){const L=todayLog(),g=jState(),open=unlocked(),eve=isEve(),cu
 function lockMsg(){
   const manual=todayLog().lk===2,g=jState(),i=!g.w?0:!g.h?1:2;
   modal('<section class="prompt4"><img src="img/r/ui-lock.webp" alt=""><h2>'+t('اللعب مغلق الآن','Play is locked')+'</h2><p style="color:inherit">'+(manual?t('أغلق الوالدان اللعب لهذا اليوم.','Your family paused play today.'):t('بعد الحفظ والحديث والأذكار نلعب.','Memorize, listen to a hadith and finish adhkar to play.'))+'</p>'+
-    (manual?'':'<button class="sunBtn daily4" '+['data-a="go" data-v="surahs"','data-a="sub" data-v="naw"','data-a="go" data-v="habits"'][i]+'><img width="54" src="img/n/ic-'+['quran','hadith','adhkar'][i]+'.webp" alt="">'+[t('الحفظ','Memorize'),t('الحديث','Hadith'),t('الأذكار','Adhkar')][i]+'</button>')+
+    (manual?'':'<button class="sunBtn daily4" '+['data-a="go" data-v="surahs"','data-a="nwDay"','data-a="go" data-v="habits"'][i]+'><img width="54" src="img/n/ic-'+['quran','hadith','adhkar'][i]+'.webp" alt="">'+[t('الحفظ','Memorize'),t('الحديث','Hadith'),t('الأذكار','Adhkar')][i]+'</button>')+
     '<button class="soft4" data-a="close">'+t('رجوع','Back')+'</button><button class="soft4" data-a="jOpen">'+t('للوالدين · فتح اليوم','Parents · Unlock today')+'</button></section>');
   if(!manual)say(t('أكمل خطوات اليوم أولا'+nm()+'، ثم نلعب.','Finish today’s steps, then we can play.'))
 }
 const _go11=go;go=function(v,o){if((v==='games'||v==='print'||v==='game')&&!unlocked()){lockMsg();return}DR.on=false;_go11(v,o)};
 nwRead=function(i){const got=()=>{todayLog().hd=1;save()};if(inClaude){got();return _nwr(i)}nwStop();const my=++nwTok;nwOn=true;render();const hh=!HSX[i],mm=i<NMN;if(!hh&&!mm){nwOn=false;got();return _nwr(i)}
   const a=NWA=new Audio(hh?'hs/'+(i+1)+'.mp3':'nm/'+(i+1)+'.mp3');let ph=hh?0:1;
-  const fin=()=>{if(my!==nwTok)return;nwOn=false;(S.naw=S.naw||{})[i]=1;got();if(V.sub==='nawH')render()};
+  const fin=()=>{if(my!==nwTok)return;nwOn=false;(S.naw=S.naw||{})[i]=1;S.nwl=i;got();if(V.sub==='nawH')render()};
   const nxt=()=>{if(my!==nwTok)return;if(ph===0&&mm){ph=1;setTimeout(()=>{if(my!==nwTok)return;a.src='nm/'+(i+1)+'.mp3';const q=a.play();q&&q.catch(fin)},350)}else fin()};
   a.onended=nxt;a.onerror=()=>{if(my!==nwTok)return;nxt()};const q=a.play();q&&q.catch(()=>{})};
 const _vh11=vHabits;vHabits=function(){adhSync();let h=_vh11();if(isEve())h=h.replace('أذكار الصباح','أذكار المساء').replace('Morning adhkar','Evening adhkar');
@@ -1109,7 +1112,7 @@ nwRead=function(i){
   const play=()=>{
     if(my!==nwTok||V.sub!=='nawH'||V.h!==i)return;
     if(!files.length){
-      nwTok++;nwOn=false;V.heard=true;(S.naw=S.naw||{})[i]=1;todayLog().hd=1;save();render();return
+      nwTok++;nwOn=false;V.heard=true;(S.naw=S.naw||{})[i]=1;S.nwl=i;todayLog().hd=1;save();render();return
     }
     const a=NWA=new Audio(files.shift()+'/'+(i+1)+'.mp3');
     const fail=()=>{if(my!==nwTok||a!==NWA)return;nwStop();V.failed=true;render()};
@@ -1178,7 +1181,7 @@ function pf2(){return '<div class="prompt4"><h2>'+t('من معنا؟','Who’s h
 }).join('')+'<button class="soft4" data-a="pfMan">'+t('إدارة الأطفال','Manage children')+'</button><button class="soft4" data-a="close">'+t('رجوع','Back')+'</button></div>'}
 function heroHtml(){const done=Q.filter(s=>S.surahs[s.id]&&S.surahs[s.id].stage==='done').length;return '<div id="hero"><button class="hav" data-a="avEdit" aria-label="'+t('شخصيتي','My character')+'">'+avSvg(avOf(S))+'<span class="pen">✏️</span></button><div class="hg"><span class="hs">'+t('السلام عليكم','Peace be upon you')+'</span><h2>'+esc(S.child.name||'')+'</h2><span class="hs">📖 '+num(done)+' '+t('سور','surahs')+' · ⭐ '+num(S.stickers||0)+' '+t('ملصقات','stickers')+'</span></div></div><button data-a="profiles">'+t('الأطفال','Children')+'</button>'}
 function pathHtml(){const L=todayLog(),g=jState(),open=unlocked(),eve=isEve(),cur=Q.find(s=>S.surahs[s.id]&&S.surahs[s.id].stage!=='done'),nA=Math.min(ADN,adhCount()),first=open?3:!g.w?0:!g.h?1:!g.a?2:3;
-  const A=[cur?'data-a="lesson" data-v="'+cur.id+'"':'data-a="go" data-v="surahs"','data-a="sub" data-v="naw"','data-a="go" data-v="habits"','data-a="go" data-v="games"'],
+  const A=[cur?'data-a="lesson" data-v="'+cur.id+'"':'data-a="go" data-v="surahs"','data-a="nwDay"','data-a="go" data-v="habits"','data-a="go" data-v="games"'],
    N=[['📖',t('الحفظ','Memorize'),g.w],['💬',t('الحديث','Hadith'),g.h],['🌟',t('الأذكار','Adhkar'),g.a],[open?'🎮':'🔒',t('اللعب','Play'),open]],
    C=[[t('نحفظ ورد اليوم','Memorize today\'s portion'),num(Math.min(S.ay[day()]||0,S.goal))+'/'+num(S.goal)+' '+t('آيات','ayahs')],[t('نسمع حديثا واحدا','Listen to one hadith'),t('من الأربعين النووية','From the Forty Nawawi')],[eve?t('أذكار المساء','Evening adhkar'):t('أذكار الصباح','Morning adhkar'),t('الأذكار: ','Adhkar: ')+num(nA)+'/'+num(ADN)],L.lk===2?[t('الألعاب مغلقة الآن','Games are locked now'),t('أغلقها الوالدان','Locked by the parents')]:[t('هيا نلعب','Let us play'),t('الألعاب والمطبوعات مفتوحة','Games and printables are open')]];
   return '<div class="card jp" id="jcard2"><h2>'+t('خطوات اليوم','Today\'s steps')+'</h2><div class="jpath">'+N.map((n,i)=>'<button class="jst '+(n[2]?'ok':i===first?'cur':'')+'" '+A[i]+'><span class="jb">'+(n[2]&&i<3?'✓':n[0])+'</span>'+n[1]+'</button>').join('')+'</div><button class="btn jgo" '+A[first]+'>'+C[first][0]+'<small>'+C[first][1]+'</small></button></div>'}
@@ -1617,6 +1620,6 @@ if($('splash')&&$('splash').hidden)render();
 window.addEventListener('pagehide',save);
 render();
 </script>
-<script src="additions.js?v=court2211c"></script><script src="draw.js?v=court2211c"></script><script src="noori.js?v=court2211c"></script><script src="games2.js?v=court2211c"></script><script src="joy.js?v=court2211c"></script><script src="rabee.js?v=court2211c"></script><script src="have.js?v=court2211c"></script><script src="rabee2.js?v=court2211c"></script><script src="ramadan.js?v=court2211c"></script><script src="room.js?v=court2211c"></script><script src="day.js?v=court2211c"></script><script src="play.js?v=court2211c"></script><script src="boy.js?v=court2211c"></script><script src="sheets.js?v=court2211c"></script><script src="en.js?v=court2211c"></script><script src="voice.js?v=court2211c"></script><script src="tafsir.js?v=court2211c"></script><script src="prayer.js?v=court2211c"></script><script src="companions.js?v=court2211c"></script>
-<script src="uipics.js?v=court2211c"></script><script src="sara.js?v=court2211c"></script><script src="more.js?v=court2211c"></script><script src="quran.js?v=court2211c"></script><script src="stickers.js?v=court2211c"></script><script src="parents.js?v=court2211c"></script><script src="small.js?v=court2211c"></script></body>
+<script src="additions.js?v=jan03a"></script><script src="draw.js?v=jan03a"></script><script src="noori.js?v=jan03a"></script><script src="games2.js?v=jan03a"></script><script src="joy.js?v=jan03a"></script><script src="rabee.js?v=jan03a"></script><script src="have.js?v=jan03a"></script><script src="rabee2.js?v=jan03a"></script><script src="ramadan.js?v=jan03a"></script><script src="room.js?v=jan03a"></script><script src="day.js?v=jan03a"></script><script src="play.js?v=jan03a"></script><script src="boy.js?v=jan03a"></script><script src="sheets.js?v=jan03a"></script><script src="en.js?v=jan03a"></script><script src="voice.js?v=jan03a"></script><script src="tafsir.js?v=jan03a"></script><script src="prayer.js?v=jan03a"></script><script src="companions.js?v=jan03a"></script>
+<script src="uipics.js?v=jan03a"></script><script src="sara.js?v=jan03a"></script><script src="more.js?v=jan03a"></script><script src="quran.js?v=jan03a"></script><script src="stickers.js?v=jan03a"></script><script src="parents.js?v=jan03a"></script><script src="small.js?v=jan03a"></script></body>
 </html>

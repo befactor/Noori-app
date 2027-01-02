@@ -8,26 +8,31 @@ const lg=d=>S.log[d]||(S.log[d]={p:[0,0,0,0,0],c:{},fast:0,adh:{}});
 const act=(name,fn)=>{ACT[name]=fn},ACT={};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&ACT[b.dataset.a])ACT[b.dataset.a](b.dataset.v,b)});
 
-/* ================= adhkar: one at a time, five complete the day ================= */
-let AK={k:null,more:false};
+/* ================= adhkar: all of them, one at a time in their order; the fifth one opens play ================= */
+let AK={k:null,hi:0,five:''};
 const said=m=>(todayLog().adh[m[0]]||0)>=adhNeed(m),every=()=>adhSync().concat(ADH),brief=x=>x.replace(/<br>.*/s,'').replace(/<[^>]+>/g,'');
 const nowAk=()=>{const l=every();return l.find(m=>m[0]===(DH&&DH.id))||l.find(m=>m[0]===AK.k)||adhSync().find(m=>!said(m))||null};
-/* five beads that turn into the child's own prizes */
-const five4=n=>'<div class="five4" role="img" aria-label="'+num(n)+'/'+num(ADN)+'">'+[0,1,2,3,4].map(k=>'<i class="'+(k<n?'on':k===n?'now':'')+'">'+(k<n?rIcon(thKey(),k):'')+'</i>').join('')+'</div>';
-function adhCard(){const m=nowAk(),n=Math.min(ADN,adhCount()),end=!AK.k&&(!m||n>=ADN&&!AK.more),eve=isEve();
-  const wrap=x=>scene4('scene4 dhikr4'+(end?' end4':''),eve?'sc-mosque':'br-street',eve?t('أذكار المساء','Evening adhkar'):t('أذكار الصباح','Morning adhkar'),'data-a="leave"','rbAll',five4(n)+x);
-  if(end){const g=jState(),open=unlocked(),go=!g.w?['data-a="go" data-v="surahs"','rt-mem',t('أحفظ القرآن','Memorize')]:!g.h?['data-a="sub" data-v="naw"','ui-scroll',t('أسمع الحديث','Hear the hadith')]:open?['data-a="go" data-v="games"','ty-box',t('هيا نلعب','Let us play')]:['data-a="go" data-v="home"','ui-check',t('الرئيسية','Home')];
-    return wrap('<div class="won4">'+art4('tch-cheer')+'<b>'+t('أحسنت'+nm()+'! اكتملت أذكارك','Well done'+nm()+'! Your adhkar are complete')+'</b>'+(todayLog().lk===2?'<small>'+t('الألعاب مغلقة من الوالدين اليوم.','Your parents locked the games today.')+'</small>':'')+'</div>'+
-      (m?'<button class="soft4" data-a="rbMore">'+t('أكمل بقية الأذكار','Say the rest')+'</button>':'')+gold4(...go))}
-  const k=todayLog().adh[m[0]]||0,on=DH&&DH.id===m[0],hear=!!AF[m[0]],len=m[1].replace(/<[^>]+>/g,'').length;
+/* one bead for each dhikr of this time; the fifth carries the lock of the games */
+const beads7=m=>{const l=adhSync(),n=adhCount(),cur=l.findIndex(x=>m&&x[0]===m[0]);return '<div class="beads7"><button class="ar7" data-a="rbStep" data-v="-1" aria-label="'+t('السابق','Previous')+'">'+art4('ui-back')+'</button><button class="row7" data-a="rbAll" aria-label="'+t('كل الأذكار','All adhkar')+' '+num(l.filter(said).length)+'/'+num(l.length)+'">'+l.map((x,k)=>'<i class="'+(said(x)?'on ':'')+(k===cur?'now ':'')+(k===ADN-1?'key7':'')+'">'+(k===ADN-1?art4(n>=ADN?'ui-unlock':'ui-lock'):'')+'</i>').join('')+'</button><button class="ar7 nx7" data-a="rbStep" data-v="1" aria-label="'+t('التالي','Next')+'">'+art4('ui-back')+'</button></div>'};
+/* what comes after the adhkar: the step that is still missing today, or play */
+const then7=()=>{const g=jState();return !g.w?['data-a="go" data-v="surahs"','rt-mem',t('أحفظ القرآن','Memorize')]:!g.h?['data-a="nwDay"','ui-scroll',t('أسمع الحديث','Hear the hadith')]:unlocked()?['data-a="go" data-v="games"','ty-box',t('هيا نلعب','Let us play')]:['data-a="go" data-v="home"','ui-check',t('الرئيسية','Home')]};
+function adhCard(){const l=adhSync(),m=nowAk(),end=!m,eve=isEve(),five=adhCount()>=ADN;
+  const wrap=x=>scene4('scene4 dhikr4'+(end?' end4':''),eve?'sc-mosque':'br-street',(eve?t('أذكار المساء','Evening adhkar'):t('أذكار الصباح','Morning adhkar')),'data-a="leave"','rbAll',beads7(m)+x);
+  if(end)return wrap('<div class="won4">'+art4('tch-cheer')+'<b>'+t('أحسنت'+nm()+'! قلت الأذكار كلها','Well done'+nm()+'! You said all the adhkar')+'</b>'+(todayLog().lk===2?'<small>'+t('الألعاب مغلقة من الوالدين اليوم.','Your parents locked the games today.')+'</small>':'')+'</div>'+
+      '<button class="soft4" data-a="rbAll">'+t('كل الأذكار','All adhkar')+'</button>'+gold4(...then7()));
+  const k=todayLog().adh[m[0]]||0,on=DH&&DH.id===m[0],hear=!!AF[m[0]],len=m[1].replace(/<[^>]+>/g,'').length,nx=five?then7():null;
   return wrap('<div class="verse4"><div class="ink4 fit4"><div class="dhikr '+(len<45?'xl':len<130?'lg':'')+'" lang="ar" dir="rtl">'+m[1]+'</div></div></div>'+
-    '<button class="sara4'+(hear&&!on&&!k?' call4':'')+'" '+(hear?'data-a="'+(on?'dhStop':'dhL')+'" data-v="'+m[0]+'"':'disabled')+'>'+art4(on?'tch-listen':'tch-point')+(hear?'<b>'+art4(on?'ui-pause':'ui-headphones')+(on?t('توقف','Stop'):t('استمع','Listen'))+'</b>':'<b>'+t('سبح معي','Say it with me')+'</b>')+'</button>'+
+    '<div class="with7"><button class="sara4'+(hear&&!on&&!k?' call4':'')+'" '+(hear?'data-a="'+(on?'dhStop':'dhL')+'" data-v="'+m[0]+'"':'disabled')+'>'+art4(on?'tch-listen':'tch-point')+(hear?'<b>'+art4(on?'ui-pause':'ui-headphones')+(on?t('توقف','Stop'):t('استمع','Listen'))+'</b>':'<b>'+t('سبح معي','Say it with me')+'</b>')+'</button>'+
+      (nx?'<button class="open7'+(AK.hi?' hi7':'')+'" '+nx[0]+'>'+art4(nx[1])+'<b>'+nx[2]+'</b></button>':'')+'</div>'+
     '<button class="sunBtn" data-a="adh" data-v="'+m[0]+'">'+art4('ui-check')+'<span>'+t('قلتها','I said it')+(m[2]>7?'<small dir="ltr">'+num(Math.min(k,m[2]))+' / '+num(m[2])+'</small>':m[2]>1?'<span class="beads4">'+[...Array(m[2])].map((_,i)=>'<i class="'+(i<k?'lit':'')+'"></i>').join('')+'</span>':'')+'</span></button>')}
+act('rbStep',v=>{const l=adhSync(),m=nowAk(),i=l.findIndex(x=>m&&x[0]===m[0]);dhStop();sfx('tap');AK.k=l[i<0?(v>0?0:l.length-1):(i+ +v+l.length)%l.length][0];AK.hi=0;render()});
 act('rbAk',v=>{closeModal();dhStop();AK.k=v;render()});
-act('rbMore',()=>{AK.more=true;AK.k=null;render()});
 act('rbAll',()=>{const cur=nowAk();sheet4([['apGo','','rt-pray','بعد الصلاة','After the prayer'],['frGo','','pr-1','سنن الجمعة','Friday sunnahs']],
   [[isEve()?t('أذكار المساء','Evening adhkar'):t('أذكار الصباح','Morning adhkar'),adhSync()],[t('التسبيح','Tasbeeh'),ADH]].map(g=>'<h3>'+g[0]+'</h3><div class="pick4">'+g[1].map(m=>'<button data-a="rbAk" data-v="'+m[0]+'"'+(cur&&cur[0]===m[0]?' aria-current="true"':'')+'><span lang="ar" dir="rtl">'+brief(m[1])+'</span>'+(said(m)?art4('ui-check'):m[2]>1?'<small>×'+num(m[2])+'</small>':'')+'</button>').join('')+'</div>').join('')+'<p class="mute">'+t('القارئ: مشاري العفاسي','Reciter: Mishary Alafasy')+'</p>')});
-act('adh',v=>{const m=every().find(x=>x[0]===v);if(!m)return;const full=(todayLog().adh[v]||0)>=m[2];sfx('ok');if(said(m)&&(full||m[2]<=7)){dhStop();AK.k=null;if(adhCount()>=ADN&&ADH.includes(m))AK.more=false;render()}});
+act('adh',v=>{const m=every().find(x=>x[0]===v);if(!m)return;const full=(todayLog().adh[v]||0)>=m[2];sfx('ok');AK.hi=0;if(said(m)&&(full||m[2]<=7)){dhStop();AK.k=null;
+  /* the fifth one: the lock opens, and the rest go on */
+  if(adhCount()===ADN&&AK.five!==day()){AK.five=day();AK.hi=1;sfx('win');try{boom()}catch(e){}jState();cheer(unlocked()?t('أحسنت'+nm()+'، فتحت الألعاب. نكمل بقية الأذكار؟','Well done'+nm()+', play is open. Shall we say the rest?'):t('أحسنت'+nm()+'، قلت خمسة أذكار. نكمل البقية؟','Well done'+nm()+', five adhkar. Shall we say the rest?'),true)}
+  render()}});
 
 /* ================= weekly habits table ================= */
 const HB=[['bed','am','أرتب سريري','Make my bed','🛏️'],['teeth','am','أنظف أسناني','Brush my teeth','🪥'],['breakfast','am','أتناول فطوري','Eat breakfast','🥣'],['clothes','am','ألبس وأرتب ملابسي','Dress and fold clothes','👕'],['bag','am','أجهز حقيبتي','Pack my bag','🎒'],
