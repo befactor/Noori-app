@@ -42,3 +42,13 @@ html[dir=rtl] .in-room .dy-h .gr-x svg{transform:none}
 #app .nmAll{display:flex;align-items:center;justify-content:center;gap:8px;font:800 clamp(16px,4.6vw,20px)/1.3 var(--disp)!important;min-height:54px;border-radius:22px;background:linear-gradient(#ffef93,#ffc432)!important;color:#29204c!important;border:2px solid #fff3b8!important;box-shadow:0 5px #c7861f!important;padding:4px 8px}.nmAll img{width:30px;height:30px;object-fit:contain;flex:none}
 #app .mo-n.rd7{outline:4px solid #17b5a6;outline-offset:-1px;transform:scale(1.05);background:#fff}
 #app .toys4.t3 .fk-tile{grid-column:span 2}#app .toys4.t3 .fk-tile:last-child:nth-child(3n){grid-column:auto}
+/* ---- recitation: the whole surah ---- */
+.nv7{display:flex;align-items:center;justify-content:center;gap:10px;flex:none}.nv7>b{color:#fff;font:800 clamp(16px,4.6vw,20px)/1.3 var(--disp);text-shadow:0 2px 3px #301c54;min-width:0;text-align:center}
+#app .nv7 .ar7{flex:0 0 48px;width:48px;height:48px;min-height:0;padding:0}
+#app .eye7{display:flex;align-items:center;gap:6px;min-height:48px;border:2px solid #f1c56b;border-radius:99px;background:#fffaf0;color:#20245a;font:700 clamp(14px,3.9vw,17px)/1.25 var(--disp);padding:4px 12px;box-shadow:0 3px #c98a3a;margin-inline-start:auto}.eye7 img{width:28px;height:28px;object-fit:contain}
+.o-rx .nv7{justify-content:flex-start;gap:8px}
+.ay7{display:block;cursor:pointer;border-radius:16px;padding:0 6px;margin:2px 0;border:3px solid transparent;transition:background .25s}.ay7.cur{background:#fff0b3;border-color:#ffc43a}.ay7.cur .rw.q{background:#ecd48f}.ay7.ok7 .n{color:#0B7A5E}#app .o-rx .page.rx-t.slf{line-height:1.75!important}
+.rw.y.q,.rw.n.q{color:inherit}
+#app .ft6.rx-m.m7{grid-template-columns:1fr 26%}
+.lesson4:has(>.ls7){grid-template-rows:auto minmax(150px,1fr) auto clamp(120px,26svh,280px) auto!important}.ls7{gap:14px}
+@media(max-width:340px){.eye7 img{display:none}.o-rx .nv7 b{font-size:15px}}

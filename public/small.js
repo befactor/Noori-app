@@ -32,8 +32,9 @@ function dress(){const a=A(),k=kind();if(!a||!k||!$('splash').hidden||a.querySel
         if(e.scrollHeight<=e.clientHeight)return;
         sec.classList.add('fullPassage');
         let f=Math.ceil(parseFloat(getComputedStyle(e).fontSize));
-        while(f>21&&e.scrollHeight>e.clientHeight)e.style.setProperty('font-size',--f+'px','important');
-        if(e.scrollHeight>e.clientHeight)e.classList.add('sc6')
+        while(f>26&&e.scrollHeight>e.clientHeight)e.style.setProperty('font-size',--f+'px','important');
+        if(e.scrollHeight>e.clientHeight)e.classList.add('sc6');
+        const c=e.querySelector('.ay7.cur');if(c)e.scrollTop=c.offsetTop-Math.max(0,(e.clientHeight-c.offsetHeight)/2)
       };
       fit();
       // The Quran typeface and the microphone image can settle after first layout.

@@ -56,17 +56,28 @@ function match(verses,said){const W=[];verses.forEach((v,i)=>wds(v).forEach(w=>{
   for(let i=0;i+1<n;i++)if((!ok[i]||!ok[i+1])&&!free[i]&&h.some(x=>x.length>3&&near(W[i].n+W[i+1].n,x)))ok[i]=ok[i+1]=true;
   return ok}
 const Rec=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
-/* RX: what is open over the lesson. k 'mic': st ready|on|wait|done|none|denied|net|no|cant; k 'self': the check with buttons */
+/* RX: the recitation, open over the lesson. It shows the whole surah and begins from its first ayah, wherever it was opened from.
+   k 'mic' the phone listens: st ready|on|wait|done|none|denied|net|no|cant; k 'self' the check with buttons.
+   i the ayah we are at, hide the words are covered, res[i] 'y'|'n' how an ayah went, W[i] its words one by one,
+   see/open the help on this ayah in the self check, again how many were repeated */
 let RX=null;
 const range=()=>{const s=sObj(V.id),n=s.v.length,p=S.surahs[V.id]||{};if(IL)return ['listen','final','done'].includes(IL.phase)?[0,n-1]:IL.phase==='link'?[0,IL.ay]:[IL.ay,IL.ay];if(p.stage==='rep')return p.link?[0,p.ay]:[p.ay,p.ay];return[0,n-1]};
-function open(o){pauseL();stopAu();shh();const [a,b]=range();RX=Object.assign({id:V.id,a,b,was:held},o);held=false;render();top()}
+const fresh=k=>({k,n:sObj(V.id).v.length,i:0,res:{},W:{},ok:[],see:0,open:false,again:0,over:false,right:false,hide:k==='self',st:'ready'});
+function open(k){pauseL();stopAu();shh();RX=Object.assign({id:V.id,was:held},fresh(k));held=false;render();top()}
 function shut(){micOff();const w=RX&&RX.was;RX=null;if(w)held=true;render();goOn();top()}
-const startRec=()=>open({k:'mic',st:'ready',ok:[],hide:false});
+const startRec=()=>open('mic'),startSelf=()=>open('self');
+/* every ayah said right, from the first to the last */
+const whole=x=>Array.from({length:x.n},(_,i)=>x.res[i]==='y').every(Boolean);
+function finish(x){x.over=true;S.rv=S.rv||{};if((S.surahs[x.id]||{}).stage==='done'&&whole(x)){S.rv[x.id]=day();const o=(S.sst=S.sst||{})[x.id]||(S.sst[x.id]={});if(x.again<=2)o.r=1}save();try{window.DWK&&DWK.keepStars(x.id)}catch(e){}render();praise(true)}
 let M=null;
 function micOff(){const m=M;M=null;if(m){clearTimeout(m.t);clearTimeout(m.w);try{m.r&&m.r.abort()}catch(e){}}}
+/* only what the child reached is judged: the ayahs up to the one where most of the words were still heard */
+function judge(x){const s=sObj(x.id),L=[];let k=0,sc=0,best=-1e9,J=0;for(let i=x.a;i<x.n;i++){const n=wds(s.v[i]).length,o=x.ok.slice(k,k+n),y=o.filter(Boolean).length;k+=n;L.push(o);sc+=y*2-n;if(sc>=best){best=sc;J=L.length-1}}
+  let bad=-1;for(let j=0;j<=J;j++){const i=x.a+j,y=L[j].every(Boolean);x.W[i]=L[j];x.res[i]=y?'y':'n';if(!y&&bad<0)bad=i}
+  x.right=bad<0;x.i=bad>=0?bad:Math.min(x.n-1,x.a+J+1)}
 function micOn(){const C=Rec(),x=RX;if(!x||x.k!=='mic')return;if(!C||inClaude){x.st='cant';render();return}micOff();
-  const m=M={kept:'',now:'',quiet:0,bad:0,lang:'ar-SA',t0:0};x.st='on';x.ok=[];x.end=false;const vs=sObj(x.id).v.slice(x.a,x.b+1),live=()=>M===m&&RX===x,all=()=>m.kept+' '+m.now;
-  const done=()=>{if(!live())return;const had=all().trim();micOff();x.st=had?'done':'none';if(had){x.ok=match(vs,had);x.right=x.ok.every(Boolean)}render();if(x.st==='done'){if(x.right){praise(true);matched(x)}else{sfx('ok');say(t('حاول مرة أخرى'+nm()+'، أنت تستطيع','Try again'+nm()))}}};
+  const m=M={kept:'',now:'',quiet:0,bad:0,lang:'ar-SA',t0:0};if(whole(x)){x.res={};x.W={};x.i=0}x.a=x.i;x.st='on';x.ok=[];x.end=false;for(let i=x.a;i<x.n;i++){delete x.res[i];delete x.W[i]}const vs=sObj(x.id).v.slice(x.a),live=()=>M===m&&RX===x,all=()=>m.kept+' '+m.now;
+  const done=()=>{if(!live())return;const had=all().trim();micOff();x.st=had?'done':'none';if(had){x.ok=match(vs,had);judge(x)}if(x.st==='done'&&whole(x)&&IL&&IL.phase==='done'){finish(x);return}render();if(x.st==='done'){if(x.right){praise(true);matched(x)}else{sfx('ok');say(t('حاول مرة أخرى'+nm()+'، أنت تستطيع','Try again'+nm()))}}};
   m.done=done;const stop=st=>{if(!live())return;if(all().trim())return done();micOff();x.st=st;render()};
   const go1=()=>{if(!live())return;const r=m.r=new C();m.t0=Date.now();let err='',some=false;r.lang=m.lang;r.interimResults=true;r.maxAlternatives=1;
     /* Chrome on Android repeats its words when it listens on, so there it listens sentence by sentence */
@@ -85,38 +96,39 @@ function micOn(){const C=Rec(),x=RX;if(!x||x.k!=='mic')return;if(!C||inClaude){x
     try{r.start()}catch(e){stop('cant')}};
   render();go1()}
 function micEnd(){const x=RX,m=M;if(!x||!m)return;x.end=true;x.st='wait';render();try{m.r.stop()}catch(e){}m.t=setTimeout(()=>m.done(),2200)}
-function paint(){const x=RX;if(!x)return;let last=null;document.querySelectorAll('#rxT .rw').forEach((w,i)=>{const on=!!x.ok[i];w.classList.toggle('y',on);if(on)last=w});const b=$('rxT');if(b&&last&&b.scrollHeight>b.clientHeight)b.scrollTop=last.offsetTop-b.clientHeight/2;const h=$('rxH');if(h&&x.st==='on')h.textContent=t('أسمعك، '+g('أكمل','أكملي'),'I hear you, go on')}
-const ayT=x=>{const s=sObj(x.id);let k=0,h='';for(let i=x.a;i<=x.b;i++){h+=wds(s.v[i]).map(w=>{const o=x.ok[k++],c=x.st==='done'?(o?'y':'n'):o?'y':'';return '<span class="rw '+c+'"'+(x.st==='done'&&!o?' data-a="rxHear" data-v="'+i+'" role="button"':'')+'>'+w+'</span>'}).join(' ')+' <span class="n">﴿'+anum(i+1)+'﴾</span> '}return h};
+function paint(){const x=RX;if(!x)return;const ws=[...document.querySelectorAll('#rxT .rw')],s=sObj(x.id),o=s.v.slice(0,x.a).reduce((n,v)=>n+wds(v).length,0);let last=null;x.ok.forEach((v,k)=>{const w=ws[o+k];if(w){w.classList.toggle('y',!!v);if(v)last=w}});const b=$('rxT');if(b&&last&&b.scrollHeight>b.clientHeight)b.scrollTop=last.offsetTop-b.clientHeight/2;const h=$('rxH');if(h&&x.st==='on')h.textContent=t('أسمعك، '+g('أكمل','أكملي'),'I hear you, go on')}
+/* the whole surah; the ayah we are at is lit, and a touch on an ayah goes to it */
+const ayT=x=>{const s=sObj(x.id);return s.v.map((v,i)=>{const cur=i===x.i,W=x.W[i],bare=!x.hide||x.k==='self'&&(x.res[i]==='y'||cur&&x.open);return '<span class="ay7'+(cur&&!x.over?' cur':'')+(x.res[i]==='y'?' ok7':'')+'" data-a="rxAt" data-v="'+i+'" role="button">'+wds(v).map((w,k)=>{const r=W?W[k]?'y':'n':'';return '<span class="rw '+(r||(bare||cur&&x.k==='self'&&k<x.see?'':'q'))+'"'+(r==='n'?' data-a="rxHear" data-v="'+i+'" role="button"':'')+'>'+w+'</span>'}).join(' ')+' <span class="n">﴿'+anum(i+1)+'﴾</span></span>'}).join(' ')};
+/* previous ayah, which one, next ayah, and the eye that covers or shows the words */
+const nav7=x=>'<div class="nv7"><button class="ar7" data-a="rxAt" data-v="'+(x.i-1)+'" '+(x.i?'':'disabled')+' aria-label="'+t('الآية السابقة','Previous ayah')+'">'+pic('ui-back')+'</button><b>'+t('الآية '+num(x.i+1)+' من '+num(x.n),'Ayah '+num(x.i+1)+' of '+num(x.n))+'</b><button class="ar7 nx7" data-a="rxAt" data-v="'+(x.i+1)+'" '+(x.i<x.n-1?'':'disabled')+' aria-label="'+t('الآية التالية','Next ayah')+'">'+pic('ui-back')+'</button><button class="eye7" data-a="rxHide" aria-pressed="'+!x.hide+'">'+pic(x.hide?'ui-scroll':'ui-hide')+'<span>'+(x.hide?t('أظهر الآيات','Show'):t('أخف الآيات','Hide'))+'</span></button></div>';
 function micHtml(){const x=RX,s=sObj(x.id),st=x.st,say2={ready:t(g('اضغط الميكروفون واقرأ','اضغطي الميكروفون واقرئي'),'Press the microphone and recite'),on:t('أستمع الآن','I am listening'),wait:t('لحظة واحدة','One moment'),
    done:x.right?t('تلاوة صحيحة، أحسنت'+nm(),'All correct, well done'+nm()):t(g('الكلمات الحمراء تحتاج إعادة. المسها لتسمع آيتها','الكلمات الحمراء تحتاج إعادة. المسيها لتسمعي آيتها'),'Repeat the red words. Touch one to hear its ayah'),
    none:t(g('لم أسمع صوتك. قرب الهاتف واقرأ بصوت واضح','لم أسمع صوتك. قربي الهاتف واقرئي بصوت واضح'),'I did not hear you. Hold the phone closer and recite clearly'),
    denied:t('الميكروفون مغلق. يسمح به أحد الوالدين من إعدادات المتصفح ثم نعيد','The microphone is off. A parent can allow it in the browser settings'),no:t('لم أجد ميكروفونا في هذا الجهاز','No microphone was found'),net:t('نحتاج إلى الإنترنت لسماع التلاوة','Hearing a recitation needs the internet'),
    cant:t('هذا المتصفح لا يسمع التلاوة. افتحوا ربيع في كروم أو سفاري، أو سمع لنفسك بالأزرار','This browser cannot hear a recitation. Open Rabee in Chrome or Safari, or check yourself with buttons')}[st];
   const bad=['denied','no','net','cant'].includes(st),on=st==='on';
-  return bar(s)+rng(x)+'<div class="card rx"><div class="rx-s"><img src="'+R+'tch-'+(on||st==='wait'?'listen':st==='done'&&x.right?'cheer':'point')+'.webp" alt="" onerror="this.src=\''+R+'tch-wave.webp\'"><p id="rxH" aria-live="polite">'+say2+'</p></div>'+
-   '<div class="page small rx-t'+(x.hide&&st!=='done'?' hid':'')+'" id="rxT" lang="ar">'+ayT(x)+'</div>'+
+  if(x.over)return overHtml(x,s);const red=x.res[x.i]==='n';
+  return bar(s)+nav7(x)+'<div class="card rx"><div class="rx-s"><img src="'+R+'tch-'+(on||st==='wait'?'listen':st==='done'&&x.right?'cheer':'point')+'.webp" alt="" onerror="this.src=\''+R+'tch-wave.webp\'"><p id="rxH" aria-live="polite">'+say2+'</p></div>'+
+   '<div class="page small rx-t slf" id="rxT" lang="ar">'+ayT(x)+'</div>'+
    (bad?'<div class="rx-b"><button class="btn" data-a="rxSelf">'+t('أسمع لنفسي بالأزرار','Check myself with buttons')+'</button>'+(st==='cant'?'':'<button class="btn ghost" data-a="rxMic">'+t('أعد المحاولة','Try again')+'</button>')+'</div>':
-   '<div class="rx-m"><button class="l3b" data-a="rxHide">'+pic(x.hide?'ui-scroll':'ui-hide')+'<b>'+(x.hide?t('أظهر الآية','Show'):t('أخف الآية','Hide'))+'</b></button><button class="rx-mic '+(on?'on':'')+'" data-a="'+(on?'rxEnd':'rxMic')+'" '+(st==='wait'?'disabled':'')+'>'+pic('ui-mic')+'<b>'+(on?t('انتهيت','I finished'):st==='wait'?t('لحظة','Wait'):st==='ready'?t('اسمع تلاوتي','Listen to me'):t(g('أعد','أعيدي'),'Again'))+'</b></button><button class="l3b" data-a="rxSelf">'+pic('ui-hand')+'<b>'+t('بالأزرار','Buttons')+'</b></button></div>')+'</div>'}
+   '<div class="rx-m m7"><button class="rx-mic '+(on?'on':'')+'" data-a="'+(on?'rxEnd':'rxMic')+'" '+(st==='wait'?'disabled':'')+'>'+pic('ui-mic')+'<b>'+(on?t('انتهيت','I finished'):st==='wait'?t('لحظة','Wait'):red?t(g('أعد الآية ','أعيدي الآية ')+num(x.i+1),'Repeat ayah '+num(x.i+1)):x.i&&!whole(x)?t(g('اسمعني من الآية ','اسمعيني من الآية ')+num(x.i+1),'Listen from ayah '+num(x.i+1)):t('استمع تلاوتي','Listen to me'))+'</b></button><button class="l3b" data-a="rxSelf">'+pic('ui-hand')+'<b>'+t('بالأزرار','Buttons')+'</b></button></div>')+'</div>'}
 const bar=s=>'<div class="row l3h"><button class="soft4" data-a="rxX">'+t('الدرس','Lesson')+'</button><b style="flex:1">'+esc(sName(s))+'</b><button class="soft4" data-a="safeHome">'+t('الرئيسية','Home')+'</button></div>';
-/* which part: this ayah, from the first ayah to here, or all of the surah */
-const rng=x=>{const n=sObj(x.id).v.length,p=S.surahs[x.id]||{},ay=p.stage==='done'?n-1:Math.min(IL&&IL.phase!=='listen'?IL.ay:p.ay||0,n-1),o=[[ay,ay,t('آية '+num(ay+1),'Ayah '+num(ay+1))]];if(ay>0&&ay<n-1)o.push([0,ay,t('من 1 إلى '+num(ay+1),'1 to '+num(ay+1))]);if(n>1)o.push([0,n-1,t('السورة كاملة','Whole surah')]);return '<div class="chips rx-r">'+o.map(z=>'<button class="chip '+(z[0]===x.a&&z[1]===x.b?'on':'')+'" data-a="rxR" data-v="'+z[0]+'|'+z[1]+'">'+z[2]+'</button>').join('')+'</div>'};
-act('rxR',v=>{if(!RX)return;const [a,b]=v.split('|').map(Number);micOff();stopAu();Object.assign(RX,{a,b,st:'ready',ok:[],right:false},RX.k==='self'?selfNew(a,b):{});render()});
-act('rxX',shut);act('rxMic',()=>{stopAu();if(RX.k!=='mic')Object.assign(RX,{k:'mic',st:'ready',ok:[]});micOn()});act('rxEnd',micEnd);
+act('rxAt',v=>{const x=RX;if(!x||x.over||+v<0||+v>=x.n)return;micOff();stopAu();Object.assign(x,{i:+v,see:0,open:false});if(x.k==='mic')x.st='ready';sfx('tap');render()});
+act('rxX',shut);act('rxMic',()=>{stopAu();if(RX.k!=='mic')Object.assign(RX,fresh('mic'));micOn()});act('rxEnd',micEnd);
 act('rxHide',()=>{RX.hide=!RX.hide;const on=RX.st==='on';render();if(on)paint()});act('rxHear',v=>{if(auOk)playAy([[RX.id,+v]])});act('rxGo',()=>startRec());
 
 /* ================= the self check: say it, look, and judge it yourself ================= */
-const selfNew=(a,b)=>({q:Array.from({length:b-a+1},(_,i)=>a+i),i:0,see:0,open:false,good:0,again:0,over:false,n:b-a+1});
-function startSelf(){const [a,b]=range();open(Object.assign({k:'self'},selfNew(a,b)))}
-act('rxSelf',()=>{micOff();if(!RX){startSelf();return}Object.assign(RX,{k:'self'},selfNew(RX.a,RX.b));render()});
-act('slfW',()=>{const x=RX,n=wds(sObj(x.id).v[x.q[x.i]]).length;x.see=Math.min(n,x.see+1);if(x.see>=n)x.open=true;sfx('tap');render()});
-act('slfO',()=>{RX.open=true;sfx('ok');render();if(auOk)playAy([[RX.id,RX.q[RX.i]]])});
-act('slfY',()=>nextQ(true));act('slfN',()=>nextQ(false));
-act('slfA',()=>{Object.assign(RX,selfNew(RX.a,RX.b));render()});
-function nextQ(ok){const x=RX;stopAu();if(ok)x.good++;else{x.again++;x.q.push(x.q[x.i])}x.i++;x.see=0;x.open=false;if(x.i>=x.q.length){x.over=true;S.rv=S.rv||{};if((S.surahs[x.id]||{}).stage==='done'&&x.n===sObj(x.id).v.length){S.rv[x.id]=day();const o=(S.sst=S.sst||{})[x.id]||(S.sst[x.id]={});if(x.again<=2)o.r=1}save();try{window.DWK&&DWK.keepStars(x.id)}catch(e){}render();praise(true)}else{sfx(ok?'ok':'tap');render()}}
-function selfHtml(){const x=RX,s=sObj(x.id);if(x.over)return bar(s)+rng(x)+'<div class="card rx result4"><div class="rx-s"><img src="'+R+'tch-cheer.webp" alt="" onerror="this.src=\''+R+'tch-wave.webp\'"><p>'+t('أحسنت'+nm()+'، سمعت '+(x.n===1?'الآية':x.n===2?'آيتين':ayN(x.n)),'Well done'+nm()+', you recited '+ayN(x.n))+(x.again?t('، وأعدت ما نسيته.',' and repeated what you forgot.'):t(' من حفظك من أول مرة.',' the first time.'))+'</p></div><div class="bigst">'+K.starRow(x.again===0?3:x.again<=x.n/2?2:1)+'</div><div class="rx-b">'+(x.again?['slfA','rxX']:['rxX','slfA']).map((a,k)=>'<button class="btn'+(k?' ghost':'')+'" data-a="'+a+'">'+(a==='rxX'?t('إلى الدرس','To the lesson'):t(g('أعد التسميع','أعيدي التسميع'),'Again'))+'</button>').join('')+'</div></div>';
-  const i=x.q[x.i],ws=wds(s.v[i]);
-  return bar(s)+rng(x)+'<div class="card rx"><div class="rx-s"><img src="'+R+'tch-listen.webp" alt=""><p>'+(x.open?t(g('هل قلتها مثلها؟','هل قلتها مثلها؟'),'Did you say it like this?'):t(g('قل الآية ','قولي الآية ')+num(i+1)+' من حفظك','Say ayah '+num(i+1)+' from memory'))+'</p></div><div class="bar"><i style="width:'+Math.round(x.i/x.q.length*100)+'%"></i></div>'+
-   '<div class="page small rx-t slf" id="rxT" lang="ar">'+ws.map((w,k)=>'<span class="rw '+(x.open||k<x.see?'':'q')+'">'+w+'</span>').join(' ')+' <span class="n">﴿'+anum(i+1)+'﴾</span></div>'+
+act('rxSelf',()=>{micOff();if(!RX){startSelf();return}Object.assign(RX,fresh('self'));render()});
+act('slfW',()=>{const x=RX,n=wds(sObj(x.id).v[x.i]).length;x.see=Math.min(n,x.see+1);if(x.see>=n)x.open=true;sfx('tap');render()});
+act('slfO',()=>{RX.open=true;sfx('ok');render();if(auOk)playAy([[RX.id,RX.i]])});
+act('slfY',()=>{const x=RX;stopAu();x.res[x.i]='y';x.see=0;x.open=false;if(x.i>=x.n-1){finish(x);return}x.i++;sfx('ok');render()});
+/* once more: the same ayah is covered again and said again */
+act('slfN',()=>{const x=RX;stopAu();x.again++;x.res[x.i]='n';x.see=0;x.open=false;sfx('tap');render()});
+act('slfA',()=>{Object.assign(RX,fresh(RX.k));render()});
+function overHtml(x,s){const n=Object.values(x.res).filter(r=>r==='y').length;return bar(s)+'<div class="card rx result4"><div class="rx-s"><img src="'+R+'tch-cheer.webp" alt="" onerror="this.src=\''+R+'tch-wave.webp\'"><p>'+t('أحسنت'+nm()+'، سمعت '+(n===1?'آية':n===2?'آيتين':ayN(n)),'Well done'+nm()+', you recited '+ayN(n))+(x.again?t('، وأعدت ما نسيته.',' and repeated what you forgot.'):t(' من حفظك من أول مرة.',' the first time.'))+'</p></div><div class="bigst">'+K.starRow(x.again===0?3:x.again<=x.n/2?2:1)+'</div><div class="rx-b">'+(x.again?['slfA','rxX']:['rxX','slfA']).map((a,k)=>'<button class="btn'+(k?' ghost':'')+'" data-a="'+a+'">'+(a==='rxX'?t('إلى الدرس','To the lesson'):t(g('أعد التسميع','أعيدي التسميع'),'Again'))+'</button>').join('')+'</div></div>'}
+function selfHtml(){const x=RX,s=sObj(x.id),i=x.i;if(x.over)return overHtml(x,s);
+  return bar(s)+nav7(x)+'<div class="card rx"><div class="rx-s"><img src="'+R+'tch-listen.webp" alt=""><p>'+(x.open?t('هل قلتها مثلها؟','Did you say it like this?'):t(g('قل الآية ','قولي الآية ')+num(i+1)+' من حفظك','Say ayah '+num(i+1)+' from memory'))+'</p></div>'+
+   '<div class="page small rx-t slf" id="rxT" lang="ar">'+ayT(x)+'</div>'+
    (x.open?'<div class="rx-2"><button class="slf-y" data-a="slfY">'+pic('ui-check')+'<b>'+t('قلتها صحيحة','I was right')+'</b></button><button class="slf-n" data-a="slfN">'+pic('ui-repeat')+'<b>'+t('أعيدها','Once more')+'</b></button></div>':
     '<div class="rx-2"><button class="slf-y" data-a="slfO">'+pic('ui-check')+'<b>'+t('قلتها، أرني الآية','I said it, show me')+'</b></button><button class="slf-n" data-a="slfW">'+pic('ui-bulb')+'<b>'+t('ساعدني بكلمة','Give me a word')+'</b></button></div>')+'</div>'}
 
@@ -129,7 +141,7 @@ function restore(id,ph,ay){
   const p=S.surahs[id]||{},n=sObj(id).v.length;
   const phase=ay!=null?'rep':ph||(p.stage==='done'?'done':p.stage==='final'?'final':p.stage==='rep'?p.link?'link':'rep':'listen');
   const pos=Math.min(n-1,Math.max(0,ay??(ph?0:p.ay||0)));
-  return {sid:id,phase,cur:phase==='listen'?0:pos,ay:pos,turn:phase==='final'?'c':'ready',
+  return {sid:id,phase,cur:phase==='listen'?ph?0:Math.min(n-1,p.cur||0):pos,ay:pos,turn:phase==='final'?'c':'ready',
     rep:ay!=null||ph?0:Math.min(4,p.rep||0),txt:'all',paused:false,failed:false}
 }
 function begin(id,ph,ay){
@@ -156,7 +168,8 @@ function listen(L,from){
   if(!L||IL!==L||RX)return;
   shh();stopAu();detach(L);L.failed=false;L.paused=false;L.turn='t';
   const n=sObj(L.sid).v.length;
-  L.cur=from??(L.phase==='rep'?L.ay:0);
+  L.cur=from??(L.phase==='rep'?L.ay:L.phase==='listen'?L.cur:0);
+  {const p=S.surahs[L.sid];if(p&&L.phase==='listen'&&p.stage!=='done'&&p.cur!==L.cur){p.cur=L.cur;save()}}
   const end=L.phase==='listen'||L.phase==='final'?n-1:L.ay;
   const a=L.a=new Audio(recUrl(L.sid,L.cur)),live=()=>IL===L&&L.a===a;
   const fail=()=>{if(live())childTurn(L,true)};
@@ -259,8 +272,9 @@ function room(){
   const verses=full?s.v:L.turn==='c'&&L.phase==='link'?s.v.slice(0,L.ay+1):null;
   const text=L.txt==='hide'?pic('ui-hide'):verses?verses.map((_,j)=>verse(s,j)).join(''):verse(s,i);
   const filled=L.finished?5:L.rep,beads=L.phase==='rep'||L.finished?'<span class="beads4" aria-label="'+num(filled)+'/5">'+[0,1,2,3,4].map(k=>'<i class="'+(filled>k?'lit':'')+'"></i>').join('')+'</span>':'';
-  return '<section class="lesson4"><header><button data-a="safeHome" aria-label="'+t('الرئيسية','Home')+'">'+pic('ui-back')+'</button><b>'+esc(sName(s))+(full?'':' · '+num(i+1))+'</b><button data-a="qTray" aria-label="'+t('أدوات الدرس','Lesson tools')+'">'+pic('ui-bulb')+'</button></header>'+
+  return '<section class="lesson4"><header><button data-a="safeHome" aria-label="'+t('الرئيسية','Home')+'">'+pic('ui-back')+'</button><b>'+esc(sName(s))+(full||s.v.length>1&&!L.finished?'':' · '+num(i+1))+'</b><button data-a="qTray" aria-label="'+t('أدوات الدرس','Lesson tools')+'">'+pic('ui-bulb')+'</button></header>'+
     '<div class="verse4"><div class="ink4'+(verses?'':' fit4" data-min="27')+'">'+text+'</div></div>'+
+    (full||L.finished||s.v.length<2?'':'<nav class="nv7 ls7"><button class="ar7" data-a="ilPrev" '+(i?'':'disabled')+' aria-label="'+t('الآية السابقة','Previous ayah')+'">'+pic('ui-back')+'</button><b>'+t('الآية '+num(i+1)+' من '+num(s.v.length),'Ayah '+num(i+1)+' of '+num(s.v.length))+'</b><button class="ar7 nx7" data-a="ilNext" '+(i<s.v.length-1?'':'disabled')+' aria-label="'+t('الآية التالية','Next ayah')+'">'+pic('ui-back')+'</button></nav>')+
     '<button class="sara4" data-a="qHint" aria-label="'+t('المعلمة سارة','Teacher Sara')+'">'+pic('tch-'+(L.finished||L.phase==='done'?'cheer':L.turn==='c'?'listen':'point'))+
     '<b>'+(L.finished||L.phase==='done'?t('أحسنت','Well done'):L.failed?t('تعذر الصوت · اقرأ','Audio unavailable · Read'):L.turn==='c'?t('دورك الآن','Your turn'):L.paused?t('متابعة','Resume'):t('استمع','Listen'))+'</b></button>'+
     '<button class="sunBtn" data-a="'+action+'">'+pic(icon)+'<span>'+title+beads+'</span></button></section>'
@@ -323,19 +337,20 @@ function view(){
 }
 function matched(x){
   if(!IL||RX!==x||x.id!==IL.sid||IL.finished||IL.phase==='done')return;
-  const [a,b]=range();if(x.a!==a||x.b!==b)return;
-  setTimeout(()=>{if(IL&&RX===x&&V.v==='lesson'&&!$('modal').firstChild&&x.a===a&&x.b===b&&x.right){RX=null;held=false;nextTurn(IL)}},900)
+  /* the lesson goes on by itself when what it was asking for is among the ayahs said right */
+  const did=()=>{const [a,b]=range();for(let i=a;i<=b;i++)if(x.res[i]!=='y')return false;return true};if(!did())return;
+  setTimeout(()=>{if(IL&&RX===x&&V.v==='lesson'&&!$('modal').firstChild&&x.st==='done'&&x.right&&did()){RX=null;held=false;nextTurn(IL)}},900)
 }
 addEventListener('popstate',()=>{
   if(V.v!=='lesson')return;
   history.pushState({lesson4:true},'');
   if($('modal').firstChild){
-    const back=$('modal').querySelector('[data-a="close"],[data-a="recEnd"],[data-a="qClose"],[data-a="qInfoX"]');
+    const back=$('modal').querySelector('[data-a="close"],[data-a="recEnd"],[data-a="qClose"],[data-a="qInfoX"],[data-a="rwGo"]');
     if(back)back.click();
     return
   }
   if(RX)shut();else A().querySelector('[data-a="safeHome"]')?.click()
 });
-window.QRN={view,begin,listen,detach,test(id){closeModal();V={v:'lesson',id:+id};held=false;ilStop();render();top();const n=sObj(id).v.length;open(Object.assign({k:'self'},selfNew(0,n-1)))},match,about,NZ,MAD,rx:()=>RX,has:hasAbout};
+window.QRN={view,begin,listen,detach,test(id){closeModal();V={v:'lesson',id:+id};held=false;ilStop();render();top();open('self')},match,about,NZ,MAD,rx:()=>RX,has:hasAbout};
 if($('splash').hidden)render();
 })();
